@@ -55,6 +55,7 @@ controller.
 | Alien Chase tabletop (Tomy, 1984) | `alnchase` | NEC uPD553C (uCOM-43, own core), two-sided VFD from MAME's SVG | Every element's lit time over 600 frames within a few frames of MAME |
 | Alphie robot (Playskool, 1978) | `alphie` | TI TMS1000 (own core) | LED and sound output match MAME with the same presses |
 | Burger Time (Bandai, 1983) | `bbtime` | Hitachi HD38820 (own HMCS40 core) | VFD, joystick, two buttons |
+| Pengo (Bandai, 1983) | `bpengo` | Hitachi HD38820 (own HMCS40 core), VFD drawn from MAME's SVG | Maze, enemies and block pushing play; stick plus START / ATTACK |
 | Crazy Climber (Bandai, 1982) | `bcclimbr` | NEC uPD553C (own uCOM-4 core) | VFD, two levers |
 | Dokodemo Dorayaki Doraemon (Bandai, 1983) | `bdoramon` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, one button |
 | Frisky Tom (Bandai, 1981) | `bfriskyt` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, START and one button |
@@ -86,6 +87,7 @@ controller.
 | Backgammon Challenger (Fidelity, 1979) | `backgamc` | Zilog Z80 (own Z80 core), NE591 LED latch, 4x4 keypad | Same digits as MAME frame for frame through start-up and the first roll; checkers are moved by hand on the drawn board |
 | Boris (Applied Concepts, 1978) | `boris`, `borisa` | Fairchild F8 (port of MAME's F8 core), MK3853 timer / interrupt chip, eight 16-segment digits through a 4042 latch, 4x4 pad | Scrolls its greeting ("awaits your move" / "plays black") and answers moves (E2-E4 gets E7-E5); you play on your own board |
 | Boris Diplomat (Applied Concepts, 1979) | `borisdpl` | F3870 (F8 + 38T56 timer, RAM on its ports), eight 7-segment digits, 4x4 pad | Answers moves (E2-E4 gets E7-E6) |
+| Brain Baffler (Mattel, 1979) | `brainbaf` | Rockwell MM78LA (new PPS-4/1 core, port of MAME's), output PLA from MAME's .pla file, eight 14-segment LEDs, 37-key keyboard, 2-bit tone speaker | Boots to "GAME NO" and starts games from the keyboard |
 | (Advanced) Voice Chess Challenger (Fidelity, 1979 / 1980) | `vcc`, `avcc` | Z80 + 8255, 4-digit LED, TSI S14001A speech (own ports) | Same digits as MAME through start-up, CL, EN and LV; the speech matches MAME's sound |
 | Coleco Adam | `adam` | Z80 (superzazu/z80) + TMS9928A + SN76489A, ADAMnet: master, keyboard, printer and disk drive 6801s (own 6801 port with the serial interface), WD2793 | Boots SmartWriter and types, matching MAME's screen; boots 160 KB disks as MAME does; ColecoVision cartridges run (a homebrew cart matches MAME's frame). No tape drive yet |
 | Bit90 (Bit Corporation) | `bit90` | Z80 + TMS9929A + SN76489A (as the Adam), the BASIC ROM banks and the 8 x 8 keyboard | BIT90 BASIC 3.1 and 3.0 boot and run typed lines; ColecoVision cartridges with the controller strip |
@@ -209,6 +211,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Alien Chase | `alnchase` | `d553c_258`, `alnchase.svg` | 2,048 / 576,555 bytes | `c5284ff5`, `b2c1734b` |
 | Alphie | `alphie` | `us4280809`, `tms1000_common2_micro.pla` | 1,024 / 867 bytes | `f8f14013`, `d33da3cf` |
 | Burger Time (Bandai) | `bbtime` | `hd38820a65`, `bbtime.svg` | 4,352 / 461,598 bytes | `33611faf`, `297f30de` |
+| Pengo (Bandai) | `bpengo` | `hd38820a63`, `bpengo.svg` | 4,352 / 565,069 bytes | `ebd6bc64`, `29ad1525` |
 | Crazy Climber (Bandai) | `bcclimbr` | `d553c_170`, `bcclimbr.svg` | 2,048 / 219,983 bytes | `fc2eabdb`, `776a80ad` |
 | Dokodemo Dorayaki Doraemon | `bdoramon` | `hd38800b43`, `bdoramon.svg` | 4,352 / 624,751 bytes | `9387ca42`, `fc6ae4e4` |
 | Frisky Tom (Bandai) | `bfriskyt` | `hd38800a77`, `bfriskyt.svg` | 4,352 / 413,553 bytes | `a2445c4f`, `8c7e96f9` |
@@ -243,6 +246,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Boris (rev. 01) | `boris` | `007-7020-01_c10617`, `007-7021-01_c10618` | 2 KB x 2 | `dadf1693`, `89b10faa` |
 | Boris (rev. 00) | `borisa` | `007-7020-00_c10502`, `007-7021-00_c10503` | 2 KB x 2 | `18182870`, `4185d183` |
 | Boris Diplomat | `borisdpl` | `007-7024-00_7847.u8` | 2 KB | `e20bac03` |
+| Brain Baffler | `brainbaf` | `mm95_b9000-12`, `mm78la_brainbaf_output.pla` | 2 KB / 605 bytes | `f7a4829c`, `4fae532f` |
 | ATM18 Mini Chess Computer | `atm18mcc` | `avrmax_cc2_en-v1.0.bin`, `hd44780u_a02.bin` (from the `hd44780u` zip) | 8 / 4 KB | `715f4642`, `6d522b42` |
 | Voice Chess Challenger | `vcc` | `cn19256n_101-32013`, `cn19174n_vcc_2`, `cn19175n_vcc_3`, `101-32107` | 4 KB each | `257bb5ab`, `f33095e7`, `624f0cd5`, `f35784f9` |
 | Advanced Voice Chess Challenger | `avcc` | `101-64017`, `101-32010` (= `cn19175n_vcc_3`), `101-32107` (both from the `vcc` zip) | 8 / 4 / 4 KB | `f1133abf`, `624f0cd5`, `f35784f9` |

@@ -84,7 +84,7 @@ object SkinPreview {
         Skin.WIDE_HANDHELD -> WideHandheldView(ctx, m.id == "bl339")
         Skin.MINI_FC -> MiniFcView(ctx)
         Skin.BIT90 -> Bit90View(ctx)
-        Skin.BEIJUE -> BeijueView(ctx, m.id == "bkid218")
+        Skin.BEIJUE -> BeijueView(ctx, m.id == "bkid218", m.id == "bornkidh")
         Skin.ARCADE_GENIUS -> ArcadeGeniusView(ctx)
         Skin.GIZMONDO -> GizmondoView(ctx)
         Skin.ZODIAC -> ZodiacView(ctx)
@@ -103,6 +103,7 @@ object SkinPreview {
         Skin.WORKSTATION -> WorkstationView(ctx)
         Skin.DESKTOP_3B1 -> Desktop3b1View(ctx)
         Skin.BK -> BkView(ctx, m.id.startsWith("bk0011"))
+        Skin.BRAIN_BAFFLER -> BrainBafflerView(ctx)
         Skin.BORIS -> BorisView(ctx, m.badge == "dpl")
         Skin.BASIC_MASTER -> BasicMasterView(ctx, m.badge, if (m.badge == "l3") 640 else 256, if (m.badge == "l3") 400 else 192)
         Skin.CPM -> CpmTerminalView(ctx, if (m.id.startsWith("bitgrp")) 768 else if (m.id == "blit") 800 else if (m.id == "bigbord2") 640 else 560,

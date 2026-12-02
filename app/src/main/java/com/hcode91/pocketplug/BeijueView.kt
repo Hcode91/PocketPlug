@@ -22,9 +22,12 @@ import kotlin.math.hypot
  * diamond on the right (Y top, X left, B right, A bottom) and the slim Select and S/P keys
  * under it. A / X = button 1, B / Y = button 2, S/P = start (0x40), Select = sound (0x80);
  * R resets the handheld (back to its menu).
+ *
+ * blue = true: the BornKid GB-10X 100-in-1, after a photo - the same body and keys as the white
+ * one, in glossy blue with the fine end lines in a darker blue and a black screen frame.
  */
 @SuppressLint("ViewConstructor")
-class BeijueView(ctx: Context, private val kid: Boolean = false) : View(ctx) {
+class BeijueView(ctx: Context, private val kid: Boolean = false, private val blue: Boolean = false) : View(ctx) {
 
     var onReset: (() -> Unit)? = null
 
@@ -193,13 +196,14 @@ class BeijueView(ctx: Context, private val kid: Boolean = false) : View(ctx) {
         paint.color = 0x55000000
         c.drawRoundRect(body.left + bh * 0.02f, body.top + bh * 0.03f, body.right + bh * 0.02f, body.bottom + bh * 0.03f, r, r, paint)
         paint.color = Color.WHITE
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFFAFAFA.toInt(), 0xFFDCDDE0.toInt(), Shader.TileMode.CLAMP)
+        paint.shader = if (blue) LinearGradient(0f, body.top, 0f, body.bottom, 0xFF3E9BEA.toInt(), 0xFF1667C0.toInt(), Shader.TileMode.CLAMP)
+            else LinearGradient(0f, body.top, 0f, body.bottom, 0xFFFAFAFA.toInt(), 0xFFDCDDE0.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, r, r, paint)
         paint.shader = null
-        stroke.color = 0xFFC5C7CC.toInt(); stroke.strokeWidth = bh * 0.008f
+        stroke.color = if (blue) 0xFF1258A8.toInt() else 0xFFC5C7CC.toInt(); stroke.strokeWidth = bh * 0.008f
         c.drawRoundRect(body, r, r, stroke)
         // the fine curved lines at both ends
-        stroke.color = 0xFFD6D8DC.toInt(); stroke.strokeWidth = bh * 0.004f
+        stroke.color = if (blue) 0xFF1E6CC4.toInt() else 0xFFD6D8DC.toInt(); stroke.strokeWidth = bh * 0.004f
         for (k in 0 until 7) {
             val off = bh * (0.05f + k * 0.022f)
             c.drawArc(body.left + off, body.top + bh * 0.25f, body.left + off + bh * 0.5f, body.bottom - bh * 0.05f, 120f, 120f, false, stroke)
@@ -207,9 +211,9 @@ class BeijueView(ctx: Context, private val kid: Boolean = false) : View(ctx) {
         }
 
         // screen frame and picture
-        paint.color = 0xFFE9EAEC.toInt()
+        paint.color = if (blue) 0xFF141518.toInt() else 0xFFE9EAEC.toInt()
         c.drawRoundRect(bezel.left - bh * 0.02f, bezel.top - bh * 0.02f, bezel.right + bh * 0.02f, bezel.bottom + bh * 0.02f, bh * 0.06f, bh * 0.06f, paint)
-        stroke.color = 0xFFCFD1D5.toInt(); stroke.strokeWidth = bh * 0.006f
+        stroke.color = if (blue) 0xFF0A0A0C.toInt() else 0xFFCFD1D5.toInt(); stroke.strokeWidth = bh * 0.006f
         c.drawRoundRect(bezel.left - bh * 0.02f, bezel.top - bh * 0.02f, bezel.right + bh * 0.02f, bezel.bottom + bh * 0.02f, bh * 0.06f, bh * 0.06f, stroke)
         paint.color = 0xFF0C0C0E.toInt()
         c.drawRect(screen.left - bh * 0.008f, screen.top - bh * 0.008f, screen.right + bh * 0.008f, screen.bottom + bh * 0.008f, paint)
@@ -238,13 +242,13 @@ class BeijueView(ctx: Context, private val kid: Boolean = false) : View(ctx) {
     }
 
     private fun drawRound(c: Canvas, p: PointF, rad: Float, down: Boolean, label: String) {
-        paint.color = 0xFFC9CBD0.toInt(); c.drawCircle(p.x, p.y, rad * 1.18f, paint)
+        paint.color = if (blue) 0xFF1459A8.toInt() else 0xFFC9CBD0.toInt(); c.drawCircle(p.x, p.y, rad * 1.18f, paint)
         paint.color = Color.WHITE
         paint.shader = RadialGradient(p.x - rad * 0.3f, p.y - rad * 0.3f, rad * 1.3f, if (down) 0xFF1A1A1A.toInt() else 0xFF4A4A4E.toInt(), 0xFF0A0A0B.toInt(), Shader.TileMode.CLAMP)
         c.drawCircle(p.x, p.y + (if (down) rad * 0.05f else 0f), rad, paint)
         paint.shader = null
         if (label.isNotEmpty()) {
-            text.color = 0xFF6E7076.toInt(); text.textSize = rad * 0.75f
+            text.color = if (blue) 0xFFD8DCE2.toInt() else 0xFF6E7076.toInt(); text.textSize = rad * 0.75f
             c.drawText(label, p.x, p.y + text.textSize * 0.36f, text)
         }
     }
@@ -253,7 +257,7 @@ class BeijueView(ctx: Context, private val kid: Boolean = false) : View(ctx) {
         // four separate wedge keys round a centre, as on the photo's pad
         val k = dpadR * 0.42f
         val dirs = listOf(Triple(0f, -1f, UP), Triple(0f, 1f, DOWN), Triple(-1f, 0f, LEFT), Triple(1f, 0f, RIGHT))
-        paint.color = 0xFFC9CBD0.toInt(); c.drawCircle(dpad.x, dpad.y, dpadR * 1.05f, paint)
+        paint.color = if (blue) 0xFF1459A8.toInt() else 0xFFC9CBD0.toInt(); c.drawCircle(dpad.x, dpad.y, dpadR * 1.05f, paint)
         for ((dx, dy, bit) in dirs) {
             val cx = dpad.x + dx * dpadR * 0.55f; val cy = dpad.y + dy * dpadR * 0.55f
             val rr = RectF(cx - k, cy - k, cx + k, cy + k)

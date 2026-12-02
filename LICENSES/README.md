@@ -54,6 +54,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/m6809.*` | GPL-2.0-or-later | Own 6809 interpreter (PocketPlug) |
 | `app/src/main/cpp/common/f8.*` | BSD-3-Clause | Port of MAME's cpu/f8/f8.cpp (Juergen Buchmueller, Frank Palazzolo, hap and others) |
 | `app/src/main/cpp/cores/chess/boris.*` | BSD-3-Clause | Port of MAME's appliedconcepts/boris.cpp and borisdpl.cpp (hap, Sandro Ronco) with machine/f3853.cpp |
+| `app/src/main/cpp/common/mm78la.*` | BSD-3-Clause | Port of MAME's cpu/pps41 (hap): PPS-4/1 base, MM76, MM78 and MM78LA folded into one class |
+| `app/src/main/cpp/cores/hh/brainbaf.*` | BSD-3-Clause | Port of MAME's handheld/hh_pps41.cpp Brain Baffler driver (hap) |
 | `app/src/main/cpp/cores/kits/bob85.*` | BSD-3-Clause | Port of MAME's trainer/bob85.cpp (Miodrag Milanovic); 8085 RIM / SIM added to the shared 8080 core |
 | `app/src/main/cpp/cores/chess/beluga.*` | GPL-2.0-or-later | Port of MAME's novag/primo.cpp (hap), BSD-3 |
 | `app/src/main/cpp/common/chessboard.h` | BSD-3-Clause | Logic of MAME's sensorboard (hap) |

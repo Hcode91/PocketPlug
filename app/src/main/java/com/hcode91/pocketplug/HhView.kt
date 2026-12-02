@@ -453,6 +453,7 @@ class HhSkin(
             "bassmate" -> bassmate()
             "bbear" -> talkingBear()
             "bbtime" -> burgerTime()
+            "bpengo" -> pengoTabletop()
             "bcclimbr" -> crazyClimber()
             "bdoramon" -> dorayaki()
             "bcheetah" -> cheetahCar()
@@ -1120,6 +1121,80 @@ class HhSkin(
         // ---- placeholders until photos: plain cases around the screen and the game's controls ----
 
         /** Bandai Burger Time (1983): tall VFD tabletop, joystick and two buttons. */
+        /** Bandai Pengo (1983), from a photo, without the names or the characters: the square white case,
+         *  the wide VFD in a black window framed by pale-blue ice floes, ribbed vents top right and bottom
+         *  right, and the grey control strip: the blue START / ATTACK key, the POWER and SOUND slides (drawn
+         *  at ON) and the blue-knobbed stick in its square frame with the four arrow marks. */
+        private fun pengoTabletop(): HhSkin {
+            val blue = 0xFF2F5FB0.toInt()
+            return HhSkin(
+                1000f, 1000f, 0xFF16181C.toInt(),
+                screen = RectF(110f, 250f, 640f, 460f), bezel = 0xFF0A0A0C.toInt(), bezelPad = 8f,
+                menu = PointF(500f, 965f),
+                controls = listOf(
+                    Control(Kind.BUTTON, 200f, 780f, 50f, color = blue, base = 0xFF1C3A70.toInt(), bit = 1 shl 4, bw = 104f, bh = 104f,
+                        label = "START", labelAbove = true, labelColor = 0xFF2A2A2A.toInt(), labelSize = 26f),
+                    Control(Kind.STICK, 790f, 780f, 90f, color = blue, base = 0xFFCFD2D6.toInt(), arrows = false, eightWay = false),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(48f, 58f, 968f, 948f, 30f, 30f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 940f, 0xFFF6F6F4.toInt(), 0xFFE2E2DE.toInt(), Shader.TileMode.CLAMP)
+                    c.drawRoundRect(40f, 40f, 960f, 940f, 30f, 30f, p); p.shader = null
+                    s.color = 0xFFCACAC6.toInt(); s.strokeWidth = 3f
+                    c.drawRoundRect(40f, 40f, 960f, 940f, 30f, 30f, s)
+                    c.drawLine(40f, 90f, 960f, 90f, s)
+                    // vents
+                    for (i in 0 until 5) { c.drawLine(700f, 130f + i * 20f, 920f, 130f + i * 20f, s); c.drawLine(880f, 760f + i * 22f, 940f, 760f + i * 22f, s) }
+                    // the black window and its ice floes
+                    p.color = 0xFF14161A.toInt(); c.drawRect(80f, 150f, 670f, 570f, p)
+                    p.color = 0xFF2A1E1A.toInt(); c.drawRect(110f, 460f, 640f, 520f, p)
+                    val ice = 0xFF8EC6EA.toInt(); val iceHi = 0xFFDDF0FA.toInt()
+                    for ((x0, dir) in listOf(80f to 1f, 670f to -1f)) {
+                        p.color = ice
+                        c.drawPath(Path().apply {
+                            moveTo(x0, 300f); lineTo(x0 + dir * 25f, 330f); lineTo(x0 + dir * 15f, 380f); lineTo(x0 + dir * 30f, 420f)
+                            lineTo(x0 + dir * 22f, 500f); lineTo(x0, 520f); close()
+                        }, p)
+                        p.color = iceHi
+                        c.drawPath(Path().apply { moveTo(x0, 330f); lineTo(x0 + dir * 12f, 360f); lineTo(x0, 400f); close() }, p)
+                    }
+                    p.color = ice
+                    c.drawPath(Path().apply {
+                        moveTo(80f, 520f); lineTo(200f, 505f); lineTo(330f, 525f); lineTo(470f, 500f); lineTo(600f, 520f); lineTo(670f, 505f)
+                        lineTo(670f, 570f); lineTo(80f, 570f); close()
+                    }, p)
+                    p.color = iceHi
+                    for (x in listOf(150f, 300f, 450f, 590f)) c.drawRect(x, 540f, x + 60f, 548f, p)
+                    // the control strip
+                    p.color = 0xFFE9E9E6.toInt(); c.drawRoundRect(60f, 640f, 940f, 900f, 14f, 14f, p)
+                    s.color = 0xFFB8B8B4.toInt(); s.strokeWidth = 3f; c.drawRoundRect(60f, 640f, 940f, 900f, 14f, 14f, s)
+                    val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2A2A2A.toInt(); textSize = 26f; textAlign = Paint.Align.CENTER
+                        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+                    c.drawText("ATTACK", 200f, 870f, t)
+                    for ((x, name) in listOf(360f to "POWER", 500f to "SOUND")) {
+                        c.drawText(name, x, 700f, t)
+                        p.color = 0xFFF8F8F6.toInt(); c.drawRect(x - 34f, 720f, x + 34f, 850f, p)
+                        s.color = 0xFF9A9A96.toInt(); c.drawRect(x - 34f, 720f, x + 34f, 850f, s)
+                        p.color = blue; c.drawRoundRect(x - 26f, 728f, x + 4f, 790f, 4f, 4f, p)
+                        t.textSize = 20f; t.textAlign = Paint.Align.LEFT
+                        c.drawText("ON", x + 10f, 750f, t); c.drawText("OFF", x + 6f, 840f, t)
+                        t.textSize = 26f; t.textAlign = Paint.Align.CENTER
+                    }
+                    c.drawText("ACTION", 790f, 670f, t)
+                    s.color = 0xFF2F5FB0.toInt(); s.strokeWidth = 4f; c.drawRect(700f, 690f, 880f, 870f, s)
+                    p.color = 0xFF2F5FB0.toInt()
+                    for ((dx, dy) in listOf(0f to -1f, 0f to 1f, -1f to 0f, 1f to 0f)) {
+                        val cx = 790f + dx * 108f; val cy = 780f + dy * 108f
+                        c.drawPath(Path().apply {
+                            moveTo(cx + dx * 10f, cy + dy * 10f)
+                            lineTo(cx - dx * 6f + dy * 9f, cy - dy * 6f + dx * 9f)
+                            lineTo(cx - dx * 6f - dy * 9f, cy - dy * 6f - dx * 9f); close()
+                        }, p)
+                    }
+                },
+            )
+        }
+
         private fun burgerTime() = HhSkin(
             1000f, 1320f, 0xFF161A22.toInt(),
             screen = RectF(360f, 80f, 640f, 878f), bezel = 0xFF0A0A0C.toInt(), bezelPad = 14f,

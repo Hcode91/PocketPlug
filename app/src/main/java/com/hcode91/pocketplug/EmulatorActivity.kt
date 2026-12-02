@@ -61,6 +61,7 @@ class EmulatorActivity : Activity() {
     private var bit90: Bit90View? = null
     private var bmaster: BasicMasterView? = null
     private var boris: BorisView? = null
+    private var baffler: BrainBafflerView? = null
     private var aim: AimView? = null
     private var altair: AltairView? = null
     private var wide: WideHandheldView? = null
@@ -353,6 +354,15 @@ class EmulatorActivity : Activity() {
                 adam = v
                 setContentView(v)
             }
+            Skin.BRAIN_BAFFLER -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                val v = BrainBafflerView(this).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                }
+                baffler = v
+                setContentView(v)
+            }
             Skin.BORIS -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val v = BorisView(this, machine.badge == "dpl").apply {
@@ -500,7 +510,7 @@ class EmulatorActivity : Activity() {
             }
             Skin.BEIJUE -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                val v = BeijueView(this, machine.id == "bkid218").apply {
+                val v = BeijueView(this, machine.id == "bkid218", machine.id == "bornkidh").apply {
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
                     onReset = { synchronized(coreLock) { Native.reset(handle) } }
@@ -1920,6 +1930,7 @@ class EmulatorActivity : Activity() {
             else if (bit90 != null) bit90?.updateFrame(pixels)
             else if (bmaster != null) bmaster?.updateFrame(pixels)
             else if (boris != null) boris?.updateFrame(pixels)
+            else if (baffler != null) baffler?.updateFrame(pixels)
             else if (aim != null) aim?.updateFrame(pixels)
             else if (altair != null) altair?.updateFrame(pixels)
             else if (wide != null) wide?.updateFrame(pixels)
@@ -2717,6 +2728,12 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        baffler?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         bmaster?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -2817,6 +2834,12 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        baffler?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
         bmaster?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)

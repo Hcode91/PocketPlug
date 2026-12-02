@@ -13,7 +13,7 @@ constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO };
 
 }
 
@@ -69,6 +69,10 @@ const Hmcs40Game kGames[] = {
         { { { 0x01, 3 }, { 0x02, 4 }, { 0x04, 5 } } },
         { { { 0x01, 6 }, { 0x02, 7 }, { 0x04, 8 } } },
         { { { 0x01, 9 }, { 0x02, 10 }, { 0x04, 11 } } },
+    } },
+    // Bandai Pengo (1983): HD38820A63, D12-D15 select the directions on INT0; B1 (push block) is INT1
+    { "bpengo", BPENGO, HMCS40::HMCS45, false, 400000, "hd38820a63", "bpengo.svg", 8, 28, 4, {
+        { { { 0x01, UP } } }, { { { 0x01, DOWN } } }, { { { 0x01, LEFT } } }, { { { 0x01, RIGHT } } },
     } },
 };
 
@@ -141,6 +145,7 @@ void HhHmcs40Core::inputsChanged()
 {
     switch (m_g->kind) {
     case BBTIME: setInterrupt(0, readInputs(5) != 0); setInterrupt(1, in(B1)); break;
+    case BPENGO: setInterrupt(0, readInputs(4) != 0); setInterrupt(1, in(B1)); break;
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
     case BFRISKYT: setInterrupt(0, in(B2)); setInterrupt(1, readInputs(5) != 0); break;
     default: break;
@@ -177,6 +182,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
         }
         break;
     case BBTIME:
+    case BPENGO:
         if (index < 7) {
             // R0x-R6x: vfd plate
             int shift = index * 4;
@@ -233,6 +239,13 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.inpMux = data >> 7 & 0x7f;              // D7-D13: input mux
         m_s.grid = data >> 6 & 0x3ff;               // D6-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
+        updateDisplay();
+        break;
+    case BPENGO:
+        speaker(data >> 10 & 1);                    // D10: speaker
+        m_s.inpMux = data >> 12 & 0xf;              // D12-D15: input mux (INT0)
+        setInterrupt(0, readInputs(4) != 0);
+        m_s.grid = data & 0xff;                     // D0-D7: vfd grid
         updateDisplay();
         break;
     case BBTIME:

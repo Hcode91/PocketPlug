@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -1585,6 +1585,20 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "bpengo",
+            title = "Ice Block Penguin VFD Game",
+            subtitle = "1983 colour-VFD tabletop: push ice blocks to crush the enemies chasing you round the maze "
+                + "(Bandai Pengo, licensed from Sega; MAME set: bpengo)",
+            chip = "Hitachi HD38820 (HMCS45)",
+            region = "Japan",
+            year = "1983",
+            roms = listOf(
+                RomSpec("hd38820a63", 0x1100L, 0xebd6bc64L),
+                RomSpec("bpengo.svg", 565069L, 0x29ad1525L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "bfriskyt",
             title = "Plumber Tom VFD Game",
             subtitle = "1981 wide tabletop with a colour VFD: fix the pipes to bring water to the shower, "
@@ -1975,6 +1989,21 @@ object Machines {
             skin = Skin.BORIS,
             badge = "dpl",
             setup = listOf("Type a move as letter-number letter-number (e.g. E 2 E 4) and ENTER; it shows its reply the same way."),
+        ),
+        MachineDef(
+            id = "brainbaf",
+            title = "Word Puzzle Handheld",
+            subtitle = "1979 LED word-game handheld with eight games, mostly for two players: guess the hidden word, "
+                + "unscramble, build words and buy letters (Mattel Brain Baffler; MAME set: brainbaf)",
+            chip = "Rockwell MM78LA (PPS-4/1) @ 440 kHz",
+            region = "USA",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mm95_b9000-12", 0x800L, 0xf7a4829cL),
+                RomSpec("mm78la_brainbaf_output.pla", 605L, 0x4fae532fL),
+            ),
+            skin = Skin.BRAIN_BAFFLER,
+            setup = listOf("At GAME NO. press a number (1-8) to pick a game; GO starts, ENTRY confirms a word, CLEAR rubs it out."),
         ),
         MachineDef(
             id = "bmjr",
