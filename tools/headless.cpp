@@ -99,8 +99,8 @@ int main(int argc, char** argv)
             if (getenv("SEGS")) {   // chess cores: 4 digits at [130 + d * 8 + s]
                 const uint32_t* fb = core->frameBuffer();
                 printf("%d:", f + 1);
-                int sb = getenv("SEGB") ? atoi(getenv("SEGB")) : 130, sn = getenv("SEGN") ? atoi(getenv("SEGN")) : 4;
-                for (int d = 0; d < sn; d++) { int m = 0; for (int sg = 0; sg < 8; sg++) if (fb[sb + d * 8 + sg] > (getenv("SEGT") ? (unsigned)atoi(getenv("SEGT")) : 64u)) m |= 1 << sg; printf(" %02x", m); }
+                int sb = getenv("SEGB") ? atoi(getenv("SEGB")) : 130, sn = getenv("SEGN") ? atoi(getenv("SEGN")) : 4, sw = getenv("SEGW") ? atoi(getenv("SEGW")) : 8;
+                for (int d = 0; d < sn; d++) { int m = 0; for (int sg = 0; sg < sw; sg++) if (fb[sb + d * sw + sg] > (getenv("SEGT") ? (unsigned)atoi(getenv("SEGT")) : 64u)) m |= 1 << sg; printf(sw > 8 ? " %04x" : " %02x", m); }
                 printf("\n");
             }
         }

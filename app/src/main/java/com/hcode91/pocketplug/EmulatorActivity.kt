@@ -60,6 +60,7 @@ class EmulatorActivity : Activity() {
     private var adam: AdamView? = null
     private var bit90: Bit90View? = null
     private var bmaster: BasicMasterView? = null
+    private var boris: BorisView? = null
     private var aim: AimView? = null
     private var altair: AltairView? = null
     private var wide: WideHandheldView? = null
@@ -350,6 +351,15 @@ class EmulatorActivity : Activity() {
                     onMedia = { showAdamMenu() }
                 }
                 adam = v
+                setContentView(v)
+            }
+            Skin.BORIS -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = BorisView(this, machine.badge == "dpl").apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                }
+                boris = v
                 setContentView(v)
             }
             Skin.BASIC_MASTER -> {
@@ -1909,6 +1919,7 @@ class EmulatorActivity : Activity() {
             else if (adam != null) adam?.updateFrame(pixels)
             else if (bit90 != null) bit90?.updateFrame(pixels)
             else if (bmaster != null) bmaster?.updateFrame(pixels)
+            else if (boris != null) boris?.updateFrame(pixels)
             else if (aim != null) aim?.updateFrame(pixels)
             else if (altair != null) altair?.updateFrame(pixels)
             else if (wide != null) wide?.updateFrame(pixels)
@@ -2138,6 +2149,7 @@ class EmulatorActivity : Activity() {
             else -> 0
         }
         Skin.KIT -> kitKeyBit(code)
+        Skin.BORIS -> borisKeyBit(code)
         Skin.TABLETOP -> when (code) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x01
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x02
@@ -2158,6 +2170,30 @@ class EmulatorActivity : Activity() {
     }
 
     // Acorn System 1 keypad: 0-9 a-f, M (memory, also '-'), G (go), P, S, L, R, arrows, F3 = rst
+    // Boris pad: letters A-H and digits 0-9, with the side keys on Enter / Backspace / B / R / T / S
+    private fun borisKeyBit(code: Int): Int {
+        val pos = when (code) {
+            KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_7 -> 0
+            KeyEvent.KEYCODE_H, KeyEvent.KEYCODE_8 -> 1
+            KeyEvent.KEYCODE_9, KeyEvent.KEYCODE_S -> 2
+            KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_ESCAPE -> 3
+            KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_4 -> 4
+            KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_5 -> 5
+            KeyEvent.KEYCODE_F, KeyEvent.KEYCODE_6 -> 6
+            KeyEvent.KEYCODE_T -> 7
+            KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_1 -> 8
+            KeyEvent.KEYCODE_B, KeyEvent.KEYCODE_2 -> 9
+            KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_3 -> 10
+            KeyEvent.KEYCODE_R -> 11
+            KeyEvent.KEYCODE_0 -> 12
+            KeyEvent.KEYCODE_MINUS -> 13
+            KeyEvent.KEYCODE_W -> 14
+            KeyEvent.KEYCODE_ENTER -> 15
+            else -> return 0
+        }
+        return 1 shl pos
+    }
+
     private fun kitKeyBit(code: Int): Int {
         val bit = when (code) {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> code - KeyEvent.KEYCODE_0

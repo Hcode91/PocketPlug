@@ -96,6 +96,20 @@ bool Gpl162xxCore::load(const std::vector<RomFile>& roms, std::string& error)
         m_out.assign(size_t(640) * 480, 0xff000000u);
     } else if (m_kind == BEIJUEHH) {
         // the dump's words are little-endian (ROM_LOAD16_WORD_SWAP of the big-endian region): used as they are
+        if (m_blockSwap) {
+            // bornkidh: in each 32 MB the second and third 8 MB blocks are swapped (MAME's ROM_CONTINUE order)
+            std::vector<uint16_t> fixed(m_romWords, 0);
+            const size_t blk = 0x800000 / 2;
+            for (size_t b = 0; b * blk < m_romWords; b++) {
+                size_t g = b & ~size_t(3), i = b & 3;
+                size_t dst = g + (i == 1 ? 2 : i == 2 ? 1 : i);
+                size_t n = std::min(blk, m_romWords - b * blk);
+                if ((dst + 1) * blk <= fixed.size()) memcpy(&fixed[dst * blk], &m_rom[b * blk], n * 2);
+            }
+            m_romCopy.swap(fixed);
+            if (m_map) { munmap(m_map, m_mapLen); m_map = nullptr; }
+            m_rom = m_romCopy.data();
+        }
     } else {
         nandInit();
     }

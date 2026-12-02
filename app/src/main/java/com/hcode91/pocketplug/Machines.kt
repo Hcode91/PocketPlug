@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -1934,6 +1934,49 @@ object Machines {
             badge = "flashback",
         ),
         MachineDef(
+            id = "boris",
+            title = "Talking-Display Chess Computer",
+            subtitle = "1978 chess computer with no board of its own: you play on a real board and type moves on the pad, "
+                + "and its scrolling 16-segment display talks back (\"awaits your move\"). Revision 01 "
+                + "(Applied Concepts Boris; MAME set: boris)",
+            chip = "Mostek MK3850 (F8) @ 2 MHz + MK3853",
+            region = "USA",
+            year = "1978",
+            roms = listOf(
+                RomSpec("007-7020-01_c10617", 0x800L, 0xdadf1693L),
+                RomSpec("007-7021-01_c10618", 0x800L, 0x89b10faaL),
+            ),
+            skin = Skin.BORIS,
+            setup = listOf("Type a move as letter-number letter-number (e.g. E 2 E 4) and ENTER; B/W swaps sides, RANK sets the level, CE clears."),
+        ),
+        MachineDef(
+            id = "borisa",
+            title = "Talking-Display Chess Computer (first revision)",
+            subtitle = "The first 1978 program, which opens with \"plays black\" (Applied Concepts Boris rev. 00; MAME set: borisa)",
+            chip = "Mostek MK3850 (F8) @ 2 MHz + MK3853",
+            region = "USA",
+            year = "1978",
+            roms = listOf(
+                RomSpec("007-7020-00_c10502", 0x800L, 0x18182870L),
+                RomSpec("007-7021-00_c10503", 0x800L, 0x4185d183L),
+            ),
+            skin = Skin.BORIS,
+            setup = listOf("Type a move as letter-number letter-number (e.g. E 2 E 4) and ENTER; B/W swaps sides, RANK sets the level, CE clears."),
+        ),
+        MachineDef(
+            id = "borisdpl",
+            title = "Travel Chess Computer Diplomat",
+            subtitle = "1979 travel version: one F3870 chip and an eight-digit LED display; you move the pieces on your own "
+                + "board (Applied Concepts Boris Diplomat; MAME set: borisdpl)",
+            chip = "Fairchild F3870 (F8) @ 1.5 MHz",
+            region = "USA",
+            year = "1979",
+            roms = listOf(RomSpec("007-7024-00_7847.u8", 0x800L, 0xe20bac03L)),
+            skin = Skin.BORIS,
+            badge = "dpl",
+            setup = listOf("Type a move as letter-number letter-number (e.g. E 2 E 4) and ENTER; it shows its reply the same way."),
+        ),
+        MachineDef(
             id = "bmjr",
             title = "Basic Master Junior",
             subtitle = "1981 Japanese 6800 home computer with BASIC in ROM, a 32x24 text screen with a bitmap mode and a "
@@ -3202,6 +3245,17 @@ object Machines {
             region = "China",
             year = "201x",
             roms = listOf(RomSpec("beijeu.bin", 0x8000000L, 0xe7b968afL)),
+            skin = Skin.BEIJUE,
+        ),
+        MachineDef(
+            id = "bornkidh",
+            title = "100-in-1 16-bit Handheld",
+            subtitle = "Handheld with 100 16-bit games on the same board as the 220-in-1 (racing, sports, puzzles...). A, X and S "
+                + "are button 1, B, Y and R button 2, N the menu key (BornKid 16 Bit Handheld Games model GB-10X; MAME set: bornkidh)",
+            chip = "GeneralPlus GPL16218B (u'nSP 2.0 @ 96 MHz) with 2D PPU and SPU, 64 MB ROM in 8 MB banks",
+            region = "China",
+            year = "201x",
+            roms = listOf(RomSpec("sunplus.u3", 0x4000000L, 0xc4da9d0bL)),
             skin = Skin.BEIJUE,
         ),
         MachineDef(

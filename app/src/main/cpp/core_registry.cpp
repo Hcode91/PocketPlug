@@ -50,6 +50,7 @@
 #include "cores/kits/acrnsys1.h"
 #include "cores/kits/aim65.h"
 #include "cores/kits/bob85.h"
+#include "cores/chess/boris.h"
 #include "cores/hitachi/bmjr.h"
 #include "cores/hitachi/bml3.h"
 #include "cores/altair/altair.h"
@@ -316,6 +317,8 @@ Core* createCore(const std::string& id)
         return new Bml3Core(false);
     if (id == "bml3mk5")      // Hitachi Basic Master Level 3 Mark 5
         return new Bml3Core(true);
+    if (id == "boris" || id == "borisa" || id == "borisdpl")   // Applied Concepts Boris / Boris Diplomat
+        return new BorisCore(id);
     if (id == "bmjr")         // Hitachi Basic Master Jr.
         return new BmjrCore();
     if (id == "bob85")        // BOB-85 8085 trainer
@@ -559,6 +562,11 @@ Core* createCore(const std::string& id)
         return new BelugaCore();
     if (id == "beijuehh")      // Beijue 220-in-1 handheld (GPL16218B)
         return new Gpl162xxCore(Gpl162xxCore::BEIJUEHH);
+    if (id == "bornkidh") {    // BornKid 100-in-1 handheld (same board as beijuehh, blocks reordered)
+        auto* c = new Gpl162xxCore(Gpl162xxCore::BEIJUEHH);
+        c->setBlockSwap();
+        return c;
+    }
     if (id == "bkrankp") return new Gpl162xxCore(Gpl162xxCore::SPISPI);
     if (id == "beambox")       // Rescue Bots Beam Box (GPL16258VB + NAND)
         return new Gpl162xxCore(Gpl162xxCore::BEAMBOX);

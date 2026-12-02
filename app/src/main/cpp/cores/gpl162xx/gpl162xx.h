@@ -264,6 +264,11 @@ public:
     void* m_map = nullptr;
     size_t m_mapLen = 0;
     std::vector<uint16_t> m_romCopy;
+    // bornkidh: the dump has the 8 MB blocks out of order (see load)
+    bool m_blockSwap = false;
+public:
+    void setBlockSwap() { m_blockSwap = true; }
+private:
     // beijuehh banking
     u32 m_upperbase = 0;
     u8 m_bank = 0;
