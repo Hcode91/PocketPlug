@@ -1,5 +1,5 @@
-// PocketPlug - Fidelity electronic card games: Bridge Challenger (1979) and
-// Bridge Challenger III (1982)
+// PocketPlug - Fidelity electronic card games: Bridge Challenger, Advanced Bridge
+// Challenger and Voice Bridge Challenger (1979), Bridge Challenger III (1982)
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // Port of MAME's fidelity/card.cpp (Kevin Horton, Jonathan Gevaryahu, Sandro
@@ -7,6 +7,8 @@
 // at 5 MHz; the 8041 scans the 8 x 4 keys, drives the eight-digit
 // 14-segment VFD (grids on P1, segments through an 8243 expander), the eight
 // LEDs and the one-bit tone, and reads the optical card scanner on T0.
+// The voice model (bridgecv) has an S14001A on any write to 0xe000-0xffff
+// instead of the tone; while it is busy it holds the Z80's WAIT line.
 //
 // keyEvent(code, down): 0-31 = row * 4 + bit of MAME's IN.0-IN.7; 40 = RE
 // (reset, held); 64 + n = swipe card n past the scanner (0-12 spades A-K,
@@ -18,6 +20,7 @@
 #include "../../core_api.h"
 #include "../../common/z80/z80.h"
 #include "../../common/mcs48.h"
+#include "../../common/s14001a.h"
 #include <string>
 #include <vector>
 
@@ -58,6 +61,9 @@ private:
     std::string m_id;
     uint8_t m_rom[0x6000];
     uint8_t m_mcuRom[0x400];
+    std::vector<uint8_t> m_speechRom;
+    S14001A m_speech;
+    bool m_voice = false;
     z80 m_z80{};
     Mcs48 m_mcu;
     uint8_t m_keys[8] = {};
@@ -73,6 +79,7 @@ private:
         uint16_t vfd;
         uint32_t barcode;
         int64_t zClock, mClock, bcClock;      // in 5 MHz ticks
+        int64_t spClock;
         Mcs48::State mcu;
         Mcs48::Upi upi;
     } m_s;

@@ -44,6 +44,9 @@
 #include "cores/hh/hh_hmcs40.h"
 #include "cores/hh/hh_ucom4.h"
 #include "cores/hh/hh_sm510.h"
+#include "cores/hh/hh_ht11xx.h"
+#include "cores/hh/hh_cop400.h"
+#include "cores/msx/msx.h"
 #include "cores/hh/hh_sm511.h"
 #include "cores/hh/hh_rw5000.h"
 #include "cores/hh/hh_tms1k.h"
@@ -322,7 +325,7 @@ Core* createCore(const std::string& id)
         return new Bml3Core(true);
     if (id == "bridgeb")      // Fidelity Bridge Bidder
         return new BridgeBidderCore();
-    if (id == "bridgec" || id == "bridgec3")   // Fidelity Bridge Challenger / III
+    if (id == "bridgec" || id == "bridgec3" || id == "bridgeca" || id == "bridgecv")   // Fidelity Bridge Challenger / III
         return new FidCardCore(id);
     if (id == "brainbaf")     // Mattel Brain Baffler
         return new BrainBafflerCore();
@@ -342,6 +345,12 @@ Core* createCore(const std::string& id)
         return new HhRw5000Core(id);
     if (HhSm511Core::known(id))    // Sharp SM511 LCD handhelds (bassmate)
         return new HhSm511Core(id);
+    if (id == "bruc100" || id == "bruc100a")   // Frael Bruc 100-1 / 100-2 (MSX1)
+        return new MsxCore(id);
+    if (HhCop400Core::known(id))   // COP400 handhelds (bshipg)
+        return new HhCop400Core(id);
+    if (HhHt11xxCore::known(id))   // Holtek HT11xx LCD handhelds (brke23p2)
+        return new HhHt11xxCore(id);
     if (HhSm510Core::known(id))    // Sharp SM5xx LCD handhelds (atakaast, auslalom)
         return new HhSm510Core(id);
     if (HhUcom4Core::known(id))    // NEC uCOM-4 handhelds (alnchase, ...)

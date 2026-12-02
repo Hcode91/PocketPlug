@@ -62,7 +62,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/chess/beluga.*` | GPL-2.0-or-later | Port of MAME's novag/primo.cpp (hap), BSD-3 |
 | `app/src/main/cpp/common/chessboard.h` | BSD-3-Clause | Logic of MAME's sensorboard (hap) |
 | `app/src/main/cpp/common/w65c02.*` | GPL-2.0-or-later | Own W65C02S core |
-| `app/src/main/cpp/cores/hh/*` | GPL-2.0-or-later | Ports of MAME's handheld/hh_hmcs40.cpp, hh_ucom4.cpp, hh_tms1k.cpp, hh_sm510.cpp, hh_rw5000.cpp (hap), BSD-3 |
+| `app/src/main/cpp/cores/hh/*` | GPL-2.0-or-later | Ports of MAME's handheld/hh_hmcs40.cpp, hh_ucom4.cpp, hh_tms1k.cpp, hh_sm510.cpp, hh_rw5000.cpp, hh_cop400.cpp (hap) and hh_ht11xx.cpp (David Haywood), BSD-3 |
 | `app/src/main/cpp/common/hmcs40.*`, `ucom4.*`, `tms1k.*`, `sm5a.*`, `b6000.*`, `pwmdisplay.h`, `svgscreen.*` | BSD-3-Clause | Ports of MAME's cpu/hmcs40, cpu/ucom4, cpu/tms1000, cpu/sm510 (SM5A), cpu/rw5000 (B6000) (Wilbert Pol, hap), video/pwm and screen_svg (hap, Olivier Galibert) |
 | `app/src/main/cpp/common/avr8.*` | BSD-3-Clause | PocketPlug (written for this project from Atmel's instruction set manual and ATmega88 datasheet) |
 | `app/src/main/cpp/common/i8255.h` | BSD-3-Clause | Mode 0 of MAME's machine/i8255.cpp (Curt Coder, AJR) |
@@ -76,6 +76,10 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/adam/*` | GPL-2.0-or-later | Port of MAME's coleco/adam.cpp and bus/adamnet (Curt Coder), BSD-3 |
 | `app/src/main/cpp/common/mcs48.*` | BSD-3-Clause | Port of MAME's MCS-48 core (Dan Boris, Mirko Buffoni, Aaron Giles, Chris Kirmse); UPI-41 data-bus opcodes and 8243 expander ops added following MAME's mcs48.cpp and i8243.cpp |
 | `app/src/main/cpp/common/cop410.*` | BSD-3-Clause | Port of MAME's COP400 core, COP410 subset (Curt Coder) |
+| `app/src/main/cpp/common/cop420.*` | BSD-3-Clause | Port of MAME's COP400 core for the COP420: its opcode bodies (cop400op.hxx) and COP420 tables (Curt Coder) |
+| `app/src/main/cpp/common/ht1130.*` | BSD-3-Clause | Port of MAME's cpu/ht1130 (David Haywood) |
+| `app/src/main/cpp/common/ay8910.h` | GPL-2.0-or-later | PocketPlug's own AY-3-8910; the volume curve is the commonly published measured one |
+| `app/src/main/cpp/cores/msx/*` | GPL-2.0-or-later | PocketPlug's MSX1 core, written after MAME's msx/msx.cpp, msx1_bruc100.cpp and bus/msx/slot/bruc100.cpp (Wilbert Pol, BSD-3) for the slot layout, firmware banking and RAM mapper |
 | `app/src/main/cpp/cores/advision/*` | GPL-2.0-or-later | Port of MAME's entex/advision.cpp (Dan Boris, hap), BSD-3 |
 | `app/src/main/cpp/cores/kits/*` | GPL-2.0-or-later | Ports of MAME's acorn/acrnsys1.cpp (Dirk Best, Robbbert) and machine/ins8154.cpp, BSD-3; rockwell/aim65.cpp and aim65_m.cpp (Peter Trauner, Dan Boris, Dirk Best, Robbbert), GPL-2.0+, with MAME's 6532 RIOT, 6821 PIA and DL1416 behaviour |
 | `app/src/main/cpp/cores/eu3a05/*` | GPL-2.0-or-later | Port of MAME's tvgames/elan_eu3a05.cpp and the machine/elan_eu3a05* devices (David Haywood, R. Belmont), BSD-3, with MAME's OKI ADPCM tables (okiadpcm.cpp, Andrew Gardner, Aaron Giles) |

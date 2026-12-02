@@ -73,6 +73,7 @@ object SkinPreview {
         }
         Skin.ASTROCADE -> stack(ctx, tv(ctx) to 0.75f, AstrocadeConsoleView(ctx, "") to 0.62f, AstrocadeControllerView(ctx) to 0.55f)
         Skin.PLUG_PAD -> stack(ctx, tv(ctx) to 0.85f, Arcade3dPadView(ctx, blue = true) to 0.6f)
+        Skin.MSX -> MsxView(ctx, 272, 208)
         Skin.PHONE_PAD -> stack(ctx, tv(ctx) to 0.85f, PhonePadView(ctx) to 0.8f)
         Skin.TV_CONSOLE -> stack(ctx, tv(ctx) to 0.85f, Arcade3dConsoleView(ctx) to 0.42f, Arcade3dPadView(ctx) to 0.5f)
         Skin.EGG_PET -> EggPetView(ctx, if (m.badge == "angel" || m.badge == "umino") m.badge else "gen1")

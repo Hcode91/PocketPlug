@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -1683,6 +1683,62 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "bship",
+            title = "Electronic Sea Battle Game",
+            subtitle = "1977 two-player board game: hide your fleet on the peg grid, then call shots by letter and "
+                + "number; the console tells hit or miss and the lamp flashes for a hit. This first model's sounds "
+                + "came from a discrete circuit that isn't emulated, so it is silent: the lamp shows hits "
+                + "(Milton Bradley Electronic Battleship 4750A; MAME set: bship)",
+            chip = "TI TMS1000",
+            region = "USA",
+            year = "1977",
+            roms = listOf(
+                RomSpec("mp3201", 0x400L, 0xbf6104a6L),
+                RomSpec("tms1000_common1_micro.pla", 867L, 0x4becec19L),
+                RomSpec("tms1000_bship_output.pla", 365L, 0xea0570b0L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "With the switch on LOAD each player keys in where their ships are; switch to GO and take turns: a letter, a number, FIRE.",
+                "PLAYER hands the keys to the other side's console. CLE clears the last entry, CM the whole memory.",
+            ),
+        ),
+        MachineDef(
+            id = "bshipb",
+            title = "Electronic Sea Battle Game (2nd model)",
+            subtitle = "1978 second model of the sea battle board game, with an SN76477 sound chip; that chip isn't "
+                + "emulated, so it is silent and the lamp shows hits (Milton Bradley Electronic Battleship 4750B; "
+                + "MAME set: bshipb). Import the bship zip as well: it holds the shared micro PLA",
+            chip = "TI TMS1000",
+            region = "USA",
+            year = "1978",
+            roms = listOf(
+                RomSpec("mp3208", 0x400L, 0x982fa720L),
+                RomSpec("tms1000_common1_micro.pla", 867L, 0x4becec19L),
+                RomSpec("tms1000_bshipb_output.pla", 365L, 0x74a9a244L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "With the switch on LOAD each player keys in where their ships are; switch to GO and take turns: a letter, a number, FIRE.",
+                "PLAYER hands the keys to the other side's console. CLE clears the last entry, CM the whole memory.",
+            ),
+        ),
+        MachineDef(
+            id = "bshipg",
+            title = "Electronic Sea Battle Game (COP420 model)",
+            subtitle = "1982 single-chip model of the sea battle board game, with its sounds (a 3-bit DAC) and the "
+                + "hit lamp (Milton Bradley Electronic Battleship 4750G; MAME set: bshipg)",
+            chip = "National Semiconductor COP420",
+            region = "USA",
+            year = "1982",
+            roms = listOf(RomSpec("cop420-jwe_n", 0x400L, 0x5ea8111aL)),
+            skin = Skin.HH,
+            setup = listOf(
+                "With the switch on LOAD each player keys in where their ships are; switch to GO and take turns: a letter, a number, FIRE.",
+                "PLAYER hands the keys to the other side's console. CLE clears the last entry, CM the whole memory.",
+            ),
+        ),
+        MachineDef(
             id = "bigtrak",
             title = "Programmable Tank",
             subtitle = "1979 programmable six-wheel tank: key in up to 16 steps (moves, turns, fire, hold), press GO and watch it drive "
@@ -1882,6 +1938,23 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "brke23p2",
+            title = "Brick Game 96-in-1",
+            subtitle = "The tall brick-game handheld with 96 game variations on a 10 x 20 dot LCD. LEFT / RIGHT / "
+                + "DOWN / ROTATE play; in the menu LEFT picks the level, RIGHT the speed, DOWN the game, START / "
+                + "PAUSE begins; ON / OFF wakes it if it has switched itself off "
+                + "(E-Star E-23 Plus Mark II; MAME set: brke23p2)",
+            chip = "Holtek HT1190 (4-bit, LCD driver, melody generator)",
+            region = "Unknown",
+            year = "1993",
+            roms = listOf(
+                RomSpec("brke23p2.bin", 0x1000L, 0x8045fac4L),
+                RomSpec("e23plusmarkii96in1.srom", 0x280L, 0x591a8a21L),
+                RomSpec("brke23p2.svg", 160500L, 0x9edf8aabL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "auslalom",
             title = "Autoslalom LCD Game",
             subtitle = "1991 LCD skiing-style car game: steer through the gates with the arrow keys, SPEED to go "
@@ -2055,6 +2128,45 @@ object Machines {
             setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
         ),
         MachineDef(
+            id = "bridgeca",
+            title = "Advanced Bridge Card-Reading Computer",
+            subtitle = "1979 bridge computer with a larger program: it plays the other three hands from real cards "
+                + "swiped past its scanner, bids and plays on an eight-character VFD with the bidding LEDs "
+                + "(Fidelity Advanced Bridge Challenger; MAME set: bridgeca)",
+            chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
+            region = "USA",
+            year = "1979",
+            roms = listOf(
+                RomSpec("101-64108", 0x2000L, 0x08472223L),
+                RomSpec("101-64109", 0x2000L, 0x320afa0fL),
+                RomSpec("101-64110", 0x2000L, 0x3040d0bdL),
+                RomSpec("100-1009", 0x400L, 0x60eb343fL),
+            ),
+            skin = Skin.FID_CARD,
+            badge = "brc",
+            setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
+        ),
+        MachineDef(
+            id = "bridgecv",
+            title = "Talking Bridge Card-Reading Computer",
+            subtitle = "1979 bridge computer that speaks its bids and plays (S14001A speech) on the advanced program, "
+                + "reading real cards through its scanner (Fidelity Voice Bridge Challenger; MAME set: bridgecv). "
+                + "Import the bridgeca zip as well: it holds the program ROMs",
+            chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243, TSI S14001A speech",
+            region = "USA",
+            year = "1979",
+            roms = listOf(
+                RomSpec("101-64108", 0x2000L, 0x08472223L),
+                RomSpec("101-64109", 0x2000L, 0x320afa0fL),
+                RomSpec("101-64110", 0x2000L, 0x3040d0bdL),
+                RomSpec("100-1009", 0x400L, 0x60eb343fL),
+                RomSpec("101-32118", 0x1000L, 0xa0b8bb8fL),
+            ),
+            skin = Skin.FID_CARD,
+            badge = "brc",
+            setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
+        ),
+        MachineDef(
             id = "bridgec3",
             title = "Bridge Card-Reading Computer III",
             subtitle = "1982 third model: plays and scores contract bridge against you with cards you swipe past its "
@@ -2071,6 +2183,36 @@ object Machines {
             skin = Skin.FID_CARD,
             badge = "bv3",
             setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
+        ),
+        MachineDef(
+            id = "bruc100",
+            title = "Italian MSX Computer",
+            subtitle = "1987 Italian MSX1 home computer with its maker's MCL extended BASIC: after the logo, any key "
+                + "goes to BASIC with 28815 bytes free (Frael Bruc 100-1; MAME set: bruc100)",
+            chip = "Zilog Z80 @ 3.58 MHz, TMS9129, AY-3-8910, 64 KB RAM",
+            region = "Italy",
+            year = "1987",
+            roms = listOf(
+                RomSpec("v1_1_mcl", 0x8000L, 0xc7bc4298L),
+                RomSpec("f_v1_0", 0x2000L, 0x707a62b6L),
+            ),
+            skin = Skin.MSX,
+            setup = listOf("Tap the TV for the menu. SHIFT, CTRL, GRAPH and CODE latch for the next key."),
+        ),
+        MachineDef(
+            id = "bruc100a",
+            title = "Italian MSX Computer (2nd model)",
+            subtitle = "1988 second model of the Italian MSX1 computer, starting in its BASIC DIDATTICA menu; the "
+                + "firmware version (1.3, 1.2 or 1.1) is in the menu (Frael Bruc 100-2; MAME set: bruc100a)",
+            chip = "Zilog Z80 @ 3.58 MHz, TMS9129, AY-3-8910, 64 KB RAM",
+            region = "Italy",
+            year = "1988",
+            roms = listOf(
+                RomSpec("bruc100-2bios.rom", 0x8000L, 0x24464a7bL),
+                RomSpec("bruc100_2_firmware1.3.rom", 0x8000L, 0x286fd001L),
+            ),
+            skin = Skin.MSX,
+            setup = listOf("Tap the TV for the menu (firmware version). SHIFT, CTRL, GRAPH and CODE latch for the next key."),
         ),
         MachineDef(
             id = "bmjr",

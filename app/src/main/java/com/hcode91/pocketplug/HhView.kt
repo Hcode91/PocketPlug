@@ -461,6 +461,8 @@ class HhSkin(
             "bigtrak" -> bigTrak()
             "bgunf" -> gunDuel()
             "bgalaxn" -> beamGalaxy()
+            "brke23p2" -> brickGame()
+            "bship", "bshipb", "bshipg" -> battleship()
             else -> null
         }
 
@@ -868,6 +870,85 @@ class HhSkin(
                 p.color = 0xFFE8862C.toInt(); c.drawRect(500f, 760f, 1100f, 770f, p)
             },
         )
+
+        /** Electronic Battleship (placeholder, no photo yet; no maker's name): one player's console of
+         *  the two-sided board game - the letter row A-J and number row 1-10, FIRE, CLEAR LAST ENTRY
+         *  and CLEAR MEMORY, the explosion lamp, the LOAD / GO switch and a PLAYER switch that hands the
+         *  keys to the other console (option 1). The game itself is played with the pegs and grids of
+         *  the real board: note your own ships and shots on paper. */
+        private fun battleship(): HhSkin {
+            val grey = 0xFF3A3E44.toInt(); val white = 0xFFF0F0EA.toInt()
+            fun key(x: Float, y: Float, bit: Int, label: String, color: Int = white, w: Float = 76f) =
+                Control(Kind.BUTTON, x, y, 34f, color = color, bit = 1 shl bit, bw = w, bh = 76f, face = label,
+                    faceColor = if (color == white) 0xFF1A1A1A.toInt() else Color.WHITE, faceSize = 30f, shine = false)
+            val letters = "ABCDEFGHIJ"
+            val ctl = ArrayList<Control>()
+            for (i in 0 until 10) {
+                val x = 95f + (i % 5) * 202f
+                ctl += key(x, 760f + (i / 5) * 110f, 10 + i, letters[i].toString())
+                ctl += key(x, 1030f + (i / 5) * 110f, i, (i + 1).toString())
+            }
+            ctl += key(250f, 1320f, 21, "CLE", grey, 150f)
+            ctl += key(500f, 1320f, 22, "CM", grey, 150f)
+            ctl += Control(Kind.BUTTON, 780f, 1340f, 80f, color = 0xFFD8302A.toInt(), base = 0xFF6A1410.toInt(), bit = 1 shl 20,
+                label = "FIRE", labelColor = 0xFF1A1A1A.toInt(), labelSize = 32f)
+            ctl += Control(Kind.SWITCH, 300f, 470f, 34f, color = 0xFF2A2A2A.toInt(), option = 2,
+                positions = listOf("LOAD", "GO"), initial = 0)
+            ctl += Control(Kind.SWITCH, 700f, 470f, 34f, color = 0xFF2A2A2A.toInt(), option = 1,
+                positions = listOf("PLAYER 1", "PLAYER 2"), initial = 0)
+            return HhSkin(
+                1000f, 1600f, 0xFF15181C.toInt(),
+                screen = RectF(), bezel = 0, bezelPad = 0f,
+                menu = PointF(500f, 1560f),
+                controls = ctl,
+                leds = listOf(Led(LedKind.ROUND, 0, 0, 500f, 230f, 70f, 0xFFFFB02A.toInt())),
+                drawBody = { c, p, s ->
+                    p.shader = LinearGradient(0f, 40f, 0f, 1540f, intArrayOf(0xFF8A929A.toInt(), 0xFF5C646C.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(30f, 40f, 970f, 1540f, 60f, 60f, p); p.shader = null
+                    // the lamp's dome and the key deck
+                    p.color = 0xFF2A2E34.toInt(); c.drawCircle(500f, 230f, 110f, p)
+                    p.color = 0xFF2C3E5A.toInt(); c.drawRoundRect(50f, 680f, 950f, 1430f, 30f, 30f, p)
+                    s.color = 0xFFB8C0C8.toInt(); s.strokeWidth = 3f; c.drawRoundRect(50f, 680f, 950f, 1430f, 30f, 30f, s)
+                },
+            )
+        }
+
+        /** Brick Game 96-in-1 (placeholder, no photo yet): the classic tall brick handheld, no
+         *  maker's name. Screen on top; ON / OFF, SOUND and START / PAUSE in a row under it; LEFT,
+         *  DOWN and RIGHT to the left (each with its menu job: level, mode, speed) and the big
+         *  ROTATE key on the right. Frame: 671 x 960. */
+        private fun brickGame(): HhSkin {
+            val key = 0xFFE8C02A.toInt(); val ring = 0xFF8A6A10.toInt(); val ink = 0xFF2A2A2A.toInt()
+            return HhSkin(
+                1000f, 1800f, 0xFF202830.toInt(),
+                screen = RectF(220f, 140f, 780f, 941f), bezel = 0xFF3A3F46.toInt(), bezelPad = 24f,
+                menu = PointF(500f, 1740f),
+                controls = listOf(
+                    Control(Kind.BUTTON, 260f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x80,
+                        label = "ON / OFF", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 500f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x40,
+                        label = "SOUND", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 740f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x20,
+                        label = "START / PAUSE", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 150f, 1420f, 62f, color = key, base = ring, bit = 0x04,
+                        label = "◄  LEVEL", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 380f, 1420f, 62f, color = key, base = ring, bit = 0x08,
+                        label = "►  SPEED", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 265f, 1590f, 62f, color = key, base = ring, bit = 0x02,
+                        label = "▼  MODE", labelColor = ink, labelSize = 26f),
+                    Control(Kind.BUTTON, 760f, 1480f, 110f, color = key, base = ring, bit = 0x01,
+                        label = "ROTATE", labelColor = ink, labelSize = 30f),
+                ),
+                drawBody = { c, p, s ->
+                    p.shader = LinearGradient(0f, 20f, 0f, 1780f, intArrayOf(0xFF5A8FD0.toInt(), 0xFF3C6EB4.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(20f, 20f, 980f, 1780f, 90f, 90f, p); p.shader = null
+                    s.color = 0xFF2A4C80.toInt(); s.strokeWidth = 5f; c.drawRoundRect(20f, 20f, 980f, 1780f, 90f, 90f, s)
+                    p.color = 0xFFC9D4DE.toInt(); c.drawRoundRect(70f, 1040f, 930f, 1200f, 30f, 30f, p)
+                    p.color = 0xFF2A4C80.toInt()
+                    for (i in 0 until 5) for (j in 0 until 3) c.drawCircle(620f + i * 26f, 1680f + j * 26f, 7f, p)
+                },
+            )
+        }
 
         /** Bassmate Computer (1984): a clamshell. The lid holds the lure screen, its row tags and
          *  pictures of the lures; the base the conditions screen with its eight keys, COMPUTE,

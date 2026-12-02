@@ -11,6 +11,7 @@ constexpr int Z80_TICKS = 2;                       // Z80 at 2.5 MHz: 2 ticks pe
 constexpr int MCU_TICKS = 15;                      // 8041: 15 clocks per machine cycle
 constexpr int BARCODE_TICKS = 10000;               // the scanner shifts every 2 ms
 constexpr int RATE = 44100;
+constexpr int SPEECH_TICKS = 200;                  // S14001A at about 25 kHz
 
 // MAME's card barcodes, in keyEvent order
 const uint8_t kCards[54] = {
@@ -39,11 +40,17 @@ bool FidCardCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
     int got = 0;
     const bool c3 = m_id == "bridgec3";
+    const bool adv = m_id == "bridgeca" || m_id == "bridgecv";
+    m_voice = m_id == "bridgecv";
     for (auto& r : roms) {
         auto put = [&](const char* n, size_t off, size_t len, int bit) {
             if (r.name == n && r.data.size() == len) { std::memcpy(m_rom + off, r.data.data(), len); got |= bit; }
         };
-        if (c3) {
+        if (adv) {
+            put("101-64108", 0x0000, 0x2000, 1); put("101-64109", 0x2000, 0x2000, 2); put("101-64110", 0x4000, 0x2000, 4);
+            if (r.name == "100-1009" && r.data.size() == 0x400) { std::memcpy(m_mcuRom, r.data.data(), 0x400); got |= 8; }
+            if (r.name == "101-32118" && r.data.size() == 0x1000) { m_speechRom = r.data; got |= 16; }
+        } else if (c3) {
             put("7014_white", 0x0000, 0x2000, 1); put("7014_red", 0x2000, 0x2000, 2); put("7014_blue", 0x4000, 0x2000, 4);
             if (r.name == "100-1009" && r.data.size() == 0x400) { std::memcpy(m_mcuRom, r.data.data(), 0x400); got |= 8; }
         } else {
@@ -51,7 +58,9 @@ bool FidCardCore::load(const std::vector<RomFile>& roms, std::string& error)
             if (r.name == "d8041c_531" && r.data.size() == 0x400) { std::memcpy(m_mcuRom, r.data.data(), 0x400); got |= 8; }
         }
     }
-    if (got != 15) { error = "Missing a program ROM or the 8041 ROM"; return false; }
+    if ((got & 15) != 15) { error = "Missing a program ROM or the 8041 ROM"; return false; }
+    if (m_voice && !(got & 16)) { error = "Missing 101-32118 (speech ROM)"; return false; }
+    if (m_voice) m_speech.setRom(m_speechRom.data(), m_speechRom.size());
     reset();
     return true;
 }
@@ -69,7 +78,8 @@ void FidCardCore::resetCpus()
 void FidCardCore::reset()
 {
     resetCpus();
-    m_s.zClock = m_s.mClock = m_s.bcClock = 0;
+    m_s.zClock = m_s.mClock = m_s.bcClock = m_s.spClock = 0;
+    m_speech.s = S14001A().s;
 }
 
 void FidCardCore::keyEvent(int code, bool down)
@@ -99,6 +109,7 @@ uint8_t FidCardCore::memRead(uint16_t a)
 void FidCardCore::memWrite(uint16_t a, uint8_t d)
 {
     if (a >= 0x6000 && a < 0x8000) m_s.ram[a & 0x3ff] = d;
+    else if (a >= 0xe000 && m_voice) { m_speech.dataW(d & 0x3f); m_speech.startW(1); m_speech.startW(0); }
 }
 
 uint8_t FidCardCore::ioRead(uint8_t p)
@@ -150,7 +161,9 @@ void FidCardCore::runFrame()
     while (now < end) {
         int64_t step = 0;
         if (!m_s.inReset) {
-            if (m_s.zClock <= m_s.mClock) {
+            if (m_s.zClock <= m_s.mClock && m_voice && m_speech.busy()) {
+                m_s.zClock += 4 * Z80_TICKS;            // WAIT held while the speech chip talks
+            } else if (m_s.zClock <= m_s.mClock) {
                 unsigned long c0 = m_z80.cyc;
                 z80_step(&m_z80);
                 m_s.zClock += int64_t(m_z80.cyc - c0) * Z80_TICKS;
@@ -173,10 +186,18 @@ void FidCardCore::runFrame()
         for (int d = 0; d < 8; d++) if (m_s.inpMux >> d & 1)
             for (int s = 0; s < 16; s++) if (s != 14 && (seg >> s & 1)) m_acc[0][d][s] += uint64_t(step);
         m_total[0] += uint64_t(step);
+        if (m_voice) {
+            m_s.spClock += step;
+            while (m_s.spClock >= SPEECH_TICKS) { m_s.spClock -= SPEECH_TICKS; m_speech.clock(); }
+        }
         while (now >= nextSample) {
-            // tone: P17 low and expander P7.1
-            int level = (!(m_s.inpMux >> 7 & 1) && (m_s.vfd >> 13 & 1)) ? 1 : 0;
-            m_audio.push_back(int16_t(level ? 6000 : 0));
+            if (m_voice) {
+                m_audio.push_back(int16_t((m_speech.output() - 7) * 3072));
+            } else {
+                // tone: P17 low and expander P7.1
+                int level = (!(m_s.inpMux >> 7 & 1) && (m_s.vfd >> 13 & 1)) ? 1 : 0;
+                m_audio.push_back(int16_t(level ? 6000 : 0));
+            }
             nextSample += perSample;
         }
     }
@@ -206,13 +227,13 @@ bool FidCardCore::saveState(std::vector<uint8_t>& out)
     out.clear();
     uint32_t magic = 0x44524143;   // 'CARD'
     auto put = [&](const void* p, size_t n) { const uint8_t* b = (const uint8_t*)p; out.insert(out.end(), b, b + n); };
-    put(&magic, 4); put(&m_s, sizeof(m_s)); put(&m_z80, sizeof(m_z80));
+    put(&magic, 4); put(&m_s, sizeof(m_s)); put(&m_z80, sizeof(m_z80)); put(&m_speech.s, sizeof(m_speech.s));
     return true;
 }
 
 bool FidCardCore::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != 4 + sizeof(m_s) + sizeof(m_z80)) return false;
+    if (in.size() != 4 + sizeof(m_s) + sizeof(m_z80) + sizeof(m_speech.s)) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x44524143) return false;
     std::memcpy(&m_s, in.data() + 4, sizeof(m_s));
@@ -220,6 +241,7 @@ bool FidCardCore::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_z80, in.data() + 4 + sizeof(m_s), sizeof(m_z80));
     m_z80.read_byte = keep.read_byte; m_z80.write_byte = keep.write_byte;
     m_z80.port_in = keep.port_in; m_z80.port_out = keep.port_out; m_z80.userdata = keep.userdata;
+    std::memcpy(&m_speech.s, in.data() + 4 + sizeof(m_s) + sizeof(m_z80), sizeof(m_speech.s));
     m_mcu.s = m_s.mcu; m_mcu.upi = m_s.upi;
     return true;
 }

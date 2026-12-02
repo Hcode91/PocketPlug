@@ -64,6 +64,8 @@ controller.
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
 | System Control Car: Cheetah (Bandai, 1979) | `bcheetah` | TI TMS1000 (own core) | Programmable buggy: its motors are shown as lights |
 | Big Trak (Milton Bradley, 1979) | `bigtrak` | TI TMS1000 (own core) | Programmable tank: the keypad, the gearbox sensor and 4-level sound; the skin drives it round a floor from its motor outputs |
+| Electronic Battleship 4750A / 4750B (Milton Bradley, 1977 / 1978) | `bship`, `bshipb` | TI TMS1000, the explosion lamp, a player switch handing the keys to either console | Keys, LOAD / GO and the lamp work. Silent: the 4750A's discrete sound circuit and the 4750B's SN76477 aren't emulated |
+| Electronic Battleship 4750G (Milton Bradley, 1982) | `bshipg` | National Semiconductor COP420 (new core: MAME's COP400 opcodes for the COP420), 3-bit resistor DAC, lamp on SO | Keys, LOAD / GO, lamp and its sounds |
 | Bridge Companion (Unicard, 1985) | `bbcbc` | Z80 + Z80 PIO + TMS9129 (port of MAME's unicard/bbcbc.cpp) | Runs to its "plug in cartridge" screen; needs cartridge dumps to play |
 | Advanced Pico BEENA (Sega Toys, 2005) | `beena` | Big-endian ARM7TDMI on DidjDroid's ARM926 interpreter (word-invariant big-endian mode); port of MAME's sega_beena.cpp: tile layers with per-line palettes and scroll, sprites, direct bitmap, fades, AP2010 PCM FIFO, memory cache protocol, pen / page / pad sensors, RTC | BIOS and cartridges boot and play (tested: Futari wa Pretty Cure Max Heart) with speech and sound effects; no MIDI music (not emulated in MAME either), no card readers |
 | Beijue 220-in-1 16-bit handheld | `beijuehh` | GeneralPlus GPL16218B: u'nSP 2.0 (the shared u'nSP core gains the 1.2 / 2.0 instructions), port of MAME's GPL162xx SoC, video, renderer, DMA and timebase; the SPG2xx sound device with its control registers connected and the beat interrupt on IRQ4 (MAME leaves both off); ROM banking on ports B / D | Menu and games play with sound (tested: Table Tennis). The Beam Box (GPL16258VB + NAND) is in the same core but its NAND loader doesn't start yet (MAME doesn't run it either) |
@@ -80,6 +82,7 @@ controller.
 | Astro Command tabletop (Epoch, 1982) | `astrocmd` | NEC uPD553C (uCOM-43, own core), VFD from MAME's SVG | Screen follows MAME closely through the attract mode and play |
 | Ataka asteroidov (Elektronika IM-53, 1992) | `atakaast` | Kvazar KB1013VK1-2 (Sharp SM5A, own core), LCD from MAME's SVG | Every LCD element matches MAME frame for frame with the same presses |
 | Autoslalom (Elektronika IM-23, 1991) | `auslalom` | Kvazar KB1013VK1-2 (Sharp SM5A, own core), LCD from MAME's SVG | Every LCD element matches MAME frame for frame with the same presses |
+| Brick Game 96-in-1 (E-Star E-23 Plus Mark II, 1993) | `brke23p2` | Holtek HT1190 (new core: MAME's HT1130-family CPU, timer, HALT / wake-up, LCD RAM and melody generator), LCD from MAME's SVG | Game select, falling-block play and its melodies |
 | Auto Race (Mattel, 1976) | `autorace` | Rockwell B6000 (own core) | Lamps and score match MAME with the same gear and steering |
 | Mephisto Amsterdam chess computer (Hegener + Glaser, 1985) | `amsterd` | Motorola 68000 (Musashi), 4-digit LCD module, keypad module, magnet board | LCD and square LEDs as MAME; plays (book moves vary with timing, as on the real one) |
 | ARB V2 Sargon 4.0 (AVE Auto Response Board rebuild) | `arbv2` | W65C02S + W65C22S at 16 MHz, magnet board, key and status LEDs | Answers 1. e2-e4 with the square and "computer move" LEDs as MAME |
@@ -91,6 +94,7 @@ controller.
 | Brain Baffler (Mattel, 1979) | `brainbaf` | Rockwell MM78LA (new PPS-4/1 core, port of MAME's), output PLA from MAME's .pla file, eight 14-segment LEDs, 37-key keyboard, 2-bit tone speaker | Boots to "GAME NO" and starts games from the keyboard |
 | Bridge Bidder (Fidelity, 1980) | `bridgeb` | Z80 with a Z80 PIO (interrupt on key press), three DL1414 4-character LED displays, 4 LEDs, 32-key keypad | Shows its greeting, then "DEAL?" and deals a hand |
 | Bridge Challenger (Fidelity, 1979) | `bridgec` | Z80 plus an 8041 UPI keyboard / display controller (MCS-48 core now has UPI-41 and 8243 expander support), 4-digit 16-segment VFD, card reader (on-screen card grid) | Scrolls its greeting, asks "BID?" and deals |
+| Advanced / Voice Bridge Challenger (Fidelity, 1979) | `bridgeca`, `bridgecv` | The Bridge Challenger hardware with the larger program; the voice model adds an S14001A speech chip that holds the Z80 while it talks | Same as the Bridge Challenger; the voice model speaks |
 | Bridge Challenger III (Fidelity, 1982) | `bridgec3` | Same board family as Bridge Challenger with a larger ROM set | Asks for players ("? HUMAN", "? DEALER") and deals |
 | (Advanced) Voice Chess Challenger (Fidelity, 1979 / 1980) | `vcc`, `avcc` | Z80 + 8255, 4-digit LED, TSI S14001A speech (own ports) | Same digits as MAME through start-up, CL, EN and LV; the speech matches MAME's sound |
 | Coleco Adam | `adam` | Z80 (superzazu/z80) + TMS9928A + SN76489A, ADAMnet: master, keyboard, printer and disk drive 6801s (own 6801 port with the serial interface), WD2793 | Boots SmartWriter and types, matching MAME's screen; boots 160 KB disks as MAME does; ColecoVision cartridges run (a homebrew cart matches MAME's frame). No tape drive yet |
@@ -98,6 +102,7 @@ controller.
 | BitGraph rev A / rev B (BBN) | `bitgrpha`, `bitgrphb` | Motorola 68000 (Musashi), 6850 ACIAs, 6821 PIA, AY-3-8912 (tones and noise), ER2055 EAROM, 1024 x 768 bitmap shown upright | Rev A 1.25, rev B 2.33 alpha and 3.0P boot to their banners and draw what the host sends (a loopback plug echoes the keyboard); rev B is not working in MAME |
 | Blit (AT&T / Bell Labs, 1981) | `blit` | Motorola 68000 (Musashi), two 6850 ACIAs, 800 x 1024 bitmap shown upright, mouse at 60000h (from 9front's Blit notes) | Boots to its terminal; the keyboard (on the even byte, which MAME misses) and the loopback plug make typing show; the mouse moves by dragging on the screen (MAME: not working) |
 | Basic Master Jr. (Hitachi, 1981) | `bmjr` | Motorola 6800 (shared 6800-family core), 32 x 24 text / 256 x 192 bitmap, MP-1710 colour attributes, 5-bit DAC, ROM banking at EFD0 | Boots to BASIC; typing and programs work. Not yet: cassette |
+| Bruc 100-1 / 100-2 (Frael, 1987 / 1988) | `bruc100`, `bruc100a` | New MSX1 core: Z80, TMS9129 (PAL), AY-3-8910 (new), 8255 PPI, the 11-row keyboard, primary slots, Frael's firmware bank switch on port 90h, 64 KB of mapper RAM (100-1) or plain RAM (100-2) | 100-1 boots to MCL extended BASIC (28815 bytes free); 100-2 to its BASIC DIDATTICA menu with firmware 1.1, 1.2 or 1.3. Not yet: cassette, printer, cartridges |
 | Basic Master Level 3 / Mark II / Mark 5 (Hitachi, 1980-83) | `bml3`, `bml3mk2`, `bml3mk5` | Motorola 6809 (own core), HD46505 CRTC with 40/80 columns and interlace, colour attribute plane, Mark 5 IG RAM, PIA ROM/RAM banking, keyboard scanner IRQ, vblank FIRQ, 1-bit speaker, kanji ROM card | Boots to Level-3 BASIC; typing and programs work in 40 and 80 columns (MAME: not working). Not yet: cassette, floppy |
 | BOB-85 (Josef Kratochvil, 1984) | `bob85` | Intel 8085 (8080 core with RIM / SIM), six latched 7-segment digits, 22-key pad | The monitor runs: SMEM / NEXT memory entry, GO. Not yet: cassette |
 | BK-0010, BK-0010.01, BK-0010 + floppy card, BK-0011, BK-0011M (Elektronika) | `bk0010`, `bk001001`, `bk0010fd`, `bk0011`, `bk0011m` | K1801VM1 (port of MAME's T-11 core, PDP-11 instruction set) with its timer, the 1801VP014 keyboard controller, 512 x 256 bitmap (colour or black and white), BK-0011 banking and palettes, 1-bit speaker; .bin programs load and start from the menu | FOCAL, Vilnius BASIC and the BK-0011 monitor / BASIC boot and take typed lines; no floppy drives or tape yet |
@@ -224,6 +229,9 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Gunfighter (Bandai) | `bgunf` | `d553c_084`, `bgunf.svg` | 2,048 / 140,908 bytes | `a924ba9b`, `6bbeb80b` |
 | System Control Car: Cheetah | `bcheetah` | `mp0915`, `tms1000_common2_micro.pla`, `tms1000_bcheetah_output.pla` | 1,024 / 867 / 365 bytes | `2968c81e`, `d33da3cf`, `cc6d1ecd` |
 | Big Trak | `bigtrak` | `mp3301a`, `tms1000_common4_micro.pla`, `tms1000_bigtrak_output.pla` | 1,024 / 867 / 365 bytes | `1351bcdd`, `80912d0a`, `63be45f6` |
+| Electronic Battleship 4750A | `bship` | `mp3201`, `tms1000_common1_micro.pla`, `tms1000_bship_output.pla` | 1,024 / 867 / 365 bytes | `bf6104a6`, `4becec19`, `ea0570b0` |
+| Electronic Battleship 4750B | `bshipb` | `mp3208`, `tms1000_common1_micro.pla` (bship zip), `tms1000_bshipb_output.pla` | 1,024 / 867 / 365 bytes | `982fa720`, `4becec19`, `74a9a244` |
+| Electronic Battleship 4750G | `bshipg` | `cop420-jwe_n` | 1,024 bytes | `5ea8111a` |
 | Bridge Companion | `bbcbc` | `br_4_1.ic3`, `br_4_2.ic4` (plus your cartridge dumps, MAME software list `bbcbc`) | 8,192 / 8,192 bytes | `7c880d75`, `16a33aef` |
 | Advanced Pico BEENA | `beena` | `9h0-0008.bios.ic1`, `9h0-0008.midipcm.ic1` (plus your cartridge dumps, MAME software list `sega_beena_cart`) | 131,072 / 32,768 bytes | `5471aaf8`, `ed336d29` |
 | Beijue 220-in-1 handheld | `beijuehh` | `beijeu.bin` | 134,217,728 bytes | `e7b968af` |
@@ -242,6 +250,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Astro Command | `astrocmd` | `d553c_202.s01`, `astrocmd.svg` | 2,048 / 335,380 bytes | `b4b34883`, `950af2c4` |
 | Ataka asteroidov | `atakaast` | `im-53.bin` (= `mc-25` from the `gnw_mmouse` zip), `atakaast.svg` | 1,856 / 105,570 bytes | `cb820c32`, `3d79aacc` |
 | Autoslalom | `auslalom` | `im-23.bin`, `auslalom.svg` | 1,856 / 117,520 bytes | `3b6e726f`, `2f90fd4c` |
+| Brick Game 96-in-1 | `brke23p2` | `brke23p2.bin`, `e23plusmarkii96in1.srom`, `brke23p2.svg` | 4,096 / 640 / 160,500 bytes | `8045fac4`, `591a8a21`, `9edf8aab` |
 | Auto Race | `autorace` | `b6000ca` | 512 bytes | `a112c928` |
 | Mephisto Amsterdam | `amsterd` | `amsterda-u.bin`, `amsterda-l.bin` | 32 KB each | `0a75514e`, `6e17d8fa` |
 | ARB V2 | `arbv2` | `sargon_4.0` | 64 KB | `c519c9e8` |
@@ -255,6 +264,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Bridge Bidder | `bridgeb` | `101-64111`, `101-64109` | 8 KB x 2 | `903d0c3c`, `320afa0f` |
 | Bridge Challenger | `bridgec` | `bridge-1`, `bridge-2`, `bridge-3`, `d8041c_531` | 8 KB, 8 KB, 4 KB, 1 KB | `83319c59`, `7c54f9bc`, `d3cda2e3`, `b2baaaec` |
 | Bridge Challenger III | `bridgec3` | `7014_white`, `7014_red`, `7014_blue`, `101-32118`, `100-1009` | 8 KB x 3, 4 KB, 1 KB | `eb1620ef`, `74af0019`, `341d9ca6`, `a0b8bb8f`, `60eb343f` |
+| Advanced Bridge Challenger | `bridgeca` | `101-64108`, `101-64109`, `101-64110`, `100-1009` | 8 KB x 3, 1 KB | `08472223`, `320afa0f`, `3040d0bd`, `60eb343f` |
+| Voice Bridge Challenger | `bridgecv` | the bridgeca files plus `101-32118` (speech) | 4 KB | `a0b8bb8f` |
 | ATM18 Mini Chess Computer | `atm18mcc` | `avrmax_cc2_en-v1.0.bin`, `hd44780u_a02.bin` (from the `hd44780u` zip) | 8 / 4 KB | `715f4642`, `6d522b42` |
 | Voice Chess Challenger | `vcc` | `cn19256n_101-32013`, `cn19174n_vcc_2`, `cn19175n_vcc_3`, `101-32107` | 4 KB each | `257bb5ab`, `f33095e7`, `624f0cd5`, `f35784f9` |
 | Advanced Voice Chess Challenger | `avcc` | `101-64017`, `101-32010` (= `cn19175n_vcc_3`), `101-32107` (both from the `vcc` zip) | 8 / 4 / 4 KB | `f1133abf`, `624f0cd5`, `f35784f9` |
@@ -267,6 +278,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | BK-0011M | `bk0011m` | `bk11m_328_basic2.rom`, `bk11m_329_basic3.rom`, `bk11m_327_basic1.rom`, `bk11m_325_ext.rom`, `bk11m_324_bos.rom` + `disk_326.rom` (bk_kmd zip) | 8 KB each + 4 KB | `deb0b29f`, `bb645dfb`, `4c68ff59`, `b2e4c33c`, `8ffd5efa` + `fde7583d` |
 | Blit | `blit` | `rom0.bin` - `rom5.bin` | 4 KB x 4, 2,239 x 2 | `e1cea320`, `b717fa64`, `8a80bf57`, `846b742c`, `2af93f8b`, `d87f121f` |
 | Basic Master Jr. | `bmjr` | `bas.rom`, `font.rom`, `mon.rom`, `prt.rom` | 12 KB, 2 KB, 4 KB, 2 KB | `2318e04e`, `258c6fd7`, `776cfa3a`, `b9aea867` |
+| Bruc 100-1 | `bruc100` | `v1_1_mcl`, `f_v1_0` | 32 KB / 8 KB | `c7bc4298`, `707a62b6` |
+| Bruc 100-2 | `bruc100a` | `bruc100-2bios.rom`, `bruc100_2_firmware1.3.rom` (optional: `c_v1_2.u8`, `bruc100_2_firmware1.2.rom`) | 32 KB, 32 KB (32 KB, 8 KB) | `24464a7b`, `286fd001` (`de12f81d`, `54d60863`) |
 | Basic Master Level 3 | `bml3` | `598 p16611.ic3`, `599 p16561.ic4`, `600 p16681.ic5`, `font.rom` | 8 KB x 3, 4 KB | `954b9bad`, `b27a48f5`, `fe3988a5`, `0b6f2f10` |
 | Basic Master Level 3 Mark II / Mark 5 | `bml3mk2`, `bml3mk5` | as `bml3`, plus `kanji.rom` | + 128 KB | + `de99a726` |
 | BOB-85 | `bob85` | `bob85.rom` | 768 bytes | `adde33a8` |

@@ -60,6 +60,7 @@ class EmulatorActivity : Activity() {
     private var adam: AdamView? = null
     private var bit90: Bit90View? = null
     private var bmaster: BasicMasterView? = null
+    private var msx: MsxView? = null
     private var boris: BorisView? = null
     private var baffler: BrainBafflerView? = null
     private var fidCard: FidCardView? = null
@@ -380,6 +381,16 @@ class EmulatorActivity : Activity() {
                     onMenu = { showMenu() }
                 }
                 boris = v
+                setContentView(v)
+            }
+            Skin.MSX -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                if (machine.id == "bruc100a") Native.setOption(handle, 0, prefs.getInt("bruc100a_fw", 0))
+                val v = MsxView(this, width, height).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                }
+                msx = v
                 setContentView(v)
             }
             Skin.BASIC_MASTER -> {
@@ -1948,6 +1959,7 @@ class EmulatorActivity : Activity() {
             else if (adam != null) adam?.updateFrame(pixels)
             else if (bit90 != null) bit90?.updateFrame(pixels)
             else if (bmaster != null) bmaster?.updateFrame(pixels)
+            else if (msx != null) msx?.updateFrame(pixels)
             else if (boris != null) boris?.updateFrame(pixels)
             else if (baffler != null) baffler?.updateFrame(pixels)
             else if (fidCard != null) fidCard?.updateFrame(pixels)
@@ -2063,6 +2075,15 @@ class EmulatorActivity : Activity() {
                 val n = 1 - il
                 prefs.edit().putInt("bml3_interlace", n).apply()
                 synchronized(coreLock) { Native.setOption(handle, 1, n); Native.reset(handle) }
+            }
+        }
+        if (msx != null && machine.id == "bruc100a") {
+            val names = listOf("v1.3", "v1.2", "v1.1")
+            val fw = prefs.getInt("bruc100a_fw", 0)
+            items += "Firmware: ${names[fw]} (tap for ${names[(fw + 1) % 3]}, restarts)" to {
+                val n = (fw + 1) % 3
+                prefs.edit().putInt("bruc100a_fw", n).apply()
+                synchronized(coreLock) { Native.setOption(handle, 0, n) }
             }
         }
         if (bit90 != null) {
@@ -2760,6 +2781,12 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        msx?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         if (acorn != null) {
             val k = acornKey(keyCode)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -2861,6 +2888,12 @@ class EmulatorActivity : Activity() {
             return true
         }
         bmaster?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        msx?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)

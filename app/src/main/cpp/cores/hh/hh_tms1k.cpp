@@ -8,7 +8,7 @@
 #include <cstdlib>
 
 namespace {
-enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT };
+enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB };
 // the guessed output PLA (O0 = bit 0 of the index)
 const uint16_t kAlphieOpla[0x20] = { 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1, 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1 };
 }
@@ -47,6 +47,10 @@ const Tms1kGame kGames[] = {
     { "bigtrak", BIGTRAK, TMS1K::TMS1000, 200000, "mp3301a", "tms1000_common4_micro.pla", "tms1000_bigtrak_output.pla", nullptr, "", 1, 6 },
     // Entex Blast It (1980): TMS1000, 3 digits + 49 LEDs (R1-R7 x O0-O6, digits R8-R10), 1-bit sound
     { "blastit", BLASTIT, TMS1K::TMS1000, 425000, "mp0230", "tms1000_common2_micro.pla", "tms1000_blastit_output.pla", nullptr, "", 10, 7 },
+    // Milton Bradley Electronic Battleship 4750A (1977) / 4750B (1978): TMS1000, the explosion light bulb;
+    // the sound (discrete circuit / SN76477) isn't emulated
+    { "bship", BSHIP, TMS1K::TMS1000, 200000, "mp3201", "tms1000_common1_micro.pla", "tms1000_bship_output.pla", nullptr, "", 1, 1 },
+    { "bshipb", BSHIPB, TMS1K::TMS1000, 200000, "mp3208", "tms1000_common1_micro.pla", "tms1000_bshipb_output.pla", nullptr, "", 1, 1 },
     { "arcmania", ARCMANIA, TMS1K::TMS1100, 250000, "m34078a", "tms1100_common1_micro.pla", "tms1100_arcmania_output.pla", nullptr, "", 1, 9 },
 };
 const Tms1kGame* find(const std::string& id)
@@ -233,6 +237,19 @@ uint8_t HhTms1kCore::readK()
     case BLASTIT:
         // R3: right, left, fire (bits 0-2), K8 difficulty (option 0: 1 = PRO)
         return (m_s.inpMux & 1) ? uint8_t(in(0) | in(1) << 1 | in(2) << 2 | (m_opt[0] ? 0 : 8)) : 0;
+    case BSHIP: case BSHIPB: {
+        // R0-R9: number / letter rows (K1 P1 number, K2 P1 letter, K4 P2 number, K8 P2 letter), R10: K1 P1 fire,
+        // K4 P2 fire, K8 the Load / Go switch; the Vss row is always read: CM / CLE of each player.
+        // Input bits for the player at the console (option 1: 0 = P1, 1 = P2): 0-9 numbers 1-10, 10-19 letters
+        // A-J, 20 fire, 21 clear last entry, 22 clear memory; option 2 = the Load / Go switch (1 = Go).
+        int sh = m_opt[1] ? 2 : 0;
+        uint8_t k = 0;
+        for (int i = 0; i < 10; i++)
+            if (m_s.inpMux >> i & 1) k |= uint8_t((in(i) | in(10 + i) << 1) << sh);
+        if (m_s.inpMux >> 10 & 1) k |= uint8_t((in(20) << sh) | (m_opt[2] ? 8 : 0));
+        k |= uint8_t((in(22) | in(21) << 1) << sh);
+        return k;
+    }
     case ARCMANIA: {
         // O3: Alien Raiders (6), yellow 2 (7), Rattler (8); O4: Run Amuk (3), yellow 1 (4), Sneak Attack (5);
         // O6: orange 1-3 (0-2)
@@ -258,6 +275,8 @@ void HhTms1kCore::writeO(uint16_t o)
     case ARRBALL: m_disp.matrix(now(), m_s.r & 0x7f, o & 0x7f); break;
     case BANKSHOT: m_disp.matrix(now(), m_s.r & 0x7fc, o & 0xff); break;
     case BLASTIT: m_disp.matrix(now(), m_s.r >> 1, o & 0x7f); break;
+    case BSHIP: m_disp.matrix(now(), 1, o >> 4 & 1); break;                    // O4: the light bulb
+    case BSHIPB: m_disp.matrix(now(), 1, o >> 7 & 1); break;                   // O7: the light bulb
     case ARCMANIA:
         speakerLevel(__builtin_popcount(unsigned(o & 7)) / 3.0);
         m_s.inpMux = uint16_t((o >> 3 & 3) | (o >> 4 & 4));
@@ -317,6 +336,10 @@ void HhTms1kCore::writeR(uint32_t r)
         speaker(r & 1);
         m_s.r = r;
         m_disp.matrix(now(), r >> 1, m_s.o & 0x7f);
+        break;
+    case BSHIP: case BSHIPB:
+        m_s.inpMux = uint16_t(r & 0x7ff);    // R0-R10: input mux
+        m_s.r = r;
         break;
     case ARCMANIA:
         m_disp.matrix(now(), 1, r >> 1);
