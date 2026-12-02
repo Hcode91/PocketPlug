@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -51,7 +51,7 @@ data class MachineDef(
 /** Which shelf of the machine list a machine sits on. */
 val MachineDef.category: String
     get() = when (skin) {
-        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD -> "TV games"
+        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA -> "Consoles"
@@ -1327,14 +1327,14 @@ object Machines {
             title = "Life Sim TV Game",
             subtitle = "2007 plug & play life-sim on the same chip as the HyperScan (Bratz Life; MAME set: bratzlfe, "
                 + "which doesn't run in MAME). The chip's own boot ROM was never dumped, so its one job, copying the "
-                + "loader from flash, is done for it. A picks, START is the Menu button, C shows tips, B deletes. The "
+                + "loader from flash, is done for it. The disc's middle picks; the silver keys are MENU, TIPS, DEL and OK. The "
                 + "game's video clips show black (their MPEG-4 decoder isn't emulated), the clips' own sound should "
                 + "play, the menu music is silent, and progress isn't saved",
             chip = "Sunplus SPG290 (S+core 7) with 2D PPU, SDRAM, 32 MB NAND flash",
             region = "English",
             year = "2007",
             roms = listOf(RomSpec("bratzlife_32mb.bin", 0x2000000L, 0xfbbd670dL)),
-            skin = Skin.PLUG_PAD,
+            skin = Skin.PHONE_PAD,
         ),
         MachineDef(
             id = "playdia",

@@ -810,6 +810,15 @@ class EmulatorActivity : Activity() {
                     add(pad, 0.6f)
                 })
             }
+            Skin.PHONE_PAD -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val pad = PhonePadView(this).apply { onInput = { setTouch(1, it) } }
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.85f)
+                    add(pad, 0.8f)
+                })
+            }
             Skin.TV_CONSOLE -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val console = Arcade3dConsoleView(this).apply {
@@ -2150,7 +2159,7 @@ class EmulatorActivity : Activity() {
         Skin.APF -> ApfBits.keyBit(code)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
         Skin.MINI_ARCADE -> MiniArcadeView.keyBit(code)
-        Skin.TV_CONSOLE, Skin.PLUG_PAD -> A3dBits.keyBit(code)
+        Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> A3dBits.keyBit(code)
         Skin.BRIDGE -> BridgeCompanionView.keyBit(code)
         Skin.BEENA -> BeenaView.keyBit(code)
         Skin.BEIJUE -> BeijueView.keyBit(code)
