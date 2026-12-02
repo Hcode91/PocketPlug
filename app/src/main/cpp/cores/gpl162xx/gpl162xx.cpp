@@ -103,7 +103,7 @@ bool Gpl162xxCore::load(const std::vector<RomFile>& roms, std::string& error)
             for (size_t b = 0; b * blk < m_romWords; b++) {
                 size_t g = b & ~size_t(3), i = b & 3;
                 size_t dst = g + (i == 1 ? 2 : i == 2 ? 1 : i);
-                size_t n = std::min(blk, m_romWords - b * blk);
+                size_t n = size_t(std::min<uint64_t>(blk, m_romWords - b * blk));
                 if ((dst + 1) * blk <= fixed.size()) memcpy(&fixed[dst * blk], &m_rom[b * blk], n * 2);
             }
             m_romCopy.swap(fixed);
