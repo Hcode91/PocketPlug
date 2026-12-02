@@ -91,11 +91,18 @@ int main(int argc, char** argv)
         if (stickScript.count(f)) for (auto& j : stickScript[f]) core->setAnalog((int)j[0], j[1], j[2]);
         core->runFrame();
         int16_t buf[4096]; size_t n;
-        while ((n = core->readAudio(buf, 4096)) > 0) audio.insert(audio.end(), buf, buf + n);
+        while ((n = core->readAudio(buf, 4096)) > 0) { audio.insert(audio.end(), buf, buf + n); if (n < 4096) break; }
         if (getenv("DBG") && std::string(argv[1]) == "110dance" && (f + 1) % atoi(getenv("DBG")) == 0) printf("%d %s\n", f + 1, ((Vt1682Core*)core)->debugInfo().c_str());
         if ((f + 1) % (getenv("EVERY") ? atoi(getenv("EVERY")) : 50) == 0) {
             char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", argv[4], f + 1);
             writePPM(p, core->frameBuffer(), core->frameWidth(), core->frameHeight());
+            if (getenv("ASCII")) {   // text status blocks: ASCII=start,count
+                const uint32_t* fb = core->frameBuffer();
+                int a0 = atoi(getenv("ASCII")), n = strchr(getenv("ASCII"), ',') ? atoi(strchr(getenv("ASCII"), ',') + 1) : 16;
+                printf("%d: [", f + 1);
+                for (int i = 0; i < n; i++) { unsigned c = fb[a0 + i] & 0x7f; putchar(c >= 32 && c < 127 ? int(c) : '.'); }
+                printf("]\n");
+            }
             if (getenv("SEGS")) {   // chess cores: 4 digits at [130 + d * 8 + s]
                 const uint32_t* fb = core->frameBuffer();
                 printf("%d:", f + 1);

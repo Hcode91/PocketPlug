@@ -56,6 +56,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/chess/boris.*` | BSD-3-Clause | Port of MAME's appliedconcepts/boris.cpp and borisdpl.cpp (hap, Sandro Ronco) with machine/f3853.cpp |
 | `app/src/main/cpp/common/mm78la.*` | BSD-3-Clause | Port of MAME's cpu/pps41 (hap): PPS-4/1 base, MM76, MM78 and MM78LA folded into one class |
 | `app/src/main/cpp/cores/hh/brainbaf.*` | BSD-3-Clause | Port of MAME's handheld/hh_pps41.cpp Brain Baffler driver (hap) |
+| `app/src/main/cpp/cores/chess/fidcard.*` | BSD-3-Clause | Port of MAME's fidelity/card.cpp Bridge Challenger drivers (Kevin Horton, Jonathan Gevaryahu, Sandro Ronco, hap); card barcodes from the same file |
+| `app/src/main/cpp/cores/chess/bridgeb.*` | BSD-3-Clause | Port of MAME's fidelity/bridgeb.cpp (hap); minimal Z80 PIO behaviour from MAME's z80pio.cpp |
 | `app/src/main/cpp/cores/kits/bob85.*` | BSD-3-Clause | Port of MAME's trainer/bob85.cpp (Miodrag Milanovic); 8085 RIM / SIM added to the shared 8080 core |
 | `app/src/main/cpp/cores/chess/beluga.*` | GPL-2.0-or-later | Port of MAME's novag/primo.cpp (hap), BSD-3 |
 | `app/src/main/cpp/common/chessboard.h` | BSD-3-Clause | Logic of MAME's sensorboard (hap) |
@@ -72,7 +74,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/tms9928a.h` | BSD-3-Clause | PocketPlug (the TM 990 core's 9918 plus graphics II and the mixed modes, after MAME's tms9928a.cpp) |
 | `app/src/main/cpp/common/sn76489.h` | BSD-3-Clause | Port of MAME's sn76496.cpp (Nicola Salmoria et al.) |
 | `app/src/main/cpp/cores/adam/*` | GPL-2.0-or-later | Port of MAME's coleco/adam.cpp and bus/adamnet (Curt Coder), BSD-3 |
-| `app/src/main/cpp/common/mcs48.*` | BSD-3-Clause | Port of MAME's MCS-48 core (Dan Boris, Mirko Buffoni, Aaron Giles, Chris Kirmse) |
+| `app/src/main/cpp/common/mcs48.*` | BSD-3-Clause | Port of MAME's MCS-48 core (Dan Boris, Mirko Buffoni, Aaron Giles, Chris Kirmse); UPI-41 data-bus opcodes and 8243 expander ops added following MAME's mcs48.cpp and i8243.cpp |
 | `app/src/main/cpp/common/cop410.*` | BSD-3-Clause | Port of MAME's COP400 core, COP410 subset (Curt Coder) |
 | `app/src/main/cpp/cores/advision/*` | GPL-2.0-or-later | Port of MAME's entex/advision.cpp (Dan Boris, hap), BSD-3 |
 | `app/src/main/cpp/cores/kits/*` | GPL-2.0-or-later | Ports of MAME's acorn/acrnsys1.cpp (Dirk Best, Robbbert) and machine/ins8154.cpp, BSD-3; rockwell/aim65.cpp and aim65_m.cpp (Peter Trauner, Dan Boris, Dirk Best, Robbbert), GPL-2.0+, with MAME's 6532 RIOT, 6821 PIA and DL1416 behaviour |

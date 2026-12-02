@@ -52,6 +52,8 @@
 #include "cores/kits/bob85.h"
 #include "cores/chess/boris.h"
 #include "cores/hh/brainbaf.h"
+#include "cores/chess/fidcard.h"
+#include "cores/chess/bridgeb.h"
 #include "cores/hitachi/bmjr.h"
 #include "cores/hitachi/bml3.h"
 #include "cores/altair/altair.h"
@@ -318,6 +320,10 @@ Core* createCore(const std::string& id)
         return new Bml3Core(false);
     if (id == "bml3mk5")      // Hitachi Basic Master Level 3 Mark 5
         return new Bml3Core(true);
+    if (id == "bridgeb")      // Fidelity Bridge Bidder
+        return new BridgeBidderCore();
+    if (id == "bridgec" || id == "bridgec3")   // Fidelity Bridge Challenger / III
+        return new FidCardCore(id);
     if (id == "brainbaf")     // Mattel Brain Baffler
         return new BrainBafflerCore();
     if (id == "boris" || id == "borisa" || id == "borisdpl")   // Applied Concepts Boris / Boris Diplomat

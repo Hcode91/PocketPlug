@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -2004,6 +2004,59 @@ object Machines {
             ),
             skin = Skin.BRAIN_BAFFLER,
             setup = listOf("At GAME NO. press a number (1-8) to pick a game; GO starts, ENTRY confirms a word, CLEAR rubs it out."),
+        ),
+        MachineDef(
+            id = "bridgeb",
+            title = "Bridge Bidding Helper",
+            subtitle = "1980 bridge companion that doesn't play the hand: you key in your cards and it advises the "
+                + "bidding on a 12-character LED line (Fidelity Bridge Bidder; MAME set: bridgeb)",
+            chip = "Zilog Z80 @ ~1 MHz + Z80 PIO, 3 x DL1414",
+            region = "USA",
+            year = "1980",
+            roms = listOf(
+                RomSpec("101-64111", 0x2000L, 0x903d0c3cL),
+                RomSpec("101-64109", 0x2000L, 0x320afa0fL),
+            ),
+            skin = Skin.FID_CARD,
+            badge = "bidder",
+            setup = listOf("EN asks DEAL?; DL starts dealing. RE restarts."),
+        ),
+        MachineDef(
+            id = "bridgec",
+            title = "Bridge Card-Reading Computer",
+            subtitle = "1979 bridge computer that plays the other three hands: deal real cards and swipe each past its "
+                + "scanner; bids and plays show on an eight-character VFD with the bidding LEDs "
+                + "(Fidelity Bridge Challenger; MAME set: bridgec)",
+            chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
+            region = "USA",
+            year = "1979",
+            roms = listOf(
+                RomSpec("bridge-1", 0x2000L, 0x83319c59L),
+                RomSpec("bridge-2", 0x2000L, 0x7c54f9bcL),
+                RomSpec("bridge-3", 0x1000L, 0xd3cda2e3L),
+                RomSpec("d8041c_531", 0x400L, 0xb2baaaecL),
+            ),
+            skin = Skin.FID_CARD,
+            badge = "brc",
+            setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
+        ),
+        MachineDef(
+            id = "bridgec3",
+            title = "Bridge Card-Reading Computer III",
+            subtitle = "1982 third model: plays and scores contract bridge against you with cards you swipe past its "
+                + "scanner (Fidelity Bridge Challenger III; MAME set: bridgec3)",
+            chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
+            region = "USA",
+            year = "1982",
+            roms = listOf(
+                RomSpec("7014_white", 0x2000L, 0xeb1620efL),
+                RomSpec("7014_red", 0x2000L, 0x74af0019L),
+                RomSpec("7014_blue", 0x2000L, 0x341d9ca6L),
+                RomSpec("100-1009", 0x400L, 0x60eb343fL),
+            ),
+            skin = Skin.FID_CARD,
+            badge = "bv3",
+            setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
         ),
         MachineDef(
             id = "bmjr",

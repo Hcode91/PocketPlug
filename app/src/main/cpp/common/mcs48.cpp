@@ -97,7 +97,7 @@ void Mcs48::addc(uint8_t d)
 void Mcs48::checkIrqs()
 {
     if (s.irqInProgress) return;
-    if (s.irqState && s.xirqEnabled) {
+    if ((s.irqState || (upi.enabled && (upi.sts & 2))) && s.xirqEnabled) {
         burn(2);
         s.irqInProgress = 1;
         if (s.irqPolled) {
@@ -131,6 +131,8 @@ int Mcs48::step()
             case 0x08: burn(2); s.a = m_bus->mcsBusRead(); return m_cycles;
             case 0x09: burn(2); s.a = m_bus->mcsPortRead(1) & s.p1; return m_cycles;
             case 0x0a: burn(2); s.a = m_bus->mcsPortRead(2) & s.p2; return m_cycles;
+            case 0x0c: case 0x0d: case 0x0e: case 0x0f:     // MOVD A,Pp
+                burn(2); s.p2 |= 0x0f; s.a = m_bus->mcsExpRead(4 + (op & 3)) & 0x0f; return m_cycles;
             default: burn(op == 0x0b ? 1 : 2); return m_cycles;
             }
         case 0x18: burn(1); r++; return m_cycles;                     // INC Rn
@@ -139,6 +141,8 @@ int Mcs48::step()
             switch (op) {
             case 0x39: burn(2); s.p1 = s.a; m_bus->mcsPortWrite(1, s.p1); return m_cycles;
             case 0x3a: burn(2); s.p2 = s.a; m_bus->mcsPortWrite(2, s.p2); return m_cycles;
+            case 0x3c: case 0x3d: case 0x3e: case 0x3f:     // MOVD Pp,A
+                burn(2); s.p2 = uint8_t((s.p2 & 0xf0) | (s.a & 0x0f)); m_bus->mcsExpWrite(4 + (op & 3), s.a & 0x0f, 0); return m_cycles;
             default: burn(op == 0x38 || op == 0x3b ? 1 : 2); return m_cycles;
             }
         case 0x48: burn(1); s.a |= r; return m_cycles;                // ORL A,Rn
@@ -150,6 +154,8 @@ int Mcs48::step()
             case 0x88: burn(2); m_bus->mcsBusWrite(m_bus->mcsBusRead() | fetch()); return m_cycles;
             case 0x89: burn(2); s.p1 |= fetch(); m_bus->mcsPortWrite(1, s.p1); return m_cycles;
             case 0x8a: burn(2); s.p2 |= fetch(); m_bus->mcsPortWrite(2, s.p2); return m_cycles;
+            case 0x8c: case 0x8d: case 0x8e: case 0x8f:     // ORLD Pp,A
+                burn(2); s.p2 = uint8_t((s.p2 & 0xf0) | (s.a & 0x0f)); m_bus->mcsExpWrite(4 + (op & 3), s.a & 0x0f, 1); return m_cycles;
             default: burn(op == 0x8b ? 1 : 2); return m_cycles;
             }
         case 0x98:                                                    // ANL BUS/P1/P2,#n
@@ -157,6 +163,8 @@ int Mcs48::step()
             case 0x98: burn(2); m_bus->mcsBusWrite(m_bus->mcsBusRead() & fetch()); return m_cycles;
             case 0x99: burn(2); s.p1 &= fetch(); m_bus->mcsPortWrite(1, s.p1); return m_cycles;
             case 0x9a: burn(2); s.p2 &= fetch(); m_bus->mcsPortWrite(2, s.p2); return m_cycles;
+            case 0x9c: case 0x9d: case 0x9e: case 0x9f:     // ANLD Pp,A
+                burn(2); s.p2 = uint8_t((s.p2 & 0xf0) | (s.a & 0x0f)); m_bus->mcsExpWrite(4 + (op & 3), s.a & 0x0f, 2); return m_cycles;
             default: burn(op == 0x9b ? 1 : 2); return m_cycles;
             }
         case 0xa8: burn(1); r = s.a; return m_cycles;                 // MOV Rn,A
@@ -173,6 +181,19 @@ int Mcs48::step()
     if ((op & 0x1f) == 0x04) { burn(2); jmp(uint16_t(fetch() | ((op >> 5) << 8))); return m_cycles; }
     if ((op & 0x1f) == 0x14) { burn(2); call(uint16_t(fetch() | ((op >> 5) << 8))); return m_cycles; }
     if ((op & 0x1f) == 0x12) { burn(2); jcc((s.a >> (op >> 5)) & 1); return m_cycles; }
+
+    if (upi.enabled) {
+        switch (op) {
+        case 0x02: burn(1); upi.dbbo = s.a; upi.sts |= 1; return m_cycles;              // OUT DBB,A
+        case 0x22: burn(1); s.a = upi.dbbi; upi.sts &= ~2; return m_cycles;             // IN A,DBB
+        case 0x86: burn(2); jcc(upi.sts & 1); return m_cycles;                           // JOBF
+        case 0x90: burn(1); upi.sts = uint8_t((upi.sts & 0x0f) | (s.a & 0xf0)); return m_cycles;   // MOV STS,A
+        case 0xd6: burn(2); s.irqPolled = (upi.sts & 2) != 0; jcc(!(upi.sts & 2)); return m_cycles;   // JNIBF
+        case 0xe5: case 0xf5: burn(1); return m_cycles;                                  // EN DMA / EN FLAGS
+        case 0x08: case 0x75: case 0x80: case 0x81: case 0x91: burn(1); return m_cycles;  // not on the UPI-41
+        default: break;
+        }
+    }
 
     uint8_t& r0 = reg(0); uint8_t& r1 = reg(1);
     uint8_t ri = (op & 1) ? r1 : r0;

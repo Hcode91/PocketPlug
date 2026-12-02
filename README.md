@@ -88,6 +88,9 @@ controller.
 | Boris (Applied Concepts, 1978) | `boris`, `borisa` | Fairchild F8 (port of MAME's F8 core), MK3853 timer / interrupt chip, eight 16-segment digits through a 4042 latch, 4x4 pad | Scrolls its greeting ("awaits your move" / "plays black") and answers moves (E2-E4 gets E7-E5); you play on your own board |
 | Boris Diplomat (Applied Concepts, 1979) | `borisdpl` | F3870 (F8 + 38T56 timer, RAM on its ports), eight 7-segment digits, 4x4 pad | Answers moves (E2-E4 gets E7-E6) |
 | Brain Baffler (Mattel, 1979) | `brainbaf` | Rockwell MM78LA (new PPS-4/1 core, port of MAME's), output PLA from MAME's .pla file, eight 14-segment LEDs, 37-key keyboard, 2-bit tone speaker | Boots to "GAME NO" and starts games from the keyboard |
+| Bridge Bidder (Fidelity, 1980) | `bridgeb` | Z80 with a Z80 PIO (interrupt on key press), three DL1414 4-character LED displays, 4 LEDs, 32-key keypad | Shows its greeting, then "DEAL?" and deals a hand |
+| Bridge Challenger (Fidelity, 1979) | `bridgec` | Z80 plus an 8041 UPI keyboard / display controller (MCS-48 core now has UPI-41 and 8243 expander support), 4-digit 16-segment VFD, card reader (on-screen card grid) | Scrolls its greeting, asks "BID?" and deals |
+| Bridge Challenger III (Fidelity, 1982) | `bridgec3` | Same board family as Bridge Challenger with a larger ROM set | Asks for players ("? HUMAN", "? DEALER") and deals |
 | (Advanced) Voice Chess Challenger (Fidelity, 1979 / 1980) | `vcc`, `avcc` | Z80 + 8255, 4-digit LED, TSI S14001A speech (own ports) | Same digits as MAME through start-up, CL, EN and LV; the speech matches MAME's sound |
 | Coleco Adam | `adam` | Z80 (superzazu/z80) + TMS9928A + SN76489A, ADAMnet: master, keyboard, printer and disk drive 6801s (own 6801 port with the serial interface), WD2793 | Boots SmartWriter and types, matching MAME's screen; boots 160 KB disks as MAME does; ColecoVision cartridges run (a homebrew cart matches MAME's frame). No tape drive yet |
 | Bit90 (Bit Corporation) | `bit90` | Z80 + TMS9929A + SN76489A (as the Adam), the BASIC ROM banks and the 8 x 8 keyboard | BIT90 BASIC 3.1 and 3.0 boot and run typed lines; ColecoVision cartridges with the controller strip |
@@ -247,6 +250,9 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Boris (rev. 00) | `borisa` | `007-7020-00_c10502`, `007-7021-00_c10503` | 2 KB x 2 | `18182870`, `4185d183` |
 | Boris Diplomat | `borisdpl` | `007-7024-00_7847.u8` | 2 KB | `e20bac03` |
 | Brain Baffler | `brainbaf` | `mm95_b9000-12`, `mm78la_brainbaf_output.pla` | 2 KB / 605 bytes | `f7a4829c`, `4fae532f` |
+| Bridge Bidder | `bridgeb` | `101-64111`, `101-64109` | 8 KB x 2 | `903d0c3c`, `320afa0f` |
+| Bridge Challenger | `bridgec` | `bridge-1`, `bridge-2`, `bridge-3`, `d8041c_531` | 8 KB, 8 KB, 4 KB, 1 KB | `83319c59`, `7c54f9bc`, `d3cda2e3`, `b2baaaec` |
+| Bridge Challenger III | `bridgec3` | `7014_white`, `7014_red`, `7014_blue`, `101-32118`, `100-1009` | 8 KB x 3, 4 KB, 1 KB | `eb1620ef`, `74af0019`, `341d9ca6`, `a0b8bb8f`, `60eb343f` |
 | ATM18 Mini Chess Computer | `atm18mcc` | `avrmax_cc2_en-v1.0.bin`, `hd44780u_a02.bin` (from the `hd44780u` zip) | 8 / 4 KB | `715f4642`, `6d522b42` |
 | Voice Chess Challenger | `vcc` | `cn19256n_101-32013`, `cn19174n_vcc_2`, `cn19175n_vcc_3`, `101-32107` | 4 KB each | `257bb5ab`, `f33095e7`, `624f0cd5`, `f35784f9` |
 | Advanced Voice Chess Challenger | `avcc` | `101-64017`, `101-32010` (= `cn19175n_vcc_3`), `101-32107` (both from the `vcc` zip) | 8 / 4 / 4 KB | `f1133abf`, `624f0cd5`, `f35784f9` |

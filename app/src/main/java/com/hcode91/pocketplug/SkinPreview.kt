@@ -103,6 +103,7 @@ object SkinPreview {
         Skin.WORKSTATION -> WorkstationView(ctx)
         Skin.DESKTOP_3B1 -> Desktop3b1View(ctx)
         Skin.BK -> BkView(ctx, m.id.startsWith("bk0011"))
+        Skin.FID_CARD -> FidCardView(ctx, m.badge)
         Skin.BRAIN_BAFFLER -> BrainBafflerView(ctx)
         Skin.BORIS -> BorisView(ctx, m.badge == "dpl")
         Skin.BASIC_MASTER -> BasicMasterView(ctx, m.badge, if (m.badge == "l3") 640 else 256, if (m.badge == "l3") 400 else 192)

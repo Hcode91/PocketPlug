@@ -62,6 +62,7 @@ class EmulatorActivity : Activity() {
     private var bmaster: BasicMasterView? = null
     private var boris: BorisView? = null
     private var baffler: BrainBafflerView? = null
+    private var fidCard: FidCardView? = null
     private var aim: AimView? = null
     private var altair: AltairView? = null
     private var wide: WideHandheldView? = null
@@ -352,6 +353,15 @@ class EmulatorActivity : Activity() {
                     onMedia = { showAdamMenu() }
                 }
                 adam = v
+                setContentView(v)
+            }
+            Skin.FID_CARD -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = FidCardView(this, machine.badge).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                }
+                fidCard = v
                 setContentView(v)
             }
             Skin.BRAIN_BAFFLER -> {
@@ -1931,6 +1941,7 @@ class EmulatorActivity : Activity() {
             else if (bmaster != null) bmaster?.updateFrame(pixels)
             else if (boris != null) boris?.updateFrame(pixels)
             else if (baffler != null) baffler?.updateFrame(pixels)
+            else if (fidCard != null) fidCard?.updateFrame(pixels)
             else if (aim != null) aim?.updateFrame(pixels)
             else if (altair != null) altair?.updateFrame(pixels)
             else if (wide != null) wide?.updateFrame(pixels)

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // Port of MAME's mcs48.cpp (Dan Boris, Mirko Buffoni, Aaron Giles, Chris Kirmse;
-// BSD-3-Clause), plain 8048/8049 opcode set (no UPI-41, no 8243 expander).
+// BSD-3-Clause), 8048/8049 opcode set, plus (optionally) the UPI-41 (8041) data bus
+// buffer / status opcodes and the 8243 expander opcodes (MOVD / ANLD / ORLD).
 // Cycles are machine cycles (clock / 15).
 
 #pragma once
@@ -19,7 +20,20 @@ public:
         virtual int mcsTest(int t) = 0;                 // T0, T1
         virtual uint8_t mcsBusRead() { return 0xff; }
         virtual void mcsBusWrite(uint8_t) {}
+        // 8243 expander ports 4-7: read the low nibble / write (op 0 MOVD, 1 ORLD, 2 ANLD)
+        virtual uint8_t mcsExpRead(int) { return 0x0f; }
+        virtual void mcsExpWrite(int, uint8_t, int) {}
     };
+
+    // UPI-41 (8041A): data bus buffer and status register, as MAME's upi41_cpu_device
+    struct Upi { uint8_t enabled, dbbi, dbbo, sts; } upi{};
+    uint8_t masterRead(int a0)
+    {
+        if (a0 & 1) return uint8_t((upi.sts & 0xf3) | (s.f1 ? 8 : 0) | ((s.psw & F_FLAG) ? 4 : 0));
+        upi.sts &= ~1;           // OBF
+        return upi.dbbo;
+    }
+    void masterWrite(int a0, uint8_t d) { upi.dbbi = d; upi.sts |= 2; s.f1 = a0 & 1; }
 
     Mcs48(Bus* bus, const uint8_t* internalRom, int romSize, int ramSize)
         : m_bus(bus), m_irom(internalRom), m_romSize(romSize), m_ramMask(ramSize - 1) {}
