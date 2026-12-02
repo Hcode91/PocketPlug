@@ -105,7 +105,7 @@ void M6801::check_irq_lines()
         enter_interrupt("NMI", 0xfffc);
     } else if (check_irq1_enabled()) {
         m_wai_state &= ~M6800_SLP;
-        if (!(CC & 0x10)) enter_interrupt("IRQ1", 0xfff8);
+        if (!(CC & 0x10)) { enter_interrupt("IRQ1", 0xfff8); if (autoAckIrq1) m_st.irq1 = 0; }
     } else
         check_irq2();
 }

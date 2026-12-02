@@ -49,6 +49,10 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/bk/*` | BSD-3-Clause | Port of MAME's cpu/t11 (T-11 / K1801VM1 core; t11ops.hxx and t11table.hxx unchanged, Aaron Giles), ussr/bk.cpp, bk_m.cpp, 1801vp014.cpp and vm1timer.cpp (Miodrag Milanovic, Sergey Svishchev) |
 | `app/src/main/cpp/cores/bitgraph/*` | BSD-3-Clause | Port of MAME's skeleton/bitgraph.cpp (Sergey Svishchev); ER2055 behaviour from MAME's er2055.cpp (Aaron Giles); uses the shared Musashi 68000 |
 | `app/src/main/cpp/cores/blit/*` | BSD-3-Clause | Port of MAME's att/blit.cpp (Sergey Svishchev), I/O map from 9front's games/blit notes; uses the shared Musashi 68000 |
+| `app/src/main/cpp/cores/hitachi/bmjr.*` | BSD-3-Clause | Port of MAME's hitachi/bmjr.cpp (Angelo Salese, Robbbert); uses the shared 6800-family core |
+| `app/src/main/cpp/cores/hitachi/bml3.*` | GPL-2.0-or-later | Port of MAME's hitachi/bml3.cpp and bus/bml3/kanji.cpp (Angelo Salese, Jonathan Edwards, Christopher Edwards, Robbbert; GPL-2.0+) |
+| `app/src/main/cpp/common/m6809.*` | GPL-2.0-or-later | Own 6809 interpreter (PocketPlug) |
+| `app/src/main/cpp/cores/kits/bob85.*` | BSD-3-Clause | Port of MAME's trainer/bob85.cpp (Miodrag Milanovic); 8085 RIM / SIM added to the shared 8080 core |
 | `app/src/main/cpp/cores/chess/beluga.*` | GPL-2.0-or-later | Port of MAME's novag/primo.cpp (hap), BSD-3 |
 | `app/src/main/cpp/common/chessboard.h` | BSD-3-Clause | Logic of MAME's sensorboard (hap) |
 | `app/src/main/cpp/common/w65c02.*` | GPL-2.0-or-later | Own W65C02S core |

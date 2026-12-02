@@ -50,6 +50,8 @@ controller.
 | Alien Attack tabletop (Coleco, 1981) | `alnattck` | Hitachi HD38800 (HMCS44, own core), VFD drawn from MAME's SVG | Same screen as MAME frame for frame (title, attract); skill / off switch |
 | Basketball (Bambino, 1979) | `bambball` | Hitachi HD38750 (HMCS43, own core), VFD drawn from MAME's SVG | Attract mode and play run; skill and teams switches |
 | Knock-Em Out Boxing (Bambino, 1979) | `bmboxing` | Hitachi HD38750 (HMCS43, own core), VFD drawn from MAME's SVG | Both boxers move and punch; one- or two-player and skill switches |
+| Kick The Goal Soccer (Bambino, 1979) | `bmsoccer` | NEC uPD552C (uCOM-44, own core), VFD drawn from MAME's SVG, shown sideways as on the case | Ball-carrier, goalkeeper (second player), SHOOT and DISPLAY / banana shot; skill and players switches |
+| Safari (Bambino, 1981) | `bmsafari` | NEC uPD552C (uCOM-44, own core), VFD drawn from MAME's SVG | Jeep moves and fires at the animals; three-position skill switch |
 | Alien Chase tabletop (Tomy, 1984) | `alnchase` | NEC uPD553C (uCOM-43, own core), two-sided VFD from MAME's SVG | Every element's lit time over 600 frames within a few frames of MAME |
 | Alphie robot (Playskool, 1978) | `alphie` | TI TMS1000 (own core) | LED and sound output match MAME with the same presses |
 | Burger Time (Bandai, 1983) | `bbtime` | Hitachi HD38820 (own HMCS40 core) | VFD, joystick, two buttons |
@@ -86,6 +88,9 @@ controller.
 | Bit90 (Bit Corporation) | `bit90` | Z80 + TMS9929A + SN76489A (as the Adam), the BASIC ROM banks and the 8 x 8 keyboard | BIT90 BASIC 3.1 and 3.0 boot and run typed lines; ColecoVision cartridges with the controller strip |
 | BitGraph rev A / rev B (BBN) | `bitgrpha`, `bitgrphb` | Motorola 68000 (Musashi), 6850 ACIAs, 6821 PIA, AY-3-8912 (tones and noise), ER2055 EAROM, 1024 x 768 bitmap shown upright | Rev A 1.25, rev B 2.33 alpha and 3.0P boot to their banners and draw what the host sends (a loopback plug echoes the keyboard); rev B is not working in MAME |
 | Blit (AT&T / Bell Labs, 1981) | `blit` | Motorola 68000 (Musashi), two 6850 ACIAs, 800 x 1024 bitmap shown upright, mouse at 60000h (from 9front's Blit notes) | Boots to its terminal; the keyboard (on the even byte, which MAME misses) and the loopback plug make typing show; the mouse moves by dragging on the screen (MAME: not working) |
+| Basic Master Jr. (Hitachi, 1981) | `bmjr` | Motorola 6800 (shared 6800-family core), 32 x 24 text / 256 x 192 bitmap, MP-1710 colour attributes, 5-bit DAC, ROM banking at EFD0 | Boots to BASIC; typing and programs work. Not yet: cassette |
+| Basic Master Level 3 / Mark II / Mark 5 (Hitachi, 1980-83) | `bml3`, `bml3mk2`, `bml3mk5` | Motorola 6809 (own core), HD46505 CRTC with 40/80 columns and interlace, colour attribute plane, Mark 5 IG RAM, PIA ROM/RAM banking, keyboard scanner IRQ, vblank FIRQ, 1-bit speaker, kanji ROM card | Boots to Level-3 BASIC; typing and programs work in 40 and 80 columns (MAME: not working). Not yet: cassette, floppy |
+| BOB-85 (Josef Kratochvil, 1984) | `bob85` | Intel 8085 (8080 core with RIM / SIM), six latched 7-segment digits, 22-key pad | The monitor runs: SMEM / NEXT memory entry, GO. Not yet: cassette |
 | BK-0010, BK-0010.01, BK-0010 + floppy card, BK-0011, BK-0011M (Elektronika) | `bk0010`, `bk001001`, `bk0010fd`, `bk0011`, `bk0011m` | K1801VM1 (port of MAME's T-11 core, PDP-11 instruction set) with its timer, the 1801VP014 keyboard controller, 512 x 256 bitmap (colour or black and white), BK-0011 banking and palettes, 1-bit speaker; .bin programs load and start from the menu | FOCAL, Vilnius BASIC and the BK-0011 monitor / BASIC boot and take typed lines; no floppy drives or tape yet |
 | Air-Blaster Joystick (Advance Bright, 2005) | `airblsjs` | Elan EU3A05 (6502 SoC: banked 4 MB ROM, DMA, tile/sprite video, 6 ADPCM channels) | Menu and the games run (tested: the first 3D stage); identical to MAME's frames on the title. Enemy patterns differ run to run (the chip's random register) |
 | Altair 8800b (MITS, 1976) | `al8800b` | Intel 8080, front panel (LEDs, address/data and control switches), 88-2SIO terminal, 88-DCDD 8" disks | Front panel works (examine, deposit, run, single step, accumulator switches; the bus lights while running), Kill the Bit built in; terminal and disks as on the turnkey (booting disks uses the turnkey's boot PROM) |
@@ -196,6 +201,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Alien Attack | `alnattck` | `hd38800a25`, `alnattck.svg` | 4,352 / 564,266 bytes | `18b50869`, `386bf327` |
 | Basketball | `bambball` | `hd38750a08`, `bambball.svg` | 2,176 / 281,982 bytes | `907fef18`, `df113d8a` |
 | Knock-Em Out Boxing | `bmboxing` | `hd38750a07`, `bmboxing.svg` | 2,176 / 257,149 bytes | `7f33e259`, `f8d38287` |
+| Kick The Goal Soccer | `bmsoccer` | `d552c_043`, `bmsoccer.svg` | 1,024 / 273,809 bytes | `10c2a4ea`, `e9e29724` |
+| Safari | `bmsafari` | `d552c_049`, `bmsafari.svg` | 1,024 / 275,393 bytes | `82fa3cbe`, `a6a91b41` |
 | Alien Chase | `alnchase` | `d553c_258`, `alnchase.svg` | 2,048 / 576,555 bytes | `c5284ff5`, `b2c1734b` |
 | Alphie | `alphie` | `us4280809`, `tms1000_common2_micro.pla` | 1,024 / 867 bytes | `f8f14013`, `d33da3cf` |
 | Burger Time (Bandai) | `bbtime` | `hd38820a65`, `bbtime.svg` | 4,352 / 461,598 bytes | `33611faf`, `297f30de` |
@@ -240,6 +247,10 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | BK-0011 | `bk0011` | `bk11_199_basic2.rom`, `bk11_200_basic3.rom`, `bk11_198_basic1.rom`, `bk11_202_ext.rom`, `bk11_201_bos.rom` + `disk_253.rom` (bk_kmd zip) | 8 KB each + 4 KB | `34273976`, `d29731bc`, `4992c478`, `1a0b6b59`, `6d927f81` + `7a21b887` |
 | BK-0011M | `bk0011m` | `bk11m_328_basic2.rom`, `bk11m_329_basic3.rom`, `bk11m_327_basic1.rom`, `bk11m_325_ext.rom`, `bk11m_324_bos.rom` + `disk_326.rom` (bk_kmd zip) | 8 KB each + 4 KB | `deb0b29f`, `bb645dfb`, `4c68ff59`, `b2e4c33c`, `8ffd5efa` + `fde7583d` |
 | Blit | `blit` | `rom0.bin` - `rom5.bin` | 4 KB x 4, 2,239 x 2 | `e1cea320`, `b717fa64`, `8a80bf57`, `846b742c`, `2af93f8b`, `d87f121f` |
+| Basic Master Jr. | `bmjr` | `bas.rom`, `font.rom`, `mon.rom`, `prt.rom` | 12 KB, 2 KB, 4 KB, 2 KB | `2318e04e`, `258c6fd7`, `776cfa3a`, `b9aea867` |
+| Basic Master Level 3 | `bml3` | `598 p16611.ic3`, `599 p16561.ic4`, `600 p16681.ic5`, `font.rom` | 8 KB x 3, 4 KB | `954b9bad`, `b27a48f5`, `fe3988a5`, `0b6f2f10` |
+| Basic Master Level 3 Mark II / Mark 5 | `bml3mk2`, `bml3mk5` | as `bml3`, plus `kanji.rom` | + 128 KB | + `de99a726` |
+| BOB-85 | `bob85` | `bob85.rom` | 768 bytes | `adde33a8` |
 | BitGraph rev A | `bitgrpha` | `bg125.rom` | 32 KB | `b86c974e` |
 | BitGraph rev B | `bitgrphb` | `bg2.32hi_u13.bin`, `bg2.32lo_u11.bin`, `bg2.32hi_u12.bin`, `bg2.32lo_u10.bin` (2.33 alpha; or the `bg517x` 3.0P set) | 8 KB each | `731df44f`, `46912afd`, `a282a2c8`, `6a702a96` |
 | | | `master rev a 174b.u6` (adam zip), `keyboard.u2` (adam_kb), `printer.u2` (adam_prn) | 2 KB each | `035a7a3d`, `ef204746`, `e8db783b` |

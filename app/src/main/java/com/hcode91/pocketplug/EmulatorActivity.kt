@@ -59,6 +59,7 @@ class EmulatorActivity : Activity() {
     private var tabletop: TabletopView? = null
     private var adam: AdamView? = null
     private var bit90: Bit90View? = null
+    private var bmaster: BasicMasterView? = null
     private var aim: AimView? = null
     private var altair: AltairView? = null
     private var wide: WideHandheldView? = null
@@ -349,6 +350,20 @@ class EmulatorActivity : Activity() {
                     onMedia = { showAdamMenu() }
                 }
                 adam = v
+                setContentView(v)
+            }
+            Skin.BASIC_MASTER -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                if (machine.badge == "l3") {
+                    Native.setOption(handle, 0, prefs.getInt("bml3_40col", 0))
+                    Native.setOption(handle, 1, prefs.getInt("bml3_interlace", 1))
+                }
+                val v = BasicMasterView(this, machine.badge, width, height).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                    onReset = { synchronized(coreLock) { Native.reset(handle) } }
+                }
+                bmaster = v
                 setContentView(v)
             }
             Skin.BIT90 -> {
@@ -1893,6 +1908,7 @@ class EmulatorActivity : Activity() {
             else if (tabletop != null) tabletop?.updateFrame(pixels)
             else if (adam != null) adam?.updateFrame(pixels)
             else if (bit90 != null) bit90?.updateFrame(pixels)
+            else if (bmaster != null) bmaster?.updateFrame(pixels)
             else if (aim != null) aim?.updateFrame(pixels)
             else if (altair != null) altair?.updateFrame(pixels)
             else if (wide != null) wide?.updateFrame(pixels)
@@ -1993,6 +2009,20 @@ class EmulatorActivity : Activity() {
             }
         }
         if (atari != null) items += "Disks & cartridges..." to { showAtariMenu() }
+        if (bmaster != null && machine.badge == "l3") {
+            val col40 = prefs.getInt("bml3_40col", 0)
+            items += (if (col40 == 1) "Power-on mode: 40 columns (tap for 80, restarts)" else "Power-on mode: 80 columns (tap for 40, restarts)") to {
+                val n = 1 - col40
+                prefs.edit().putInt("bml3_40col", n).apply()
+                synchronized(coreLock) { Native.setOption(handle, 0, n); Native.reset(handle) }
+            }
+            val il = prefs.getInt("bml3_interlace", 1)
+            items += (if (il == 1) "Interlace: on, 400 lines (tap for off, restarts)" else "Interlace: off, 200 lines (tap for on, restarts)") to {
+                val n = 1 - il
+                prefs.edit().putInt("bml3_interlace", n).apply()
+                synchronized(coreLock) { Native.setOption(handle, 1, n); Native.reset(handle) }
+            }
+        }
         if (bit90 != null) {
             items += "Cartridges..." to { showAdamMenu() }
             val basic = prefs.getInt("bit90_basic", 1)
@@ -2132,13 +2162,16 @@ class EmulatorActivity : Activity() {
         val bit = when (code) {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> code - KeyEvent.KEYCODE_0
             in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_F -> 10 + code - KeyEvent.KEYCODE_A
-            KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_MINUS -> 16
-            KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_X -> 17
+            KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_MINUS -> if (machine.id == "bob85") 17 else 16
+            KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_X -> if (machine.id == "bob85") 16 else 17
+            KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_ENTER -> if (machine.id == "bob85") 21 else return 0
+            KeyEvent.KEYCODE_Q -> if (machine.id == "bob85") 19 else return 0
+            KeyEvent.KEYCODE_W -> if (machine.id == "bob85") 20 else return 0
             KeyEvent.KEYCODE_P -> 18
             KeyEvent.KEYCODE_S -> 19
             KeyEvent.KEYCODE_L -> 20
-            KeyEvent.KEYCODE_R -> 21
-            KeyEvent.KEYCODE_DPAD_UP -> 22
+            KeyEvent.KEYCODE_R -> if (machine.id == "bob85") 18 else 21
+            KeyEvent.KEYCODE_DPAD_UP -> if (machine.id == "bob85") 21 else 22
             KeyEvent.KEYCODE_DPAD_DOWN -> 23
             KeyEvent.KEYCODE_F3 -> 24
             else -> return 0
@@ -2648,6 +2681,12 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        bmaster?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         if (acorn != null) {
             val k = acornKey(keyCode)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -2742,6 +2781,12 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        bmaster?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
         if (acorn != null) {
             val k = acornKey(keyCode)
             if (k < 0) return super.onKeyUp(keyCode, event)

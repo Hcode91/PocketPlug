@@ -16,6 +16,11 @@ import kotlin.math.min
  *    nine-digit bubble LED display (the left digit isn't wired), the 25
  *    cream keys and the edge connector.
  *
+ *  - "bob85": placeholder (no photo yet) for the 1984 8085 trainer - a green
+ *    board with the CPU and ROM/RAM chips along the top, six red 7-segment
+ *    digits, the 4x4 hex pad and the GO / SMEM / REC / VEK1 / VEK2 / NEXT
+ *    column plus RESET.
+ *
  * The core's frame is a status block: [d * 8 + segment] = brightness of
  * segment a-g / dp of digit d (MAME's digit numbering). Keys go back as
  * input bits (see acrnsys1.h). No maker's name or logo is drawn.
@@ -40,7 +45,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
     private val menuR = RectF()
 
     private data class Key(val cx: Float, val cy: Float, val label: String, val bit: Int)
-    private val keys = ArrayList<Key>().apply {
+    private val keys = if (style == "bob85") bobKeys() else ArrayList<Key>().apply {
         val xs = floatArrayOf(860f, 1010f, 1158f, 1305f, 1510f, 1655f)
         val ys = floatArrayOf(635f, 780f, 925f, 1072f)
         val labels = arrayOf(
@@ -55,6 +60,18 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
             add(Key(xs[c], ys[r], l, bit))
         }
         add(Key(1662f, 482f, "rst", 24))
+    }
+
+    private fun bobKeys() = ArrayList<Key>().apply {
+        // hex pad: C D E F / 8 9 A B / 4 5 6 7 / 0 1 2 3, commands in two columns on the right
+        val xs = floatArrayOf(560f, 740f, 920f, 1100f)
+        val ys = floatArrayOf(640f, 810f, 980f, 1150f)
+        val rows = arrayOf(intArrayOf(12, 13, 14, 15), intArrayOf(8, 9, 10, 11), intArrayOf(4, 5, 6, 7), intArrayOf(0, 1, 2, 3))
+        for (r in 0 until 4) for (c in 0 until 4) add(Key(xs[c], ys[r], "%X".format(rows[r][c]), rows[r][c]))
+        add(Key(1360f, 640f, "VEK1", 19)); add(Key(1560f, 640f, "VEK2", 20))
+        add(Key(1360f, 810f, "REC", 18)); add(Key(1560f, 810f, "SMEM", 17))
+        add(Key(1360f, 980f, "GO", 16)); add(Key(1560f, 980f, "NEXT", 21))
+        add(Key(1560f, 1150f, "RESET", 24))
     }
 
     fun updateFrame(px: IntArray) {
@@ -78,10 +95,14 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         c.drawColor(0xFF15171A.toInt())
+        if (style == "bob85") {
+            drawBob(c)
+        } else {
         drawBoard(c)
         drawPanel(c)
         drawDisplay(c)
         drawKeys(c)
+        }
         paint.color = 0xFF3A3D42.toInt(); c.drawRoundRect(menuR, 10f, 10f, paint)
         text.color = 0xFFE0E0E0.toInt(); text.textSize = menuR.height() * 0.34f; text.isFakeBoldText = true
         c.drawText("MENU", menuR.centerX(), menuR.centerY() + text.textSize * 0.36f, text)
@@ -227,6 +248,62 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
         }
     }
 
+    private fun drawBob(c: Canvas) {
+        // board, edge connector, chips along the top
+        paint.color = 0xFF1E6B3C.toInt(); c.drawRoundRect(rect(80f, 70f, 1960f, 1290f), 16f * sc, 16f * sc, paint)
+        paint.color = 0xFFC9A64A.toInt()
+        for (i in 0 until 22) c.drawRect(rect(200f + i * 60f, 1290f, 230f + i * 60f, 1340f), paint)
+        stroke.color = 0xFF2C8A50.toInt(); stroke.strokeWidth = 6f * sc
+        for (i in 0 until 10) c.drawLine(X(140f), Y(560f + i * 70f), X(380f), Y(560f + i * 70f), stroke)
+        fun chip(l: Float, t: Float, r: Float, b: Float, label: String) {
+            paint.color = 0xFFC9CCCF.toInt()
+            var x = l + 16f
+            while (x < r - 16f) { c.drawRect(rect(x, t - 14f, x + 14f, t), paint); c.drawRect(rect(x, b, x + 14f, b + 14f), paint); x += 34f }
+            paint.color = 0xFF1C1C1E.toInt(); c.drawRoundRect(rect(l, t, r, b), 6f * sc, 6f * sc, paint)
+            text.color = 0xFFCFCFCF.toInt(); text.textSize = 30f * sc
+            c.drawText(label, X((l + r) / 2f), Y((t + b) / 2f + 10f), text)
+        }
+        chip(140f, 140f, 820f, 240f, "8085A")
+        chip(140f, 300f, 400f, 380f, "PROM"); chip(450f, 300f, 710f, 380f, "PROM"); chip(760f, 300f, 1020f, 380f, "PROM")
+        chip(1080f, 140f, 1420f, 220f, "RAM"); chip(1480f, 140f, 1820f, 220f, "RAM")
+        chip(1080f, 300f, 1360f, 380f, "LATCH"); chip(1420f, 300f, 1700f, 380f, "LATCH")
+        paint.color = 0xFFB8BCC0.toInt(); c.drawRoundRect(rect(1760f, 290f, 1860f, 390f), 10f * sc, 10f * sc, paint)   // crystal
+        // display window
+        paint.color = 0xFF141414.toInt(); c.drawRoundRect(rect(480f, 420f, 1680f, 540f), 10f * sc, 10f * sc, paint)
+        paint.color = 0xFF2A0806.toInt(); c.drawRect(rect(500f, 432f, 1660f, 528f), paint)
+        for (d in 0 until 6) {
+            val l = 540f + d * 185f + (if (d >= 4) 40f else 0f); val t = 438f
+            stroke.strokeCap = Paint.Cap.ROUND
+            for (sg in 0 until 7) {
+                val b = seg[d * 8 + sg]
+                stroke.strokeWidth = 11f * sc
+                stroke.color = if (b > 0) Color.argb(60 + b * 195 / 255, 255, 36, 24) else 0x22FF5040
+                val pt = segLines[sg]
+                c.drawLine(X(l + pt[0] * 110f), Y(t + pt[1] * 86f), X(l + pt[2] * 110f), Y(t + pt[3] * 86f), stroke)
+            }
+            val dp = seg[d * 8 + 7]
+            paint.color = if (dp > 0) Color.argb(60 + dp * 195 / 255, 255, 36, 24) else 0x22FF5040
+            c.drawCircle(X(l + 0.82f * 110f), Y(t + 0.84f * 86f), 6f * sc, paint)
+            stroke.strokeCap = Paint.Cap.BUTT
+        }
+        text.color = 0xFFDDE8DD.toInt(); text.textSize = 26f * sc
+        c.drawText("ADDRESS", X(870f), Y(575f), text); c.drawText("DATA", X(1525f), Y(575f), text)
+        // keys
+        for (k in keys) {
+            val down = keyMask and (1 shl k.bit) != 0
+            val r = rect(k.cx - 72f, k.cy - 62f, k.cx + 72f, k.cy + 62f)
+            paint.color = 0xFF0A0A0A.toInt(); c.drawRoundRect(RectF(r).apply { offset(0f, 7f * sc) }, 10f * sc, 10f * sc, paint)
+            val base = when { k.bit == 24 -> 0xFFC0392B.toInt(); k.bit >= 16 -> 0xFF3B6FB0.toInt(); else -> 0xFF2B2B2E.toInt() }
+            paint.color = base
+            if (down) { r.offset(0f, 5f * sc); paint.alpha = 200 }
+            c.drawRoundRect(r, 10f * sc, 10f * sc, paint)
+            paint.alpha = 255
+            text.color = Color.WHITE; text.textSize = (if (k.label.length > 1) 34f else 60f) * sc; text.isFakeBoldText = true
+            c.drawText(k.label, X(k.cx), Y(k.cy + text.textSize / sc * 0.36f), text)
+            text.isFakeBoldText = false
+        }
+    }
+
     private fun drawKeys(c: Canvas) {
         text.color = 0xFF151515.toInt(); text.textSize = 62f * sc
         for (k in keys) {
@@ -245,7 +322,9 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
     // ---- touch ----
     private fun keyAt(x: Float, y: Float): Int {
         for (k in keys) {
-            if (RectF(X(k.cx - 72f), Y(k.cy - 90f), X(k.cx + 72f), Y(k.cy + 50f)).contains(x, y)) return 1 shl k.bit
+            val hit = if (style == "bob85") RectF(X(k.cx - 84f), Y(k.cy - 76f), X(k.cx + 84f), Y(k.cy + 76f))
+                else RectF(X(k.cx - 72f), Y(k.cy - 90f), X(k.cx + 72f), Y(k.cy + 50f))
+            if (hit.contains(x, y)) return 1 shl k.bit
         }
         return 0
     }

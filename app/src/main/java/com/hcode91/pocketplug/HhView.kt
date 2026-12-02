@@ -158,7 +158,14 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         paint.color = skin.bezel
         c.drawRoundRect(RectF(s.left - skin.bezelPad, s.top - skin.bezelPad, s.right + skin.bezelPad, s.bottom + skin.bezelPad), skin.bezelPad, skin.bezelPad, paint)
         paint.color = Color.BLACK; c.drawRect(s, paint)
-        synchronized(lock) {
+        if (skin.screenRotate != 0) synchronized(lock) {
+            // a sideways tube: fit the turned picture, then draw it turned about the window's centre
+            val fa = srcH.toFloat() / srcW; val sa = s.width() / s.height()
+            val (dw, dh) = if (fa > sa) s.width() to s.width() / fa else s.height() * fa to s.height()
+            c.save(); c.rotate(skin.screenRotate.toFloat(), s.centerX(), s.centerY())
+            c.drawBitmap(frame, null, RectF(s.centerX() - dh / 2, s.centerY() - dw / 2, s.centerX() + dh / 2, s.centerY() + dw / 2), pic)
+            c.restore()
+        } else synchronized(lock) {
             // keep the artwork's aspect inside the screen window
             val fa = srcW.toFloat() / srcH; val sa = s.width() / s.height()
             val dst = if (fa > sa) { val hh = s.width() / fa; RectF(s.left, s.centerY() - hh / 2, s.right, s.centerY() + hh / 2) }
@@ -396,6 +403,8 @@ class HhSkin(
     val parts: List<ScreenPart> = emptyList(),
     /** drawn after the lights: gets the light state (row, col); return true to be drawn again next frame */
     val overlay: ((Canvas, Paint, (Int, Int) -> Boolean) -> Boolean)? = null,
+    /** tubes mounted sideways: the picture is turned by this many degrees (90 / -90) in the window */
+    val screenRotate: Int = 0,
 ) {
     class ScreenPart(val srcTop: Float, val srcBottom: Float, val dst: RectF)
     enum class Kind { STICK, BUTTON, SWITCH }
@@ -428,6 +437,8 @@ class HhSkin(
             "alnattck" -> alienAttack()
             "bambball" -> bambinoBasketball()
             "bmboxing" -> bambinoBoxing()
+            "bmsoccer" -> bambinoSoccer()
+            "bmsafari" -> bambinoSafari()
             "alnchase" -> alienChase()
             "alphie" -> alphie()
             "amaztron" -> amazeATron()
@@ -1858,6 +1869,124 @@ class HhSkin(
                     // the small blue badge (blank; tap for the menu)
                     p.color = 0xFF2E8ED8.toInt(); c.drawRoundRect(730f, 900f, 870f, 950f, 6f, 6f, p)
                     s.color = 0xFFDDEEFF.toInt(); s.strokeWidth = 2f; c.drawRoundRect(736f, 906f, 864f, 944f, 4f, 4f, s)
+                },
+            )
+        }
+
+        private fun bambinoSoccer(): HhSkin {
+            // from a photo: a wide beige hexagonal case with ribbed bands top and bottom, the tube
+            // lying sideways in the middle behind a green printed pitch, the goalkeeper's orange
+            // panel (up / down) on the left, two slide switches under the tube's left end, and the
+            // ball-carrier's orange panel on the right - a four-way diamond with the red SHOOT and
+            // DISPLAY (banana shot) squares beside it. The tube's top end (the keeper's goal) is on
+            // the left, so the core's directions are turned: carrier left = 8, up = 1, right = 2,
+            // down = 4; keeper up = 0x20, down = 0x10.
+            val orange = 0xFFE2622A.toInt(); val key = 0xFF1C1C1C.toInt(); val red = 0xFFA4161A.toInt()
+            fun arrow(x: Float, y: Float, bit: Int, f: String) =
+                Control(Kind.BUTTON, x, y, 46f, color = key, bit = bit, bw = 92f, bh = 92f, face = f, faceColor = 0xFFF2B21E.toInt(), faceSize = 34f)
+            return HhSkin(
+                1700f, 1000f, 0xFF1C1A16.toInt(),
+                screen = RectF(470f, 380f, 1230f, 600f), bezel = 0xFF0A0C0A.toInt(), bezelPad = 10f,
+                menu = PointF(850f, 930f), landscape = true, screenRotate = -90,
+                controls = listOf(
+                    arrow(225f, 380f, 0x20, "\u25B2"), arrow(225f, 600f, 0x10, "\u25BC"),
+                    Control(Kind.SWITCH, 545f, 760f, 18f, color = 0xFF2A2A2A.toInt(), option = 0,
+                        positions = listOf("1", "2"), initial = 0, labelColor = 0xFF5A4A36.toInt(), labelSize = 20f,
+                        vertical = true, plate = 0xFF3A3026.toInt(), plateW = 44f, plateH = 100f),
+                    Control(Kind.SWITCH, 640f, 760f, 18f, color = 0xFF2A2A2A.toInt(), option = 1,
+                        positions = listOf("1", "2"), initial = 0, labelColor = 0xFF5A4A36.toInt(), labelSize = 20f,
+                        vertical = true, plate = 0xFF3A3026.toInt(), plateW = 44f, plateH = 100f),
+                    Control(Kind.BUTTON, 1355f, 330f, 40f, color = red, bit = 0x40, bw = 70f, bh = 70f,
+                        label = "SHOOT", labelColor = 0xFF2A1A0E.toInt(), labelSize = 20f, labelAbove = true),
+                    Control(Kind.BUTTON, 1355f, 650f, 40f, color = red, bit = 0x80, bw = 70f, bh = 70f,
+                        label = "DISPLAY", labelColor = 0xFF2A1A0E.toInt(), labelSize = 20f),
+                    arrow(1490f, 340f, 0x1, "\u25B2"), arrow(1400f, 490f, 0x8, "\u25C0"),
+                    arrow(1580f, 490f, 0x2, "\u25B6"), arrow(1490f, 640f, 0x4, "\u25BC"),
+                ),
+                drawBody = { c, p, st ->
+                    val body = Path().apply {
+                        moveTo(250f, 90f); lineTo(1450f, 90f); lineTo(1660f, 300f); lineTo(1660f, 700f)
+                        lineTo(1450f, 910f); lineTo(250f, 910f); lineTo(40f, 700f); lineTo(40f, 300f); close()
+                    }
+                    p.color = 0x66000000; c.save(); c.translate(10f, 14f); c.drawPath(body, p); c.restore()
+                    p.shader = LinearGradient(0f, 90f, 0f, 910f, intArrayOf(0xFFE3CDAE.toInt(), 0xFFD6BD98.toInt(), 0xFFC4A983.toInt()),
+                        floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+                    c.drawPath(body, p); p.shader = null
+                    st.color = 0xFFAE9572.toInt(); st.strokeWidth = 4f; c.drawPath(body, st)
+                    // ribbed bands over the tube and the raised centre deck
+                    st.color = 0xFFBFA580.toInt(); st.strokeWidth = 5f
+                    for (i in 0 until 4) { c.drawLine(560f, 130f + i * 26f, 1140f, 130f + i * 26f, st); c.drawLine(560f, 790f + i * 26f, 1140f, 790f + i * 26f, st) }
+                    st.color = 0xFFB59D78.toInt(); st.strokeWidth = 3f
+                    c.drawLine(420f, 95f, 420f, 905f, st); c.drawLine(1280f, 95f, 1280f, 905f, st)
+                    // the printed pitch round the tube
+                    p.color = 0xFF0E1A10.toInt(); c.drawRect(440f, 250f, 1260f, 730f, p)
+                    st.color = 0xFF2E8A44.toInt(); st.strokeWidth = 6f
+                    for (i in 0 until 6) {
+                        val inset = 12f + i * 16f
+                        c.drawRoundRect(440f + inset, 250f + inset, 1260f - inset, 730f - inset, 30f, 30f, st)
+                    }
+                    p.color = 0xFF0E1A10.toInt(); c.drawRect(462f, 372f, 1238f, 608f, p)
+                    val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF5AC070.toInt(); textSize = 20f
+                        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+                    c.drawText("1 HOME      SCORE      VISITOR", 640f, 345f, t)
+                    c.drawText("2 HALF      TIME REMAINING", 660f, 650f, t)
+                    // the two orange control panels
+                    p.color = orange
+                    c.drawRoundRect(125f, 270f, 325f, 710f, 18f, 18f, p)
+                    c.drawRoundRect(1295f, 250f, 1645f, 730f, 18f, 18f, p)
+                    p.color = 0xFF8A3A18.toInt()
+                    c.drawRoundRect(145f, 290f, 305f, 690f, 12f, 12f, st.apply { color = 0xFF9A4420.toInt(); strokeWidth = 4f })
+                    val l = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2A1A0E.toInt(); textSize = 20f; textAlign = Paint.Align.CENTER
+                        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+                    c.save(); c.rotate(-90f, 110f, 490f); c.drawText("GOALKEEPER", 110f, 490f, l); c.restore()
+                    c.drawText("BALL CARRIER", 1490f, 760f, l)
+                    c.drawText("SKILL", 545f, 690f, l); c.drawText("PLAYERS", 640f, 690f, l)
+                },
+            )
+        }
+
+        private fun bambinoSafari(): HhSkin {
+            // from a photo: a round olive-green case with the tube behind a dark trapezoid window
+            // ringed with grooves, and a khaki control deck at the front: the slide switch and a
+            // striped red indicator on the left, the four arrow keys in a cross and the orange FIRE
+            // key on the right. Bits: right 1, up 2, down 4, left 8, fire 0x10; option 0 difficulty 1-3.
+            val olive = 0xFFA4AA34.toInt(); val deck = 0xFFC4BE86.toInt(); val ink = 0xFF4A4426.toInt()
+            fun arrow(x: Float, y: Float, bit: Int, f: String) =
+                Control(Kind.BUTTON, x, y, 44f, color = 0xFFB0A66E.toInt(), bit = bit, bw = 88f, bh = 80f, face = f, faceColor = 0xFFC2301E.toInt(), faceSize = 32f)
+            return HhSkin(
+                1000f, 1500f, 0xFF16140E.toInt(),
+                screen = RectF(410f, 150f, 590f, 930f), bezel = 0xFF101208.toInt(), bezelPad = 10f,
+                menu = PointF(500f, 1440f),
+                controls = listOf(
+                    Control(Kind.SWITCH, 245f, 1085f, 18f, color = 0xFF222222.toInt(), option = 0,
+                        positions = listOf("1", "2", "3"), initial = 0, labelColor = ink, labelSize = 20f,
+                        plate = 0xFF3A361E.toInt(), plateW = 130f, plateH = 40f),
+                    Control(Kind.BUTTON, 770f, 1085f, 44f, color = 0xFFF06A1E.toInt(), bit = 0x10, bw = 110f, bh = 76f,
+                        label = "FIRE", labelColor = ink, labelSize = 22f),
+                    arrow(530f, 1085f, 0x2, "\u25B2"), arrow(420f, 1185f, 0x8, "\u25C0"),
+                    arrow(640f, 1185f, 0x1, "\u25B6"), arrow(530f, 1285f, 0x4, "\u25BC"),
+                ),
+                drawBody = { c, p, st ->
+                    p.color = 0x66000000; c.drawOval(52f, 74f, 968f, 1424f, p)
+                    p.shader = RadialGradient(430f, 500f, 760f, intArrayOf(0xFFC0C64A.toInt(), olive, 0xFF7E8424.toInt()),
+                        floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+                    c.drawOval(40f, 60f, 960f, 1410f, p); p.shader = null
+                    st.color = 0xFF6E7420.toInt(); st.strokeWidth = 5f; c.drawOval(40f, 60f, 960f, 1410f, st)
+                    // the dark trapezoid window with its grooves
+                    val win = Path().apply { moveTo(330f, 110f); lineTo(670f, 110f); lineTo(790f, 970f); lineTo(210f, 970f); close() }
+                    p.color = 0xFF22241A.toInt(); c.drawPath(win, p)
+                    st.color = 0xFF33362A.toInt(); st.strokeWidth = 4f
+                    for (i in 1 until 9) { val y = 970f - i * 30f; c.drawArc(500f - 260f + i * 8f, y - 60f, 500f + 260f - i * 8f, y + 60f, 200f, 140f, false, st) }
+                    st.color = 0xFF8E9430.toInt(); st.strokeWidth = 6f; c.drawPath(win, st)
+                    // the control deck
+                    p.color = deck; c.drawRoundRect(150f, 1010f, 850f, 1350f, 30f, 30f, p)
+                    st.color = 0xFF9E9862.toInt(); st.strokeWidth = 4f; c.drawRoundRect(150f, 1010f, 850f, 1350f, 30f, 30f, st)
+                    // striped indicator
+                    p.color = 0xFFF2E6E6.toInt(); c.drawRect(200f, 1180f, 300f, 1240f, p)
+                    p.color = 0xFFD8304A.toInt(); for (i in 0 until 7) c.drawRect(206f + i * 13f, 1184f, 213f + i * 13f, 1236f, p)
+                    val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 20f; textAlign = Paint.Align.CENTER
+                        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+                    c.drawText("SKILL", 245f, 1050f, t)
                 },
             )
         }

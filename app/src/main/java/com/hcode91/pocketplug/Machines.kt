@@ -9,7 +9,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -695,6 +695,35 @@ object Machines {
             roms = listOf(
                 RomSpec("hd38750a08", 0x880L, 0x907fef18L),
                 RomSpec("bambball.svg", 281982L, 0xdf113d8aL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "bmsoccer",
+            title = "Kick The Goal Soccer",
+            subtitle = "1979 one-on-one VFD football: steer the ball-carrier past the defenders and shoot past the goalkeeper, "
+                + "who a second player can work from the far end (Bambino Kick The Goal Soccer; MAME set: bmsoccer)",
+            chip = "NEC uPD552C (uCOM-44)",
+            region = "Japan",
+            year = "1979",
+            roms = listOf(
+                RomSpec("d552c_043", 0x400L, 0x10c2a4eaL),
+                RomSpec("bmsoccer.svg", 273809L, 0xe9e29724L),
+            ),
+            skin = Skin.HH,
+            setup = listOf("The four-way pad moves the ball-carrier; SHOOT kicks and DISPLAY shows the score (or bends a banana shot in play)."),
+        ),
+        MachineDef(
+            id = "bmsafari",
+            title = "Safari Hunt",
+            subtitle = "1981 VFD shooting game: drive the jeep across the plain and fire at the lions, elephants and crocodiles "
+                + "that wander past (Bambino Safari; MAME set: bmsafari)",
+            chip = "NEC uPD552C (uCOM-44)",
+            region = "Japan",
+            year = "1981",
+            roms = listOf(
+                RomSpec("d552c_049", 0x400L, 0x82fa3cbeL),
+                RomSpec("bmsafari.svg", 275393L, 0xa6a91b41L),
             ),
             skin = Skin.HH,
         ),
@@ -1905,6 +1934,83 @@ object Machines {
             badge = "flashback",
         ),
         MachineDef(
+            id = "bmjr",
+            title = "Basic Master Junior",
+            subtitle = "1981 Japanese 6800 home computer with BASIC in ROM, a 32x24 text screen with a bitmap mode and a "
+                + "5-bit sound DAC (Hitachi Basic Master Jr. MB-6885; MAME set: bmjr)",
+            chip = "Hitachi HD46800 (6800) @ 0.75 MHz",
+            region = "Japan",
+            year = "1981",
+            roms = listOf(
+                RomSpec("bas.rom", 0x3000L, 0x2318e04eL),
+                RomSpec("font.rom", 0x800L, 0x258c6fd7L),
+                RomSpec("mon.rom", 0x1000L, 0x776cfa3aL),
+                RomSpec("prt.rom", 0x800L, 0xb9aea867L),
+            ),
+            skin = Skin.BASIC_MASTER,
+            badge = "jr",
+            setup = listOf("Type BASIC at the > prompt (try PRINT 2+3 and RETURN). BREAK stops a program. The cassette isn't emulated yet."),
+        ),
+        MachineDef(
+            id = "bml3",
+            title = "Basic Master Level 3",
+            subtitle = "1980 Japanese 6809 computer (the \"Peach\"): Microsoft Level-3 BASIC, 80x25 colour text with "
+                + "per-character attributes and graphics (Hitachi Basic Master Level 3 MB-6890; MAME set: bml3)",
+            chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
+            region = "Japan",
+            year = "1980",
+            roms = listOf(
+                RomSpec("598 p16611.ic3", 0x2000L, 0x954b9badL),
+                RomSpec("599 p16561.ic4", 0x2000L, 0xb27a48f5L),
+                RomSpec("600 p16681.ic5", 0x2000L, 0xfe3988a5L),
+                RomSpec("font.rom", 0x1000L, 0x0b6f2f10L),
+            ),
+            skin = Skin.BASIC_MASTER,
+            badge = "l3",
+            setup = listOf("Type BASIC at the Ready prompt; PF1-PF5 hold BASIC keywords. The menu switches between 40 and 80 columns "
+                + "and interlace (both restart). The cassette isn't emulated yet."),
+        ),
+        MachineDef(
+            id = "bml3mk2",
+            title = "Basic Master Level 3 Mark II",
+            subtitle = "1982 revision of the 6809 Level 3 in a one-piece case with a numeric pad, here with the kanji ROM "
+                + "card (Hitachi Basic Master Level 3 Mark II MB-6891; MAME set: bml3mk2)",
+            chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
+            region = "Japan",
+            year = "1982",
+            roms = listOf(
+                RomSpec("598 p16611.ic3", 0x2000L, 0x954b9badL),
+                RomSpec("599 p16561.ic4", 0x2000L, 0xb27a48f5L),
+                RomSpec("600 p16681.ic5", 0x2000L, 0xfe3988a5L),
+                RomSpec("font.rom", 0x1000L, 0x0b6f2f10L),
+                RomSpec("kanji.rom", 0x20000L, 0xde99a726L),
+            ),
+            skin = Skin.BASIC_MASTER,
+            badge = "l3",
+            setup = listOf("Type BASIC at the Ready prompt; PF1-PF5 hold BASIC keywords. The menu switches between 40 and 80 columns "
+                + "and interlace (both restart). The cassette isn't emulated yet."),
+        ),
+        MachineDef(
+            id = "bml3mk5",
+            title = "Basic Master Level 3 Mark 5",
+            subtitle = "1983 last Level 3: adds the three-plane user character (IG) RAM for 8-colour graphics characters, "
+                + "with the kanji ROM card (Hitachi Basic Master Level 3 Mark 5 MB-6892; MAME set: bml3mk5)",
+            chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
+            region = "Japan",
+            year = "1983",
+            roms = listOf(
+                RomSpec("598 p16611.ic3", 0x2000L, 0x954b9badL),
+                RomSpec("599 p16561.ic4", 0x2000L, 0xb27a48f5L),
+                RomSpec("600 p16681.ic5", 0x2000L, 0xfe3988a5L),
+                RomSpec("font.rom", 0x1000L, 0x0b6f2f10L),
+                RomSpec("kanji.rom", 0x20000L, 0xde99a726L),
+            ),
+            skin = Skin.BASIC_MASTER,
+            badge = "l3",
+            setup = listOf("Type BASIC at the Ready prompt; PF1-PF5 hold BASIC keywords. The menu switches between 40 and 80 columns "
+                + "and interlace (both restart). The cassette isn't emulated yet."),
+        ),
+        MachineDef(
             id = "bit90",
             title = "Home Computer 90",
             subtitle = "1983 Taiwanese BASIC home computer that also plays ColecoVision cartridges: BIT90 BASIC with sound and "
@@ -2138,6 +2244,20 @@ object Machines {
             ),
             skin = Skin.AIM65,
             badge = "aim65",
+        ),
+        MachineDef(
+            id = "bob85",
+            title = "8085 Trainer Board",
+            subtitle = "1984 Czechoslovak home-built trainer: an 8085 with 1 KB of RAM, a hex pad and six LED digits "
+                + "running a 768-byte monitor. SMEM and an address opens memory, NEXT steps on, GO and an "
+                + "address runs a program (BOB-85; MAME set: bob85)",
+            chip = "Intel 8085A @ 2.5 MHz",
+            region = "Czechoslovakia",
+            year = "1984",
+            roms = listOf(RomSpec("bob85.rom", 0x300L, 0xadde33a8L)),
+            skin = Skin.KIT,
+            badge = "bob85",
+            setup = listOf("Try it: SMEM 0 6 0 0 shows address 0600; type two digits to store a byte and NEXT moves on. The cassette port isn't emulated."),
         ),
         MachineDef(
             id = "acrnsys1",

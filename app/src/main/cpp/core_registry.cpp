@@ -49,6 +49,9 @@
 #include "cores/hh/hh_tms1k.h"
 #include "cores/kits/acrnsys1.h"
 #include "cores/kits/aim65.h"
+#include "cores/kits/bob85.h"
+#include "cores/hitachi/bmjr.h"
+#include "cores/hitachi/bml3.h"
 #include "cores/altair/altair.h"
 #include "cores/eu3a05/eu3a05.h"
 #include "cores/eu3a05/eu3a14.h"
@@ -309,6 +312,14 @@ Core* createCore(const std::string& id)
         return new AltairCore(true);
     if (id == "aim65")        // Rockwell AIM 65
         return new Aim65Core();
+    if (id == "bml3" || id == "bml3mk2")     // Hitachi Basic Master Level 3 / Mark II
+        return new Bml3Core(false);
+    if (id == "bml3mk5")      // Hitachi Basic Master Level 3 Mark 5
+        return new Bml3Core(true);
+    if (id == "bmjr")         // Hitachi Basic Master Jr.
+        return new BmjrCore();
+    if (id == "bob85")        // BOB-85 8085 trainer
+        return new Bob85Core();
     if (id == "acrnsys1")     // Acorn System 1
         return new AcornSystem1Core();
     if (id == "accord")       // Novag Accord (model 875)

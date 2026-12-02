@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace {
-enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF };
+enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI };
 }
 
 struct Ucom4Game {
@@ -32,6 +32,12 @@ const Ucom4Game kGames[] = {
     { "bgalaxn", BGALAXN, UCOM4::UCOM43, false, 400000, "d553c_103", 0x800, "bgalaxn.svg", 9, 16 },
     // Bandai Gunfighter (1980): uPD553C, VFD; two players face to face
     { "bgunf", BGUNF, UCOM4::UCOM43, false, 400000, "d553c_084", 0x800, "bgunf.svg", 9, 16 },
+    // Bambino Kick The Goal Soccer (1979): uPD552C (uCOM-44), VFD. Bits: ball-carrier right / down / left / up
+    // 0-3, goalkeeper left / right 4-5, SHOOT 6, DISPLAY / banana shoot 7; options 0 difficulty, 1 players
+    { "bmsoccer", BMSOCCER, UCOM4::UCOM44, false, 400000, "d552c_043", 0x400, "bmsoccer.svg", 9, 19 },
+    // Bambino Safari (1981): uPD552C (uCOM-44), VFD. Bits: right / up / down / left 0-3, fire 4;
+    // option 0 difficulty 1-3
+    { "bmsafari", BMSAFARI, UCOM4::UCOM44, false, 400000, "d552c_049", 0x400, "bmsafari.svg", 9, 11 },
 };
 const Ucom4Game* find(const std::string& id)
 {
@@ -105,6 +111,21 @@ uint8_t HhUcom4Core::input(int port)
         }
         if (port == UCOM4::PB) return uint8_t(1 << (m_opt[0] & 3));
         return 0;
+    case BMSOCCER:
+        // A: C0 selects the ball-carrier's stick, C1 the goalkeeper's; B: difficulty, players, DISPLAY, SHOOT
+        if (port == UCOM4::PA) {
+            uint8_t v = 0;
+            if (m_s.inpMux & 1) v |= uint8_t(m_in & 0xf);
+            if (m_s.inpMux & 2) v |= uint8_t(in(4) | in(5) << 1);
+            return v;
+        }
+        if (port == UCOM4::PB) return uint8_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 2 : 0) | in(7) << 2 | in(6) << 3);
+        return 0;
+    case BMSAFARI:
+        // A: difficulty (one of three bits), fire; B: right, up, down, left
+        if (port == UCOM4::PA) { static const uint8_t lv[3] = { 4, 2, 1 }; return uint8_t(lv[m_opt[0] % 3] | in(4) << 3); }
+        if (port == UCOM4::PB) return uint8_t(m_in & 0xf);
+        return 0;
     }
     return 0;
 }
@@ -177,6 +198,32 @@ void HhUcom4Core::output(int port, uint8_t data)
             m_s.grid = ((m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift)) & 0x1ff;
         }
         m_disp.matrix(now(), m_s.grid, m_s.plate);
+        break;
+    case BMSOCCER:
+        // C, D (, E3): grid (C0-1 also the input mux); E, F, G, H, I: plate; G3: speaker
+        if (port == UCOM4::PC || port == UCOM4::PD) {
+            if (port == UCOM4::PC) m_s.inpMux = data & 3;
+            int shift = (port - UCOM4::PC) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        } else if (port >= UCOM4::PE && port <= UCOM4::PI) {
+            if (port == UCOM4::PG) speaker(data >> 3 & 1);
+            int shift = (port - UCOM4::PE) * 4;
+            m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
+            if (port == UCOM4::PE) m_s.grid = (m_s.grid & ~0x100u) | (uint32_t(data >> 3 & 1) << 8);
+        }
+        m_disp.matrix(now(), m_s.grid & 0x1ff, m_s.plate & 0x7ffff);
+        break;
+    case BMSAFARI:
+        // C, D (, E3): grid; E0-2 (bits 8-10), H, I: plate; G0: speaker
+        if (port == UCOM4::PC || port == UCOM4::PD) {
+            int shift = (port - UCOM4::PC) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        } else if (port == UCOM4::PE || port == UCOM4::PH || port == UCOM4::PI) {
+            int shift = port == UCOM4::PE ? 8 : (port - UCOM4::PH) * 4;
+            m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
+            if (port == UCOM4::PE) m_s.grid = (m_s.grid & ~0x100u) | (uint32_t(data >> 3 & 1) << 8);
+        } else if (port == UCOM4::PG) speaker(data & 1);
+        m_disp.matrix(now(), m_s.grid & 0x1ff, m_s.plate & 0x7ff);
         break;
     }
 }

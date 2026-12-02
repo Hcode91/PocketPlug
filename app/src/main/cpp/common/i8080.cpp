@@ -131,7 +131,14 @@ int I8080::exec(uint8_t op)
         return cyc;
     }
     switch (op) {
-    case 0x00: case 0x08: case 0x10: case 0x18: case 0x20: case 0x28: case 0x30: case 0x38: break;
+    case 0x20: if (is8085) r.a = uint8_t((sid ? 0x80 : 0) | (r.inte ? 0x08 : 0) | (intMask & 7)); break;
+    case 0x30:
+        if (is8085) {
+            if (r.a & 0x40) sod = r.a >> 7;
+            if (r.a & 0x08) intMask = r.a & 7;
+        }
+        break;
+    case 0x00: case 0x08: case 0x10: case 0x18: case 0x28: case 0x38: break;
     // LXI
     case 0x01: { uint16_t v = fetch16(); r.b = uint8_t(v >> 8); r.c = uint8_t(v); break; }
     case 0x11: { uint16_t v = fetch16(); r.d = uint8_t(v >> 8); r.e = uint8_t(v); break; }

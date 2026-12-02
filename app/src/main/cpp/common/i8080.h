@@ -31,6 +31,11 @@ public:
     In in = nullptr;
     Out out = nullptr;
 
+    // 8085 mode: 20 = RIM, 30 = SIM (serial in/out and the interrupt mask; the
+    // RST 5.5-7.5 pins aren't wired here)
+    bool is8085 = false;
+    uint8_t sid = 0, sod = 0, intMask = 7;
+
     void reset() { r.pc = 0; r.inte = 0; r.halted = 0; r.eiPending = 0; r.f = 0x02; }
     // raise an interrupt; the CPU executes the given opcode (normally RST n) when INTE is set
     void interrupt(uint8_t opcode) { r.irq = 1; r.irqVector = opcode; }

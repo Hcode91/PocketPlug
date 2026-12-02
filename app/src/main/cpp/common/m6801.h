@@ -48,6 +48,8 @@ public:
     int run(int cycles);                            // returns cycles run
     void setNmi(bool on) { if (!m_nmi_state && on) m_nmi_pending = 1; m_nmi_state = on; }
     void setIrq1(bool on) { m_st.irq1 = on; }
+    // HOLD_LINE style IRQ: the line drops when the CPU takes the interrupt
+    bool autoAckIrq1 = false;
     void is3(int state);                            // IS3 input strobe (latches port 3)
     // an IS3 pulse caused by the chip's own port access: like MAME's synced
     // input line, it lands after the current instruction
