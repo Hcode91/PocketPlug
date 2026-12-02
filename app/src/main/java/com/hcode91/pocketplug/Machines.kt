@@ -1323,6 +1323,20 @@ object Machines {
             cartDisc = true,
         ),
         MachineDef(
+            id = "bratzlfe",
+            title = "Life Sim TV Game",
+            subtitle = "2007 plug & play life-sim on the same chip as the HyperScan (Bratz Life; MAME set: bratzlfe, "
+                + "which doesn't run in MAME). The chip's own boot ROM was never dumped, so its one job, copying the "
+                + "loader from flash, is done for it. A picks, START is the Menu button, C shows tips, B deletes. The "
+                + "game's video clips show black (their MPEG-4 decoder isn't emulated), the clips' own sound should "
+                + "play, the menu music is silent, and progress isn't saved",
+            chip = "Sunplus SPG290 (S+core 7) with 2D PPU, SDRAM, 32 MB NAND flash",
+            region = "English",
+            year = "2007",
+            roms = listOf(RomSpec("bratzlife_32mb.bin", 0x2000000L, 0xfbbd670dL)),
+            skin = Skin.PLUG_PAD,
+        ),
+        MachineDef(
             id = "playdia",
             title = "Playdia",
             subtitle = "Bandai's 1994 CD console for animated, interactive stories and quizzes. No BIOS is needed: add "

@@ -453,17 +453,8 @@ void Score7::op_specialform()
 			}
 			m_gpr[rd] = r;
 			break;
-		case 0x1c:  // ror
-			unemulated_op("ror");
-			break;
-		case 0x1d:  // rorc
-			unemulated_op("rorc");
-			break;
-		case 0x1e:  // rol
-			unemulated_op("rol");
-			break;
-		case 0x1f:  // rolc
-			unemulated_op("rolc");
+		case 0x1c: case 0x1d: case 0x1e: case 0x1f:   // ror, rorc, rol, rolc
+			m_gpr[rd] = rotate(m_gpr[ra], m_gpr[rb] & 0x1f, GET_S_FUNC6(m_op) & 2, GET_S_FUNC6(m_op) & 1, cu);
 			break;
 		case 0x20:  // mul
 		{
@@ -606,17 +597,8 @@ void Score7::op_specialform()
 			}
 			m_gpr[rd] = r;
 			break;
-		case 0x3c:  // rori
-			unemulated_op("rori");
-			break;
-		case 0x3d:  // roric
-			unemulated_op("roric");
-			break;
-		case 0x3e:  // roli
-			unemulated_op("roli");
-			break;
-		case 0x3f:  // rolic
-			unemulated_op("rolic");
+		case 0x3c: case 0x3d: case 0x3e: case 0x3f:   // rori, roric, roli, rolic
+			m_gpr[rd] = rotate(m_gpr[ra], rb, GET_S_FUNC6(m_op) & 2, GET_S_FUNC6(m_op) & 1, cu);
 			break;
 		default:
 			op_undef();
@@ -1238,6 +1220,21 @@ void Score7::op_undef()
 {
 	note("undefined instruction 0x%x (PC=0x%08x)\n", m_op, m_ppc);
 	gen_exception(EXCEPTION_RI);
+}
+
+// Rotates (not in MAME's core): by n bits, left or right, optionally through the carry flag (a 33-bit
+// rotate); with .c the flags are set and C takes the last bit rotated out.
+uint32_t Score7::rotate(uint32_t v, int n, bool left, bool thruCarry, bool cu)
+{
+	uint32_t r = v; int c = GET_C;
+	for (int i = 0; i < n; i++) {
+		int out = left ? int(r >> 31) : int(r & 1);
+		if (thruCarry) r = left ? (r << 1) | uint32_t(c) : (r >> 1) | (uint32_t(c) << 31);
+		else r = left ? (r << 1) | uint32_t(out) : (r >> 1) | (uint32_t(out) << 31);
+		c = out;
+	}
+	if (cu) { CHECK_Z(r); CHECK_N(r); if (n) SET_C(c); }
+	return r;
 }
 
 void Score7::unemulated_op(const char * op)

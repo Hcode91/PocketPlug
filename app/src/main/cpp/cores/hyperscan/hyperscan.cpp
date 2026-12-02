@@ -54,10 +54,12 @@ bool HyperScanCore::load(const std::vector<RomFile>& roms, std::string& error)
     for (auto& r : roms) {
         std::string n = r.name;
         for (auto& c : n) c = char(tolower((unsigned char)c));
+        if (n == "bratzlife_32mb.bin") { if (!readWhole(r, m_flash)) { error = "Can't read " + n; return false; } m_flash.resize(0x2000000); continue; }
         if (n == "hyperscan.bin") { if (!readWhole(r, m_bios)) { error = "Can't read hyperscan.bin"; return false; } }
         else if (n == "spg290.bin") { std::vector<uint8_t> d; if (readWhole(r, d)) { d.resize(m_irom.size()); m_irom = d; } }
         else disc = r.path;
     }
+    if (!m_flash.empty()) { m_bios.assign(0x100000, 0); m_ram.assign(32 << 20, 0); m_ramMask = 0x1ffffff; reset(); return true; }
     if (m_bios.size() < 0x100000) { error = "hyperscan.bin (the console's BIOS, 1 MB) is missing"; return false; }
     m_bios.resize(0x100000);
     if (!disc.empty() && !m_cd.open(disc, error)) return false;
@@ -86,6 +88,19 @@ void HyperScanCore::reset()
     cdReset();
     m_cpu->reset();
     m_cpu->cr(29) = 0x20000000;          // JTAG off
+    m_nandCtrl = m_nandCmd = m_nandAddr = m_nandPos = m_nandEcc = 0;
+    std::fill(std::begin(m_nandRegs), std::end(m_nandRegs), 0u);
+    std::fill(std::begin(m_apbdma), std::end(m_apbdma), 0u);
+    std::fill(std::begin(m_miu), std::end(m_miu), 0u);
+    std::fill(std::begin(m_bufctl), std::end(m_bufctl), 0u);
+    m_mp4Status = 0; m_gpio48 = 0; m_padBit = 0; m_padLatch = 0xff;
+    if (!m_flash.empty()) {
+        // The boot ROM inside the chip isn't dumped. It copies the first flash block (the loader) to SDRAM at
+        // 0x1fc and starts it at 0xa0001000; the loader then reads the game from the flash itself.
+        const size_t len = 0x4000, off = 0x1fc;
+        std::memcpy(m_ram.data() + off, m_flash.data(), std::min(len, m_ram.size() - off));
+        m_cpu->setPc(0xa0001000);
+    }
     m_frame = 0;
     m_failed = false;
 }
@@ -193,7 +208,7 @@ void HyperScanCore::dacRun(uint64_t t)
     while (m_dacPhase >= 1.0) {
         m_dacPhase -= 1.0;
         uint32_t la = (base + m_dacPos) & 0x1fffffff, ra = stereo ? la + 2 : la;
-        auto rd = [&](uint32_t a) { return a < 0x08000000 ? uint32_t(m_ram[a & 0xffffff] | m_ram[(a + 1) & 0xffffff] << 8) : 0x8000u; };
+        auto rd = [&](uint32_t a) { return a < 0x08000000 ? uint32_t(m_ram[a & m_ramMask] | m_ram[(a + 1) & m_ramMask] << 8) : 0x8000u; };
         int l = int(int16_t(rd(la) ^ 0x8000)), r = int(int16_t(rd(ra) ^ 0x8000));
         m_dacOutL = rd(la); m_dacOutR = rd(ra);
         if (m_dacOut.size() < 48000) m_dacOut.push_back(int16_t((l + r) / 2));
@@ -240,11 +255,15 @@ bool HyperScanCore::dacReg(uint32_t a, uint32_t* r, uint32_t v, bool write)
 // ---------------------------------------------------------------------------
 // bus
 // ---------------------------------------------------------------------------
+// Stand-alone units: the SoC's internal boot ROM is not dumped. Games call a few of its routines through
+// 0x9e000000 / 0x9f000000 (memory-controller set-up); every word there reads as "br! r3; nop!" so they return.
+uint32_t HyperScanCore::irom(uint32_t a) const { (void)a; return 0x00000f34; }
+
 uint32_t HyperScanCore::read32(uint32_t a)
 {
     a &= 0x1fffffff;
-    if (a < 0x08000000) return le32(&m_ram[a & 0xfffffc]);
-    if (a >= 0x10000000) return le32(&m_bios[a & 0xffffc]);
+    if (a < 0x08000000) return le32(&m_ram[a & (m_ramMask & ~3u)]);
+    if (a >= 0x10000000) return m_flash.empty() ? le32(&m_bios[a & 0xffffc]) : irom(a);
     if ((a >> 24) == 0x0a) return le32(&m_sram[a & 0x3ffc]);
     if ((a >> 24) == 0x0b) return le32(&m_irom[a & 0x7ffc]);
     return ioRead(a & ~3u, 0xffffffffu);
@@ -253,7 +272,7 @@ uint32_t HyperScanCore::read32(uint32_t a)
 uint16_t HyperScanCore::read16(uint32_t a)
 {
     a &= 0x1fffffff;
-    if (a < 0x08000000) { const uint8_t* p = &m_ram[a & 0xfffffe]; return uint16_t(p[0] | p[1] << 8); }
+    if (a < 0x08000000) { const uint8_t* p = &m_ram[a & (m_ramMask & ~1u)]; return uint16_t(p[0] | p[1] << 8); }
     int sh = (a & 2) * 8;
     return uint16_t(read32ForSub(a, 0xffffu << sh) >> sh);
 }
@@ -261,14 +280,14 @@ uint16_t HyperScanCore::read16(uint32_t a)
 uint8_t HyperScanCore::read8(uint32_t a)
 {
     a &= 0x1fffffff;
-    if (a < 0x08000000) return m_ram[a & 0xffffff];
+    if (a < 0x08000000) return m_ram[a & m_ramMask];
     int sh = (a & 3) * 8;
     return uint8_t(read32ForSub(a, 0xffu << sh) >> sh);
 }
 
 uint32_t HyperScanCore::read32ForSub(uint32_t a, uint32_t mask)
 {
-    if (a >= 0x10000000) return le32(&m_bios[a & 0xffffc]);
+    if (a >= 0x10000000) return m_flash.empty() ? le32(&m_bios[a & 0xffffc]) : irom(a);
     if ((a >> 24) == 0x0a) return le32(&m_sram[a & 0x3ffc]);
     if ((a >> 24) == 0x0b) return le32(&m_irom[a & 0x7ffc]);
     return ioRead(a & ~3u, mask);
@@ -282,7 +301,7 @@ void HyperScanCore::writeMasked(uint32_t a, uint32_t v, uint32_t mask)
 {
     a &= 0x1fffffff;
     uint8_t* p = nullptr;
-    if (a < 0x08000000) p = &m_ram[a & 0xfffffc];
+    if (a < 0x08000000) p = &m_ram[a & (m_ramMask & ~3u)];
     else if ((a >> 24) == 0x0a) p = &m_sram[a & 0x3ffc];
     else if (a >= 0x08000000 && a < 0x0a000000) { ioWrite(a, v, mask); return; }
     else return;                                   // ROM
@@ -297,10 +316,109 @@ log:
     if (debugLevel) fprintf(stderr, "hs: %s %08x %08x pc %08x\n", what, a, v, m_cpu->m_ppc);
 }
 
+// APB DMA (4 channels), register layout from emu293's apbdma.cpp (Myrtle Shah, BSD-3): 0x00 busy, 0x04 IRQ
+// status, 0x08 + ch*4 AHB start, 0x18 + ch*4 AHB end, 0x28 + ch*4 APB address, 0x6c + ch*4 setting
+// (bit 0 APB->AHB, bit 2 fixed APB address, bits 4-5 width, bit 6 IRQ enable, bit 7 start), 0x7c soft reset.
+// Transfers complete at once.
+uint32_t HyperScanCore::apbdmaRead(uint32_t reg) { return m_apbdma[reg >> 2]; }
+
+void HyperScanCore::apbdmaWrite(uint32_t reg, uint32_t v)
+{
+    static const int irqs[4] = { 37, 36, 33, 32 };
+    uint32_t r = reg >> 2;
+    if (r == 1) { m_apbdma[1] &= ~v; return; }
+    if (r == 0x1f) { for (int c = 0; c < 4; c++) if (v & (1u << c)) { m_apbdma[1] &= ~(1u << c); m_apbdma[0x02 + c] = m_apbdma[0x06 + c] = m_apbdma[0x0a + c] = m_apbdma[0x1b + c] = 0; } return; }
+    if (r >= 34) return;
+    m_apbdma[r] = v;
+    if (r < 0x1b || r >= 0x1f || !(v & 0x80)) return;
+    int c = int(r - 0x1b);
+    uint32_t ahb = m_apbdma[0x02 + c], end = m_apbdma[0x06 + c], apb = m_apbdma[0x0a + c];
+    int w = 1 << std::min(2u, (v >> 4) & 3);
+    bool toAhb = v & 1, fixed = v & 4;
+    for (uint32_t n = 0; ahb <= end && n < 0x1000000; ahb += w, n += w) {
+        if (toAhb) {
+            if (w == 4) write32(ahb, read32(apb)); else if (w == 2) write16(ahb, read16(apb)); else write8(ahb, read8(apb));
+        } else {
+            if (w == 4) write32(apb, read32(ahb)); else if (w == 2) write16(apb, read16(ahb)); else write8(apb, read8(ahb));
+        }
+        if (!fixed) apb += w;
+    }
+    m_apbdma[0x1b + c] &= ~0x80u;
+    m_apbdma[1] |= 1u << c;
+    if (v & 0x40) m_cpu->set_input(irqs[c]);
+}
+
+// Bratz Life's pad: one byte shifted out MSB first, a 0 bit for each button held. The game looks the byte up in
+// a table (single buttons and a few pairs). Bits 0-3 are the directions (game masks 2 / 1 / 8 / 4); found by
+// trying them: bit 4 = Menu, bit 5 = Enter (tips), bit 6 = A (pick), bit 7 = delete. The app sends the plug & play
+// pad's bits (up 1, down 2, left 4, right 8, A 0x10, B 0x20, START 0x40, C 0x80).
+uint8_t HyperScanCore::bratzPadByte() const
+{
+    static const uint32_t order[8] = { 0x02, 0x01, 0x08, 0x04, 0x40, 0x80, 0x10, 0x20 };
+    uint8_t b = 0xff;
+    for (int i = 0; i < 8; i++) if (m_keys & order[i]) b &= uint8_t(~(1u << i));
+    return b;
+}
+
+// NAND controller, worked out from the Bratz Life boot loader (no documentation): 0x00 control (bits 16+ = byte
+// count - 1), 0x04 command byte, 0x08 address (page << 8 | column), 0x10 data (4 bytes per read), 0x18 status
+// (bit 7 ready, bit 6 busy, bit 1 data available), 0x2c / 0x30 ECC result / control. The dump has no spare area,
+// so ECC always reports "no error".
+uint32_t HyperScanCore::nandRead(uint32_t reg)
+{
+    switch (reg) {
+    case 0x00: return m_nandCtrl;
+    case 0x10: {
+        uint32_t v = 0;
+        if (m_nandCmd == 0x70) v = 0xc0;                          // status: ready, not write-protected
+        else if (m_nandCmd == 0x90) v = 0x75ec;                   // ID: 32 MB small-page part (maker, device)
+        else for (int i = 0; i < 4; i++) v |= uint32_t(m_flash[(m_nandPos + i) & 0x1ffffff]) << (i * 8);
+        m_nandPos += 4;
+        return v;
+    }
+    case 0x18: return 0x82;
+    case 0x2c: return 0;
+    }
+    if (debugLevel) fprintf(stderr, "nand R %02x\n", reg);
+    return m_nandRegs[reg >> 2];
+}
+
+void HyperScanCore::nandWrite(uint32_t reg, uint32_t v)
+{
+    m_nandRegs[reg >> 2] = v;
+    switch (reg) {
+    case 0x00: m_nandCtrl = v; return;
+    case 0x04: m_nandCmd = v & 0xff; return;
+    case 0x08:
+        m_nandAddr = v;
+        if (m_nandCmd == 0x01) m_nandPos = (v >> 8) * 512 + 256 + (v & 0xff);
+        else if (m_nandCmd == 0x50) m_nandPos = (v >> 8) * 512 + 512 + (v & 0x0f);   // spare: not dumped
+        else m_nandPos = (v >> 8) * 512 + (v & 0xff);
+        if (debugLevel > 1) fprintf(stderr, "nand cmd %02x addr %08x ctrl %08x\n", m_nandCmd, v, m_nandCtrl);
+        return;
+    }
+    if (debugLevel && reg != 0x30) fprintf(stderr, "nand W %02x %08x\n", reg, v);
+}
+
 uint32_t HyperScanCore::ioRead(uint32_t a, uint32_t mask)
 {
     (void)mask;
     if (a >= 0x08010000 && a < 0x08020000) return ppuRead(a & 0xffff);
+    if (a == 0x08150010 && !m_flash.empty()) return 0x80;   // UART: transmitter empty
+    if (a >= 0x08190000 && a < 0x08190040 && !m_flash.empty()) return nandRead(a & 0x3f);
+    if (a >= 0x08080000 && a < 0x08080088 && !m_flash.empty()) return apbdmaRead(a & 0xff);
+    if (!m_flash.empty() && a >= 0x08070000 && a < 0x080700a0) return (a & 0xff) == 0x6c ? 1 : m_miu[(a & 0xff) >> 2];
+    if (!m_flash.empty() && a >= 0x08090000 && a < 0x08090060) { if ((a & 0xff) == 0x2c) return 1; if (debugLevel > 1) fprintf(stderr, "bufctl R %02x pc %08x\n", a & 0xff, m_cpu->m_ppc); return m_bufctl[(a & 0xff) >> 2]; }
+    if (a == 0x08180014 && !m_flash.empty()) return 0x0204;
+    if (!m_flash.empty()) {
+        if (a == 0x082200d4) return m_mp4Status;
+        if (a == 0x08200048) return m_gpio48;
+        if (a == 0x08200078) {
+            // two serial pads, MSB first, active low; only the first is connected
+            int bit = (m_padLatch >> (7 - std::min(m_padBit, 7))) & 1;
+            return uint32_t(bit << 2) | 0x08;
+        }
+    }   // SD: no card, every command completes with a timeout
     if (a >= 0x08060000 && a < 0x08070000) {
         switch (a & 0xffff) {
         case 0x08: return m_cdData;
@@ -362,6 +480,21 @@ uint32_t HyperScanCore::ioRead(uint32_t a, uint32_t mask)
 void HyperScanCore::ioWrite(uint32_t a, uint32_t v, uint32_t mask)
 {
     if (a >= 0x08010000 && a < 0x08020000) { ppuWrite(a & 0xffff, v, mask); return; }
+    if (a >= 0x08190000 && a < 0x08190040 && !m_flash.empty()) { nandWrite(a & 0x3f, v); return; }
+    if (a >= 0x08080000 && a < 0x08080088 && !m_flash.empty()) { apbdmaWrite(a & 0xff, v); return; }
+    if (!m_flash.empty()) {
+        if (a == 0x082200a0 && (v & 0x10)) { m_mp4Status |= 0x04; m_cpu->set_input(30); }
+        else if (a == 0x082200d4) { m_mp4Status &= ~v; return; }
+        else if (a == 0x08200048) {
+            uint32_t old = m_gpio48; m_gpio48 = v;
+            if (v & 2) { m_padLatch = bratzPadByte(); m_padBit = 0; }          // latch high: load the buttons
+            else if ((v & 1) && !(old & 1)) m_padBit++;                       // rising clock: next bit
+            return;
+        }
+    }
+    if (!m_flash.empty() && a >= 0x08070000 && a < 0x080700a0) { m_miu[(a & 0xff) >> 2] = v; if (debugLevel > 1) fprintf(stderr, "miu W %02x %08x pc %08x\n", a & 0xff, v, m_cpu->m_ppc); return; }
+    if (!m_flash.empty() && a >= 0x08090000 && a < 0x08090060) { m_bufctl[(a & 0xff) >> 2] = v; if (debugLevel > 1) fprintf(stderr, "bufctl W %02x %08x pc %08x\n", a & 0xff, v, m_cpu->m_ppc); return; }
+    if (a == 0x08150000 && !m_flash.empty()) { if (debugLevel) fputc(int(v & 0xff), stderr); return; }   // UART data (debug output)
     if (a >= 0x08060000 && a < 0x08070000) {
         switch (a & 0xffff) {
         case 0x04: COMBINE(m_cdAddr); return;
@@ -451,7 +584,7 @@ void HyperScanCore::ioWrite(uint32_t a, uint32_t v, uint32_t mask)
         default: break;
         }
     } return;
-    case 0x0803000c: m_tveFade = v & 0xff; return;
+    case 0x0803000c: if (m_flash.empty()) m_tveFade = v & 0xff; return;   // Bratz Life writes a frame-buffer address here
     case 0x08070000: case 0x08070004: case 0x08070008: COMBINE(m_tvStart[(a >> 2) & 3]); return;
     case 0x08090020: m_tveBufCtrl = v & 3; return;
     case 0x082100e4: {
@@ -563,7 +696,7 @@ void HyperScanCore::ppuVblank(bool start)
 uint32_t HyperScanCore::spaceRead32(uint32_t a)
 {
     a &= 0x1fffffff;
-    if (a < 0x08000000) return le32(&m_ram[a & 0xfffffc]);
+    if (a < 0x08000000) return le32(&m_ram[a & (m_ramMask & ~3u)]);
     return read32(a);
 }
 
@@ -628,9 +761,28 @@ void HyperScanCore::blitSprite(uint32_t control, uint32_t attribute, uint32_t bu
         }
 }
 
-void HyperScanCore::blitBitmap(uint32_t control, uint32_t, int posy, int posx, uint32_t nptr, uint32_t bufStart, uint8_t bl)
+void HyperScanCore::blitBitmap(uint32_t control, uint32_t attribute, int posy, int posx, uint32_t nptr, uint32_t bufStart, uint8_t bl)
 {
     int maxX = m_visW - 1 + posx, maxY = m_visH - 1 + posy;
+    if (control & 0x02) {
+        // palette bitmap (seen in Bratz Life: 8 bits a pixel)
+        int bitPixel = int(((attribute & 3) + 1) << 1);
+        uint32_t penBank = ((attribute >> 8) & 0x1f) * 0x10, penMask = (1u << bitPixel) - 1;
+        for (int y = 0; y < maxY; y++) {
+            if (y - posy < 0 || y - posy >= m_visH) continue;
+            int line = (control & 0x04) ? 0 : y;
+            uint32_t txStart = spaceRead32(nptr + uint32_t(line) * 4) * 2;
+            for (int x = 0; x < maxX; x++) {
+                uint32_t bit = uint32_t(x * bitPixel);
+                uint32_t data = spaceRead32(bufStart + txStart + (bit >> 5) * 4);
+                uint32_t pen = (data >> (bit & 31)) & penMask;
+                uint16_t pix = uint16_t(m_charPal[(penBank + pen) & 0x1ff]);
+                if (control & 0x1000) putRgb565(y - posy, x - posx, pix, bl);
+                else putArgb1555(y - posy, x - posx, pix, bl);
+            }
+        }
+        return;
+    }
     for (int y = 0; y < maxY; y++) {
         if (y - posy < 0 || y - posy >= m_visH) continue;
         int line = (control & 0x04) ? 0 : y;
@@ -699,6 +851,7 @@ void HyperScanCore::render()
             }
             if (m_ppuRegs[0x04 >> 2] & 1) {
                 uint32_t maxS = m_ppuRegs[0x08 >> 2] & 0x1ff;
+                if (!m_flash.empty() && maxS == 0) maxS = 0x1ff;   // Bratz Life never sets the count: walk the whole list
                 for (uint32_t i = 0; i <= maxS && i < 0x200; i++)
                     if (((m_spriteRam[i * 2 + 1] >> 13) & 3) == uint32_t(depth))
                         blitSprite(m_spriteRam[i * 2], m_spriteRam[i * 2 + 1], m_ppuRegs[0xd0 >> 2]);
@@ -712,7 +865,7 @@ void HyperScanCore::render()
         for (int y = 0; y < m_visH; y += interlaced ? 1 : 2)
             for (int x = 0; x < m_visW; x++) {
                 uint32_t a = (base + uint32_t(y * m_visW + x) * 2) & 0x1fffffff;
-                uint16_t c = a < 0x08000000 ? uint16_t(m_ram[a & 0xffffff] | m_ram[(a + 1) & 0xffffff] << 8) : 0;
+                uint16_t c = a < 0x08000000 ? uint16_t(m_ram[a & m_ramMask] | m_ram[(a + 1) & m_ramMask] << 8) : 0;
                 uint32_t px = rgb(pal5(c >> 11), pal6(c >> 5), pal5(c));
                 m_bmp[size_t(y) * size_t(m_visW) + size_t(x)] = px;
                 if (!interlaced && y + 1 < m_visH) m_bmp[size_t(y + 1) * size_t(m_visW) + size_t(x)] = px;
@@ -770,7 +923,7 @@ void HyperScanCore::cdEvent()
         uint32_t n = (m_cdControl0 & 0x8000) ? 2352 : std::min<uint32_t>(m_sectorSize, 2448);
         for (uint32_t i = 0; i < n; i++) {
             uint32_t a = m_cdBufPtr & 0x1fffffff;
-            if (a < 0x08000000) m_ram[a & 0xffffff] = buf[i];
+            if (a < 0x08000000) m_ram[a & m_ramMask] = buf[i];
             else write8(m_cdBufPtr, buf[i]);
             if (++m_cdBufPtr > m_cdBufEnd) m_cdBufPtr = m_cdBufStart;
         }

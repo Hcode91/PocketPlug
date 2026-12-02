@@ -429,6 +429,7 @@ Core* createCore(const std::string& id)
         return new BkcCore();
     if (id == "gizmondo")     // Tiger Telematics Gizmondo (S3C2440 + DiskOnChip G3 + GoForce 4500)
         return new GizmondoCore();
+    if (id == "bratzlfe") return new HyperScanCore();
     if (id == "hyperscan")    // Mattel HyperScan (SPG290 + CD)
         return new HyperScanCore();
     if (id == "gamewave")     // ZAPiT Game Wave (game scripts run directly)

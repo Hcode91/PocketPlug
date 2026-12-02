@@ -74,6 +74,7 @@ private:
 
     Score7* m_cpu = nullptr;
     std::vector<uint8_t> m_ram, m_sram, m_bios, m_irom;
+    uint32_t m_ramMask = 0xffffff;          // 16 MB on the HyperScan, 32 MB on Bratz Life
     uint64_t m_cycle = 0;                    // time at the start of the current CPU slice
     int m_sliceLen = 0;
 
@@ -150,6 +151,20 @@ private:
     double m_dacPhase = 0;
     uint64_t m_dacLast = 0;
     std::vector<int16_t> m_dacOut;          // mono, at the DAC rate
+    // stand-alone SPG290 units (Bratz Life): NAND data area behind the flash controller at 0x08190000
+    std::vector<uint8_t> m_flash;
+    uint32_t m_nandCtrl = 0, m_nandCmd = 0, m_nandAddr = 0, m_nandPos = 0, m_nandEcc = 0;
+    uint32_t m_nandRegs[16] = {};
+    uint32_t m_apbdma[34] = {};
+    uint32_t m_miu[40] = {}, m_bufctl[24] = {};
+    uint32_t m_mp4Status = 0;               // fake MPEG-4 decoder: every decode "finishes" at once (black frames)
+    uint32_t m_gpio48 = 0; int m_padBit = 0; uint8_t m_padLatch = 0xff;   // serial pad on GPIO
+    uint8_t bratzPadByte() const;
+    uint32_t apbdmaRead(uint32_t reg);
+    void apbdmaWrite(uint32_t reg, uint32_t v);
+    uint32_t nandRead(uint32_t reg);
+    uint32_t irom(uint32_t a) const;
+    void nandWrite(uint32_t reg, uint32_t v);
     uint32_t dacSize() const { return 1024u << (m_dacIrq & 3); }
     bool dacOn() const { return (m_dacClockCfg & 3) == 3 && !(m_dacMode1 & 3) && (m_dacMode2 & 0x1000) && (m_dacMode2 & 3); }
     bool dacReg(uint32_t a, uint32_t* r, uint32_t v, bool write);

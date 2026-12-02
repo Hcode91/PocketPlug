@@ -62,6 +62,7 @@ private:
     void write_word(uint32_t offset, uint16_t data);
     void write_dword(uint32_t offset, uint32_t data);
     void check_irq();
+    uint32_t rotate(uint32_t v, int n, bool left, bool thruCarry, bool cu);
     void gen_exception(int cause, uint32_t param = 0);
     void unemulated_op(const char * op);
 
