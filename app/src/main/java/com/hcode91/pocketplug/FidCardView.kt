@@ -9,16 +9,18 @@ import android.view.View
 import kotlin.math.min
 
 /**
- * Placeholder (no photos yet) for the late-70s / early-80s electronic bridge machines, no maker's
- * name drawn: a dark brown console with the display at the back, the 8 x 4 key matrix in two
- * groups of four columns (suits, bidding keys / card values), RE (reset) in its corner of the
- * matrix and, for the two that read cards, a scanner panel where you tap a card to swipe it.
+ * The late-70s / early-80s electronic bridge machines, drawn from photos with no maker's name or
+ * model name: the 8 x 4 key matrix in two groups of four columns (bidding keys and suits / card
+ * values), RE (reset) in its corner and, for the two that read cards, a card tray under the console
+ * where you tap a card to swipe it through the reader.
  *
- *  - "brc": Bridge Challenger - cyan 14-segment VFD, eight bidding LEDs (N E S W, vulnerable,
- *    double, redouble), card scanner.
- *  - "bv3": Bridge Challenger III - the same without the LEDs, its own key labels.
- *  - "bidder": Bridge Bidder - twelve red DL1414 characters (ASCII from the core) and four LEDs,
- *    no scanner.
+ *  - "brc": Bridge Challenger - black tray around a cream face, the card-reader slot on the left,
+ *    eight bidding lamps (N E S W, vulnerable, double, redouble) over a cyan 14-segment VFD, dark
+ *    keys with white labels.
+ *  - "bv3": Bridge Challenger III - black tray, cream face with a speaker grille and the card slot,
+ *    a black panel holding the VFD and white keys with their names printed above them.
+ *  - "bidder": Bridge Bidder - a teal wedge with a smoked red window (twelve red DL1414 characters
+ *    from the core, four arrow LEDs in a diamond) over a cream deck of teal keys; no card reader.
  *
  * Keys send keyEvent(code, down): (7 - column) * 4 + row for columns A-H and rows 0-3 of the
  * matrix, 40 = RE, 64 + n = swipe card n (see fidcard.h).
@@ -77,12 +79,13 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
         sc = min(w / 1000f, h / 1500f)
         ox = (w - 1000f * sc) / 2f; oy = (h - 1500f * sc) / 2f
         keys.clear(); cards.clear()
-        val top = if (bidder) 470f else 400f
+        val top = when (style) { "bidder" -> 500f; "bv3" -> 420f; else -> 420f }
+        val kh = if (style == "bv3") 74f else 88f
         for (r in 0 until 4) for (c in 0 until 8) {
-            val x = 70f + c * 104f + (if (c >= 4) 40f else 0f)
-            val y = top + r * 112f
+            val x = 74f + c * 104f + (if (c >= 4) 36f else 0f) + (if (bidder) (3 - r) * 6f else 0f)
+            val y = top + r * (if (style == "bv3") 100f else 108f) + (if (style == "bv3") 26f else 0f)
             val code = if (r == 0 && c == 0) 40 else (7 - c) * 4 + r
-            keys += K(labels[r][c], code, RectF(X(x), Y(y), X(x + 92f), Y(y + 92f)))
+            keys += K(labels[r][c], code, RectF(X(x), Y(y), X(x + 88f), Y(y + kh)))
         }
         if (scanner) {
             // 4 suit rows of A-K, then the two jokers
@@ -103,19 +106,17 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF141210.toInt())
-        val body = RectF(X(20f), Y(30f), X(980f), Y(1480f))
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFF4A3426.toInt(), 0xFF2E2018.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(body, 30f * sc, 30f * sc, paint); paint.shader = null
+        c.drawColor(0xFF121212.toInt())
+        if (bidder) drawBidderBody(c) else drawTrayBody(c)
         drawDisplay(c)
-        // key panel
-        val kt = if (bidder) 450f else 380f
-        paint.color = 0xFF1A120E.toInt(); c.drawRoundRect(RectF(X(50f), Y(kt), X(950f), Y(kt + 470f)), 18f * sc, 18f * sc, paint)
         for (k in keys) drawKey(c, k)
         if (scanner) {
-            paint.color = 0xFF1A120E.toInt(); c.drawRoundRect(RectF(X(40f), Y(890f), X(960f), Y(1440f)), 18f * sc, 18f * sc, paint)
-            text.color = 0xFFC8B8A0.toInt(); text.textSize = 26f * sc
-            c.drawText("CARD SCANNER — tap a card to swipe it", X(500f), Y(935f), text)
+            // the card tray under the console: a reader slot and the deck to swipe from
+            val tray = RectF(X(30f), Y(895f), X(970f), Y(1445f))
+            paint.color = 0xFF1C1C1C.toInt(); c.drawRoundRect(tray, 22f * sc, 22f * sc, paint)
+            paint.color = 0xFF050505.toInt(); c.drawRoundRect(RectF(X(330f), Y(912f), X(670f), Y(932f)), 8f * sc, 8f * sc, paint)
+            text.color = 0xFF9A9A9A.toInt(); text.textSize = 22f * sc
+            c.drawText("tap a card to swipe it", X(500f), Y(956f), text)
             for (k in cards) drawCard(c, k)
         }
         paint.color = 0x55FFFFFF; c.drawRoundRect(menuR, 10f * sc, 10f * sc, paint)
@@ -123,38 +124,91 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
         c.drawText("MENU", menuR.centerX(), menuR.centerY() + 8f * sc, text)
     }
 
+    // Bridge Challenger / Challenger III: black moulded tray, cream face
+    private fun drawTrayBody(c: Canvas) {
+        val tray = RectF(X(15f), Y(20f), X(985f), Y(885f))
+        paint.shader = LinearGradient(0f, tray.top, 0f, tray.bottom, 0xFF2A2A2A.toInt(), 0xFF0C0C0C.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(tray, 60f * sc, 60f * sc, paint); paint.shader = null
+        val face = RectF(X(50f), Y(52f), X(950f), Y(852f))
+        paint.shader = LinearGradient(0f, face.top, 0f, face.bottom, 0xFFF1EDE2.toInt(), 0xFFDCD6C6.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(face, 26f * sc, 26f * sc, paint); paint.shader = null
+        if (style == "bv3") {
+            // speaker grille (a starburst of holes) and the card slot with a card half in it
+            paint.color = 0xFF6A665C.toInt()
+            for (ring in 1..5) for (a in 0 until 8) {
+                val ang = a * Math.PI / 4
+                c.drawCircle(X(175f + (ring * 17f) * Math.cos(ang).toFloat()), Y(150f + (ring * 17f) * Math.sin(ang).toFloat()), 3.2f * sc, paint)
+            }
+            paint.color = 0xFF1A1A1A.toInt(); c.drawRoundRect(RectF(X(95f), Y(250f), X(255f), Y(400f)), 8f * sc, 8f * sc, paint)
+            paint.color = 0xFF1E3E78.toInt(); c.drawRoundRect(RectF(X(110f), Y(262f), X(240f), Y(400f)), 6f * sc, 6f * sc, paint)
+            stroke.color = 0xFFC8A24A.toInt(); stroke.strokeWidth = 3f * sc
+            c.drawCircle(X(175f), Y(330f), 34f * sc, stroke)
+            paint.color = 0xFFF1EDE2.toInt(); c.drawRect(RectF(X(95f), Y(360f), X(255f), Y(408f)), paint)
+            paint.color = 0xFFE6E0D2.toInt(); c.drawPath(Path().apply { moveTo(X(95f), Y(360f)); lineTo(X(150f), Y(345f)); lineTo(X(160f), Y(360f)); close() }, paint)
+            // black panel: display window and keys
+            paint.color = 0xFF151515.toInt(); c.drawRoundRect(RectF(X(290f), Y(80f), X(930f), Y(410f)), 14f * sc, 14f * sc, paint)
+            c.drawRoundRect(RectF(X(60f), Y(425f), X(940f), Y(840f)), 14f * sc, 14f * sc, paint)
+            stroke.color = 0xFFF1EDE2.toInt(); stroke.strokeWidth = 2.5f * sc
+            text.color = 0xFFF1EDE2.toInt(); text.textSize = 40f * sc
+            for ((i, g) in listOf("♧", "♢", "♡", "♤").withIndex()) c.drawText(g, X(640f + i * 70f), Y(150f), text)
+        } else {
+            // card-reader slot on the left, a dark strip where the lamps sit, the key field
+            paint.color = 0xFF1A1A1A.toInt(); c.drawRoundRect(RectF(X(70f), Y(300f), X(110f), Y(350f)), 6f * sc, 6f * sc, paint)
+            paint.color = 0xFF202020.toInt(); c.drawRoundRect(RectF(X(120f), Y(70f), X(930f), Y(110f)), 8f * sc, 8f * sc, paint)
+        }
+    }
+
+    // Bridge Bidder: teal wedge, smoked window, cream key deck
+    private fun drawBidderBody(c: Canvas) {
+        val body = RectF(X(15f), Y(40f), X(985f), Y(980f))
+        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFF55A89C.toInt(), 0xFF2F7A70.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(body, 70f * sc, 70f * sc, paint); paint.shader = null
+        paint.color = 0xFF2A0A0A.toInt(); c.drawRoundRect(RectF(X(60f), Y(80f), X(940f), Y(440f)), 22f * sc, 22f * sc, paint)
+        paint.color = 0x22FFFFFF; c.drawRect(RectF(X(60f), Y(80f), X(940f), Y(120f)), paint)
+        paint.color = 0xFFE9E3D2.toInt(); c.drawRoundRect(RectF(X(50f), Y(475f), X(950f), Y(945f)), 30f * sc, 30f * sc, paint)
+    }
+
     private fun drawDisplay(c: Canvas) {
-        val win = RectF(X(80f), Y(80f), X(920f), Y(250f))
-        paint.color = 0xFF050806.toInt(); c.drawRoundRect(win, 14f * sc, 14f * sc, paint)
         if (bidder) {
-            paint.color = 0xFF1A0404.toInt(); c.drawRect(RectF(X(110f), Y(110f), X(890f), Y(220f)), paint)
-            mono.textSize = 72f * sc
+            paint.color = 0xFF140404.toInt(); c.drawRoundRect(RectF(X(330f), Y(200f), X(910f), Y(310f)), 10f * sc, 10f * sc, paint)
+            mono.textSize = 64f * sc
             for (i in 0 until 12) {
                 val ch = status[i].toChar()
-                val x = X(140f + i * 63f)
-                mono.color = 0x30FF3020
-                c.drawText("█", x, Y(195f), mono)
-                if (ch in ' '..'~' && ch != ' ') { mono.color = 0xFFFF3A22.toInt(); c.drawText(ch.toString(), x, Y(195f), mono) }
+                val x = X(358f + i * 47f)
+                mono.color = 0x26FF3020
+                c.drawText("█", x, Y(280f), mono)
+                if (ch in ' '..'~' && ch != ' ') { mono.color = 0xFFFF3A22.toInt(); c.drawText(ch.toString(), x, Y(280f), mono) }
             }
-            // four LEDs
-            for (i in 0 until 4) {
-                val on = status[12 + i] > 0
-                paint.color = if (on) 0xFFFF3020.toInt() else 0xFF401008.toInt()
-                c.drawCircle(X(320f + i * 120f), Y(330f), 18f * sc, paint)
+            // four arrow LEDs in a diamond (MAME's layout: led 1 up, 0 down, 2 left, 3 right)
+            val cx = 180f; val cy = 255f
+            val dirs = listOf(Triple(1, 0f, -1f), Triple(0, 0f, 1f), Triple(2, -1f, 0f), Triple(3, 1f, 0f))
+            for ((led, dx, dy) in dirs) {
+                val on = status[12 + led] > 0
+                paint.color = if (on) 0xFFFF2A1A.toInt() else 0xFF4A120C.toInt()
+                val px = cx + dx * 62f; val py = cy + dy * 62f
+                val path = Path()
+                path.moveTo(X(px + dx * 26f), Y(py + dy * 26f))
+                path.lineTo(X(px - dx * 14f + dy * 24f), Y(py - dy * 14f + dx * 24f))
+                path.lineTo(X(px - dx * 14f - dy * 24f), Y(py - dy * 14f - dx * 24f))
+                path.close(); c.drawPath(path, paint)
             }
             return
         }
-        for (d in 0 until 8) drawDigit(c, 130f + d * 98f, 105f, d)
+        val bv3 = style == "bv3"
+        val win = if (bv3) RectF(X(320f), Y(190f), X(900f), Y(300f)) else RectF(X(120f), Y(200f), X(900f), Y(320f))
+        paint.color = 0xFF0A0F0E.toInt(); c.drawRoundRect(win, 10f * sc, 10f * sc, paint)
+        val dx0 = if (bv3) 352f else 175f; val pitch = if (bv3) 68f else 88f
+        for (d in 0 until 8) drawDigit(c, dx0 + d * pitch, if (bv3) 217f else 224f, d, if (bv3) 0.78f else 1f)
         if (style == "brc") {
             val names = listOf("N", "E", "S", "W", "^V", "<>V", "DB", "RD")
             val grids = listOf(7, 6, 5, 4, 3, 2, 1, 0)     // P17 N ... P10 RD
             for ((i, g) in grids.withIndex()) {
                 val on = status[g * 16 + 15] > 40
-                val x = 135f + i * 104f
+                val x = 175f + i * 96f
                 paint.color = if (on) 0xFFFF3020.toInt() else 0xFF3A0E08.toInt()
-                c.drawCircle(X(x), Y(300f), 14f * sc, paint)
-                text.color = 0xFFC8B8A0.toInt(); text.textSize = 22f * sc
-                c.drawText(names[i], X(x), Y(345f), text)
+                c.drawRoundRect(RectF(X(x - 22f), Y(132f), X(x + 22f), Y(152f)), 4f * sc, 4f * sc, paint)
+                text.color = 0xFF2A2A2A.toInt(); text.textSize = 22f * sc
+                c.drawText(names[i], X(x), Y(182f), text)
             }
         }
     }
@@ -168,8 +222,8 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
         floatArrayOf(0.42f, 1.12f, 0.08f, 1.88f), floatArrayOf(0.08f, 0.12f, 0.42f, 0.88f),
         floatArrayOf(0.92f, 0.12f, 0.58f, 0.88f), floatArrayOf(0.58f, 1.12f, 0.92f, 1.88f))
 
-    private fun drawDigit(c: Canvas, x: Float, y: Float, d: Int) {
-        val w = 52f; val h = 58f
+    private fun drawDigit(c: Canvas, x: Float, y: Float, d: Int, k: Float = 1f) {
+        val w = 52f * k; val h = 36f * k
         stroke.strokeWidth = 7f * sc
         for ((s, b) in bars14.withIndex()) {
             val v = status[d * 16 + s]
@@ -182,25 +236,27 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
     private fun drawKey(c: Canvas, k: K) {
         val r = k.rect
         val down = k.down > 0
-        paint.color = 0xFF080606.toInt(); c.drawRoundRect(r.left, r.top + 5f * sc, r.right, r.bottom + 5f * sc, 10f * sc, 10f * sc, paint)
-        val suit = k.label in setOf("♣", "♦", "♥", "♠")
-        paint.color = when {
-            k.code == 40 -> 0xFFB83224.toInt()
-            suit -> 0xFFF2ECDE.toInt()
-            k.label.length <= 2 && k.label.firstOrNull()?.isDigit() == true || k.label in setOf("A", "K", "Q", "J", "ACE", "KING", "QUEEN", "JACK", "NT") -> 0xFFE8DCC0.toInt()
-            else -> 0xFF5A4A3E.toInt()
-        }
         val off = if (down) 4f * sc else 0f
-        if (down) paint.alpha = 180
-        c.drawRoundRect(r.left, r.top + off, r.right, r.bottom + off, 10f * sc, 10f * sc, paint)
-        paint.alpha = 255
-        val light = paint.color == 0xFFF2ECDE.toInt() || paint.color == 0xFFE8DCC0.toInt()
-        text.color = when {
-            suit && (k.label == "♥" || k.label == "♦") -> 0xFFC8201A.toInt()
-            light -> 0xFF221A14.toInt()
-            else -> 0xFFF2ECDE.toInt()
+        val suit = k.label in setOf("♣", "♦", "♥", "♠")
+        val (face, shade, ink) = when (style) {
+            "bv3" -> Triple(0xFFF4F2EC.toInt(), 0xFF8A8A84.toInt(), 0xFF1A1A1A.toInt())
+            "bidder" -> Triple(0xFF3F9388.toInt(), 0xFF1E5650.toInt(), 0xFFF4F0E2.toInt())
+            else -> Triple(0xFF2A2A2A.toInt(), 0xFF050505.toInt(), 0xFFF4F0E2.toInt())
         }
-        text.textSize = (if (suit) 52f else if (k.label.length > 4) 20f else if (k.label.length > 2) 26f else 38f) * sc
+        paint.color = shade; c.drawRoundRect(r.left, r.top + 5f * sc, r.right, r.bottom + 5f * sc, 9f * sc, 9f * sc, paint)
+        paint.color = face; if (down) paint.alpha = 170
+        c.drawRoundRect(r.left, r.top + off, r.right, r.bottom + off, 9f * sc, 9f * sc, paint)
+        paint.alpha = 255
+        if (style == "bv3") {
+            // the name is printed on the panel above the key
+            text.color = 0xFFF1EDE2.toInt()
+            val lbl = when (k.label) { "YES" -> "YES/ENTER"; "NO" -> "NO/PASS"; "DBL" -> "DOUBLE"; "NT" -> "NOTRUMP"; "RE" -> "RESET"; else -> k.label }
+            text.textSize = (if (suit) 30f else 17f) * sc
+            c.drawText(lbl, r.centerX(), r.top - 7f * sc, text)
+            return
+        }
+        text.color = if (suit && (k.label == "♥" || k.label == "♦") && style != "bidder") 0xFFFF5A4A.toInt() else ink
+        text.textSize = (if (suit) 48f else if (k.label.length > 2) 26f else 34f) * sc
         c.drawText(k.label, r.centerX(), r.centerY() + text.textSize * 0.36f + off, text)
     }
 
