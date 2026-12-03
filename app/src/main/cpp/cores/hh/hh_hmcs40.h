@@ -11,6 +11,7 @@
 
 class HhHmcs40Core : public HhBase, private HMCS40::Io {
 public:
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.s.ram, sizeof(m_cpu.s.ram) }); }
     explicit HhHmcs40Core(const std::string& game);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;

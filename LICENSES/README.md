@@ -78,6 +78,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/cop410.*` | BSD-3-Clause | Port of MAME's COP400 core, COP410 subset (Curt Coder) |
 | `app/src/main/cpp/common/cop420.*` | BSD-3-Clause | Port of MAME's COP400 core for the COP420: its opcode bodies (cop400op.hxx) and COP420 tables (Curt Coder) |
 | `app/src/main/cpp/common/ht1130.*` | BSD-3-Clause | Port of MAME's cpu/ht1130 (David Haywood) |
+| `app/src/main/cpp/common/achievements.*`, `app/src/main/assets/achievements/*` | GPL-2.0-or-later | PocketPlug's own achievement rules and checker |
 | `app/src/main/cpp/common/ay8910.h` | GPL-2.0-or-later | PocketPlug's own AY-3-8910; the volume curve is the commonly published measured one |
 | `app/src/main/cpp/cores/msx/*` | GPL-2.0-or-later | PocketPlug's MSX1 core, written after MAME's msx/msx.cpp, msx1_bruc100.cpp and bus/msx/slot/bruc100.cpp (Wilbert Pol, BSD-3) for the slot layout, firmware banking and RAM mapper |
 | `app/src/main/cpp/cores/advision/*` | GPL-2.0-or-later | Port of MAME's entex/advision.cpp (Dan Boris, hap), BSD-3 |

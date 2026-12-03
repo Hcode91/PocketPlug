@@ -16,6 +16,7 @@
 
 class HhCop400Core : public HhBase, private Cop420::Bus {
 public:
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.st.ram, sizeof(m_cpu.st.ram) }); }
     explicit HhCop400Core(const std::string& game);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;

@@ -15,6 +15,7 @@
 
 class HhHt11xxCore : public HhBase, private Ht1130::Bus {
 public:
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.m_ram, sizeof(m_cpu.m_ram) }); }
     explicit HhHt11xxCore(const std::string& game);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;

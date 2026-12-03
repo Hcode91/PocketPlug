@@ -401,6 +401,16 @@ extra:   game_id = the set name, e.g. "168pcase"
 If the machine's files aren't imported yet, or a cartridge machine has more than one cartridge and
 none was named, its page opens instead so you can sort it out there.
 
+## Achievements
+
+Machines with a rules file in `app/src/main/assets/achievements/<machine id>.txt` have achievements. They're checked against the machine's own memory every frame; an unlock slides a banner in at the top of the screen, and the menu lists them all with their XP and when you got them. The first machine with rules is the Galaxian tabletop (`bgalaxn`); more are being added family by family.
+
+Each line of a rules file is `id | title | description | xp | rule`. A rule compares memory reads such as `u8[0x10]`, `bcd16[0x20]` or `dig[0,1,2,3]` (decimal digits kept one per nibble, as 4-bit CPUs do) with numbers, joins conditions with `&&` and alternatives with `||`, and can require them to hold for a number of frames with `@N`. The full syntax is in `app/src/main/cpp/common/achievements.h`. An achievement only unlocks after its rule has been false at least once, so memory left over from power-on or a loaded state can't unlock it.
+
+Other apps can read the list and the unlocks, read-only, from `content://com.hcode91.pocketplug.achievements/achievements` (add `?machine=<id>` for one machine). The columns are `machine`, `id`, `title`, `description`, `xp`, `unlocked` (0 or 1) and `unlocked_at` (milliseconds, 0 while locked).
+
+To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <out dir> "<inputs>"` prints each unlock with its frame. `MEMHEX=n` prints the first n bytes of memory every `EVERY` frames and `MEMDUMP=1` writes every memory region to the output directory, for finding where a game keeps its score.
+
 ## Using it
 
 1. Install the APK from the latest GitHub Actions run (artifact **PocketPlug-apk**).

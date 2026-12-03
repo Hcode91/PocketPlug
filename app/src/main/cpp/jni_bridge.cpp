@@ -6,7 +6,9 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#include <map>
 #include "core_api.h"
+#include "common/achievements.h"
 
 #define LOG_TAG "PocketPlug"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
@@ -41,6 +43,9 @@ static bool writeFile(const std::string& path, const std::vector<uint8_t>& data)
     fclose(f);
     return w == data.size();
 }
+
+// achievement checkers by core
+static std::map<Core*, Achievements> s_ach;
 
 extern "C" {
 
@@ -79,13 +84,17 @@ Java_com_hcode91_pocketplug_Native_load(JNIEnv* env, jclass, jlong h, jobjectArr
 JNIEXPORT void JNICALL
 Java_com_hcode91_pocketplug_Native_destroy(JNIEnv*, jclass, jlong h)
 {
+    s_ach.erase((Core*)(intptr_t)h);
     delete (Core*)(intptr_t)h;
 }
 
 JNIEXPORT void JNICALL
 Java_com_hcode91_pocketplug_Native_reset(JNIEnv*, jclass, jlong h)
 {
-    if (h) ((Core*)(intptr_t)h)->reset();
+    if (!h) return;
+    ((Core*)(intptr_t)h)->reset();
+    auto it = s_ach.find((Core*)(intptr_t)h);
+    if (it != s_ach.end()) it->second.reset();
 }
 
 JNIEXPORT jintArray JNICALL
@@ -210,4 +219,39 @@ Java_com_hcode91_pocketplug_Native_chdDiscHead(JNIEnv* env, jclass, jstring path
     env->SetByteArrayRegion(a, 0, 1, &k);
     if (!head.empty()) env->SetByteArrayRegion(a, 1, jsize(head.size()), reinterpret_cast<const jbyte*>(head.data()));
     return a;
+}
+
+extern "C" {
+
+// Achievements: the rules file and the ids already unlocked. Null on success, else the error.
+JNIEXPORT jstring JNICALL
+Java_com_hcode91_pocketplug_Native_achLoad(JNIEnv* env, jclass, jlong h, jstring rules, jobjectArray unlocked)
+{
+    Core* c = (Core*)(intptr_t)h;
+    Achievements a;
+    std::string err;
+    if (!a.parse(jstr(env, rules), err)) { s_ach.erase(c); return env->NewStringUTF(err.c_str()); }
+    jsize n = unlocked ? env->GetArrayLength(unlocked) : 0;
+    for (jsize i = 0; i < n; i++) a.setUnlocked(jstr(env, (jstring)env->GetObjectArrayElement(unlocked, i)));
+    s_ach[c] = std::move(a);
+    return nullptr;
+}
+
+// Checks the rules after a frame: the indices (file order) unlocked just now, or null.
+JNIEXPORT jintArray JNICALL
+Java_com_hcode91_pocketplug_Native_achCheck(JNIEnv* env, jclass, jlong h)
+{
+    Core* c = (Core*)(intptr_t)h;
+    auto it = s_ach.find(c);
+    if (it == s_ach.end()) return nullptr;
+    std::vector<MemRegion> mem;
+    c->memory(mem);
+    if (mem.empty()) return nullptr;
+    std::vector<int> hits = it->second.check(mem);
+    if (hits.empty()) return nullptr;
+    jintArray arr = env->NewIntArray((jsize)hits.size());
+    env->SetIntArrayRegion(arr, 0, (jsize)hits.size(), (const jint*)hits.data());
+    return arr;
+}
+
 }

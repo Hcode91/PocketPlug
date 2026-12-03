@@ -17,6 +17,13 @@ struct RomFile {
     std::string path;      // always set by the app; data is left empty for cores that map files themselves
 };
 
+// A block of the machine's memory the achievement rules can read (see common/achievements.h)
+struct MemRegion {
+    std::string name;
+    const uint8_t* ptr;
+    size_t size;
+};
+
 class Core {
 public:
     virtual ~Core() {}
@@ -67,6 +74,9 @@ public:
     virtual void mediaEject(int drive) { (void)drive; }
     // Bit n set = drive n was busy recently (activity lights)
     virtual int mediaActivity() { return 0; }
+
+    // Achievements: the memory their rules read, main RAM first. Cores without it get none.
+    virtual void memory(std::vector<MemRegion>& out) { (void)out; }
 
     // Save states
     virtual bool saveState(std::vector<uint8_t>& out) = 0;

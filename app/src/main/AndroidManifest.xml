@@ -20,5 +20,10 @@
             android:name=".EmulatorActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <!-- achievements, read-only, for game tracker apps -->
+        <provider
+            android:name=".AchievementsProvider"
+            android:authorities="com.hcode91.pocketplug.achievements"
+            android:exported="true" />
     </application>
 </manifest>

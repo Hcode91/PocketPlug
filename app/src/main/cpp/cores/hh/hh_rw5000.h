@@ -7,6 +7,7 @@
 
 class HhRw5000Core : public HhBase, private B6000::Io {
 public:
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.s.ram, sizeof(m_cpu.s.ram) }); }
     explicit HhRw5000Core(const std::string& game);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;

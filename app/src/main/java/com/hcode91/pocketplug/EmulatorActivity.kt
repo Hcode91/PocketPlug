@@ -30,6 +30,8 @@ class EmulatorActivity : Activity() {
 
     private lateinit var machine: MachineDef
     private var handle = 0L
+    private var achDefs: List<Achievements.Def> = emptyList()
+    private var achToast: android.widget.TextView? = null
     private lateinit var tv: TvView
     private var mat: DanceMatView? = null
     private val pads = arrayOfNulls<ApvsControllerView>(2)
@@ -155,6 +157,10 @@ class EmulatorActivity : Activity() {
             finish(); return
         }
         Native.videoInfo(handle).let { width = it[0]; height = it[1]; refresh = it[2] / 1000.0; sampleRate = it[3] }
+        achDefs = Achievements.defs(this, machine.id)
+        Achievements.rules(this, machine.id)?.let { txt ->
+            Native.achLoad(handle, txt, Achievements.unlocked(this, machine.id).keys.toTypedArray())?.let { e -> android.util.Log.e("PocketPlug", "achievements: $e") }
+        }
 
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // recently played, newest first, for the machine list
@@ -1931,6 +1937,7 @@ class EmulatorActivity : Activity() {
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
+                if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 workstation?.indicators = Native.mediaActivity(handle)
                 atari?.indicators = Native.mediaActivity(handle)
                 acorn?.indicators = Native.mediaActivity(handle)
@@ -2144,6 +2151,10 @@ class EmulatorActivity : Activity() {
                     else "BASIC plugged in (a free stand-in for the real cartridge); the computer restarted", Toast.LENGTH_LONG).show()
             }
         }
+        if (achDefs.isNotEmpty()) {
+            val got = Achievements.unlocked(this, machine.id)
+            items += "Achievements (${achDefs.count { it.id in got }} / ${achDefs.size})" to { showAchievements() }
+        }
         items += "Quit to library" to { finish() }
         AlertDialog.Builder(this)
             .setTitle(title)
@@ -2157,6 +2168,44 @@ class EmulatorActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() { showMenu() }
+
+    // an achievement unlocked: save it and slide a banner in at the top for a few seconds
+    private fun achUnlocked(i: Int) {
+        val d = achDefs.getOrNull(i) ?: return
+        Achievements.unlock(this, machine.id, d.id)
+        val t = achToast ?: android.widget.TextView(this).apply {
+            setTextColor(android.graphics.Color.WHITE); textSize = 15f
+            setPadding(36, 24, 36, 24)
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 28f; setColor(0xE0182230.toInt()); setStroke(3, 0xFFE8B830.toInt()) }
+            elevation = 20f
+            addContentView(this, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = 48 })
+            achToast = this
+        }
+        t.text = "🏆  ${d.title}  ·  ${d.xp} XP\n${d.desc}"
+        t.bringToFront(); t.visibility = android.view.View.VISIBLE
+        t.alpha = 0f; t.translationY = -60f
+        t.animate().alpha(1f).translationY(0f).setDuration(250).withEndAction {
+            t.animate().alpha(0f).setStartDelay(3500).setDuration(400).withEndAction { t.visibility = android.view.View.GONE }.start()
+        }.start()
+    }
+
+    private fun showAchievements() {
+        paused = true
+        val got = Achievements.unlocked(this, machine.id)
+        val fmt = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
+        val earned = achDefs.filter { it.id in got }.sumOf { it.xp }
+        val lines = achDefs.map { d ->
+            val t = got[d.id]
+            (if (t != null) "🏆 " else "🔒 ") + "${d.title} (${d.xp} XP)\n${d.desc}" + (if (t != null) "\nUnlocked ${fmt.format(java.util.Date(t))}" else "")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Achievements: ${got.size} / ${achDefs.size}, $earned XP")
+            .setItems(lines.toTypedArray(), null)
+            .setPositiveButton("Close") { _, _ -> paused = false }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
 
     // ---- gamepad / keyboard ----
     private fun keyBit(code: Int): Int = when (machine.skin) {

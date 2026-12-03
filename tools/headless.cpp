@@ -2,6 +2,7 @@
 // Usage: headless <machine> <romfile> <frames> <outdir> [script]
 // script: comma list of frame:mask pairs, e.g. "300:8,310:0" (mask held from that frame)
 #include "../app/src/main/cpp/core_api.h"
+#include "../app/src/main/cpp/common/achievements.h"
 #include "../app/src/main/cpp/cores/vt1682/vt1682.h"
 #include <cstdio>
 #include <cstdlib>
@@ -11,6 +12,7 @@
 #include <sstream>
 #include <chrono>
 #include <array>
+#include <algorithm>
 #include <dirent.h>
 #include <sys/stat.h>
 
@@ -81,6 +83,14 @@ int main(int argc, char** argv)
             else { sscanf(tok.c_str(), "%d:%x", &f, &m); script[f] = m; }
         }
     }
+    // ACH=rules.txt: check achievements every frame and print the unlocks
+    Achievements ach;
+    bool achOn = false;
+    if (const char* af = getenv("ACH")) {
+        std::ifstream in(af); std::string txt((std::istreambuf_iterator<char>(in)), {});
+        if (!ach.parse(txt, err)) { fprintf(stderr, "achievements: %s\n", err.c_str()); return 1; }
+        achOn = true;
+    }
     std::vector<int16_t> audio;
     auto t0 = std::chrono::steady_clock::now();
     for (int f = 0; f < frames; f++) {
@@ -92,10 +102,27 @@ int main(int argc, char** argv)
         core->runFrame();
         int16_t buf[4096]; size_t n;
         while ((n = core->readAudio(buf, 4096)) > 0) { audio.insert(audio.end(), buf, buf + n); if (n < 4096) break; }
+        if (achOn) {
+            std::vector<MemRegion> mem; core->memory(mem);
+            for (int i : ach.check(mem)) printf("ACH frame %d: %s (%s)\n", f + 1, ach.defs()[i].id.c_str(), ach.defs()[i].title.c_str());
+        }
         if (getenv("DBG") && std::string(argv[1]) == "110dance" && (f + 1) % atoi(getenv("DBG")) == 0) printf("%d %s\n", f + 1, ((Vt1682Core*)core)->debugInfo().c_str());
         if ((f + 1) % (getenv("EVERY") ? atoi(getenv("EVERY")) : 50) == 0) {
             char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", argv[4], f + 1);
             writePPM(p, core->frameBuffer(), core->frameWidth(), core->frameHeight());
+            if (getenv("MEMHEX")) {   // MEMHEX=n: the first n bytes of the first memory region, as hex
+                std::vector<MemRegion> mem; core->memory(mem);
+                if (!mem.empty()) {
+                    size_t n = std::min((size_t)atoi(getenv("MEMHEX")), mem[0].size);
+                    printf("%d:", f + 1);
+                    for (size_t i = 0; i < n; i++) printf(i % 16 ? "%02x" : " %02x", mem[0].ptr[i]);
+                    printf("\n");
+                }
+            }
+            if (getenv("MEMDUMP")) {   // every memory region to <out>/m<frame>_<name>.bin
+                std::vector<MemRegion> mem; core->memory(mem);
+                for (auto& r : mem) { char q[512]; snprintf(q, sizeof q, "%s/m%05d_%s.bin", argv[4], f + 1, r.name.c_str()); FILE* o = fopen(q, "wb"); if (o) { fwrite(r.ptr, 1, r.size, o); fclose(o); } }
+            }
             if (getenv("ASCII")) {   // text status blocks: ASCII=start,count
                 const uint32_t* fb = core->frameBuffer();
                 int a0 = atoi(getenv("ASCII")), n = strchr(getenv("ASCII"), ',') ? atoi(strchr(getenv("ASCII"), ',') + 1) : 16;

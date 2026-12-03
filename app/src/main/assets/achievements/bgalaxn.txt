@@ -1,0 +1,6 @@
+# Galaxian tabletop (uPD553C): the score is RAM nibbles 0-3, thousands first
+first_hit | Open Fire | Score your first points | 5 | dig[0,1,2,3]>=10 && dig[0,1,2,3]<=9999 @10
+score100 | Squadron Leader | Score 100 points | 10 | dig[0,1,2,3]>=100 @10
+score250 | Ace Pilot | Score 250 points | 20 | dig[0,1,2,3]>=250 @10
+score500 | Galaxy Defender | Score 500 points | 30 | dig[0,1,2,3]>=500 @10
+score1000 | Legend of the Stars | Score 1,000 points | 50 | dig[0,1,2,3]>=1000 @10
