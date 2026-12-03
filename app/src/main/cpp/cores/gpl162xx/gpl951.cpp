@@ -13,6 +13,7 @@ static bool dbg951() { static int d = getenv("GPLDBG") ? 1 : 0; return d; }
 Gpl951Core::Gpl951Core(const std::string& id)
 {
     m_useLcdc = id == "bftetris";
+    m_toy = id == "bubltea";
     m_twoButtons = id == "bfspyhnt" || id == "bftetris";   // their second button is IN2 0x4000
     m_mainspace.c = this;
     m_chx.c = this;
@@ -35,7 +36,7 @@ Gpl951Core::Gpl951Core(const std::string& id)
     m_video.set_video_space(&m_mainspace);
     m_video.set_disallow_resolution_control();
     m_bitmap.assign(640 * 480, 0);
-    m_out.assign(320 * 240, 0xff000000u);
+    m_out.assign(m_toy ? 128 * 160 : 320 * 240, 0xff000000u);
 }
 
 bool Gpl951Core::load(const std::vector<RomFile>& roms, std::string& error)
@@ -53,7 +54,8 @@ bool Gpl951Core::load(const std::vector<RomFile>& roms, std::string& error)
     u32 size = 1; while (size < n) size <<= 1;
     m_spi.assign(size, 0);
     static const int order[16] = { 3, 1, 11, 9, 6, 14, 0, 2, 8, 7, 13, 15, 4, 5, 12, 10 };
-    for (size_t i = 0; i < n; i += 2) {
+    if (m_toy) std::memcpy(m_spi.data(), flash->data.data(), n);   // the toys' flash is plain
+    else for (size_t i = 0; i < n; i += 2) {
         u16 w = u16(flash->data[i] | (flash->data[i + 1] << 8)) ^ 0xdd0d, o = 0;
         for (int b = 0; b < 16; b++) if (w & (1 << order[b])) o |= u16(1 << (15 - b));
         m_spi[i] = u8(o); m_spi[i + 1] = u8(o >> 8);
@@ -61,6 +63,7 @@ bool Gpl951Core::load(const std::vector<RomFile>& roms, std::string& error)
     m_spiregion = m_spi.data(); m_spisize = size;
     m_flash.ptr = m_spiregion; m_flash.len = size;
     { u8 cap = 0x14; while ((1u << cap) < size && cap < 0x19) cap++; m_flash.id[2] = cap; }   // 25Q80 0x14, 25Q16 0x15
+    if (m_toy) { m_flash.id[0] = 0xc2; m_flash.id[1] = 0x20; m_flash.macronix = true; }   // Macronix MX25L64
     startDevices();
     reset();
     return true;
@@ -143,6 +146,17 @@ void Gpl951Core::write_word(uint32_t a, uint16_t d)
 // "Demo Play" 0x1000 high = off; the other ports read as all ones (MAME's debug ports)
 u16 Gpl951Core::port_in(int port)
 {
+    if (m_toy) {
+        // Puni Tapi-chan, IN1 (active low): 0x08 Power / Next, 0x10 the middle button, 0x20 Increase Value,
+        // 0x40 Back. App bits: 0x01 Next, 0x02 middle, 0x04 Increase, 0x08 Back
+        if (port != 1) return 0xffff;
+        u16 v = 0xffff;
+        if (m_inputs & 0x01) v &= u16(~0x08);
+        if (m_inputs & 0x02) v &= u16(~0x10);
+        if (m_inputs & 0x04) v &= u16(~0x20);
+        if (m_inputs & 0x08) v &= u16(~0x40);
+        return v;
+    }
     if (port != 2) return 0xffff;
     u16 v = 0x1000;
     // app bits as the mini arcade cabinet skin: A 0x01, Start 0x08, Up 0x10, Down 0x20, Left 0x40, Right 0x80
@@ -183,13 +197,16 @@ void Gpl951Core::SpiFlash::write(u8 d)
         if (step < 3) addrStep(); else if (step < 6) step++; else latch = ptr[(addr++) & (len - 1)];
         break;
     case 0x05:
-        if (step == 0) { latch = status; step++; } else { latch = 0; state = 0; }
+        // status (the Macronix part repeats it for as long as it's read; WIP is never set: writes finish at once)
+        if (macronix) latch = status;
+        else if (step == 0) { latch = status; step++; } else { latch = 0; state = 0; }
         break;
     case 0x35:
         latch = status; state = 0;
         break;
     case 0x15:
-        latch = 0; state = 0;
+        latch = macronix ? config : 0;
+        if (!macronix) state = 0;
         break;
     case 0x9f:
         latch = id[step < 3 ? step : 2];
@@ -199,7 +216,10 @@ void Gpl951Core::SpiFlash::write(u8 d)
         if (step < 4) step++; else state = 0;
         break;
     case 0x01:
-        if (step == 0) step++; else state = 0;
+        // write status (and configuration): the Macronix part keeps the block protect and QE (bit 6) bits, drops WEL
+        if (!macronix) { if (step == 0) step++; else state = 0; }
+        else if (step == 0) { status = u8((d & 0xfc)); step++; }
+        else if (step == 1) { config = d; step++; }
         break;
     default:   // page program, sector erase, ...: the flash stays read-only
         break;
@@ -280,6 +300,11 @@ void Gpl951Core::vblank_begin()
     m_screen.m_vblank_start_time = m_machine.time();
     m_screen.m_vblank_end_time = m_screen.m_vblank_start_time + attotime(0, m_screen.m_vblank_period);
     update_partial(m_screen.m_vis_bottom);
+    if (m_toy) {
+        // the 128 x 160 LCD shows the top left of the picture
+        for (int y = 0; y < 160; y++)
+            for (int x = 0; x < 128; x++) m_out[size_t(y) * 128 + x] = m_bitmap[size_t(y) * 640 + x] | 0xff000000u;
+    } else
     for (int y = 0; y < 240; y++)
         for (int x = 0; x < 320; x++) {
             if (!m_useLcdc) { m_out[size_t(y) * 320 + x] = m_bitmap[size_t(y) * 640 + x] | 0xff000000u; continue; }

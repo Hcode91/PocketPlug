@@ -80,6 +80,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/ht1130.*` | BSD-3-Clause | Port of MAME's cpu/ht1130 (David Haywood) |
 | `app/src/main/cpp/common/achievements.*`, `app/src/main/assets/achievements/*` | GPL-2.0-or-later | PocketPlug's own achievement rules and checker |
 | `app/src/main/cpp/common/ay8910.h` | GPL-2.0-or-later | PocketPlug's own AY-3-8910; the volume curve is the commonly published measured one |
+| `tools/unspdasm/*` | GPL-2.0-or-later | MAME's u'nSP disassembler (Segher Boessenkool, David Haywood) with a small command-line front end, for looking at GeneralPlus code |
 | `app/src/main/cpp/cores/chess/bup.*` | GPL-2.0-or-later | Port of MAME's hegenerglaser/mm2.cpp B&P configuration with mboard.cpp and mdisplay1.cpp (Dirk Verwiebe, Cowering, hap, BSD-3) |
 | `app/src/main/cpp/cores/electron/*` | GPL-2.0-or-later | PocketPlug's Acorn Electron and BT Merlin M2105 core, written after MAME's acorn/electron.cpp, electron_ula.cpp (Wilbert Pol, Nigel Barnes) and bus/electron/m2105.cpp (Nigel Barnes), BSD-3; the 2681 counter after MAME's mc68681.cpp |
 | `app/src/main/cpp/cores/busicom/busicom.*` | GPL-2.0-or-later | PocketPlug's Busicom 141-PF core, written after MAME's skeleton/busicom.cpp (Miodrag Milanovic, BSD-3) |

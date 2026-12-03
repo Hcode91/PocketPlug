@@ -21,8 +21,10 @@ public:
     void reset() override;
     void runFrame() override;
     const uint32_t* frameBuffer() const override { return m_out.data(); }
-    int frameWidth() const override { return 320; }
-    int frameHeight() const override { return 240; }
+    int frameWidth() const override { return m_toy ? 128 : 320; }
+    int frameHeight() const override { return m_toy ? 160 : 240; }
+    // achievements: main RAM, 16-bit words as little-endian bytes
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", (const uint8_t*)m_mainram, sizeof(m_mainram) }); }
     double refreshRate() const override { return 30.0; }
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
@@ -122,7 +124,8 @@ public:
     struct SpiFlash {
         const u8* ptr = nullptr; u32 len = 0;
         u8 id[3] = { 0xc8, 0x40, 0x14 };
-        int state = 0, step = 0; u32 addr = 0; u8 latch = 0, status = 0;
+        int state = 0, step = 0; u32 addr = 0; u8 latch = 0, status = 0, config = 0;
+        bool macronix = false;   // the toys' MX25L64: status / configuration registers that keep what is written
         void reset() { addr = 0; state = 0; latch = 0; step = 0; }
         void write(u8 d);
         u8 read() const { return latch; }
@@ -154,6 +157,7 @@ public:
         }
     } m_lcdc;
     bool m_useLcdc = false, m_twoButtons = false;
+    bool m_toy = false;   // the 128 x 160 LCD toys (Puni Tapi-chan): plain flash, IN1 buttons
     void i80_cmd_out(u16 d) { m_lcdc.command(d); }
     void i80_data_out(u16 d) { m_lcdc.data(d); }
     u16 port_in(int port);
