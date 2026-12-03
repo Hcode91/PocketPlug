@@ -9,10 +9,12 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * An MSX1 computer under a TV (placeholder until there's a photo; no maker's name or logo): a dark
- * keyboard case with the full MSX layout - the five function keys and STOP / SELECT / HOME / INS /
- * DEL on top, the main block with RETURN, CTRL, SHIFT, CAPS, GRAPH and CODE, and the four cursor
- * keys on the right.
+ * An MSX1 computer under a small monitor, drawn from a photo of the Bruc 100 (no maker's name or
+ * logo): the long cream keyboard case with a blue line along its top, cream keys with the darker
+ * beige ones for the function and editing keys (F1-F5 with F6-F10 printed above them, STOP, SELECT,
+ * HOME, INS, DEL), the main block with RETURN, CTRL, SHIFT, CAPS, GRAPH and CODE, and the cursor keys
+ * on the right. The real case's number pad and editing block are left off to keep the keys big
+ * enough to hit on a phone.
  *
  * Keys send keyEvent(code, down) with code = row * 8 + bit of MAME's KEY0-KEY8. SHIFT, CTRL, GRAPH
  * and CODE latch for the next key. Tap the TV for the menu.
@@ -28,7 +30,7 @@ class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx
     }
     private val mods = setOf(48, 49, 50, 52)
     private val rows: List<List<K>> = listOf(
-        listOf(K("F1", 53, 1.6f), K("F2", 54, 1.6f), K("F3", 55, 1.6f), K("F4", 56, 1.6f), K("F5", 57, 1.6f), K("", -100, 0.6f),
+        listOf(K("F1", 53, 1.6f, top = "F6"), K("F2", 54, 1.6f, top = "F7"), K("F3", 55, 1.6f, top = "F8"), K("F4", 56, 1.6f, top = "F9"), K("F5", 57, 1.6f, top = "F10"), K("", -100, 0.6f),
             K("STOP", 60, 1.3f), K("SELECT", 62, 1.4f), K("HOME", 65, 1.3f), K("INS", 66), K("DEL", 67)),
         listOf(K("ESC", 58), K("1", 1, top = "!"), K("2", 2, top = "@"), K("3", 3, top = "#"), K("4", 4, top = "$"), K("5", 5, top = "%"),
             K("6", 6, top = "^"), K("7", 7, top = "&"), K("8", 8, top = "*"), K("9", 9, top = "("), K("0", 0, top = ")"), K("-", 10, top = "_"),
@@ -121,43 +123,44 @@ class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF151517.toInt())
-        // TV
-        paint.color = 0xFF2E2E32.toInt(); c.drawRoundRect(tv, tv.width() * 0.03f, tv.width() * 0.03f, paint)
+        c.drawColor(0xFF1A1A1C.toInt())
+        // the little grey monitor with its row of small buttons
+        paint.shader = LinearGradient(0f, tv.top, 0f, tv.bottom, 0xFFB8BCC2.toInt(), 0xFF8A8E94.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(tv, tv.width() * 0.04f, tv.width() * 0.04f, paint); paint.shader = null
         paint.color = 0xFF050505.toInt(); c.drawRoundRect(screen.left - 8f, screen.top - 8f, screen.right + 8f, screen.bottom + 8f, 16f, 16f, paint)
         frame.setPixels(framePx, 0, fw, 0, 0, fw, fh)
         c.drawBitmap(frame, null, screen, smooth)
-        // keyboard case: charcoal with a lighter top band
+        val by = (screen.bottom + 8f + tv.bottom) / 2
+        paint.color = 0xFF3A3C40.toInt()
+        for (i in 0 until 4) c.drawRoundRect(tv.left + tv.width() * (0.2f + i * 0.07f), by - 8f, tv.left + tv.width() * (0.25f + i * 0.07f), by + 8f, 4f, 4f, paint)
+        paint.color = 0xFFE8D84A.toInt(); c.drawCircle(tv.left + tv.width() * 0.62f, by, 7f, paint)
+        // keyboard case: cream with a blue line along the top
         val bw = body.width(); val bh = body.height()
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFF3C3E44.toInt(), 0xFF24262A.toInt(), Shader.TileMode.CLAMP)
+        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFF2EFE6.toInt(), 0xFFDCD8CC.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, bw * 0.02f, bw * 0.02f, paint); paint.shader = null
-        paint.color = 0xFF5A5E66.toInt(); c.drawRect(body.left + bw * 0.02f, body.top + bh * 0.02f, body.right - bw * 0.02f, body.top + bh * 0.05f, paint)
-        paint.color = 0xFF16171A.toInt(); c.drawRoundRect(well.left - 6f, well.top - 6f, well.right + 6f, well.bottom + 6f, 10f, 10f, paint)
+        paint.color = 0xFF4A8AD8.toInt(); c.drawRect(body.left + bw * 0.03f, body.top + bh * 0.06f, body.right - bw * 0.03f, body.top + bh * 0.075f, paint)
+        paint.color = 0xFF2A5AA8.toInt(); c.drawRect(body.right - bw * 0.16f, body.top + bh * 0.03f, body.right - bw * 0.09f, body.top + bh * 0.075f, paint)
+        paint.color = 0xFFC8C2B2.toInt(); c.drawRoundRect(well.left - 6f, well.top - 6f, well.right + 6f, well.bottom + 6f, 10f, 10f, paint)
         for (k in all) drawKey(c, k)
     }
 
     private fun drawKey(c: Canvas, k: K) {
         val r = k.rect
         val down = k.down || k.code in latched
-        val fn = k.code in 53..57
-        val grey = k.label.length > 1 && k.code != 64 || k.code in 68..71
-        paint.color = 0xFF08080A.toInt(); c.drawRoundRect(r.left, r.top + r.height() * 0.05f, r.right, r.bottom + r.height() * 0.04f, 6f, 6f, paint)
-        val face = when {
-            fn -> 0xFF8A2A2A.toInt()
-            grey -> 0xFF60646C.toInt()
-            else -> 0xFFE6E4DE.toInt()
-        }
+        val grey = (k.label.length > 1 && k.code != 64 && k.code !in 53..57) || k.code in 68..71
+        paint.color = 0xFF8A8474.toInt(); c.drawRoundRect(r.left, r.top + r.height() * 0.05f, r.right, r.bottom + r.height() * 0.04f, 6f, 6f, paint)
+        val face = if (grey || k.code in 53..57) 0xFFDCD3BE.toInt() else 0xFFF1EBDA.toInt()
         paint.color = face
         if (down) paint.alpha = 170
         val off = if (down) r.height() * 0.04f else 0f
         c.drawRoundRect(r.left, r.top + off, r.right, r.bottom - r.height() * 0.04f + off, 6f, 6f, paint)
         paint.alpha = 255
-        text.color = if (face == 0xFFE6E4DE.toInt()) 0xFF222222.toInt() else 0xFFF2F2F0.toInt()
+        text.color = 0xFF2A2A2A.toInt()
         val h = r.height()
         if (k.top.isNotEmpty()) {
             text.textSize = h * 0.27f
             c.drawText(k.top, r.left + r.width() * 0.3f, r.top + h * 0.36f + off, text)
-            text.textSize = h * 0.38f
+            text.textSize = h * (if (k.label.length > 1) 0.3f else 0.38f)
             c.drawText(k.label, r.centerX(), r.top + h * 0.8f + off, text)
         } else {
             text.textSize = h * (if (k.label.length > 4) 0.24f else if (k.label.length > 2) 0.28f else 0.42f)

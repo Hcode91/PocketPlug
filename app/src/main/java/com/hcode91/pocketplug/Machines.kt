@@ -1630,7 +1630,7 @@ object Machines {
             id = "bgalaxn",
             title = "Beam Galaxy VFD Game",
             subtitle = "1981 tall tabletop with a colour VFD: the alien formation dives at you; move left / right "
-                + "and FIRE (which also starts a game); the slide sets skill 1 or 2 (Bandai Galaxian; MAME set: bgalaxn)",
+                + "and FIRE (which also starts a game); the slide sets skill 1 or 2 (Bandai Galaxian, sold in the US as Moon Alien; MAME set: bgalaxn)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1981",
@@ -2143,7 +2143,7 @@ object Machines {
                 RomSpec("100-1009", 0x400L, 0x60eb343fL),
             ),
             skin = Skin.FID_CARD,
-            badge = "brc",
+            badge = "brca",
             setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
         ),
         MachineDef(
@@ -2163,7 +2163,7 @@ object Machines {
                 RomSpec("101-32118", 0x1000L, 0xa0b8bb8fL),
             ),
             skin = Skin.FID_CARD,
-            badge = "brc",
+            badge = "brcv",
             setup = listOf("Tap a card in the scanner panel to swipe it past the reader. RE restarts."),
         ),
         MachineDef(

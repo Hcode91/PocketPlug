@@ -871,81 +871,127 @@ class HhSkin(
             },
         )
 
-        /** Electronic Battleship (placeholder, no photo yet; no maker's name): one player's console of
-         *  the two-sided board game - the letter row A-J and number row 1-10, FIRE, CLEAR LAST ENTRY
-         *  and CLEAR MEMORY, the explosion lamp, the LOAD / GO switch and a PLAYER switch that hands the
-         *  keys to the other console (option 1). The game itself is played with the pegs and grids of
-         *  the real board: note your own ships and shots on paper. */
+        /** Electronic Battleship, drawn from a photo of the 1982 console (no maker's name): the black
+         *  case with its lid up - the target grid in the lid between two blue instrument panels - the
+         *  red explosion window over the key deck, the number row 1-10 with CM (yellow) and the letter
+         *  row A-J with CLE (blue), the red FIRE key, the white LOAD / GO slide, and the ocean grid
+         *  with the grey ships in the tray. The PLAYER switch (option 1) hands the keys to the other
+         *  console. The game itself is played with the pegs and grids of the real board: note your own
+         *  ships and shots on paper. */
         private fun battleship(): HhSkin {
-            val grey = 0xFF3A3E44.toInt(); val white = 0xFFF0F0EA.toInt()
-            fun key(x: Float, y: Float, bit: Int, label: String, color: Int = white, w: Float = 76f) =
-                Control(Kind.BUTTON, x, y, 34f, color = color, bit = 1 shl bit, bw = w, bh = 76f, face = label,
-                    faceColor = if (color == white) 0xFF1A1A1A.toInt() else Color.WHITE, faceSize = 30f, shine = false)
+            val black = 0xFF16181A.toInt()
+            fun key(x: Float, y: Float, bit: Int, label: String, color: Int = black, ink: Int = Color.WHITE, w: Float = 70f) =
+                Control(Kind.BUTTON, x, y, 32f, color = color, bit = 1 shl bit, bw = w, bh = 70f, face = label,
+                    faceColor = ink, faceSize = 28f, shine = false)
             val letters = "ABCDEFGHIJ"
             val ctl = ArrayList<Control>()
             for (i in 0 until 10) {
-                val x = 95f + (i % 5) * 202f
-                ctl += key(x, 760f + (i / 5) * 110f, 10 + i, letters[i].toString())
-                ctl += key(x, 1030f + (i / 5) * 110f, i, (i + 1).toString())
+                val x = 205f + i * 76f
+                ctl += key(x, 960f, i, (i + 1).toString())
+                ctl += key(x, 1060f, 10 + i, letters[i].toString())
             }
-            ctl += key(250f, 1320f, 21, "CLE", grey, 150f)
-            ctl += key(500f, 1320f, 22, "CM", grey, 150f)
-            ctl += Control(Kind.BUTTON, 780f, 1340f, 80f, color = 0xFFD8302A.toInt(), base = 0xFF6A1410.toInt(), bit = 1 shl 20,
-                label = "FIRE", labelColor = 0xFF1A1A1A.toInt(), labelSize = 32f)
-            ctl += Control(Kind.SWITCH, 300f, 470f, 34f, color = 0xFF2A2A2A.toInt(), option = 2,
-                positions = listOf("LOAD", "GO"), initial = 0)
-            ctl += Control(Kind.SWITCH, 700f, 470f, 34f, color = 0xFF2A2A2A.toInt(), option = 1,
-                positions = listOf("PLAYER 1", "PLAYER 2"), initial = 0)
+            ctl += key(118f, 960f, 22, "CM", 0xFFE8C42A.toInt(), 0xFF1A1A1A.toInt(), 76f)
+            ctl += key(118f, 1060f, 21, "CLE", 0xFF6AA8E0.toInt(), 0xFF1A1A1A.toInt(), 76f)
+            ctl += Control(Kind.BUTTON, 150f, 830f, 52f, color = 0xFFD8302A.toInt(), base = 0xFF2A2A2A.toInt(), bit = 1 shl 20,
+                label = "FIRE", labelAbove = true, labelColor = 0xFFE8E8E8.toInt(), labelSize = 26f)
+            ctl += Control(Kind.SWITCH, 840f, 830f, 30f, color = 0xFFF0EEE6.toInt(), option = 2,
+                positions = listOf("LOAD", "GO"), initial = 0, labelColor = 0xFFE8E8E8.toInt(), labelSize = 22f)
+            ctl += Control(Kind.SWITCH, 500f, 1505f, 26f, color = 0xFF9AA2AA.toInt(), option = 1,
+                positions = listOf("PLAYER 1", "PLAYER 2"), initial = 0, labelColor = 0xFFB8C0C8.toInt(), labelSize = 20f)
             return HhSkin(
-                1000f, 1600f, 0xFF15181C.toInt(),
+                1000f, 1640f, 0xFF0E1012.toInt(),
                 screen = RectF(), bezel = 0, bezelPad = 0f,
-                menu = PointF(500f, 1560f),
+                menu = PointF(920f, 1590f),
                 controls = ctl,
-                leds = listOf(Led(LedKind.ROUND, 0, 0, 500f, 230f, 70f, 0xFFFFB02A.toInt())),
+                leds = listOf(Led(LedKind.ROUND, 0, 0, 500f, 752f, 12f, 0xFFFF5A2A.toInt())),
+                overlay = { c, p, on ->
+                    // the explosion window lights up red round the ship's silhouette
+                    if (on(0, 0)) { p.color = 0x88FF3A1A.toInt(); c.drawRoundRect(330f, 730f, 670f, 880f, 10f, 10f, p) }
+                    p.color = 0xFFDADCDC.toInt()
+                    val ship = Path().apply { moveTo(370f, 860f); lineTo(630f, 860f); lineTo(610f, 840f); lineTo(560f, 840f); lineTo(550f, 815f)
+                        lineTo(530f, 815f); lineTo(520f, 790f); lineTo(505f, 790f); lineTo(495f, 822f); lineTo(450f, 822f); lineTo(440f, 838f); lineTo(380f, 840f); close() }
+                    c.drawPath(ship, p)
+                    false
+                },
                 drawBody = { c, p, s ->
-                    p.shader = LinearGradient(0f, 40f, 0f, 1540f, intArrayOf(0xFF8A929A.toInt(), 0xFF5C646C.toInt()), null, Shader.TileMode.CLAMP)
-                    c.drawRoundRect(30f, 40f, 970f, 1540f, 60f, 60f, p); p.shader = null
-                    // the lamp's dome and the key deck
-                    p.color = 0xFF2A2E34.toInt(); c.drawCircle(500f, 230f, 110f, p)
-                    p.color = 0xFF2C3E5A.toInt(); c.drawRoundRect(50f, 680f, 950f, 1430f, 30f, 30f, p)
-                    s.color = 0xFFB8C0C8.toInt(); s.strokeWidth = 3f; c.drawRoundRect(50f, 680f, 950f, 1430f, 30f, 30f, s)
+                    // the lid: dark frame, the two blue instrument panels and the target grid
+                    p.color = 0xFF2A2C30.toInt(); c.drawRoundRect(30f, 30f, 970f, 690f, 24f, 24f, p)
+                    p.color = 0xFF1A1C1E.toInt(); c.drawRoundRect(60f, 60f, 940f, 660f, 14f, 14f, p)
+                    for (sx in listOf(80f, 770f)) {
+                        p.color = 0xFF3A8CC8.toInt(); c.drawRoundRect(sx, 90f, sx + 150f, 630f, 8f, 8f, p)
+                        p.color = 0xFF1E2E44.toInt()
+                        c.drawCircle(sx + 42f, 140f, 30f, p); c.drawCircle(sx + 108f, 140f, 30f, p)
+                        for (r in 0 until 6) c.drawRoundRect(sx + 18f, 200f + r * 70f, sx + 132f, 240f + r * 70f, 5f, 5f, p)
+                        p.color = 0xFFE89A2A.toInt(); for (r in 0 until 6) c.drawRect(sx + 28f, 212f + r * 70f, sx + 70f, 228f + r * 70f, p)
+                    }
+                    p.color = 0xFF1E8A8A.toInt(); c.drawRect(250f, 80f, 750f, 640f, p)
+                    p.color = 0xFF0E4A4A.toInt()
+                    for (r in 0 until 10) for (col in 0 until 10) c.drawCircle(300f + col * 46f, 150f + r * 50f, 9f, p)
+                    val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD; color = 0xFF9AE0E0.toInt(); textSize = 24f }
+                    for (i in 0 until 10) { c.drawText((i + 1).toString(), 300f + i * 46f, 112f, t); c.drawText("ABCDEFGHIJ"[i].toString(), 268f, 158f + i * 50f, t) }
+                    // the console
+                    p.color = 0xFF222428.toInt(); c.drawRoundRect(30f, 700f, 970f, 1130f, 18f, 18f, p)
+                    p.color = 0xFF8A8E94.toInt(); c.drawRoundRect(320f, 720f, 680f, 890f, 12f, 12f, p)
+                    p.color = 0xFF3A0A0A.toInt(); c.drawRoundRect(330f, 730f, 670f, 880f, 10f, 10f, p)
+                    p.color = 0xFF0C0C0E.toInt(); c.drawRoundRect(60f, 915f, 940f, 1105f, 10f, 10f, p)
+                    // the ocean tray with the fleet
+                    p.color = 0xFF2A2C30.toInt(); c.drawRoundRect(30f, 1150f, 970f, 1560f, 24f, 24f, p)
+                    p.color = 0xFF1E8A8A.toInt(); c.drawRect(200f, 1170f, 800f, 1460f, p)
+                    p.color = 0xFF0E4A4A.toInt()
+                    for (r in 0 until 10) for (col in 0 until 10) c.drawCircle(228f + col * 60f, 1186f + r * 29f, 6f, p)
+                    p.color = 0xFFB8BCC0.toInt()
+                    c.drawRoundRect(270f, 1210f, 300f, 1360f, 14f, 14f, p); c.drawRoundRect(410f, 1220f, 446f, 1420f, 16f, 16f, p)
+                    c.drawRoundRect(545f, 1190f, 573f, 1290f, 13f, 13f, p); c.drawRoundRect(630f, 1260f, 658f, 1370f, 13f, 13f, p)
+                    c.drawRoundRect(720f, 1215f, 746f, 1285f, 12f, 12f, p)
+                    p.color = 0xFF16181A.toInt(); for (i in 0 until 6) for (j in 0 until 3) c.drawCircle(80f + i * 20f, 1480f + j * 20f, 5f, p)
                 },
             )
         }
 
-        /** Brick Game 96-in-1 (placeholder, no photo yet): the classic tall brick handheld, no
-         *  maker's name. Screen on top; ON / OFF, SOUND and START / PAUSE in a row under it; LEFT,
-         *  DOWN and RIGHT to the left (each with its menu job: level, mode, speed) and the big
-         *  ROTATE key on the right. Frame: 671 x 960. */
+        /** Brick Game 96-in-1, drawn from a photo (no maker's name): the grey tall-brick case, the screen
+         *  in a yellow line with the columns of little grey blocks either side of it, START / PAUSE,
+         *  ON / OFF and MUTE in a row of small yellow keys, then LEFT, RIGHT and DOWN (with their menu
+         *  jobs: level, speed, mode) and the big ROTATE key. Frame: 671 x 960. */
         private fun brickGame(): HhSkin {
-            val key = 0xFFE8C02A.toInt(); val ring = 0xFF8A6A10.toInt(); val ink = 0xFF2A2A2A.toInt()
+            val key = 0xFFF2C81E.toInt(); val ring = 0xFF9A7A10.toInt(); val ink = 0xFF3A3A3A.toInt()
             return HhSkin(
-                1000f, 1800f, 0xFF202830.toInt(),
-                screen = RectF(220f, 140f, 780f, 941f), bezel = 0xFF3A3F46.toInt(), bezelPad = 24f,
-                menu = PointF(500f, 1740f),
+                1000f, 1800f, 0xFF262420.toInt(),
+                screen = RectF(240f, 150f, 760f, 894f), bezel = 0xFFB4B8B8.toInt(), bezelPad = 14f,
+                menu = PointF(500f, 1730f),
                 controls = listOf(
-                    Control(Kind.BUTTON, 260f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x80,
-                        label = "ON / OFF", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 500f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x40,
-                        label = "SOUND", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 740f, 1110f, 34f, color = 0xFF303030.toInt(), base = 0xFF9A9A9A.toInt(), bit = 0x20,
-                        label = "START / PAUSE", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 150f, 1420f, 62f, color = key, base = ring, bit = 0x04,
-                        label = "◄  LEVEL", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 380f, 1420f, 62f, color = key, base = ring, bit = 0x08,
-                        label = "►  SPEED", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 265f, 1590f, 62f, color = key, base = ring, bit = 0x02,
-                        label = "▼  MODE", labelColor = ink, labelSize = 26f),
-                    Control(Kind.BUTTON, 760f, 1480f, 110f, color = key, base = ring, bit = 0x01,
-                        label = "ROTATE", labelColor = ink, labelSize = 30f),
+                    Control(Kind.BUTTON, 300f, 1110f, 26f, color = key, base = ring, bit = 0x20,
+                        label = "START / PAUSE", labelColor = ink, labelSize = 24f),
+                    Control(Kind.BUTTON, 500f, 1110f, 26f, color = key, base = ring, bit = 0x80,
+                        label = "ON / OFF", labelColor = ink, labelSize = 24f),
+                    Control(Kind.BUTTON, 700f, 1110f, 26f, color = key, base = ring, bit = 0x40,
+                        label = "MUTE", labelColor = ink, labelSize = 24f),
+                    Control(Kind.BUTTON, 180f, 1340f, 62f, color = key, base = ring, bit = 0x04,
+                        label = "LEFT  LEVEL", labelColor = ink, labelSize = 22f),
+                    Control(Kind.BUTTON, 420f, 1300f, 62f, color = key, base = ring, bit = 0x08,
+                        label = "RIGHT  SPEED", labelColor = ink, labelSize = 22f),
+                    Control(Kind.BUTTON, 300f, 1490f, 62f, color = key, base = ring, bit = 0x02,
+                        label = "DOWN  MODE", labelColor = ink, labelSize = 22f),
+                    Control(Kind.BUTTON, 770f, 1380f, 92f, color = key, base = ring, bit = 0x01,
+                        label = "ROTATE", labelColor = ink, labelSize = 26f),
                 ),
                 drawBody = { c, p, s ->
-                    p.shader = LinearGradient(0f, 20f, 0f, 1780f, intArrayOf(0xFF5A8FD0.toInt(), 0xFF3C6EB4.toInt()), null, Shader.TileMode.CLAMP)
-                    c.drawRoundRect(20f, 20f, 980f, 1780f, 90f, 90f, p); p.shader = null
-                    s.color = 0xFF2A4C80.toInt(); s.strokeWidth = 5f; c.drawRoundRect(20f, 20f, 980f, 1780f, 90f, 90f, s)
-                    p.color = 0xFFC9D4DE.toInt(); c.drawRoundRect(70f, 1040f, 930f, 1200f, 30f, 30f, p)
-                    p.color = 0xFF2A4C80.toInt()
-                    for (i in 0 until 5) for (j in 0 until 3) c.drawCircle(620f + i * 26f, 1680f + j * 26f, 7f, p)
+                    // the wide top half round the screen, then the narrower rounded lower half
+                    val body = Path().apply {
+                        addRoundRect(RectF(40f, 30f, 960f, 1010f), 70f, 70f, Path.Direction.CW)
+                        addRoundRect(RectF(80f, 900f, 920f, 1780f), floatArrayOf(40f, 40f, 40f, 40f, 170f, 170f, 170f, 170f), Path.Direction.CW)
+                    }
+                    p.shader = LinearGradient(0f, 30f, 0f, 1780f, intArrayOf(0xFFC8CACA.toInt(), 0xFFB2B4B4.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawPath(body, p); p.shader = null
+                    s.color = 0xFF8A8C8C.toInt(); s.strokeWidth = 4f; c.drawPath(body, s)
+                    // the yellow line round the screen
+                    s.color = 0xFFE8B81E.toInt(); s.strokeWidth = 6f; c.drawRoundRect(200f, 110f, 800f, 935f, 10f, 10f, s)
+                    // little grey blocks in columns beside the screen
+                    p.color = 0xFF8E9292.toInt()
+                    for (side in listOf(84f, 856f)) for (col in 0 until 2) for (r in 0 until 4) for (g in 0 until 3) {
+                        val x = side + col * 32f; val y = 140f + g * 290f + r * 34f
+                        c.drawRoundRect(x, y, x + 26f, y + 26f, 4f, 4f, p)
+                    }
+                    p.color = 0xFF9A9C9C.toInt(); for (i in 0 until 5) for (j in 0 until 3) c.drawCircle(650f + i * 24f, 1640f + j * 24f, 6f, p)
                 },
             )
         }
@@ -1520,35 +1566,46 @@ class HhSkin(
             )
         }
 
-        /** Placeholder until a photo: a tall dark blue tabletop with the narrow VFD tower, a left / right
-         *  lever and a big FIRE key, the SKILL 1 / 2 slide and the POWER slide. */
+        /** Galaxian tabletop, drawn from a photo of the US release (no maker's or game's name): the
+         *  blue rocket-shaped case, the tall VFD window with the score band at its top, two orange
+         *  slides (SKILL 1 / 2 and POWER) and a grey panel with three orange keys - FIRE, left and
+         *  right. */
         private fun beamGalaxy() = HhSkin(
             1000f, 2000f, 0xFF101418.toInt(),
-            screen = RectF(368f, 140f, 632f, 1086f), bezel = 0xFF050505.toInt(), bezelPad = 8f,
+            screen = RectF(372f, 190f, 628f, 1080f), bezel = 0xFF050505.toInt(), bezelPad = 8f,
             menu = PointF(500f, 1960f),
             controls = listOf(
-                Control(Kind.STICK, 260f, 1640f, 95f, color = 0xFF1A1A1A.toInt(), base = 0xFFCFD6E6.toInt(), arrows = true, eightWay = false),
-                Control(Kind.BUTTON, 740f, 1640f, 85f, color = 0xFFE0302A.toInt(), base = 0xFF8A1A14.toInt(), bit = 1 shl 4,
-                    label = "FIRE", labelAbove = true, labelColor = Color.WHITE, labelSize = 34f),
-                Control(Kind.SWITCH, 400f, 1420f, 24f, color = 0xFFDADADA.toInt(), option = 4, positions = listOf("1", "2"), sideLabels = true,
+                Control(Kind.BUTTON, 250f, 1720f, 78f, color = 0xFFF07A1E.toInt(), base = 0xFF8A3A0A.toInt(), bit = 1 shl 4,
+                    label = "FIRE", labelColor = Color.WHITE, labelSize = 30f),
+                Control(Kind.BUTTON, 500f, 1720f, 78f, color = 0xFFF07A1E.toInt(), base = 0xFF8A3A0A.toInt(), bit = 0x04,
+                    label = "◀", labelColor = Color.WHITE, labelSize = 34f),
+                Control(Kind.BUTTON, 750f, 1720f, 78f, color = 0xFFF07A1E.toInt(), base = 0xFF8A3A0A.toInt(), bit = 0x08,
+                    label = "▶", labelColor = Color.WHITE, labelSize = 34f),
+                Control(Kind.SWITCH, 330f, 1440f, 24f, color = 0xFFF07A1E.toInt(), option = 4, positions = listOf("1", "2"),
                     labelColor = Color.WHITE, labelSize = 24f, sets = listOf(listOf(0 to 0), listOf(0 to 1))),
-                Control(Kind.SWITCH, 600f, 1420f, 24f, color = 0xFFDADADA.toInt(), option = 6, positions = listOf("ON", "OFF"), sideLabels = true,
+                Control(Kind.SWITCH, 670f, 1440f, 24f, color = 0xFFF07A1E.toInt(), option = 6, positions = listOf("ON", "OFF"),
                     labelColor = Color.WHITE, labelSize = 24f, sets = listOf(listOf(7 to 0), listOf(7 to 1))),
             ),
             drawBody = { c, p, s ->
-                p.color = 0xFF0C1A3A.toInt(); c.drawRoundRect(20f, 20f, 980f, 1940f, 40f, 40f, p)
-                p.color = 0xFF183070.toInt(); c.drawRoundRect(40f, 40f, 960f, 1920f, 32f, 32f, p)
-                // the window, with a starfield printed either side of the tube
-                p.color = 0xFF04060E.toInt(); c.drawRoundRect(70f, 90f, 930f, 1140f, 12f, 12f, p)
-                p.color = 0xFFE8ECF8.toInt()
-                for (i in 0 until 60) { val x = 90f + (i * 137) % 250; val x2 = 660f + (i * 89) % 250; val y = 110f + (i * 211) % 1010
-                    c.drawCircle(x, y, if (i % 5 == 0) 3f else 1.6f, p); c.drawCircle(x2, (y + 333f) % 1010f + 110f, if (i % 7 == 0) 3f else 1.6f, p) }
-                // the panel
-                p.color = 0xFF0E1A3A.toInt(); c.drawRoundRect(70f, 1300f, 930f, 1860f, 20f, 20f, p)
-                s.color = 0xFFE6C23A.toInt(); s.strokeWidth = 4f; c.drawRoundRect(85f, 1315f, 915f, 1845f, 16f, 16f, s)
-                val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD; color = 0xFFE6C23A.toInt(); textSize = 28f }
-                c.drawText("SKILL", 400f, 1370f, t); c.drawText("POWER", 600f, 1370f, t)
-                c.drawText("◀  MOVE  ▶", 260f, 1790f, t)
+                // the rocket: a tall tower flaring out to a wide foot
+                val body = Path().apply {
+                    moveTo(300f, 140f); quadTo(300f, 40f, 400f, 40f); lineTo(600f, 40f); quadTo(700f, 40f, 700f, 140f)
+                    lineTo(700f, 1160f); cubicTo(700f, 1420f, 960f, 1480f, 960f, 1760f); lineTo(960f, 1860f); quadTo(960f, 1920f, 900f, 1920f)
+                    lineTo(100f, 1920f); quadTo(40f, 1920f, 40f, 1860f); lineTo(40f, 1760f); cubicTo(40f, 1480f, 300f, 1420f, 300f, 1160f); close()
+                }
+                p.shader = LinearGradient(0f, 0f, 1000f, 0f, intArrayOf(0xFF1A4EB4.toInt(), 0xFF3A7AE6.toInt(), 0xFF1A4EB4.toInt()), null, Shader.TileMode.CLAMP)
+                c.drawPath(body, p); p.shader = null
+                s.color = 0xFF0E2E78.toInt(); s.strokeWidth = 5f; c.drawPath(body, s)
+                // the black window frame, the score band and the strip under the window
+                p.color = 0xFF0A0A0E.toInt(); c.drawRoundRect(340f, 110f, 660f, 1220f, 16f, 16f, p)
+                p.color = 0xFF1A1440.toInt(); c.drawRect(360f, 125f, 640f, 182f, p)
+                val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD; color = 0xFFC8C8F0.toInt(); textSize = 28f }
+                c.drawText("SCORE", 500f, 165f, t)
+                p.color = 0xFF2A1E6A.toInt(); c.drawRect(360f, 1100f, 640f, 1200f, p)
+                // the grey control panel
+                p.color = 0xFF3C3E44.toInt(); c.drawRoundRect(110f, 1560f, 890f, 1880f, 40f, 40f, p)
+                t.color = Color.WHITE; t.textSize = 24f
+                c.drawText("SKILL", 330f, 1395f, t); c.drawText("POWER", 670f, 1395f, t)
             },
         )
 

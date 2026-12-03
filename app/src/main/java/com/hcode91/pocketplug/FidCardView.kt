@@ -17,6 +17,10 @@ import kotlin.math.min
  *  - "brc": Bridge Challenger - black tray around a cream face, the card-reader slot on the left,
  *    eight bidding lamps (N E S W, vulnerable, double, redouble) over a cyan 14-segment VFD, dark
  *    keys with white labels.
+ *  - "brca" / "brcv": Advanced / Voice Bridge Challenger - the same black tray and cream face, with the
+ *    bid lamps as a row of small dark windows under the top edge, a narrower green VFD window, the four
+ *    suits printed large beside it, white-on-black keys with red diamonds and hearts and, on the voice
+ *    model, the speaker grille in the top left corner.
  *  - "bv3": Bridge Challenger III - black tray, cream face with a speaker grille and the card slot,
  *    a black panel holding the VFD and white keys with their names printed above them.
  *  - "bidder": Bridge Bidder - a teal wedge with a smoked red window (twelve red DL1414 characters
@@ -32,6 +36,7 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
     var onMenu: (() -> Unit)? = null
 
     private val bidder = style == "bidder"
+    private val adv = style == "brca" || style == "brcv"
     private val scanner = !bidder
     private val status = IntArray(256)
 
@@ -151,6 +156,17 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
             stroke.color = 0xFFF1EDE2.toInt(); stroke.strokeWidth = 2.5f * sc
             text.color = 0xFFF1EDE2.toInt(); text.textSize = 40f * sc
             for ((i, g) in listOf("♧", "♢", "♡", "♤").withIndex()) c.drawText(g, X(640f + i * 70f), Y(150f), text)
+        } else if (adv) {
+            // the name strip along the top, the card slot on the left, the voice model's grille
+            paint.color = 0xFF1C1C1C.toInt(); c.drawRoundRect(RectF(X(250f), Y(66f), X(930f), Y(100f)), 6f * sc, 6f * sc, paint)
+            paint.color = 0xFF1A1A1A.toInt(); c.drawRoundRect(RectF(X(68f), Y(250f), X(108f), Y(380f)), 6f * sc, 6f * sc, paint)
+            if (style == "brcv") {
+                paint.color = 0xFF6A665C.toInt()
+                for (ring in 1..4) for (a in 0 until 8) {
+                    val ang = a * Math.PI / 4
+                    c.drawCircle(X(150f + (ring * 16f) * Math.cos(ang).toFloat()), Y(145f + (ring * 16f) * Math.sin(ang).toFloat()), 3f * sc, paint)
+                }
+            }
         } else {
             // card-reader slot on the left, a dark strip where the lamps sit, the key field
             paint.color = 0xFF1A1A1A.toInt(); c.drawRoundRect(RectF(X(70f), Y(300f), X(110f), Y(350f)), 6f * sc, 6f * sc, paint)
@@ -195,11 +211,29 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
             return
         }
         val bv3 = style == "bv3"
-        val win = if (bv3) RectF(X(320f), Y(190f), X(900f), Y(300f)) else RectF(X(120f), Y(200f), X(900f), Y(320f))
+        val win = when { bv3 -> RectF(X(320f), Y(190f), X(900f), Y(300f)); adv -> RectF(X(250f), Y(215f), X(690f), Y(315f))
+            else -> RectF(X(120f), Y(200f), X(900f), Y(320f)) }
         paint.color = 0xFF0A0F0E.toInt(); c.drawRoundRect(win, 10f * sc, 10f * sc, paint)
-        val dx0 = if (bv3) 352f else 175f; val pitch = if (bv3) 68f else 88f
-        for (d in 0 until 8) drawDigit(c, dx0 + d * pitch, if (bv3) 217f else 224f, d, if (bv3) 0.78f else 1f)
-        if (style == "brc") {
+        val dx0 = when { bv3 -> 352f; adv -> 272f; else -> 175f }; val pitch = when { bv3 -> 68f; adv -> 52f; else -> 88f }
+        for (d in 0 until 8) drawDigit(c, dx0 + d * pitch, when { bv3 -> 217f; adv -> 237f; else -> 224f }, d, when { bv3 -> 0.78f; adv -> 0.62f; else -> 1f })
+        if (adv) {
+            // the suits printed beside the window, then the lamp row under the top edge
+            for ((i, g) in listOf("♣", "♦", "♥", "♠").withIndex()) {
+                text.color = if (i == 1 || i == 2) 0xFFD8281E.toInt() else 0xFF1A1A1A.toInt(); text.textSize = 64f * sc
+                c.drawText(g, X(730f + i * 60f), Y(290f), text)
+            }
+            val names = listOf("N", "E", "S", "W", "^V", "<>V", "DB", "RD")
+            val grids = listOf(7, 6, 5, 4, 3, 2, 1, 0)
+            for ((i, g) in grids.withIndex()) {
+                val on = status[g * 16 + 15] > 40
+                val x = 300f + i * 82f
+                paint.color = 0xFF151515.toInt(); c.drawRoundRect(RectF(X(x - 32f), Y(122f), X(x + 32f), Y(158f)), 5f * sc, 5f * sc, paint)
+                paint.color = if (on) 0xFFFF3020.toInt() else 0xFF3A0E08.toInt()
+                c.drawRoundRect(RectF(X(x - 20f), Y(132f), X(x + 20f), Y(148f)), 3f * sc, 3f * sc, paint)
+                text.color = 0xFF2A2A2A.toInt(); text.textSize = 20f * sc
+                c.drawText(names[i], X(x), Y(186f), text)
+            }
+        } else if (style == "brc") {
             val names = listOf("N", "E", "S", "W", "^V", "<>V", "DB", "RD")
             val grids = listOf(7, 6, 5, 4, 3, 2, 1, 0)     // P17 N ... P10 RD
             for ((i, g) in grids.withIndex()) {
@@ -256,6 +290,7 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
             return
         }
         text.color = if (suit && (k.label == "♥" || k.label == "♦") && style != "bidder") 0xFFFF5A4A.toInt() else ink
+        if (adv && suit) text.color = if (k.label == "♥" || k.label == "♦") 0xFFFF4A3A.toInt() else 0xFFF4F0E2.toInt()
         text.textSize = (if (suit) 48f else if (k.label.length > 2) 26f else 34f) * sc
         c.drawText(k.label, r.centerX(), r.centerY() + text.textSize * 0.36f + off, text)
     }
