@@ -19,7 +19,7 @@ object RomStore {
     fun stateFile(ctx: Context, m: MachineDef, slot: Int = 0) =
         File(ctx.filesDir, "states").apply { mkdirs() }.let { File(it, "${m.id}_$slot.state") }
 
-    fun isReady(ctx: Context, m: MachineDef) = m.roms.all {
+    fun isReady(ctx: Context, m: MachineDef) = m.roms.filter { !it.optional }.all {
         val f = romFile(ctx, m, it)
         linkOf(ctx, m, it) != null || (if (it.size == RomSpec.ANY_SIZE) f.length() > 0 else f.length() == it.size)
     }
@@ -27,6 +27,10 @@ object RomStore {
     // ---- files left in the user's folder (big ones), read through their document URI ----
 
     private fun linkFile(ctx: Context, m: MachineDef, spec: RomSpec) = File(romDir(ctx, m), spec.name + ".link")
+    /** The ROM files to hand the core: every required one, and the optional ones that are there. */
+    fun present(ctx: Context, m: MachineDef): List<RomSpec> =
+        m.roms.filter { !it.optional || linkOf(ctx, m, it) != null || romFile(ctx, m, it).length() > 0 }
+
     fun linkOf(ctx: Context, m: MachineDef, spec: RomSpec): Uri? =
         linkFile(ctx, m, spec).takeIf { it.exists() }?.readText()?.trim()?.let { Uri.parse(it) }
     fun link(ctx: Context, m: MachineDef, spec: RomSpec, uri: Uri) {
@@ -118,7 +122,7 @@ object RomStore {
 
             progress("Checking…")
             val bad = m.roms.filter { it.name in found && it.size != RomSpec.ANY_SIZE && crc32(romFile(ctx, m, it)) != it.crc }.map { it.name }
-            val missing = m.roms.map { it.name }.filter { it !in found && !romFile(ctx, m, m.roms.first { r -> r.name == it }).exists() }
+            val missing = m.roms.filter { !it.optional }.map { it.name }.filter { it !in found && !romFile(ctx, m, m.roms.first { r -> r.name == it }).exists() }
             return ImportResult(found.toList(), missing, bad)
         } finally {
             tmp.delete()

@@ -26,7 +26,7 @@ object Achievements {
         .map { it.trim() }
         .filter { it.isNotEmpty() && !it.startsWith("#") }
         .mapNotNull { line ->
-            val f = line.split("|").map { it.trim() }
+            val f = line.split("|", limit = 5).map { it.trim() }
             if (f.size != 5) null else Def(machine, f[0], f[1], f[2], f[3].toIntOrNull() ?: 0)
         }.toList()
 

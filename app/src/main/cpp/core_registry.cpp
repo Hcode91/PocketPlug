@@ -25,6 +25,9 @@
 #include "cores/st2302/bbl380.h"
 #include "cores/trkfld/trkfld.h"
 #include "cores/chess/academy.h"
+#include "cores/chess/bup.h"
+#include "cores/electron/electron.h"
+#include "cores/busicom/busicom.h"
 #include "cores/chess/accord.h"
 #include "cores/chess/almeria.h"
 #include "cores/chess/mephmod1.h"
@@ -489,6 +492,16 @@ Core* createCore(const std::string& id)
         return new AlmeriaCore(false, "almeria_16bit_v0.121_even", "almeria_16bit_v0.121_odd");
     if (id == "academy")      // Mephisto Academy (English, 04-10-88)
         return new AcademyCore("academy_engl.16k", "academy_engl.32k");
+    // Busicom 141-PF printing calculator (Intel 4004)
+    if (id == "busicom") return new BusicomCore();
+    // Acorn Electron with the BT Merlin M2105 expansion
+    if (id == "btm2105") return new ElectronCore(true);
+    // Mephisto Blitz- und Problemlösungs-Modul (sets 1-3, the 1985 prototype, the 2025 version)
+    if (id == "bup") return new BupCore("bup_1.bin", "bup_2.bin", false, false);
+    if (id == "bupa") return new BupCore("bupa_1.bin", "bupa_2.bin", false, false);
+    if (id == "bupb") return new BupCore("a1", "b1", false, false);
+    if (id == "bupp") return new BupCore("8-b_18.1.85", "c-f_18.1.85", true, false);
+    if (id == "bup25") return new BupCore("bup_v25.2-1.bin", "bup_v25.2-2.bin", false, true);
     if (id == "abl4play")     // 4 Player System 10-in-1 (trkfldch SoC, 65C816)
         return new TrkfldCore("abl4play.bin", 0x800000);
     if (id == "ablpinb") {    // ABL Pinball (VT02/03 PAL, plunger and flippers)

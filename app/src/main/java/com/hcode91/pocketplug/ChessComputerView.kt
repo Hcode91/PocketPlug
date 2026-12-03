@@ -74,10 +74,16 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
     private val board = RectF()
     private var sq = 0f
     private val panel = RectF()
-    private val modular1 = style == "modular1"
+    // the Blitz- und Problemlösungs-Modul: the same modular board and LCD, its own keypad and six LEDs
+    private val bup = style == "bup"
+    private val modular1 = style == "modular1" || bup
+    private val bupLed = IntArray(6)
     private val keys = Array(18) { RectF() }
     // modular1 keypad: 3 rows of 6, left to right
-    private val m1Bits = intArrayOf(0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x10000, 0x20000, 0x40, 0x80, 0x4000, 0x8000)
+    private val m1Bits = if (bup)
+        // 1-6 / INFO POS LEV MEM CL ENT / RES RES BEST MON black white (bup.h input bits)
+        intArrayOf(0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x800, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0x10000, 0x20000, 0x400, 0x1000, 0x80, 0x40)
+    else intArrayOf(0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x10000, 0x20000, 0x40, 0x80, 0x4000, 0x8000)
     private val lcdSeg = IntArray(32)
     private val arb = style == "arb"
     private val arbBits = intArrayOf(0x100, 0x200, 0x80, 0x40, 0x20, 0x10, 0x08, 0x04, 0x02, 0x01)
@@ -105,6 +111,7 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
         for (i in 0 until 24) leds[i] = px[130 + i]
         for (i in 0 until 256) lcd[i] = px[160 + i]
         if (modular1 || vcc || elektor) for (i in 0 until 32) lcdSeg[i] = px[130 + i]
+        if (bup) for (i in 0 until 6) bupLed[i] = px[170 + i]
         if (elektorLcd && px.size >= 840) for (i in 0 until 640) lcd4[i] = px[200 + i]
         if (arb) for (i in 0 until 12) arbLed[i] = px[130 + i]
         if (beluga && px.size >= 1152 + 384 * 121) { System.arraycopy(px, 1152, lcdPx!!, 0, 384 * 121); lcdImg!!.setPixels(lcdPx, 0, 384, 0, 0, 384, 121) }
@@ -599,8 +606,21 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
             drawSevenSeg(c, cell, seg, 0xFF1C1F18.toInt(), 0x14000000)
         }
         // keypad
-        val l1 = arrayOf("INFO", "POS", "LEV", "MEM", "CL", "ENT", "A", "B", "C", "D", "E", "F", "RES", "RES", "G", "H", "←", "→")
-        val l2 = arrayOf("", "", "", "", "", "", "1", "♟2", "♞3", "♝4", "♜5", "♛6", "", "", "♚7", "8", "□9", "■0")
+        val l1 = if (bup) arrayOf("1", "2", "3", "4", "5", "6", "INFO", "POS", "LEV", "MEM", "CL", "ENT", "RES", "RES", "BEST", "MON", "■", "□")
+            else arrayOf("INFO", "POS", "LEV", "MEM", "CL", "ENT", "A", "B", "C", "D", "E", "F", "RES", "RES", "G", "H", "←", "→")
+        val l2 = if (bup) arrayOf("♟", "♞", "♝", "♜", "♛", "♚", "", "", "", "", "", "", "", "", "", "", "", "")
+            else arrayOf("", "", "", "", "", "", "1", "♟2", "♞3", "♝4", "♜5", "♛6", "", "", "♚7", "8", "□9", "■0")
+        if (bup) {
+            // the six LEDs over the top row of keys: clock, End, Err, +, black, white
+            val names = arrayOf("◷", "End", "Err", "+", "■", "□")
+            for (i in 0 until 6) {
+                val k = keys[i]
+                val cx = k.centerX(); val cy = k.top - k.height() * 0.32f
+                led(c, cx - k.width() * 0.22f, cy, k.height() * 0.08f, bupLed[i])
+                text.color = 0xFFD0D0D0.toInt(); text.textSize = k.height() * 0.2f
+                c.drawText(names[i], cx + k.width() * 0.12f, cy + text.textSize * 0.36f, text)
+            }
+        }
         for (i in 0 until 18) {
             val k = keys[i]
             val down = keyMask and m1Bits[i] != 0

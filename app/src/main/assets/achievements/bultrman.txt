@@ -1,0 +1,5 @@
+# Ultraman Monster Battle: the score's hundreds and tens digits are RAM nibbles 1 and 0 (the ones digit is always 0)
+first_hit | Spacium Strike | Score your first points | 5 | dig[2,1,0]>=1 @10
+score100 | Defender of the City | Score 100 points | 10 | dig[2,1,0]>=10 @10
+score300 | Monster Hunter | Score 300 points | 20 | dig[2,1,0]>=30 @10
+score500 | Hero of Light | Score 500 points | 35 | dig[2,1,0]>=50 @10

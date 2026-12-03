@@ -38,7 +38,16 @@ bool Achievements::parse(const std::string& text, std::string& error)
         lineNo++;
         std::string line = trim(raw);
         if (line.empty() || line[0] == '#') continue;
-        std::vector<std::string> f = split(line, "|");
+        // id | title | description | xp | rule (the rule may contain "||")
+        std::vector<std::string> f;
+        size_t p = 0;
+        for (int k = 0; k < 4; k++) {
+            size_t q = line.find('|', p);
+            if (q == std::string::npos) break;
+            f.push_back(line.substr(p, q - p));
+            p = q + 1;
+        }
+        f.push_back(line.substr(p));
         if (f.size() != 5) { error = "line " + std::to_string(lineNo) + ": needs 5 fields"; return false; }
         Def d;
         d.id = trim(f[0]); d.title = trim(f[1]); d.desc = trim(f[2]);

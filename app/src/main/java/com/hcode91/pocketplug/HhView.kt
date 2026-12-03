@@ -458,6 +458,7 @@ class HhSkin(
             "bdoramon" -> dorayaki()
             "bcheetah" -> cheetahCar()
             "bfriskyt" -> plumberTom()
+            "bultrman" -> monsterBattle()
             "bigtrak" -> bigTrak()
             "bgunf" -> gunDuel()
             "bgalaxn" -> beamGalaxy()
@@ -1342,6 +1343,32 @@ class HhSkin(
          *  the VFD tower between printed skyscrapers (white outlines on black), a blank name strip, the
          *  black ribbed band, then the L.HAND and R.HAND levers in outlined boxes (UP / DOWN arrows)
          *  either side of the POWER light, the ON / OFF slide and START. */
+        /** Ultraman Monster Battle (placeholder until a photo; no maker's or hero's name): a wide red
+         *  tabletop with the long VFD window across the top half, left and right keys under it and
+         *  the big attack key on the right. */
+        private fun monsterBattle() = HhSkin(
+            1260f, 840f, 0xFF121418.toInt(),
+            screen = RectF(150f, 150f, 1110f, 487f), bezel = 0xFF050505.toInt(), bezelPad = 12f,
+            menu = PointF(630f, 790f),
+            landscape = true,
+            controls = listOf(
+                Control(Kind.BUTTON, 260f, 650f, 62f, color = 0xFFE8E8E0.toInt(), base = 0xFF5A5A5A.toInt(), bit = 1 shl 2,
+                    label = "◀", labelAbove = true, labelColor = Color.WHITE, labelSize = 34f),
+                Control(Kind.BUTTON, 440f, 650f, 62f, color = 0xFFE8E8E0.toInt(), base = 0xFF5A5A5A.toInt(), bit = 1 shl 3,
+                    label = "▶", labelAbove = true, labelColor = Color.WHITE, labelSize = 34f),
+                Control(Kind.BUTTON, 1000f, 640f, 80f, color = 0xFFF2C21E.toInt(), base = 0xFF8A6A0A.toInt(), bit = 1 shl 4,
+                    label = "ATTACK", labelAbove = true, labelColor = Color.WHITE, labelSize = 28f),
+            ),
+            drawBody = { c, p, s ->
+                p.shader = LinearGradient(0f, 60f, 0f, 800f, intArrayOf(0xFFD8302A.toInt(), 0xFFA81E1A.toInt()), null, Shader.TileMode.CLAMP)
+                c.drawRoundRect(60f, 60f, 1200f, 800f, 40f, 40f, p); p.shader = null
+                // silver window surround and the lower panel
+                p.color = 0xFFC8CCD2.toInt(); c.drawRoundRect(120f, 120f, 1140f, 517f, 20f, 20f, p)
+                p.color = 0xFF8A1612.toInt(); c.drawRoundRect(140f, 545f, 1120f, 760f, 24f, 24f, p)
+                s.color = 0xFFF2C21E.toInt(); s.strokeWidth = 5f; c.drawRoundRect(150f, 555f, 1110f, 750f, 20f, 20f, s)
+            },
+        )
+
         /** Bandai Frisky Tom (1981), from a photo, without the name: the black case with a brushed cream
          *  face, teal stripes above and below the teal-framed VFD window, on the left the SOUND OFF slide,
          *  the orange TIME / GAME 1-2 slide (drawn; the emulation has no clock mode), the ACL hole and the

@@ -61,6 +61,7 @@ controller.
 | Dokodemo Dorayaki Doraemon (Bandai, 1983) | `bdoramon` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, one button |
 | Frisky Tom (Bandai, 1981) | `bfriskyt` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, START and one button |
 | Galaxian (Bandai, 1981) | `bgalaxn` | NEC uPD553C (own uCOM-4 core) | VFD, left / right and FIRE, 2-level sound |
+| Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Left / right and the attack button; score and 1-bit sound |
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
 | System Control Car: Cheetah (Bandai, 1979) | `bcheetah` | TI TMS1000 (own core) | Programmable buggy: its motors are shown as lights |
 | Big Trak (Milton Bradley, 1979) | `bigtrak` | TI TMS1000 (own core) | Programmable tank: the keypad, the gearbox sensor and 4-level sound; the skin drives it round a floor from its motor outputs |
@@ -85,6 +86,7 @@ controller.
 | Brick Game 96-in-1 (E-Star E-23 Plus Mark II, 1993) | `brke23p2` | Holtek HT1190 (new core: MAME's HT1130-family CPU, timer, HALT / wake-up, LCD RAM and melody generator), LCD from MAME's SVG | Game select, falling-block play and its melodies |
 | Auto Race (Mattel, 1976) | `autorace` | Rockwell B6000 (own core) | Lamps and score match MAME with the same gear and steering |
 | Mephisto Amsterdam chess computer (Hegener + Glaser, 1985) | `amsterd` | Motorola 68000 (Musashi), 4-digit LCD module, keypad module, magnet board | LCD and square LEDs as MAME; plays (book moves vary with timing, as on the real one) |
+| Mephisto Blitz- und Problemlösungs-Modul (Hegener + Glaser, 1985; 2025 update) | `bup`, `bupa`, `bupb`, `bupp`, `bup25` | R65C02 (W65C02 core), 4 KB RAM, the 4-digit LCD module, the module's 16 keys and six LEDs, magnet board; the 1985 prototype runs slower with a 4 kHz beeper | Says PLAY, answers moves on the LCD (e.g. C7C6 to E2E4) and with the square LEDs |
 | ARB V2 Sargon 4.0 (AVE Auto Response Board rebuild) | `arbv2` | W65C02S + W65C22S at 16 MHz, magnet board, key and status LEDs | Answers 1. e2-e4 with the square and "computer move" LEDs as MAME |
 | Novag Accord chess computer | `accord` | HD6301X0 (MAME's 6301 instruction set, own peripherals) | Starts, takes moves and thinks with the same LEDs as MAME; piezo sound |
 | Elektor AVR-Max / AVR-Max-Schachzwerg / ATM18 Mini Chess Computer (2009) | `avrmax`, `avrmaxg`, `atm18mcc` | ATmega88 (own AVR core), 4-digit LED or 4 x 20 HD44780U LCD | Same display as MAME frame for frame through start-up, entering e2-e4 and the computer's reply |
@@ -103,6 +105,8 @@ controller.
 | Blit (AT&T / Bell Labs, 1981) | `blit` | Motorola 68000 (Musashi), two 6850 ACIAs, 800 x 1024 bitmap shown upright, mouse at 60000h (from 9front's Blit notes) | Boots to its terminal; the keyboard (on the even byte, which MAME misses) and the loopback plug make typing show; the mouse moves by dragging on the screen (MAME: not working) |
 | Basic Master Jr. (Hitachi, 1981) | `bmjr` | Motorola 6800 (shared 6800-family core), 32 x 24 text / 256 x 192 bitmap, MP-1710 colour attributes, 5-bit DAC, ROM banking at EFD0 | Boots to BASIC; typing and programs work. Not yet: cassette |
 | Bruc 100-1 / 100-2 (Frael, 1987 / 1988) | `bruc100`, `bruc100a` | New MSX1 core: Z80, TMS9129 (PAL), AY-3-8910 (new), 8255 PPI, the 11-row keyboard, primary slots, Frael's firmware bank switch on port 90h, 64 KB of mapper RAM (100-1) or plain RAM (100-2) | 100-1 boots to MCL extended BASIC (28815 bytes free); 100-2 to its BASIC DIDATTICA menu with firmware 1.1, 1.2 or 1.3. Not yet: cassette, printer, cartridges |
+| BT Merlin M2105 (British Telecom, 1985) | `btm2105` | New Acorn Electron core (6502, the ULA's eight screen modes, palette, sound counter, paged ROMs, keyboard matrix) plus the M2105 board: 64 KB of terminal ROM (three versions), 64 KB of battery-backed RAM, two 6522s, the 2681 DUART's counter / timer | Starts up, checks and reinitialises its protected memory and shows its status lines. The serial, modem and printer lines go nowhere and the TMS5220 speech is silent; MAME marks it not working |
+| Busicom 141-PF (Busicom, 1971) | `busicom` | Intel 4004 (own core) at 750 kHz, five 4001 ROMs, 4002 RAM, the 4003 keyboard and printer shift registers, the drum printer's sector timing | Adds, subtracts, multiplies and divides; the paper shows the printed lines (totals starred, negatives red) and the memory / overflow / minus lamps |
 | Basic Master Level 3 / Mark II / Mark 5 (Hitachi, 1980-83) | `bml3`, `bml3mk2`, `bml3mk5` | Motorola 6809 (own core), HD46505 CRTC with 40/80 columns and interlace, colour attribute plane, Mark 5 IG RAM, PIA ROM/RAM banking, keyboard scanner IRQ, vblank FIRQ, 1-bit speaker, kanji ROM card | Boots to Level-3 BASIC; typing and programs work in 40 and 80 columns (MAME: not working). Not yet: cassette, floppy |
 | BOB-85 (Josef Kratochvil, 1984) | `bob85` | Intel 8085 (8080 core with RIM / SIM), six latched 7-segment digits, 22-key pad | The monitor runs: SMEM / NEXT memory entry, GO. Not yet: cassette |
 | BK-0010, BK-0010.01, BK-0010 + floppy card, BK-0011, BK-0011M (Elektronika) | `bk0010`, `bk001001`, `bk0010fd`, `bk0011`, `bk0011m` | K1801VM1 (port of MAME's T-11 core, PDP-11 instruction set) with its timer, the 1801VP014 keyboard controller, 512 x 256 bitmap (colour or black and white), BK-0011 banking and palettes, 1-bit speaker; .bin programs load and start from the menu | FOCAL, Vilnius BASIC and the BK-0011 monitor / BASIC boot and take typed lines; no floppy drives or tape yet |
@@ -226,6 +230,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Dokodemo Dorayaki Doraemon | `bdoramon` | `hd38800b43`, `bdoramon.svg` | 4,352 / 624,751 bytes | `9387ca42`, `fc6ae4e4` |
 | Frisky Tom (Bandai) | `bfriskyt` | `hd38800a77`, `bfriskyt.svg` | 4,352 / 413,553 bytes | `a2445c4f`, `8c7e96f9` |
 | Galaxian (Bandai) | `bgalaxn` | `d553c_103`, `bgalaxn.svg` | 2,048 / 153,620 bytes | `a6330519`, `6ef7249d` |
+| Ultraman Monster Battle | `bultrman` | `hd38800b52`, `bultrman.svg` | 4,352 / 405,725 bytes | `88d372dc`, `dfbe1dd2` |
 | Gunfighter (Bandai) | `bgunf` | `d553c_084`, `bgunf.svg` | 2,048 / 140,908 bytes | `a924ba9b`, `6bbeb80b` |
 | System Control Car: Cheetah | `bcheetah` | `mp0915`, `tms1000_common2_micro.pla`, `tms1000_bcheetah_output.pla` | 1,024 / 867 / 365 bytes | `2968c81e`, `d33da3cf`, `cc6d1ecd` |
 | Big Trak | `bigtrak` | `mp3301a`, `tms1000_common4_micro.pla`, `tms1000_bigtrak_output.pla` | 1,024 / 867 / 365 bytes | `1351bcdd`, `80912d0a`, `63be45f6` |
@@ -253,6 +258,11 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Brick Game 96-in-1 | `brke23p2` | `brke23p2.bin`, `e23plusmarkii96in1.srom`, `brke23p2.svg` | 4,096 / 640 / 160,500 bytes | `8045fac4`, `591a8a21`, `9edf8aab` |
 | Auto Race | `autorace` | `b6000ca` | 512 bytes | `a112c928` |
 | Mephisto Amsterdam | `amsterd` | `amsterda-u.bin`, `amsterda-l.bin` | 32 KB each | `0a75514e`, `6e17d8fa` |
+| Mephisto B&P module (set 1) | `bup` | `bup_1.bin`, `bup_2.bin` | 16 KB each | `e1e9625a`, `6db30b80` |
+| Mephisto B&P module (set 2) | `bupa` | `bupa_1.bin` (bup's `bup_1.bin`), `bupa_2.bin` | 16 KB each | `e1e9625a`, `708338ea` |
+| Mephisto B&P module (set 3) | `bupb` | `a1`, `b1` | 16 KB each | `99c6293d`, `b446c9be` |
+| Mephisto B&P module (prototype) | `bupp` | `8-b_18.1.85` (bup's `bup_1.bin`), `c-f_18.1.85` | 16 KB each | `e1e9625a`, `8f59ba3f` |
+| Mephisto B&P module (2025) | `bup25` | `bup_v25.2-1.bin`, `bup_v25.2-2.bin` | 16 KB each | `f9e688b6`, `0db90894` |
 | ARB V2 | `arbv2` | `sargon_4.0` | 64 KB | `c519c9e8` |
 | Novag Accord | `accord` | `novag_875_31x0b87p` | 4 KB (4,096 bytes) | `4d77b7db` |
 | AVR-Max (and Schachzwerg) | `avrmax`, `avrmaxg` | `elektor_081101-41.ic1` / `elektor_081101-41_d.ic1` | 8 KB | `86d2a654` / `18ec7a56` |
@@ -280,6 +290,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Basic Master Jr. | `bmjr` | `bas.rom`, `font.rom`, `mon.rom`, `prt.rom` | 12 KB, 2 KB, 4 KB, 2 KB | `2318e04e`, `258c6fd7`, `776cfa3a`, `b9aea867` |
 | Bruc 100-1 | `bruc100` | `v1_1_mcl`, `f_v1_0` | 32 KB / 8 KB | `c7bc4298`, `707a62b6` |
 | Bruc 100-2 | `bruc100a` | `bruc100-2bios.rom`, `bruc100_2_firmware1.3.rom` (optional: `c_v1_2.u8`, `bruc100_2_firmware1.2.rom`) | 32 KB, 32 KB (32 KB, 8 KB) | `24464a7b`, `286fd001` (`de12f81d`, `54d60863`) |
+| BT Merlin M2105 | `btm2105` | `os_basic.ic2` (electron zip), `ic22-sm-35l-1.ic22`, `ic23-sm-35l-1.ic23`, `sk01-pc-35l-1.ic24`, `sk02-pc-35l-1.ic24` (optional: the same four for 3.41 (`-34l-`) and 2.07 (`-207l-`)) | 32 KB, 16 KB each | `b997f9cb`, `e8f8a639`, `b1bb1d83`, `54fd4c09`, `c08de988` |
+| Busicom 141-PF | `busicom` | `busicom.l01`, `.l02`, `.l05`, `.l07`, `.l11` | 256 bytes each | `51ae2513`, `a05411ad`, `6120addf`, `84a90daa`, `4d2b2942` |
 | Basic Master Level 3 | `bml3` | `598 p16611.ic3`, `599 p16561.ic4`, `600 p16681.ic5`, `font.rom` | 8 KB x 3, 4 KB | `954b9bad`, `b27a48f5`, `fe3988a5`, `0b6f2f10` |
 | Basic Master Level 3 Mark II / Mark 5 | `bml3mk2`, `bml3mk5` | as `bml3`, plus `kanji.rom` | + 128 KB | + `de99a726` |
 | BOB-85 | `bob85` | `bob85.rom` | 768 bytes | `adde33a8` |
@@ -403,7 +415,7 @@ none was named, its page opens instead so you can sort it out there.
 
 ## Achievements
 
-Machines with a rules file in `app/src/main/assets/achievements/<machine id>.txt` have achievements. They're checked against the machine's own memory every frame; an unlock slides a banner in at the top of the screen, and the menu lists them all with their XP and when you got them. The first machine with rules is the Galaxian tabletop (`bgalaxn`); more are being added family by family.
+Machines with a rules file in `app/src/main/assets/achievements/<machine id>.txt` have achievements. They're checked against the machine's own memory every frame; an unlock slides a banner in at the top of the screen, and the menu lists them all with their XP and when you got them. Machines added from 0.86 come with a few each; the first was the Galaxian tabletop (`bgalaxn`).
 
 Each line of a rules file is `id | title | description | xp | rule`. A rule compares memory reads such as `u8[0x10]`, `bcd16[0x20]` or `dig[0,1,2,3]` (decimal digits kept one per nibble, as 4-bit CPUs do) with numbers, joins conditions with `&&` and alternatives with `||`, and can require them to hold for a number of frames with `@N`. The full syntax is in `app/src/main/cpp/common/achievements.h`. An achievement only unlocks after its rule has been false at least once, so memory left over from power-on or a loaded state can't unlock it.
 

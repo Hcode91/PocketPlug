@@ -1,7 +1,8 @@
 package com.hcode91.pocketplug
 
 /** One file of a ROM set, as listed by MAME. */
-data class RomSpec(val name: String, val size: Long, val crc: Long) {
+/** optional: an extra the machine can do without (another firmware version, ...): not needed to start, used when present. */
+data class RomSpec(val name: String, val size: Long, val crc: Long, val optional: Boolean = false) {
     companion object {
         /** Size for files whose bytes vary with the tool that made them (CHD images): matched by name, not checked. */
         const val ANY_SIZE = -1L
@@ -9,7 +10,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long) {
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -1085,6 +1086,81 @@ object Machines {
             badge = "modular1",
         ),
         MachineDef(
+            id = "bup",
+            title = "Blitz and Problem Module",
+            subtitle = "1985 chess program module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 1; MAME set: bup)",
+            chip = "Rockwell R65C02 @ 3.7 MHz",
+            region = "Germany",
+            year = "1985",
+            roms = listOf(
+                RomSpec("bup_1.bin", 0x4000L, 0xe1e9625aL),
+                RomSpec("bup_2.bin", 0x4000L, 0x6db30b80L),
+            ),
+            skin = Skin.CHESS,
+            badge = "bup",
+        ),
+        MachineDef(
+            id = "bupa",
+            title = "Blitz and Problem Module (set 2)",
+            subtitle = "Second release of the 1985 blitz and problem module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 2; MAME set: bupa; the first ROM comes from the bup zip)",
+            chip = "Rockwell R65C02 @ 3.7 MHz",
+            region = "Germany",
+            year = "1985",
+            roms = listOf(
+                RomSpec("bupa_1.bin", 0x4000L, 0xe1e9625aL),
+                RomSpec("bupa_2.bin", 0x4000L, 0x708338eaL),
+            ),
+            skin = Skin.CHESS,
+            badge = "bup",
+        ),
+        MachineDef(
+            id = "bupb",
+            title = "Blitz and Problem Module (set 3)",
+            subtitle = "Third release of the 1985 blitz and problem module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 3; MAME set: bupb)",
+            chip = "Rockwell R65C02 @ 3.7 MHz",
+            region = "Germany",
+            year = "1985",
+            roms = listOf(
+                RomSpec("a1", 0x4000L, 0x99c6293dL),
+                RomSpec("b1", 0x4000L, 0xb446c9beL),
+            ),
+            skin = Skin.CHESS,
+            badge = "bup",
+        ),
+        MachineDef(
+            id = "bupp",
+            title = "Blitz and Problem Module (prototype)",
+            subtitle = "January 1985 prototype of the blitz and problem module on slower hardware with a beeper, in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul prototype; MAME set: bupp; the first ROM comes from the bup zip)",
+            chip = "Rockwell R65C02 @ 2.1 MHz",
+            region = "Germany",
+            year = "1985",
+            roms = listOf(
+                RomSpec("8-b_18.1.85", 0x4000L, 0xe1e9625aL),
+                RomSpec("c-f_18.1.85", 0x4000L, 0x8f59ba3fL),
+            ),
+            skin = Skin.CHESS,
+            badge = "bup",
+        ),
+        MachineDef(
+            id = "bup25",
+            title = "Blitz and Problem Module (2025 update)",
+            subtitle = "2025 free update of the blitz and problem module by one of its original team, with new features, in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Lars Hjorth's Mephisto Blitz- und Problemlösungs-Modul v25.2; MAME set: bup25)",
+            chip = "Rockwell R65C02 @ 3.7 MHz",
+            region = "Germany",
+            year = "2025",
+            roms = listOf(
+                RomSpec("bup_v25.2-1.bin", 0x4000L, 0xf9e688b6L),
+                RomSpec("bup_v25.2-2.bin", 0x4000L, 0x0db90894L),
+            ),
+            skin = Skin.CHESS,
+            badge = "bup",
+        ),
+        MachineDef(
             id = "beluga",
             title = "Beluga Chess Computer",
             subtitle = "1990 button-board chess computer with rank and file LEDs and a small LCD for the moves; "
@@ -1623,6 +1699,20 @@ object Machines {
             roms = listOf(
                 RomSpec("hd38800a77", 0x1100L, 0xa2445c4fL),
                 RomSpec("bfriskyt.svg", 413553L, 0x8c7e96f9L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "bultrman",
+            title = "Monster Battle VFD Game",
+            subtitle = "1983 wide tabletop with a colour VFD: move left and right along the city and strike the "
+                + "giant monsters before they wreck it (Bandai Ultraman Monster Battle; MAME set: bultrman)",
+            chip = "Hitachi HD38800 (HMCS44)",
+            region = "Japan",
+            year = "1983",
+            roms = listOf(
+                RomSpec("hd38800b52", 0x1100L, 0x88d372dcL),
+                RomSpec("bultrman.svg", 405725L, 0xdfbe1dd2L),
             ),
             skin = Skin.HH,
         ),
@@ -2210,9 +2300,58 @@ object Machines {
             roms = listOf(
                 RomSpec("bruc100-2bios.rom", 0x8000L, 0x24464a7bL),
                 RomSpec("bruc100_2_firmware1.3.rom", 0x8000L, 0x286fd001L),
+                RomSpec("c_v1_2.u8", 0x8000L, 0xde12f81dL, optional = true),
+                RomSpec("bruc100_2_firmware1.2.rom", 0x2000L, 0x54d60863L, optional = true),
             ),
             skin = Skin.MSX,
             setup = listOf("Tap the TV for the menu (firmware version). SHIFT, CTRL, GRAPH and CODE latch for the next key."),
+        ),
+        MachineDef(
+            id = "btm2105",
+            title = "Business Terminal (Electron based)",
+            subtitle = "1985 business terminal built round an Acorn Electron with a 64 KB terminal program, 64 KB of "
+                + "battery-backed memory, serial and modem lines and a speech chip, on an amber monitor. It starts up, "
+                + "checks its memory and shows its status screens; the serial, modem and printer lines go nowhere and the "
+                + "speech is silent (BT Merlin M2105; MAME set: btm2105, plus os_basic.ic2 from the electron zip)",
+            chip = "MOS 6502 @ 2 MHz + Electron ULA",
+            region = "UK",
+            year = "1985",
+            roms = listOf(
+                RomSpec("os_basic.ic2", 0x8000L, 0xb997f9cbL),
+                RomSpec("ic22-sm-35l-1.ic22", 0x4000L, 0xe8f8a639L),
+                RomSpec("ic23-sm-35l-1.ic23", 0x4000L, 0xb1bb1d83L),
+                RomSpec("sk01-pc-35l-1.ic24", 0x4000L, 0x54fd4c09L),
+                RomSpec("sk02-pc-35l-1.ic24", 0x4000L, 0xc08de988L),
+                RomSpec("ic22-sm-34l-1.ic22", 0x4000L, 0xb514b15fL, optional = true),
+                RomSpec("ic23-sm-34l-1.ic23", 0x4000L, 0x18875889L, optional = true),
+                RomSpec("sk01-pc-34l-1.ic24", 0x4000L, 0xa8796c9eL, optional = true),
+                RomSpec("sk02-pc-34l-1.ic24", 0x4000L, 0xfa74063cL, optional = true),
+                RomSpec("ic22-sm-207l-1.ic22", 0x4000L, 0x0c431547L, optional = true),
+                RomSpec("ic23-sm-207l-1.ic23", 0x4000L, 0x15044d49L, optional = true),
+                RomSpec("sk01-pc-207l-1.ic24", 0x4000L, 0x0850bceaL, optional = true),
+                RomSpec("sk02-pc-207l-1.ic24", 0x4000L, 0xd8b9143fL, optional = true),
+            ),
+            skin = Skin.ELECTRON,
+            setup = listOf("Import the electron zip as well: it holds os_basic.ic2 (the Electron's operating system and BASIC). The terminal program comes in three versions; 3.50 is needed, the other two are used if you have them (menu: Terminal ROMs)."),
+        ),
+        MachineDef(
+            id = "busicom",
+            title = "Printing Calculator (1971)",
+            subtitle = "The calculator the first microprocessor was made for: four Intel 4004 chips' worth of program in five "
+                + "ROMs, working a drum printer. Sums print on the paper roll (totals with a star, negatives in red); "
+                + "it adds like an adding machine: 12 + 34 + then = (Busicom 141-PF; MAME set: busicom)",
+            chip = "Intel 4004 @ 750 kHz",
+            region = "Japan",
+            year = "1971",
+            roms = listOf(
+                RomSpec("busicom.l01", 0x100L, 0x51ae2513L),
+                RomSpec("busicom.l02", 0x100L, 0xa05411adL),
+                RomSpec("busicom.l05", 0x100L, 0x6120addfL),
+                RomSpec("busicom.l07", 0x100L, 0x84a90daaL),
+                RomSpec("busicom.l11", 0x100L, 0x4d2b2942L),
+            ),
+            skin = Skin.BUSICOM,
+            setup = listOf("Tap the paper for the menu. The two switches set the decimal places and the rounding."),
         ),
         MachineDef(
             id = "bmjr",

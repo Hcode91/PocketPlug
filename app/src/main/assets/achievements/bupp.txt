@@ -1,0 +1,5 @@
+# Mephisto Blitz- und Problemlösungs-Modul: RAM 0FF2 counts the half-moves of the game
+first_move | Opening Move | Play your first move against the module | 5 | u8[0xff2]>=1 && u8[0xff2]<=250
+move10 | Into the Middlegame | Reach move 10 of a game | 10 | u8[0xff2]>=20 && u8[0xff2]<=250
+move25 | Holding On | Reach move 25 of a game | 20 | u8[0xff2]>=50 && u8[0xff2]<=250
+move40 | Endgame Grinder | Reach move 40 of a game | 30 | u8[0xff2]>=80 && u8[0xff2]<=250

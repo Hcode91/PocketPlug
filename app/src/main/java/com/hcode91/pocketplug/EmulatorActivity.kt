@@ -63,6 +63,8 @@ class EmulatorActivity : Activity() {
     private var bit90: Bit90View? = null
     private var bmaster: BasicMasterView? = null
     private var msx: MsxView? = null
+    private var electron: ElectronView? = null
+    private var busicom: BusicomView? = null
     private var boris: BorisView? = null
     private var baffler: BrainBafflerView? = null
     private var fidCard: FidCardView? = null
@@ -134,12 +136,14 @@ class EmulatorActivity : Activity() {
             cartFile = if (cartPath.isEmpty()) null else f
             // consoles with a BIOS get its files first, then the cartridge (none: the built-in game)
             val extra = if (cartPath.isEmpty()) emptyList() else listOf(f)
-            names = (machine.roms.map { it.name } + extra.map { it.name }).toTypedArray()
-            paths = (machine.roms.map { RomStore.romFile(this, machine, it).absolutePath } + extra.map { it.absolutePath }).toTypedArray()
+            val specs = RomStore.present(this, machine)
+            names = (specs.map { it.name } + extra.map { it.name }).toTypedArray()
+            paths = (specs.map { RomStore.romFile(this, machine, it).absolutePath } + extra.map { it.absolutePath }).toTypedArray()
         } else {
-            names = machine.roms.map { it.name }.toTypedArray()
+            val specs = RomStore.present(this, machine)
+            names = specs.map { it.name }.toTypedArray()
             // files left in the user's folder are read through an open descriptor
-            paths = machine.roms.map { spec ->
+            paths = specs.map { spec ->
                 RomStore.linkOf(this, machine, spec)?.let { u ->
                     runCatching { contentResolver.openFileDescriptor(u, "r") }.getOrNull()?.let { pfd ->
                         linkedFds += pfd
@@ -397,6 +401,32 @@ class EmulatorActivity : Activity() {
                     onMenu = { showMenu() }
                 }
                 msx = v
+                setContentView(v)
+            }
+            Skin.ELECTRON -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                Native.setOption(handle, 0, prefs.getInt("m2105_rom", 0))
+                val v = ElectronView(this, width, height).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                }
+                electron = v
+                setContentView(v)
+            }
+            Skin.BUSICOM -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = BusicomView(this, width, height).apply {
+                    decimals = prefs.getInt("busicom_dp", 0); rounding = prefs.getInt("busicom_round", 0)
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onOption = { id, value ->
+                        prefs.edit().putInt(if (id == 0) "busicom_dp" else "busicom_round", if (id == 0) decimals else rounding).apply()
+                        synchronized(coreLock) { Native.setOption(handle, id, value) }
+                    }
+                    onMenu = { showMenu() }
+                }
+                val dps = intArrayOf(0, 1, 2, 3, 4, 5, 6, 8); val rnd = intArrayOf(0, 1, 8)
+                Native.setOption(handle, 0, dps[v.decimals.coerceIn(0, 7)]); Native.setOption(handle, 1, rnd[v.rounding.coerceIn(0, 2)])
+                busicom = v
                 setContentView(v)
             }
             Skin.BASIC_MASTER -> {
@@ -1967,6 +1997,8 @@ class EmulatorActivity : Activity() {
             else if (bit90 != null) bit90?.updateFrame(pixels)
             else if (bmaster != null) bmaster?.updateFrame(pixels)
             else if (msx != null) msx?.updateFrame(pixels)
+            else if (electron != null) electron?.updateFrame(pixels)
+            else if (busicom != null) busicom?.updateFrame(pixels)
             else if (boris != null) boris?.updateFrame(pixels)
             else if (baffler != null) baffler?.updateFrame(pixels)
             else if (fidCard != null) fidCard?.updateFrame(pixels)
@@ -2082,6 +2114,15 @@ class EmulatorActivity : Activity() {
                 val n = 1 - il
                 prefs.edit().putInt("bml3_interlace", n).apply()
                 synchronized(coreLock) { Native.setOption(handle, 1, n); Native.reset(handle) }
+            }
+        }
+        if (electron != null) {
+            val names = listOf("V3.50 (1987)", "V3.41 (1985)", "V2.07 (1985)")
+            val v = prefs.getInt("m2105_rom", 0)
+            items += "Terminal ROMs: ${names[v]} (tap for ${names[(v + 1) % 3]}, restarts)" to {
+                val n = (v + 1) % 3
+                prefs.edit().putInt("m2105_rom", n).apply()
+                synchronized(coreLock) { Native.setOption(handle, 0, n) }
             }
         }
         if (msx != null && machine.id == "bruc100a") {
@@ -2836,6 +2877,12 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        electron?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         if (acorn != null) {
             val k = acornKey(keyCode)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -2943,6 +2990,12 @@ class EmulatorActivity : Activity() {
             return true
         }
         msx?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        electron?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)
