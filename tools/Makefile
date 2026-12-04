@@ -42,16 +42,26 @@ CHD = $(CPP)/common/chd
 CHDSRC = $(CHD)/lzma/LzmaDec.c $(wildcard $(CHD)/flac/*.c)
 CHDOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(CHDSRC))
 
+# rcheevos (RetroAchievements), C
+RC = $(CPP)/third_party/rcheevos
+RCSRC = $(wildcard $(RC)/src/*/*.c)
+RCOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(RCSRC))
+RCDEFS = -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP
+
 # AppleWin (the Apple II core) is a static library built with its own CMake file
 AWLIB = obj/applewin/libapplewin.a
 AWSRC = $(shell find $(CPP)/third_party/applewin -name '*.cpp' -o -name '*.c' -o -name '*.h')
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(AWLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(AWLIB) -lpthread -lz -lm
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) -lpthread -lz -lm
 
 $(AWLIB): $(AWSRC) applewin/CMakeLists.txt
 	cmake -S applewin -B obj/applewin -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/applewin -j8
+
+obj/third_party/rcheevos/%.o: $(RC)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) -O2 -std=gnu99 -w $(RCDEFS) -I$(RC)/include -c $< -o $@
 
 obj/cores/archi/%.o: $(AR)/%.c
 	@mkdir -p $(dir $@)

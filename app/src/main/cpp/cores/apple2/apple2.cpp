@@ -91,7 +91,6 @@ bool Apple2Core::start(std::string& error)
     aw_retro_set_input_poll(&Apple2Core::inputPoll);
     aw_retro_set_input_state(&Apple2Core::inputState);
     aw_retro_init();
-    m_mem.clear();
     if (!aw_retro_load_game(nullptr)) {
         aw_retro_deinit();
         error = "AppleWin didn't start (check the ROM files)";
@@ -136,16 +135,7 @@ bool Apple2Core::env(unsigned cmd, void* data)
     case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:
         *static_cast<unsigned*>(data) = 0;   // use plain SET_VARIABLES
         return true;
-    case RETRO_ENVIRONMENT_SET_MEMORY_MAPS:
-        if (s_core) {
-            auto* mm = static_cast<retro_memory_map*>(data);
-            s_core->m_mem.clear();
-            for (unsigned i = 0; i < mm->num_descriptors; i++) {
-                const retro_memory_descriptor& d = mm->descriptors[i];
-                s_core->m_mem.push_back({ i == 0 ? "ram" : i == 1 ? "aux" : "mem" + std::to_string(i), static_cast<const uint8_t*>(d.ptr), d.len });
-            }
-        }
-        return true;
+    case RETRO_ENVIRONMENT_SET_MEMORY_MAPS:   // read fresh in memory(): the banks move on a restart
     case RETRO_ENVIRONMENT_SET_VARIABLES:
     case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO:
     case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS:
@@ -280,7 +270,10 @@ int Apple2Core::mediaActivity()
 
 void Apple2Core::memory(std::vector<MemRegion>& out)
 {
-    for (auto& m : m_mem) out.push_back(m);
+    // RetroAchievements' Apple II layout: main RAM at 0x00000, aux RAM at 0x10000
+    if (!m_loaded) return;
+    if (const uint8_t* m = aw_pp_bank(0)) out.push_back({ "ram", m, 0x10000 });
+    if (const uint8_t* a = aw_pp_bank(1)) out.push_back({ "aux", a, 0x10000 });
 }
 
 bool Apple2Core::saveState(std::vector<uint8_t>& out)

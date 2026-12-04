@@ -166,6 +166,7 @@ class EmulatorActivity : Activity() {
             finish(); return
         }
         Native.videoInfo(handle).let { width = it[0]; height = it[1]; refresh = it[2] / 1000.0; sampleRate = it[3] }
+        if (raOn) RetroAch.start(this)
         achDefs = Achievements.defs(this, machine.id)
         Achievements.rules(this, machine.id)?.let { txt ->
             Native.achLoad(handle, txt, Achievements.unlocked(this, machine.id).keys.toTypedArray())?.let { e -> android.util.Log.e("PocketPlug", "achievements: $e") }
@@ -333,7 +334,7 @@ class EmulatorActivity : Activity() {
                 // the disks left in the drives last time go back in (no restart: the //e is waiting for one)
                 for (d in 0..1) prefs.getString("a2_disk$d", null)?.let { n ->
                     val f = java.io.File(apple2Dir(), n)
-                    if (f.exists() && Native.mediaInsert(handle, d, apple2Work(f).absolutePath) == null && d == 0) v.mediaLabel = f.nameWithoutExtension
+                    if (f.exists() && Native.mediaInsert(handle, d, apple2Work(f).absolutePath) == null && d == 0) { v.mediaLabel = f.nameWithoutExtension; raGameFile(f) }
                 }
             }
             Skin.NIXIE_CLOCK -> {
@@ -1239,6 +1240,8 @@ class EmulatorActivity : Activity() {
         if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
         prefs.edit().putString("a2_disk$drive", f.name).apply()
         if (drive == 0) apple2?.mediaLabel = f.nameWithoutExtension
+        // a boot starts a game; swapping disks mid-game keeps the one RetroAchievements identified
+        if (drive == 0 && boot) raGameFile(f)
         Toast.makeText(this, if (boot) "Starting ${f.nameWithoutExtension}" else "${f.nameWithoutExtension} in drive ${drive + 1}", Toast.LENGTH_SHORT).show()
     }
 
@@ -2089,7 +2092,10 @@ class EmulatorActivity : Activity() {
         var appliedVolume = -1f
         while (running) {
             if (track != null && volume != appliedVolume) { appliedVolume = volume; track.setVolume(volume) }
-            if (paused) { Thread.sleep(16); next = SystemClock.elapsedRealtimeNanos(); continue }
+            if (paused) {
+                if (raOn) { synchronized(coreLock) { Native.raFrame(false) }; raPump() }
+                Thread.sleep(16); next = SystemClock.elapsedRealtimeNanos(); continue
+            }
             val n = synchronized(coreLock) {
                 while (true) {
                     val ev = keyQueue.poll() ?: break
@@ -2101,6 +2107,7 @@ class EmulatorActivity : Activity() {
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
+                if (raOn) Native.raFrame(true)
                 workstation?.indicators = Native.mediaActivity(handle)
                 atari?.indicators = Native.mediaActivity(handle)
                 acorn?.indicators = Native.mediaActivity(handle)
@@ -2109,6 +2116,7 @@ class EmulatorActivity : Activity() {
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 r
             }
+            if (raOn) raPump()
             if (workstation != null) workstation?.updateFrame(pixels)
             else if (atari != null) atari?.updateFrame(pixels)
             else if (acorn != null) acorn?.updateFrame(pixels)
@@ -2288,6 +2296,7 @@ class EmulatorActivity : Activity() {
                 bbc?.padLabels = if (cur) arrayOf("Z", "X", ":", "/") else arrayOf("←", "→", "↑", "↓")
             }
         }
+        if (raOn) items += (RetroAch.displayName(this)?.let { "RetroAchievements: $it..." } ?: "RetroAchievements: sign in...") to { showRetroAchMenu() }
         if (apple2 != null) {
             items += "Disks..." to { showApple2Menu() }
             val mon = prefs.getInt("a2_monitor", 0)
@@ -2365,6 +2374,10 @@ class EmulatorActivity : Activity() {
     private fun achUnlocked(i: Int) {
         val d = achDefs.getOrNull(i) ?: return
         Achievements.unlock(this, machine.id, d.id)
+        banner("🏆  ${d.title}  ·  ${d.xp} XP\n${d.desc}")
+    }
+
+    private fun banner(text: String) {
         val t = achToast ?: android.widget.TextView(this).apply {
             setTextColor(android.graphics.Color.WHITE); textSize = 15f
             setPadding(36, 24, 36, 24)
@@ -2374,7 +2387,7 @@ class EmulatorActivity : Activity() {
                 android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply { topMargin = 48 })
             achToast = this
         }
-        t.text = "🏆  ${d.title}  ·  ${d.xp} XP\n${d.desc}"
+        t.text = text
         t.bringToFront(); t.visibility = android.view.View.VISIBLE
         t.alpha = 0f; t.translationY = -60f
         t.animate().alpha(1f).translationY(0f).setDuration(250).withEndAction {
@@ -2395,6 +2408,74 @@ class EmulatorActivity : Activity() {
             .setTitle("Achievements: ${got.size} / ${achDefs.size}, $earned XP")
             .setItems(lines.toTypedArray(), null)
             .setPositiveButton("Close") { _, _ -> paused = false }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
+    // ---- RetroAchievements (softcore) ----
+    private val raConsole by lazy { RetroAch.console(machine) }
+    private val raOn get() = raConsole != 0
+    private var raGame: String? = null
+
+    /** Sends rc_client's requests and shows what it reports. Emulation thread. */
+    private fun raPump() {
+        RetroAch.pump()
+        val ev = Native.raEvents() ?: return
+        runOnUiThread { for (e in ev) raEvent(e) }
+    }
+
+    private fun raEvent(e: String) {
+        val f = RetroAch.handle(this, e)
+        when (f.getOrNull(0)) {
+            "login" -> Toast.makeText(this, if (f.getOrNull(1) == "ok") "RetroAchievements: signed in as ${f.getOrNull(2)}" else "RetroAchievements: ${f.getOrNull(2)}", Toast.LENGTH_LONG).show()
+            "game" -> if (f.getOrNull(1) == "ok") {
+                raGame = "${f.getOrNull(2)}: ${f.getOrNull(3)} of ${f.getOrNull(4)} achievements, ${f.getOrNull(5)} points (softcore)"
+                Toast.makeText(this, "RetroAchievements: $raGame", Toast.LENGTH_LONG).show()
+            } else {
+                raGame = null
+                if (RetroAch.user(this) != null) Toast.makeText(this, "RetroAchievements: ${f.getOrNull(2)}", Toast.LENGTH_LONG).show()
+            }
+            "unlock" -> banner("🏆  ${f.getOrNull(1)}  ·  ${f.getOrNull(3)} points\n${f.getOrNull(2)}")
+            "mastered" -> banner("⭐  ${f.getOrNull(1)} mastered (softcore)")
+            "message" -> Toast.makeText(this, f.getOrNull(1) ?: "", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** a game file went in: RetroAchievements identifies it by its contents */
+    private fun raGameFile(f: java.io.File) {
+        if (!raOn) return
+        synchronized(coreLock) { Native.raLoadGame(handle, raConsole, f.absolutePath) }
+    }
+
+    private fun showRetroAchMenu() {
+        paused = true
+        val user = RetroAch.displayName(this)
+        if (user == null) {
+            val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(48, 16, 48, 0) }
+            val name = android.widget.EditText(this).apply { hint = "User name"; isSingleLine = true }
+            val pass = android.widget.EditText(this).apply {
+                hint = "Password"; isSingleLine = true
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            }
+            box.addView(name); box.addView(pass)
+            AlertDialog.Builder(this)
+                .setTitle("RetroAchievements")
+                .setMessage("Sign in with your retroachievements.org account. Achievements are softcore: save states and the rest stay on. Only the sign-in token is kept on the phone.")
+                .setView(box)
+                .setPositiveButton("Sign in") { _, _ ->
+                    paused = false
+                    if (name.text.isNotBlank() && pass.text.isNotEmpty()) RetroAch.signIn(name.text.toString().trim(), pass.text.toString())
+                }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }
+                .setOnCancelListener { paused = false }
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("RetroAchievements: $user")
+            .setMessage((raGame ?: "No game recognised yet: boot a disk.") + "\n\nSoftcore: unlocks count on your softcore score.")
+            .setPositiveButton("Close") { _, _ -> paused = false }
+            .setNegativeButton("Sign out") { _, _ -> paused = false; RetroAch.signOut(this); raGame = null; Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show() }
             .setOnCancelListener { paused = false }
             .show()
     }

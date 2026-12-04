@@ -35,4 +35,20 @@ object Native {
     @JvmStatic external fun achCheck(handle: Long): IntArray?
     /** The sorter: the first sectors of the disc in a CHD, after a kind byte ('c' CD, 'd' DVD, 'g' GD-ROM); null if not a disc */
     @JvmStatic external fun chdDiscHead(path: String): ByteArray?
+
+    // ---- RetroAchievements (softcore); the app sends the HTTP requests ----
+    @JvmStatic external fun raInit(userAgent: String)
+    @JvmStatic external fun raUserAgent(): String
+    /** password or token (the other null) */
+    @JvmStatic external fun raLogin(user: String, password: String?, token: String?)
+    @JvmStatic external fun raLogout()
+    @JvmStatic external fun raLoadGame(handle: Long, console: Int, path: String)
+    @JvmStatic external fun raUnloadGame(handle: Long)
+    /** after a frame (ran) or while paused: applies answers, checks achievements */
+    @JvmStatic external fun raFrame(ran: Boolean)
+    /** [id, url, post, content type] per request, or null */
+    @JvmStatic external fun raRequests(): Array<String>?
+    @JvmStatic external fun raHttpDone(id: Int, status: Int, body: String)
+    /** fields separated by character 0x1f, see retroach.h */
+    @JvmStatic external fun raEvents(): Array<String>?
 }

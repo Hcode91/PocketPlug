@@ -144,7 +144,7 @@ private val APPLE2_SETUP = listOf(
     "CAPS LOCK starts down, as most software expects capitals. SHIFT and CONTROL stay down for the next key when tapped on their own.",
     "RESET works with CONTROL, as on the real machine: tap CONTROL, then RESET (it stops a program; with no disk it drops into BASIC).",
     "The stick and the two red buttons are the joystick (buttons 0 and 1). OPEN and SOLID are the two Apple keys beside the space bar.",
-    "Menu: save states and the monitor colour.",
+    "Menu: save states, the monitor colour, and RetroAchievements: sign in with your retroachievements.org account and booted disks it knows earn softcore achievements.",
 )
 
 private val BBC_SETUP = listOf(
@@ -2365,7 +2365,7 @@ object Machines {
             id = "apple2ee",
             title = "Classroom Computer (enhanced)",
             subtitle = "The 1985 enhanced version of the 8-bit computer found in schools across America, with 128 KB, 80 columns "
-                + "and a Disk II drive. Disks (.dsk .do .po .nib .woz). Runs on AppleWin. Import the apple2ee "
+                + "and a Disk II drive. Disks (.dsk .do .po .nib .woz); RetroAchievements (softcore). Runs on AppleWin. Import the apple2ee "
                 + "and a2diskiing zips (Apple //e enhanced; MAME sets: apple2ee, a2diskiing)",
             chip = "65C02 @ 1 MHz, Disk II, Mockingboard (AppleWin)",
             region = "USA",

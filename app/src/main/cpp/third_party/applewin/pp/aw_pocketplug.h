@@ -8,3 +8,4 @@ int aw_pp_light();                                 // bit 0 / 1: drive 1 / 2 lig
 void aw_pp_key(unsigned char ch);                  // a character into the keyboard buffer
 void aw_pp_ctrl_reset();
 void aw_pp_apple_key(int solid, bool down);        // Open (0) / Solid (1) Apple
+const unsigned char *aw_pp_bank(int bank);         // 64 KB main (0) / aux (1) RAM, current after a frame

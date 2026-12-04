@@ -91,6 +91,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/third_party/applewin/minizip/*` | Zlib | MiniZip (Gilles Vollant, Mathias Svensson) |
 | `app/src/main/cpp/third_party/applewin/spng/*` | BSD-2-Clause | libspng (Randy) |
 | `app/src/main/cpp/third_party/applewin/pp/*`, `app/src/main/cpp/cores/apple2/*` | GPL-2.0-or-later | PocketPlug's libretro host for AppleWin and its build glue |
+| `app/src/main/cpp/third_party/rcheevos/*` | MIT | rcheevos (RetroAchievements.org; github.com/RetroAchievements/rcheevos) - `rcheevos/LICENSE`. Without RAIntegration, rc_validate and the disc / zip / encrypted hashers |
+| `app/src/main/cpp/common/retroach.*`, `RetroAch.kt` | GPL-2.0-or-later | PocketPlug's RetroAchievements glue (softcore only; the app sends rcheevos' HTTP requests) |
 | `app/src/main/cpp/cores/msx/*` | GPL-2.0-or-later | PocketPlug's MSX1 core, written after MAME's msx/msx.cpp, msx1_bruc100.cpp and bus/msx/slot/bruc100.cpp (Wilbert Pol, BSD-3) for the slot layout, firmware banking and RAM mapper |
 | `app/src/main/cpp/cores/advision/*` | GPL-2.0-or-later | Port of MAME's entex/advision.cpp (Dan Boris, hap), BSD-3 |
 | `app/src/main/cpp/cores/kits/*` | GPL-2.0-or-later | Ports of MAME's acorn/acrnsys1.cpp (Dirk Best, Robbbert) and machine/ins8154.cpp, BSD-3; rockwell/aim65.cpp and aim65_m.cpp (Peter Trauner, Dan Boris, Dirk Best, Robbbert), GPL-2.0+, with MAME's 6532 RIOT, 6821 PIA and DL1416 behaviour |

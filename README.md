@@ -155,7 +155,7 @@ controller.
 | Archimedes family (Acorn): 305, 310, 440, 410/1, 540, A3000, A3010 (UK / German), A3020, A4000, A5000, A4 laptop, A500 | `aa305`, `aa310`, `aa440`, `aa4101`, `aa540`, `aa3000`, `aa3010`, `aa3010_de`, `aa3020`, `aa4000`, `aa5000`, `aa4`, `aa500` | Arculator (ARM2 / ARM250 / ARM3, MEMC, VIDC, IOC, IOEB, 82C711, WD1772) | Arthur, RISC OS 2 and RISC OS 3 start to the desktop, chosen in the menu; floppies, HostFS, and MAME's RISC OS 3.11 hard disk on the IDE machines (MAME's drivers don't run) |
 | A7000 / A7000+ Desktop Computers (Acorn) | `a7000`, `a7000p` | RPCEmu (ARM7500 / ARM7500FE, IOMD, VIDC20), 32 MB | RISC OS 3.60 / 3.71 start to the desktop; mouse, keyboard, floppies (.adf) and HostFS |
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
-| Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours |
+| Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | 400 Home Computer (Atari) | `a400`, `a400pal` | Atari800 (6502B, ANTIC, CTIA/GTIA, POKEY), 48 KB | Real OS rev. B (NTSC) / rev. A (PAL): Memo Pad; loads disks, programs, cartridges and tapes; optional BASIC cartridge |
 | 130XE Home Computer (Atari) | `a130xe` | Atari800, 128 KB banked RAM | BASIC built in; loads disks, programs, cartridges and tapes |
 | PC 7300 / 3B1 Desktop (AT&T UNIX PC) | `3b1` | Motorola 68010 + MMU, 720x348 bitmap, WD2797 floppy, WD2010 hard disk, keyboard + mouse (FreeBee) | Installs the 3.51 Foundation set from floppies onto the emulated 64 MB hard disk, boots from it to the window manager; mouse and full keyboard |
@@ -428,6 +428,12 @@ Other apps can read the list and the unlocks, read-only, from `content://com.hco
 
 To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <out dir> "<inputs>"` prints each unlock with its frame. `MEMHEX=n` prints the first n bytes of memory every `EVERY` frames and `MEMDUMP=1` writes every memory region to the output directory, for finding where a game keeps its score.
 
+
+### RetroAchievements
+
+The Apple //e (`apple2ee`) also works with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+
+To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 ## Using it
 
 1. Install the APK from the latest GitHub Actions run (artifact **PocketPlug-apk**).

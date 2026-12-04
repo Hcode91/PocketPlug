@@ -1,6 +1,7 @@
 // PocketPlug headless runner (desktop testing only, not part of the app)
 // Usage: headless <machine> <romfile> <frames> <outdir> [script]
 // script: comma list of frame:mask pairs, e.g. "300:8,310:0" (mask held from that frame)
+#include "../app/src/main/cpp/common/retroach.h"
 #include "../app/src/main/cpp/core_api.h"
 #include "../app/src/main/cpp/common/achievements.h"
 #include "../app/src/main/cpp/cores/vt1682/vt1682.h"
@@ -91,6 +92,15 @@ int main(int argc, char** argv)
         if (!ach.parse(txt, err)) { fprintf(stderr, "achievements: %s\n", err.c_str()); return 1; }
         achOn = true;
     }
+    // RA="user:token:console:path": log in, identify the game and print what would be sent
+    bool raOn = false;
+    if (const char* r = getenv("RA")) {
+        std::string spec = r; size_t a = spec.find(':'), b = spec.find(':', a + 1), c = spec.find(':', b + 1);
+        retroach::init("PocketPlug/headless");
+        retroach::loginToken(spec.substr(0, a), spec.substr(a + 1, b - a - 1));
+        retroach::loadGame(core, atoi(spec.substr(b + 1, c - b - 1).c_str()), spec.substr(c + 1));
+        raOn = true;
+    }
     std::vector<int16_t> audio;
     auto t0 = std::chrono::steady_clock::now();
     for (int f = 0; f < frames; f++) {
@@ -104,6 +114,13 @@ int main(int argc, char** argv)
         if (getenv("STATESAVE") && f == atoi(getenv("STATESAVE"))) printf("save: %d (%zu bytes)\n", core->saveState(st), st.size());
         if (getenv("STATELOAD") && f == atoi(getenv("STATELOAD"))) printf("load: %d\n", core->loadState(st));
         core->runFrame();
+        if (raOn) {
+            retroach::frame(true);
+            std::vector<retroach::Request> rq; retroach::takeRequests(rq);
+            for (auto& q : rq) { printf("RA request %d: %s [%s]\n", q.id, q.url.c_str(), q.post.c_str()); retroach::httpDone(q.id, 0, ""); }
+            std::vector<std::string> ev; retroach::events(ev);
+            for (auto& e : ev) printf("RA event: %s\n", e.c_str());
+        }
         int16_t buf[4096]; size_t n;
         while ((n = core->readAudio(buf, 4096)) > 0) { audio.insert(audio.end(), buf, buf + n); if (n < 4096) break; }
         if (achOn) {

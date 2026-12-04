@@ -9,6 +9,7 @@
 #include <map>
 #include "core_api.h"
 #include "common/achievements.h"
+#include "common/retroach.h"
 
 #define LOG_TAG "PocketPlug"
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
@@ -85,6 +86,7 @@ JNIEXPORT void JNICALL
 Java_com_hcode91_pocketplug_Native_destroy(JNIEnv*, jclass, jlong h)
 {
     s_ach.erase((Core*)(intptr_t)h);
+    retroach::unloadGame((Core*)(intptr_t)h);
     delete (Core*)(intptr_t)h;
 }
 
@@ -95,6 +97,7 @@ Java_com_hcode91_pocketplug_Native_reset(JNIEnv*, jclass, jlong h)
     ((Core*)(intptr_t)h)->reset();
     auto it = s_ach.find((Core*)(intptr_t)h);
     if (it != s_ach.end()) it->second.reset();
+    retroach::reset();
 }
 
 JNIEXPORT jintArray JNICALL
@@ -135,7 +138,9 @@ Java_com_hcode91_pocketplug_Native_loadState(JNIEnv* env, jclass, jlong h, jstri
 {
     std::vector<uint8_t> st;
     if (!readFile(jstr(env, path), st)) return JNI_FALSE;
-    return ((Core*)(intptr_t)h)->loadState(st) ? JNI_TRUE : JNI_FALSE;
+    if (!((Core*)(intptr_t)h)->loadState(st)) return JNI_FALSE;
+    retroach::stateLoaded();
+    return JNI_TRUE;
 }
 
 } // extern "C"
@@ -252,6 +257,92 @@ Java_com_hcode91_pocketplug_Native_achCheck(JNIEnv* env, jclass, jlong h)
     jintArray arr = env->NewIntArray((jsize)hits.size());
     env->SetIntArrayRegion(arr, 0, (jsize)hits.size(), (const jint*)hits.data());
     return arr;
+}
+
+}
+
+// ---- RetroAchievements (common/retroach.h) ----
+
+static jobjectArray toArray(JNIEnv* env, const std::vector<std::string>& v)
+{
+    if (v.empty()) return nullptr;
+    jobjectArray a = env->NewObjectArray((jsize)v.size(), env->FindClass("java/lang/String"), nullptr);
+    for (size_t i = 0; i < v.size(); i++) {
+        jstring s = env->NewStringUTF(v[i].c_str());
+        env->SetObjectArrayElement(a, (jsize)i, s);
+        env->DeleteLocalRef(s);
+    }
+    return a;
+}
+
+extern "C" {
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raInit(JNIEnv* env, jclass, jstring userAgent)
+{
+    retroach::init(jstr(env, userAgent));
+}
+
+JNIEXPORT jstring JNICALL
+Java_com_hcode91_pocketplug_Native_raUserAgent(JNIEnv* env, jclass)
+{
+    return env->NewStringUTF(retroach::userAgent().c_str());
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raLogin(JNIEnv* env, jclass, jstring user, jstring password, jstring token)
+{
+    if (token) retroach::loginToken(jstr(env, user), jstr(env, token));
+    else retroach::loginPassword(jstr(env, user), jstr(env, password));
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raLogout(JNIEnv*, jclass)
+{
+    retroach::logout();
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raLoadGame(JNIEnv* env, jclass, jlong h, jint console, jstring path)
+{
+    if (h) retroach::loadGame((Core*)(intptr_t)h, console, jstr(env, path));
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raUnloadGame(JNIEnv*, jclass, jlong h)
+{
+    retroach::unloadGame((Core*)(intptr_t)h);
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raFrame(JNIEnv*, jclass, jboolean ran)
+{
+    retroach::frame(ran);
+}
+
+/** [id, url, post data, content type] for each request waiting to be sent */
+JNIEXPORT jobjectArray JNICALL
+Java_com_hcode91_pocketplug_Native_raRequests(JNIEnv* env, jclass)
+{
+    std::vector<retroach::Request> rq;
+    retroach::takeRequests(rq);
+    std::vector<std::string> flat;
+    for (auto& r : rq) { flat.push_back(std::to_string(r.id)); flat.push_back(r.url); flat.push_back(r.post); flat.push_back(r.contentType); }
+    return toArray(env, flat);
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raHttpDone(JNIEnv* env, jclass, jint id, jint status, jstring body)
+{
+    retroach::httpDone(id, status, jstr(env, body));
+}
+
+JNIEXPORT jobjectArray JNICALL
+Java_com_hcode91_pocketplug_Native_raEvents(JNIEnv* env, jclass)
+{
+    std::vector<std::string> ev;
+    retroach::events(ev);
+    return toArray(env, ev);
 }
 
 }

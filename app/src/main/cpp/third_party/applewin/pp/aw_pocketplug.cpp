@@ -7,6 +7,7 @@
 #include "CardManager.h"
 #include "Disk.h"
 #include "Utilities.h"
+#include "Memory.h"
 #include "linux/keyboardbuffer.h"
 #include "linux/paddle.h"
 #include "aw_pocketplug.h"
@@ -61,4 +62,11 @@ void aw_pp_apple_key(int solid, bool down)
         Paddle::setButtonPressed(b);
     else
         Paddle::setButtonReleased(b);
+}
+
+const unsigned char *aw_pp_bank(int bank)
+{
+    // memmain / memaux move when the machine is restarted, so ask each time (no flush: AppleWin's
+    // retro_run already leaves them current at the end of a frame)
+    return MemGetBankPtr(bank, false);
 }

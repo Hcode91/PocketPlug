@@ -69,6 +69,12 @@ set_source_files_properties(${GWAVE_MPEG2_SOURCES} PROPERTIES
 # GeneralPlus GPL32600: DidjDroid's ARM926 interpreter reports memory aborts with C++ exceptions
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/gpl32/arm926.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -frtti")
 
+# RetroAchievements: rcheevos (MIT), C, softcore only (no RAIntegration, no disc / zip / encrypted hashing)
+set(RCHEEVOS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rcheevos)
+file(GLOB RCHEEVOS_SOURCES CONFIGURE_DEPENDS ${RCHEEVOS}/src/*/*.c)
+set_source_files_properties(${RCHEEVOS_SOURCES} PROPERTIES
+    COMPILE_FLAGS "-std=gnu99 -O2 -w -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -I${RCHEEVOS}/include")
+
 # Apple II family: AppleWin (GPL-2+) as a static library, driven through its libretro frontend
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/applewin/CMakeLists.txt)
 
@@ -76,6 +82,7 @@ add_library(pocketplug SHARED
     jni_bridge.cpp
     core_registry.cpp
     ${CORE_SOURCES}
+    ${RCHEEVOS_SOURCES}
     ${UNIXPC_C_SOURCES}
     ${A800_C_SOURCES}
     ${ACORN_C_SOURCES}

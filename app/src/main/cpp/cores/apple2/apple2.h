@@ -61,6 +61,5 @@ private:
     bool m_loaded = false;
     std::string m_disks[2];           // the disks in drives 1 and 2
     std::string m_videoMode = "Color (Composite Idealized)";
-    std::vector<MemRegion> m_mem;
     std::string m_saveDir;
 };
