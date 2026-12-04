@@ -85,6 +85,8 @@ class EmulatorActivity : Activity() {
     private var atari: AtariXlView? = null
     private var acorn: AcornView? = null
     private var bbc: BbcView? = null
+    /** the app's settings (several functions also keep a local copy) */
+    private val prefs: android.content.SharedPreferences get() = getSharedPreferences("settings", MODE_PRIVATE)
     private var apple2: Apple2View? = null
     private var apple2Pad = 0
     private var apple2Ext = 0

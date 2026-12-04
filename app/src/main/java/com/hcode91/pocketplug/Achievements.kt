@@ -20,7 +20,10 @@ object Achievements {
     fun rules(ctx: Context, machine: String): String? =
         runCatching { ctx.assets.open("achievements/$machine.txt").bufferedReader().use { it.readText() } }.getOrNull()
 
-    fun defs(ctx: Context, machine: String): List<Def> = parse(machine, rules(ctx, machine) ?: return emptyList())
+    fun defs(ctx: Context, machine: String): List<Def> {
+        val text = rules(ctx, machine) ?: return emptyList()
+        return parse(machine, text)
+    }
 
     fun parse(machine: String, text: String): List<Def> = text.lineSequence()
         .map { it.trim() }
