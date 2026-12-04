@@ -1190,8 +1190,8 @@ class EmulatorActivity : Activity() {
         if (!c.exists()) runCatching { f.copyTo(c) }
         return c
     }
-    private val PICK_A2 = 63
-    private val PICK_A2_D2 = 64
+    private val PICK_A2 = 65
+    private val PICK_A2_D2 = 66
 
     private fun showApple2Menu() {
         paused = true
