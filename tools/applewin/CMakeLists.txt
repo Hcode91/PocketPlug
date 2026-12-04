@@ -1,0 +1,5 @@
+# Desktop build of the AppleWin library for the headless runner (the app builds it from its own CMakeLists)
+cmake_minimum_required(VERSION 3.16)
+project(applewin_host C CXX)
+set(CMAKE_CXX_STANDARD 17)
+include(${CMAKE_CURRENT_LIST_DIR}/../../app/src/main/cpp/third_party/applewin/CMakeLists.txt)

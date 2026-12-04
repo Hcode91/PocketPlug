@@ -1,0 +1,27 @@
+// AppleWin's libretro entry points get an aw_ prefix so more libretro cores can be linked into PocketPlug
+#pragma once
+#define retro_init aw_retro_init
+#define retro_deinit aw_retro_deinit
+#define retro_api_version aw_retro_api_version
+#define retro_set_controller_port_device aw_retro_set_controller_port_device
+#define retro_get_system_info aw_retro_get_system_info
+#define retro_get_system_av_info aw_retro_get_system_av_info
+#define retro_set_environment aw_retro_set_environment
+#define retro_set_audio_sample aw_retro_set_audio_sample
+#define retro_set_audio_sample_batch aw_retro_set_audio_sample_batch
+#define retro_set_input_poll aw_retro_set_input_poll
+#define retro_set_input_state aw_retro_set_input_state
+#define retro_set_video_refresh aw_retro_set_video_refresh
+#define retro_run aw_retro_run
+#define retro_load_game aw_retro_load_game
+#define retro_unload_game aw_retro_unload_game
+#define retro_get_region aw_retro_get_region
+#define retro_reset aw_retro_reset
+#define retro_load_game_special aw_retro_load_game_special
+#define retro_serialize_size aw_retro_serialize_size
+#define retro_serialize aw_retro_serialize
+#define retro_unserialize aw_retro_unserialize
+#define retro_cheat_reset aw_retro_cheat_reset
+#define retro_cheat_set aw_retro_cheat_set
+#define retro_get_memory_size aw_retro_get_memory_size
+#define retro_get_memory_data aw_retro_get_memory_data

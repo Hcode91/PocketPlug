@@ -1,0 +1,6 @@
+6e6df2cb7503af105422a01cfa08a0ebc48486a3 Fri Nov 20 15:56:57 2026 +0000
+https://github.com/audetto/AppleWin (Linux / libretro fork of https://github.com/AppleWin/AppleWin)
+
+PocketPlug changes to the AppleWin sources:
+- source/frontends/common2/gnuframe.cpp, source/linux/linuxframe.cpp: a ROM resource the user didn't
+  supply is returned as NULL (as AppleWin's Windows build does) instead of throwing.

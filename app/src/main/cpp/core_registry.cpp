@@ -28,6 +28,7 @@
 #include "cores/chess/bup.h"
 #include "cores/electron/electron.h"
 #include "cores/busicom/busicom.h"
+#include "cores/apple2/apple2.h"
 #include "cores/chess/accord.h"
 #include "cores/chess/almeria.h"
 #include "cores/chess/mephmod1.h"
@@ -492,6 +493,8 @@ Core* createCore(const std::string& id)
         return new AlmeriaCore(false, "almeria_16bit_v0.121_even", "almeria_16bit_v0.121_odd");
     if (id == "academy")      // Mephisto Academy (English, 04-10-88)
         return new AcademyCore("academy_engl.16k", "academy_engl.32k");
+    // Apple //e (enhanced), on AppleWin
+    if (id == "apple2ee") return new Apple2Core();
     // Busicom 141-PF printing calculator (Intel 4004)
     if (id == "busicom") return new BusicomCore();
     // Acorn Electron with the BT Merlin M2105 expansion

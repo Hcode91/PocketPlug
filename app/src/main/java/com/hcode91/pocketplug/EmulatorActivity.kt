@@ -85,6 +85,9 @@ class EmulatorActivity : Activity() {
     private var atari: AtariXlView? = null
     private var acorn: AcornView? = null
     private var bbc: BbcView? = null
+    private var apple2: Apple2View? = null
+    private var apple2Pad = 0
+    private var apple2Ext = 0
     private var bbcPad = 0
     private var laptop: KidsLaptopView? = null
     private var atariStick = 0
@@ -155,6 +158,8 @@ class EmulatorActivity : Activity() {
                 } ?: RomStore.romFile(this, machine, spec).absolutePath
             }.toTypedArray()
         }
+        // cores that keep temporary files (AppleWin's save states) put them in the cache folder
+        runCatching { android.system.Os.setenv("TMPDIR", cacheDir.absolutePath, true) }
         val err = if (handle != 0L) Native.load(handle, names, paths) else "This machine isn't supported by the core"
         if (err != null) {
             Toast.makeText(this, err, Toast.LENGTH_LONG).show()
@@ -311,6 +316,24 @@ class EmulatorActivity : Activity() {
                 if (prefs.getBoolean("bbc_cursor_${machine.id}", false)) {
                     Native.setOption(handle, 1, 1)
                     v.padLabels = arrayOf("←", "→", "↑", "↓")
+                }
+            }
+            Skin.APPLE2 -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = Apple2View(this).apply {
+                    setFrameSize(width, height)
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                    onDisks = { showApple2Menu() }
+                    onPad = { apple2Pad = it; setTouch(0, apple2Pad or apple2Ext) }
+                }
+                apple2 = v
+                setContentView(v)
+                Native.setOption(handle, 0, prefs.getInt("a2_monitor", 0))
+                // the disks left in the drives last time go back in (no restart: the //e is waiting for one)
+                for (d in 0..1) prefs.getString("a2_disk$d", null)?.let { n ->
+                    val f = java.io.File(apple2Dir(), n)
+                    if (f.exists() && Native.mediaInsert(handle, d, apple2Work(f).absolutePath) == null && d == 0) v.mediaLabel = f.nameWithoutExtension
                 }
             }
             Skin.NIXIE_CLOCK -> {
@@ -1154,6 +1177,104 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    // ---- Apple II: disks ----
+    private val A2_MONITORS = arrayOf<CharSequence>("Colour", "Colour (RGB card)", "Colour monitor", "Colour TV", "Black & white TV", "Amber", "Green", "White")
+    private fun apple2Dir() = java.io.File(filesDir, "apple2").apply { mkdirs() }
+    /** Disks run from a copy in apple2/work, so a game that saves to its disk never changes the file in the list. */
+    private fun apple2Work(f: java.io.File): java.io.File {
+        val w = java.io.File(apple2Dir(), "work").apply { mkdirs() }
+        val c = java.io.File(w, f.name)
+        if (!c.exists()) runCatching { f.copyTo(c) }
+        return c
+    }
+    private val PICK_A2 = 63
+    private val PICK_A2_D2 = 64
+
+    private fun showApple2Menu() {
+        paused = true
+        val files = apple2Dir().listFiles()?.filter { it.isFile }?.sortedBy { it.name.lowercase() } ?: emptyList()
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Load a disk (.dsk .do .po .nib .woz)..." to { pickAtari(PICK_A2) }
+        for (f in files) items += "Boot ${f.nameWithoutExtension}" to { loadApple2(f, drive = 0, boot = true) }
+        items += "Put a disk in drive 2..." to { pickAtari(PICK_A2_D2) }
+        if (files.isNotEmpty()) items += "Swap: put a listed disk in drive 1 or 2..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Which disk?")
+                .setItems(files.map { it.nameWithoutExtension }.toTypedArray()) { _, w ->
+                    AlertDialog.Builder(this)
+                        .setTitle(files[w].nameWithoutExtension)
+                        .setItems(arrayOf("Drive 1", "Drive 2")) { _, d -> paused = false; loadApple2(files[w], drive = d, boot = false) }
+                        .setOnCancelListener { paused = false }
+                        .show()
+                }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        items += "Eject the disks" to {
+            synchronized(coreLock) { Native.mediaEject(handle, 0); Native.mediaEject(handle, 1) }
+            prefs.edit().remove("a2_disk0").remove("a2_disk1").apply()
+            apple2?.mediaLabel = null
+        }
+        if (files.isNotEmpty()) items += "Delete a disk from the list..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Delete which disk? (its saved changes go too)")
+                .setItems(files.map { it.name }.toTypedArray()) { _, w ->
+                    files[w].delete(); java.io.File(java.io.File(apple2Dir(), "work"), files[w].name).delete(); paused = false
+                }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Disks")
+            .setItems(items.map { it.first }.toTypedArray()) { _, which -> paused = false; items[which].second() }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
+    private fun loadApple2(f: java.io.File, drive: Int, boot: Boolean) {
+        val path = apple2Work(f).absolutePath + if (boot) "|boot" else ""
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, drive, path) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        prefs.edit().putString("a2_disk$drive", f.name).apply()
+        if (drive == 0) apple2?.mediaLabel = f.nameWithoutExtension
+        Toast.makeText(this, if (boot) "Starting ${f.nameWithoutExtension}" else "${f.nameWithoutExtension} in drive ${drive + 1}", Toast.LENGTH_SHORT).show()
+    }
+
+    /** A real keyboard on the Apple II: the character it types; arrows and the gamepad go to the joystick. */
+    private fun apple2PadBit(code: Int): Int = when (code) {
+        KeyEvent.KEYCODE_DPAD_UP -> Apple2View.UP
+        KeyEvent.KEYCODE_DPAD_DOWN -> Apple2View.DOWN
+        KeyEvent.KEYCODE_DPAD_LEFT -> Apple2View.LEFT
+        KeyEvent.KEYCODE_DPAD_RIGHT -> Apple2View.RIGHT
+        KeyEvent.KEYCODE_BUTTON_A -> Apple2View.BTN0
+        KeyEvent.KEYCODE_BUTTON_B -> Apple2View.BTN1
+        else -> 0
+    }
+    private fun apple2Char(code: Int, e: KeyEvent): Int = when (code) {
+        KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> 0x0d
+        KeyEvent.KEYCODE_DEL -> 0x08          // backspace moves left, as on the //e
+        KeyEvent.KEYCODE_FORWARD_DEL -> 0x7f
+        KeyEvent.KEYCODE_ESCAPE -> 0x1b
+        KeyEvent.KEYCODE_TAB -> 0x09
+        KeyEvent.KEYCODE_ALT_LEFT -> Apple2View.OPEN_APPLE
+        KeyEvent.KEYCODE_ALT_RIGHT -> Apple2View.SOLID_APPLE
+        KeyEvent.KEYCODE_BREAK -> if (e.isCtrlPressed) Apple2View.RESET else -1
+        else -> {
+            val u = e.getUnicodeChar(e.metaState and (KeyEvent.META_CTRL_MASK).inv())
+            when {
+                u <= 0 || u >= 0x80 -> -1
+                e.isCtrlPressed && u.toChar().isLetter() -> u.toChar().uppercaseChar().code - 0x40
+                else -> u
+            }
+        }
+    }
+    private fun applyApple2Pad() {
+        setTouch(0, apple2Pad or apple2Ext)
+        apple2?.externalMask = apple2Ext
+    }
+
     // ---- BBC Micro family: discs and tapes ----
     private fun bbcStyle(m: MachineDef) = when (m.badge) {
         "m128", "mt", "m512", "met" -> BbcView.MODEL_MASTER
@@ -1799,6 +1920,18 @@ class EmulatorActivity : Activity() {
                     loadAdamDisk(disk, restart = true)
                 } else loadAdamCart(dest)
             }
+            PICK_A2, PICK_A2_D2 -> {
+                var name = "disk"
+                contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) name = it.getString(0) ?: name
+                }
+                val safe = name.replace(Regex("[^A-Za-z0-9._ ()-]"), "_").ifEmpty { "disk" }
+                val dest = java.io.File(apple2Dir(), safe)
+                runCatching { contentResolver.openInputStream(uri)?.use { i -> dest.outputStream().use { i.copyTo(it) } } }
+                // a newly picked file replaces any old working copy of the same name
+                java.io.File(java.io.File(apple2Dir(), "work"), safe).delete()
+                if (requestCode == PICK_A2) loadApple2(dest, drive = 0, boot = true) else loadApple2(dest, drive = 1, boot = false)
+            }
             PICK_BBC, PICK_BBC_D1 -> {
                 var name = "disc"
                 contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -1972,6 +2105,7 @@ class EmulatorActivity : Activity() {
                 atari?.indicators = Native.mediaActivity(handle)
                 acorn?.indicators = Native.mediaActivity(handle)
                 bbc?.indicators = Native.mediaActivity(handle)
+                apple2?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 r
             }
@@ -1979,6 +2113,7 @@ class EmulatorActivity : Activity() {
             else if (atari != null) atari?.updateFrame(pixels)
             else if (acorn != null) acorn?.updateFrame(pixels)
             else if (bbc != null) bbc?.updateFrame(pixels)
+            else if (apple2 != null) apple2?.updateFrame(pixels)
             else if (laptop != null) laptop?.updateFrame(pixels)
             else if (pet != null) pet?.updateFrame(pixels)
             else if (phone != null) phone?.updateFrame(pixels)
@@ -2151,6 +2286,22 @@ class EmulatorActivity : Activity() {
                 prefs.edit().putBoolean("bbc_cursor_${machine.id}", !cur).apply()
                 synchronized(coreLock) { Native.setOption(handle, 1, if (cur) 0 else 1) }
                 bbc?.padLabels = if (cur) arrayOf("Z", "X", ":", "/") else arrayOf("←", "→", "↑", "↓")
+            }
+        }
+        if (apple2 != null) {
+            items += "Disks..." to { showApple2Menu() }
+            val mon = prefs.getInt("a2_monitor", 0)
+            items += "Monitor: ${A2_MONITORS[mon]}..." to {
+                paused = true
+                AlertDialog.Builder(this)
+                    .setTitle("Monitor")
+                    .setSingleChoiceItems(A2_MONITORS, mon) { d, w ->
+                        prefs.edit().putInt("a2_monitor", w).apply()
+                        synchronized(coreLock) { Native.setOption(handle, 0, w) }
+                        d.dismiss(); paused = false
+                    }
+                    .setOnCancelListener { paused = false }
+                    .show()
             }
         }
         if (zod != null) items += "SD card..." to { showZodiacCardMenu() }
@@ -2907,6 +3058,14 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        if (apple2 != null) {
+            val p = apple2PadBit(keyCode)
+            if (p != 0) { apple2Ext = apple2Ext or p; applyApple2Pad(); return true }
+            val k = apple2Char(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0 || k < 0x80) keyQueue.add(k or 0x100)
+            return true
+        }
         if (bbc != null) {
             val p = bbcPadBit(keyCode)
             if (p != 0) { bbcExt = bbcExt or p; applyBbcPad(); return true }
@@ -3018,6 +3177,14 @@ class EmulatorActivity : Activity() {
         }
         if (adam != null) {
             val k = adamKey(keyCode)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        if (apple2 != null) {
+            val p = apple2PadBit(keyCode)
+            if (p != 0) { apple2Ext = apple2Ext and p.inv(); applyApple2Pad(); return true }
+            val k = apple2Char(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)
             return true

@@ -69,6 +69,9 @@ set_source_files_properties(${GWAVE_MPEG2_SOURCES} PROPERTIES
 # GeneralPlus GPL32600: DidjDroid's ARM926 interpreter reports memory aborts with C++ exceptions
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/gpl32/arm926.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -frtti")
 
+# Apple II family: AppleWin (GPL-2+) as a static library, driven through its libretro frontend
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/applewin/CMakeLists.txt)
+
 add_library(pocketplug SHARED
     jni_bridge.cpp
     core_registry.cpp
@@ -85,4 +88,4 @@ add_library(pocketplug SHARED
 
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug log z)
+target_link_libraries(pocketplug applewin log z)

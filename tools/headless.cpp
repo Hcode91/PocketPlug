@@ -99,6 +99,10 @@ int main(int argc, char** argv)
         if (optScript.count(f)) for (auto& o : optScript[f]) core->setOption(o.first, o.second);
         if (keyScript.count(f)) for (auto& k : keyScript[f]) core->keyEvent(k.first, k.second);
         if (stickScript.count(f)) for (auto& j : stickScript[f]) core->setAnalog((int)j[0], j[1], j[2]);
+        // STATESAVE=f / STATELOAD=g: save a state before frame f and load it back before frame g
+        static std::vector<uint8_t> st;
+        if (getenv("STATESAVE") && f == atoi(getenv("STATESAVE"))) printf("save: %d (%zu bytes)\n", core->saveState(st), st.size());
+        if (getenv("STATELOAD") && f == atoi(getenv("STATELOAD"))) printf("load: %d\n", core->loadState(st));
         core->runFrame();
         int16_t buf[4096]; size_t n;
         while ((n = core->readAudio(buf, 4096)) > 0) { audio.insert(audio.end(), buf, buf + n); if (n < 4096) break; }
@@ -151,5 +155,7 @@ int main(int argc, char** argv)
     fwrite(&rate, 4, 1, w); v = rate * 2; fwrite(&v, 4, 1, w); s = 2; fwrite(&s, 2, 1, w); s = 16; fwrite(&s, 2, 1, w);
     fwrite("data", 1, 4, w); fwrite(&dsz, 4, 1, w); fwrite(audio.data(), 2, audio.size(), w); fclose(w);
     printf("audio samples: %zu\n", audio.size());
+    // AppleWin keeps static state that must be torn down before exit
+    if (std::string(argv[1]).rfind("apple2", 0) == 0) delete core;
     return 0;
 }

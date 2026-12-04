@@ -10,7 +10,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2 }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -139,6 +139,14 @@ private val vc4000Titles: Map<Long, String> = mapOf(
 )
 
 /** Getting-started steps shared by the Archimedes family (Arculator). */
+private val APPLE2_SETUP = listOf(
+    "Tap the disk drive, then \"Load a disk\": it boots straight away. Disks you've loaded stay in that menu; a game that saves to its disk saves to a copy, so the file you loaded stays as it was.",
+    "CAPS LOCK starts down, as most software expects capitals. SHIFT and CONTROL stay down for the next key when tapped on their own.",
+    "RESET works with CONTROL, as on the real machine: tap CONTROL, then RESET (it stops a program; with no disk it drops into BASIC).",
+    "The stick and the two red buttons are the joystick (buttons 0 and 1). OPEN and SOLID are the two Apple keys beside the space bar.",
+    "Menu: save states and the monitor colour.",
+)
+
 private val BBC_SETUP = listOf(
     "It starts in BASIC. Tap the disc drive, then \"Load a disc or tape\": a disc starts itself (SHIFT+BREAK), a tape is loaded with CHAIN\"\" (tapes take minutes, as they did).",
     "Discs and tapes you've loaded stay in that menu for next time.",
@@ -2352,6 +2360,24 @@ object Machines {
             ),
             skin = Skin.BUSICOM,
             setup = listOf("Tap the paper for the menu. The two switches set the decimal places and the rounding."),
+        ),
+        MachineDef(
+            id = "apple2ee",
+            title = "Classroom Computer (enhanced)",
+            subtitle = "The 1985 enhanced version of the 8-bit computer found in schools across America, with 128 KB, 80 columns "
+                + "and a Disk II drive. Disks (.dsk .do .po .nib .woz). Runs on AppleWin. Import the apple2ee "
+                + "and a2diskiing zips (Apple //e enhanced; MAME sets: apple2ee, a2diskiing)",
+            chip = "65C02 @ 1 MHz, Disk II, Mockingboard (AppleWin)",
+            region = "USA",
+            year = "1985",
+            roms = listOf(
+                RomSpec("342-0304-a.e10", 0x2000L, 0x443aa7c4L),
+                RomSpec("342-0303-a.e8", 0x2000L, 0x95e10034L),
+                RomSpec("342-0265-a.chr", 0x1000L, 0x2651014dL),
+                RomSpec("341-0027-a.p5", 0x100L, 0xce7144f6L),
+            ),
+            skin = Skin.APPLE2,
+            setup = APPLE2_SETUP,
         ),
         MachineDef(
             id = "bmjr",

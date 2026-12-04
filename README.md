@@ -155,6 +155,7 @@ controller.
 | Archimedes family (Acorn): 305, 310, 440, 410/1, 540, A3000, A3010 (UK / German), A3020, A4000, A5000, A4 laptop, A500 | `aa305`, `aa310`, `aa440`, `aa4101`, `aa540`, `aa3000`, `aa3010`, `aa3010_de`, `aa3020`, `aa4000`, `aa5000`, `aa4`, `aa500` | Arculator (ARM2 / ARM250 / ARM3, MEMC, VIDC, IOC, IOEB, 82C711, WD1772) | Arthur, RISC OS 2 and RISC OS 3 start to the desktop, chosen in the menu; floppies, HostFS, and MAME's RISC OS 3.11 hard disk on the IDE machines (MAME's drivers don't run) |
 | A7000 / A7000+ Desktop Computers (Acorn) | `a7000`, `a7000p` | RPCEmu (ARM7500 / ARM7500FE, IOMD, VIDC20), 32 MB | RISC OS 3.60 / 3.71 start to the desktop; mouse, keyboard, floppies (.adf) and HostFS |
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
+| Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours |
 | 400 Home Computer (Atari) | `a400`, `a400pal` | Atari800 (6502B, ANTIC, CTIA/GTIA, POKEY), 48 KB | Real OS rev. B (NTSC) / rev. A (PAL): Memo Pad; loads disks, programs, cartridges and tapes; optional BASIC cartridge |
 | 130XE Home Computer (Atari) | `a130xe` | Atari800, 128 KB banked RAM | BASIC built in; loads disks, programs, cartridges and tapes |
 | PC 7300 / 3B1 Desktop (AT&T UNIX PC) | `3b1` | Motorola 68010 + MMU, 720x348 bitmap, WD2797 floppy, WD2010 hard disk, keyboard + mouse (FreeBee) | Installs the 3.51 Foundation set from floppies onto the emulated 64 MB hard disk, boots from it to the window manager; mouse and full keyboard |
@@ -292,6 +293,10 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Bruc 100-2 | `bruc100a` | `bruc100-2bios.rom`, `bruc100_2_firmware1.3.rom` (optional: `c_v1_2.u8`, `bruc100_2_firmware1.2.rom`) | 32 KB, 32 KB (32 KB, 8 KB) | `24464a7b`, `286fd001` (`de12f81d`, `54d60863`) |
 | BT Merlin M2105 | `btm2105` | `os_basic.ic2` (electron zip), `ic22-sm-35l-1.ic22`, `ic23-sm-35l-1.ic23`, `sk01-pc-35l-1.ic24`, `sk02-pc-35l-1.ic24` (optional: the same four for 3.41 (`-34l-`) and 2.07 (`-207l-`)) | 32 KB, 16 KB each | `b997f9cb`, `e8f8a639`, `b1bb1d83`, `54fd4c09`, `c08de988` |
 | Busicom 141-PF | `busicom` | `busicom.l01`, `.l02`, `.l05`, `.l07`, `.l11` | 256 bytes each | `51ae2513`, `a05411ad`, `6120addf`, `84a90daa`, `4d2b2942` |
+| Apple //e enhanced | `apple2ee` | `342-0304-a.e10` (CD ROM) | 8 KB (8,192 bytes) | `443aa7c4` |
+| | | `342-0303-a.e8` (EF ROM) | 8 KB (8,192 bytes) | `95e10034` |
+| | | `342-0265-a.chr` (video ROM) | 4 KB (4,096 bytes) | `2651014d` |
+| | | `341-0027-a.p5` (Disk II boot PROM, `a2diskiing.zip`) | 256 bytes | `ce7144f6` |
 | Basic Master Level 3 | `bml3` | `598 p16611.ic3`, `599 p16561.ic4`, `600 p16681.ic5`, `font.rom` | 8 KB x 3, 4 KB | `954b9bad`, `b27a48f5`, `fe3988a5`, `0b6f2f10` |
 | Basic Master Level 3 Mark II / Mark 5 | `bml3mk2`, `bml3mk5` | as `bml3`, plus `kanji.rom` | + 128 KB | + `de99a726` |
 | BOB-85 | `bob85` | `bob85.rom` | 768 bytes | `adde33a8` |

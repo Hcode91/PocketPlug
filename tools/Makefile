@@ -42,8 +42,16 @@ CHD = $(CPP)/common/chd
 CHDSRC = $(CHD)/lzma/LzmaDec.c $(wildcard $(CHD)/flac/*.c)
 CHDOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(CHDSRC))
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) -lpthread -lz -lm
+# AppleWin (the Apple II core) is a static library built with its own CMake file
+AWLIB = obj/applewin/libapplewin.a
+AWSRC = $(shell find $(CPP)/third_party/applewin -name '*.cpp' -o -name '*.c' -o -name '*.h')
+
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(AWLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(AWLIB) -lpthread -lz -lm
+
+$(AWLIB): $(AWSRC) applewin/CMakeLists.txt
+	cmake -S applewin -B obj/applewin -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/applewin -j8
 
 obj/cores/archi/%.o: $(AR)/%.c
 	@mkdir -p $(dir $@)
