@@ -984,10 +984,10 @@ GameWaveCore::~GameWaveCore()
 
 bool GameWaveCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    std::string disc;
-    for (auto& r : roms) if (!r.path.empty()) disc = r.path;
+    std::string disc, discName;
+    for (auto& r : roms) if (!r.path.empty()) { disc = r.path; discName = r.name; }
     if (disc.empty()) { error = "Pick a Game Wave disc (.iso, or a .zip holding one)"; return false; }
-    if (!m_cd.open(disc, error)) return false;
+    if (!m_cd.open(disc, error, discName)) return false;
     // volume descriptors: prefer Joliet (long names), else the primary
     uint8_t raw[2352];
     uint32_t rootLba = 0, rootSize = 0;

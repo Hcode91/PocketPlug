@@ -445,6 +445,15 @@ RetroAchievements' progress (counters and conditions part-way through) is saved 
 ## Fast forward
 
 Every machine can run faster than real time: tap the » button (drag it to move it; it remembers where, per machine), hold a gamepad's right trigger, or use the menu's Fast forward item to pick 2×, 4×, 8× or as fast as the phone manages, or to hide the button. Sound is muted while fast-forwarding. Heavy machines only go as fast as the phone allows.
+
+## Files kept in cloud storage
+
+A machine's ROM set (or a console's BIOS) and its games can stay in your cloud storage instead of on the phone: on the machine's page, tap ☁ and pick files with Google Drive (or any app in Android's file picker), or paste a MEGA file or folder link (with its key, the part after `#`). PocketPlug checks them once, keeps only the references, and fetches them each time the machine starts:
+
+- ROM sets and small games are read into memory files (Android 11 and later: `memfd`), handed to the machine and gone when it closes; nothing is written to storage. On Android 8 to 10 a cache file is used for a moment and deleted as soon as it's open.
+- Big games (discs and whole-game zips, or anything over 192 MB) are streamed: the machine reads from a file whose reads are answered from the cloud, 1 MB at a time. A zipped disc's compressed tracks are unpacked into memory, not beside it. These need a steady connection while you play.
+- MEGA files are downloaded and decrypted by PocketPlug itself (AES-128 in counter mode with the link's key), so any part of a file can be fetched on its own.
+- Save states, in-game saves and other progress are still saved on the phone. Google Drive's own app may keep its usual cache of files it has opened.
 ## Using it
 
 1. Install the APK from the latest GitHub Actions run (artifact **PocketPlug-apk**).

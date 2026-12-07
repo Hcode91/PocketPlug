@@ -149,14 +149,11 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Import ${m.title}'s files first", Toast.LENGTH_LONG).show()
             return false
         }
-        if (m.media != MediaKind.CARTRIDGE) {
-            startActivity(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id))
-            return true
-        }
+        if (m.media != MediaKind.CARTRIDGE)
+            return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id), m, null, finishAfter = true)
         val carts = RomStore.listCarts(this, m)
         if (m.builtInGame.isNotEmpty() && (cartTitle.equals(m.builtInGame, ignoreCase = true) || (cartTitle.isEmpty() && carts.isEmpty()))) {
-            startActivity(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", m.builtInGame))
-            return true
+            return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", m.builtInGame), m, null, finishAfter = true)
         }
         val cart = when {
             cartTitle.isNotEmpty() -> carts.firstOrNull {
@@ -171,9 +168,8 @@ class MainActivity : Activity() {
             if (cartTitle.isNotEmpty()) Toast.makeText(this, "No cartridge called \"$cartTitle\" for ${m.title}", Toast.LENGTH_LONG).show()
             return false
         }
-        startActivity(Intent(this, EmulatorActivity::class.java)
-            .putExtra("machine", m.id).putExtra("cart", cart.file.absolutePath).putExtra("title", cart.title))
-        return true
+        return launchEmu(Intent(this, EmulatorActivity::class.java)
+            .putExtra("machine", m.id).putExtra("cart", cart.file.absolutePath).putExtra("title", cart.title), m, cart.file, finishAfter = true)
     }
 
     override fun onResume() {
@@ -249,7 +245,7 @@ class MainActivity : Activity() {
 
     private fun play(m: MachineDef) {
         if (m.media == MediaKind.CARTRIDGE) { showDetail(m); return }
-        startActivity(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id))
+        launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id), m, null)
     }
 
     // ---- the list ----
@@ -570,6 +566,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(4), 0, dp(10))
         })
         incompleteNote(m)?.let { c.addView(it) }
+        cloudNote(m)?.let { c.addView(it) }
         c.addView(TextView(this).apply {
             text = if (m.roms.isEmpty()) "● Built in - no ROM needed"
                 else if (ready) "● ROM ready" else "○ ROM needed: ${m.roms.joinToString { it.name }}"
@@ -579,10 +576,11 @@ class MainActivity : Activity() {
         })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         if (m.roms.isNotEmpty()) row.addView(button(if (ready) "Re-import" else "Import ROM", false) { startImport(m) })
+        if (m.roms.isNotEmpty()) { row.addView(View(this), LinearLayout.LayoutParams(dp(10), 1)); row.addView(button("☁", false) { showCloudMenu(m, games = false) }) }
         if (ready) {
             if (m.roms.isNotEmpty()) row.addView(View(this), LinearLayout.LayoutParams(dp(10), 1))
             row.addView(button("▶  Play", true) {
-                startActivity(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id))
+                launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id), m, null)
             })
         }
         c.addView(row)
@@ -626,6 +624,7 @@ class MainActivity : Activity() {
         })
         incompleteNote(m)?.let { c.addView(it) }
         val biosReady = RomStore.isReady(this, m)
+        cloudNote(m)?.let { c.addView(it) }
         if (m.roms.isNotEmpty()) c.addView(TextView(this).apply {
             text = if (biosReady) "● BIOS ready" else "○ BIOS needed first: ${m.roms.joinToString { it.name }}"
             textSize = 13f
@@ -655,12 +654,12 @@ class MainActivity : Activity() {
                     Toast.makeText(this@MainActivity, "Import the BIOS first (${m.roms.joinToString { it.name }})", Toast.LENGTH_LONG).show()
                     return@setOnClickListener
                 }
-                startActivity(Intent(this@MainActivity, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", m.builtInGame))
+                launchEmu(Intent(this@MainActivity, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", m.builtInGame), m, null)
             }
         })
         for (cart in carts) {
             c.addView(TextView(this).apply {
-                text = "▶  ${cart.title}" + if (cart.known) "" else "   (unknown dump)"
+                text = (if (cart.file.name.endsWith(".cloud")) "☁  " else "▶  ") + cart.title + if (cart.known) "" else "   (unknown dump)"
                 textSize = 16f
                 setTextColor(Color.WHITE)
                 setPadding(dp(10), dp(11), dp(10), dp(11))
@@ -672,8 +671,8 @@ class MainActivity : Activity() {
                         Toast.makeText(this@MainActivity, "Import the BIOS first (${m.roms.joinToString { it.name }})", Toast.LENGTH_LONG).show()
                         return@setOnClickListener
                     }
-                    startActivity(Intent(this@MainActivity, EmulatorActivity::class.java)
-                        .putExtra("machine", m.id).putExtra("cart", cart.file.absolutePath).putExtra("title", cart.title))
+                    launchEmu(Intent(this@MainActivity, EmulatorActivity::class.java)
+                        .putExtra("machine", m.id).putExtra("cart", cart.file.absolutePath).putExtra("title", cart.title), m, cart.file)
                 }
                 setOnLongClickListener {
                     AlertDialog.Builder(this@MainActivity).setMessage("Remove ${cart.title}?")
@@ -689,6 +688,8 @@ class MainActivity : Activity() {
             row.addView(View(this), LinearLayout.LayoutParams(dp(10), 1))
         }
         row.addView(button("Add games", biosReady && carts.isEmpty()) { startImport(m) })
+        row.addView(View(this), LinearLayout.LayoutParams(dp(10), 1))
+        row.addView(button("☁", false) { showCloudMenu(m, games = m.roms.isEmpty()) })
         c.addView(row)
         return c
     }
@@ -714,6 +715,175 @@ class MainActivity : Activity() {
             type = "*/*"
         }
         startActivityForResult(i, REQ_IMPORT)
+    }
+
+    // ---- files kept in cloud storage (Cloud, CloudSession) ----
+
+    private var pendingCloud: MachineDef? = null
+    private var pendingCloudGames = false
+
+    private fun cloudNote(m: MachineDef): View? {
+        val refs = RomStore.cloudRefs(this, m)
+        if (refs.isEmpty()) return null
+        return TextView(this).apply {
+            text = "☁ ${RomStore.cloudHas(this@MainActivity, m).size} file(s) fetched from the cloud each time it starts - none kept on the phone"
+            textSize = 13f
+            setTextColor(0xFF8FC7FF.toInt())
+            setPadding(0, 0, 0, dp(6))
+        }
+    }
+
+    /** Starts a machine, first fetching what it keeps in the cloud. false: it starts later (or not). */
+    private fun launchEmu(i: Intent, m: MachineDef, cart: java.io.File?, finishAfter: Boolean = false): Boolean {
+        if (!CloudSession.needs(this, m, cart)) { startActivity(i); return true }
+        val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Connecting…" }
+        val dlg = AlertDialog.Builder(this).setTitle("Fetching from the cloud").setView(status).setCancelable(false).show()
+        thread {
+            val r = runCatching { CloudSession.prepare(this, m, cart) { msg -> runOnUiThread { status.text = msg } } }
+            runOnUiThread {
+                dlg.dismiss()
+                r.fold(
+                    onSuccess = { startActivity(i); if (finishAfter) finish() },
+                    onFailure = {
+                        CloudSession.clear()
+                        AlertDialog.Builder(this).setMessage("Couldn't fetch from the cloud: ${it.message}").setPositiveButton("OK", null).show()
+                    })
+            }
+        }
+        return false
+    }
+
+    private fun showCloudMenu(m: MachineDef, games: Boolean) {
+        val what = if (games) "games" else if (m.media == MediaKind.CARTRIDGE) "BIOS files" else "ROM set"
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Google Drive (or another app)…" to {
+            pendingCloud = m; pendingCloudGames = games
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+            }, REQ_CLOUD)
+        }
+        items += "MEGA link…" to { askMegaLink(m, games) }
+        if (!games && RomStore.cloudRefs(this, m).isNotEmpty()) items += "Stop using the cloud for the $what" to {
+            RomStore.setCloud(this, m, emptyList(), emptyList()); rebuild()
+        }
+        if (!games && m.media == MediaKind.CARTRIDGE) items += "Add games from the cloud…" to { showCloudMenu(m, games = true) }
+        AlertDialog.Builder(this)
+            .setTitle(if (games) "${m.title}: games from the cloud" else "${m.title}: $what from the cloud")
+            .setItems(items.map { it.first }.toTypedArray()) { _, w -> items[w].second() }
+            .setNegativeButton("Cancel", null)
+            .show()
+        if (!getSharedPreferences("settings", MODE_PRIVATE).getBoolean("cloud_told", false)) {
+            getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("cloud_told", true).apply()
+            AlertDialog.Builder(this).setTitle("Files in the cloud")
+                .setMessage("Files you pick here stay in your cloud storage: they're fetched into memory each time the machine starts, " +
+                    "and nothing is saved on the phone (your save states and progress still are). The machine needs a connection to start, " +
+                    "and big discs are read from the cloud while you play. MEGA links need their key (the part after #).")
+                .setPositiveButton("OK", null).show()
+        }
+    }
+
+    private fun askMegaLink(m: MachineDef, games: Boolean) {
+        val edit = EditText(this).apply { hint = "https://mega.nz/file/… or /folder/…"; isSingleLine = true }
+        AlertDialog.Builder(this).setTitle("MEGA link").setView(FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(edit) })
+            .setPositiveButton("Next") { _, _ ->
+                val link = edit.text.toString().trim()
+                val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Reading the link…" }
+                val dlg = AlertDialog.Builder(this).setTitle("MEGA").setView(status).setCancelable(false).show()
+                thread {
+                    val r = runCatching { Mega.list(link) }
+                    runOnUiThread {
+                        dlg.dismiss()
+                        r.fold(onSuccess = { nodes ->
+                            when {
+                                nodes.isEmpty() -> AlertDialog.Builder(this).setMessage("That folder has no files.").setPositiveButton("OK", null).show()
+                                nodes.size == 1 -> addCloud(m, games, listOf(nodes[0].ref()))
+                                else -> {
+                                    val pick = BooleanArray(nodes.size)
+                                    AlertDialog.Builder(this).setTitle("Which files?")
+                                        .setMultiChoiceItems(nodes.map { "${it.name}  (${sizeText(it.size)})" }.toTypedArray(), pick) { _, w, on -> pick[w] = on }
+                                        .setPositiveButton("Add") { _, _ ->
+                                            val refs = nodes.filterIndexed { k, _ -> pick[k] }.map { it.ref() }
+                                            if (refs.isNotEmpty()) addCloud(m, games, refs)
+                                        }
+                                        .setNegativeButton("Cancel", null).show()
+                                }
+                            }
+                        }, onFailure = { AlertDialog.Builder(this).setMessage("${it.message}").setPositiveButton("OK", null).show() })
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun sizeText(b: Long) = when {
+        b >= 1 shl 30 -> String.format("%.1f GB", b / 1073741824.0)
+        b >= 1 shl 20 -> String.format("%.1f MB", b / 1048576.0)
+        else -> "${(b + 1023) / 1024} KB"
+    }
+
+    /**
+     * Checks cloud files once, in memory: for a ROM set, which of the machine's files they hold;
+     * for games, what each one is. Then remembers them (only the references are kept).
+     */
+    private fun addCloud(m: MachineDef, games: Boolean, refs: List<String>) {
+        val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Checking…" }
+        val dlg = AlertDialog.Builder(this).setTitle("Checking the cloud files").setView(status).setCancelable(false).show()
+        thread {
+            val r = runCatching {
+                if (!games) {
+                    val all = (RomStore.cloudRefs(this, m) + refs).distinct()
+                    val have = LinkedHashMap<String, ByteArray>()
+                    for (ref in all) Cloud.matchSet(m, Cloud.name(this, ref), Cloud.readAll(this, ref) { msg -> runOnUiThread { status.text = msg } }, have)
+                    val bad = have.filter { (name, b) ->
+                        val spec = m.roms.first { it.name == name }
+                        spec.size != RomSpec.ANY_SIZE && java.util.zip.CRC32().apply { update(b) }.value != spec.crc
+                    }.keys
+                    if (have.isEmpty()) "None of ${m.title}'s files are in ${if (refs.size == 1) "that file" else "those files"}."
+                    else {
+                        RomStore.setCloud(this, m, all, have.keys)
+                        val missing = m.roms.filter { !it.optional && it.name !in have && !RomStore.onPhone(this, m, it) }.map { it.name }
+                        buildString {
+                            append("Found ${have.size} file(s). They stay in the cloud and are fetched each time ${m.title} starts.")
+                            if (missing.isNotEmpty()) append("\nStill missing: ${missing.joinToString()}")
+                            if (bad.isNotEmpty()) append("\nThe checksum doesn't match MAME's for: ${bad.joinToString()}. It may be a different dump.")
+                        }
+                    }
+                } else {
+                    var added = 0
+                    for (ref in refs) {
+                        val name = Cloud.name(this, ref)
+                        runOnUiThread { status.text = name }
+                        val size = Cloud.size(this, ref)
+                        var crc = size
+                        if (!m.cartDisc && !m.cartWholeZip && size in 1..Cloud.STREAM_OVER) {
+                            // small games: read once to recognise them (the same checksum as an imported dump)
+                            var b = Cloud.readAll(this, ref) { msg -> runOnUiThread { status.text = msg } }
+                            if (Cloud.isZip(b)) {
+                                // a zip of a single dump: the dump inside
+                                val inner = ArrayList<ByteArray>()
+                                java.util.zip.ZipInputStream(b.inputStream()).use { z ->
+                                    var e = z.nextEntry
+                                    while (e != null) { if (!e.isDirectory) inner += z.readBytes(); e = z.nextEntry }
+                                }
+                                if (inner.size == 1) b = inner[0]
+                            }
+                            crc = java.util.zip.CRC32().apply { update(b) }.value
+                        }
+                        val title = m.knownCarts[crc] ?: name.substringBeforeLast('.')
+                        RomStore.addCloudCart(this, m, ref, title, crc, size)
+                        added++
+                    }
+                    "Added $added game${if (added == 1) "" else "s"}. They stay in the cloud (☁ in the list) and are fetched when you start one."
+                }
+            }
+            runOnUiThread {
+                dlg.dismiss()
+                AlertDialog.Builder(this).setMessage(r.getOrElse { "Couldn't read the cloud files: ${it.message}" }).setPositiveButton("OK", null).show()
+                rebuild()
+            }
+        }
     }
 
     // ---- finding every machine's files in a folder ----
@@ -936,6 +1106,17 @@ class MainActivity : Activity() {
             }
             return
         }
+        if (requestCode == REQ_CLOUD) {
+            val m = pendingCloud ?: return
+            if (resultCode != RESULT_OK || data == null) return
+            val uris = ArrayList<android.net.Uri>()
+            data.clipData?.let { c -> for (k in 0 until c.itemCount) uris += c.getItemAt(k).uri }
+            if (uris.isEmpty()) data.data?.let { uris += it }
+            // keep only the permission to read them: the files stay where they are
+            for (u in uris) runCatching { contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            if (uris.isNotEmpty()) addCloud(m, pendingCloudGames, uris.map { "drive:$it" })
+            return
+        }
         if (requestCode == REQ_SORT) {
             if (resultCode == RESULT_OK) data?.data?.let { sortFolder(it) }
             return
@@ -997,6 +1178,7 @@ class MainActivity : Activity() {
         const val REQ_IMPORT = 1
         const val REQ_SORT = 2
         const val REQ_FIND = 3
+        const val REQ_CLOUD = 4
         val BG = 0xFF0E0B1A.toInt()
         val ACCENT = 0xFFFF4FD8.toInt()
         val MUTED = 0xFF9A90C2.toInt()

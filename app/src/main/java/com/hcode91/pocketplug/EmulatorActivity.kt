@@ -144,23 +144,15 @@ class EmulatorActivity : Activity() {
             // consoles with a BIOS get its files first, then the cartridge (none: the built-in game)
             val extra = if (cartPath.isEmpty()) emptyList() else listOf(f)
             val specs = RomStore.present(this, machine)
-            names = (specs.map { it.name } + extra.map { it.name }).toTypedArray()
-            paths = (specs.map { RomStore.romFile(this, machine, it).absolutePath } + extra.map { it.absolutePath }).toTypedArray()
+            // a game kept in the cloud arrives as a memory file or a stream (CloudSession)
+            val cloudGame = if (cartPath.endsWith(".cloud")) CloudSession.take("cart")?.also { linkedFds += it } else null
+            if (cartPath.endsWith(".cloud") && cloudGame == null) { Toast.makeText(this, "Start the game from the machine list", Toast.LENGTH_LONG).show(); finish(); return }
+            names = (specs.map { it.name } + extra.map { if (cloudGame != null) CloudSession.cartName ?: it.name else it.name }).toTypedArray()
+            paths = (specs.map { spec -> romPath(spec) ?: return } + extra.map { if (cloudGame != null) Cloud.path(cloudGame) else it.absolutePath }).toTypedArray()
         } else {
             val specs = RomStore.present(this, machine)
             names = specs.map { it.name }.toTypedArray()
-            // files left in the user's folder are read through an open descriptor
-            paths = specs.map { spec ->
-                RomStore.linkOf(this, machine, spec)?.let { u ->
-                    runCatching { contentResolver.openFileDescriptor(u, "r") }.getOrNull()?.let { pfd ->
-                        linkedFds += pfd
-                        "/proc/self/fd/${pfd.fd}"
-                    } ?: run {
-                        Toast.makeText(this, "${spec.name} isn't in your ROM folder any more - rescan it", Toast.LENGTH_LONG).show()
-                        finish(); return
-                    }
-                } ?: RomStore.romFile(this, machine, spec).absolutePath
-            }.toTypedArray()
+            paths = specs.map { spec -> romPath(spec) ?: return }.toTypedArray()
         }
         // cores that keep temporary files (AppleWin's save states) put them in the cache folder
         runCatching { android.system.Os.setenv("TMPDIR", cacheDir.absolutePath, true) }
@@ -2181,6 +2173,32 @@ class EmulatorActivity : Activity() {
             }
         }
         track?.run { pause(); flush(); release() }
+    }
+
+    /**
+     * Where the core reads a ROM file: the imported copy, the user's folder (through an open
+     * descriptor) or a memory file fetched from the cloud. null: it's gone (the screen closes).
+     */
+    private fun romPath(spec: RomSpec): String? {
+        RomStore.linkOf(this, machine, spec)?.let { u ->
+            val pfd = runCatching { contentResolver.openFileDescriptor(u, "r") }.getOrNull()
+            if (pfd == null) {
+                Toast.makeText(this, "${spec.name} isn't in your ROM folder any more - rescan it", Toast.LENGTH_LONG).show()
+                finish(); return null
+            }
+            linkedFds += pfd
+            return "/proc/self/fd/${pfd.fd}"
+        }
+        if (!RomStore.onPhone(this, machine, spec) && spec.name in RomStore.cloudHas(this, machine)) {
+            val pfd = CloudSession.take("rom:${spec.name}")
+            if (pfd == null) {
+                Toast.makeText(this, "Start ${machine.title} from the machine list to fetch its files", Toast.LENGTH_LONG).show()
+                finish(); return null
+            }
+            linkedFds += pfd
+            return Cloud.path(pfd)
+        }
+        return RomStore.romFile(this, machine, spec).absolutePath
     }
 
     // ---- fast forward ----

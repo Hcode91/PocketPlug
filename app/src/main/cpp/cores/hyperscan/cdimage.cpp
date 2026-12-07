@@ -3,6 +3,8 @@
 #include <cctype>
 #include <cstring>
 #include <sys/stat.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <zlib.h>
 
 static std::string lower(std::string s) { for (auto& c : s) c = char(std::tolower((unsigned char)c)); return s; }
@@ -14,6 +16,26 @@ void CdImage::close()
     for (auto& f : m_files) if (f.second) fclose(f.second);
     m_files.clear();
     m_tracks.clear();
+    for (auto& t : m_memTracks) ::close(t.second);
+    m_memTracks.clear();
+    m_inMemory = false;
+}
+
+std::string CdImage::memTrack(const std::string& name) const
+{
+    for (auto& t : m_memTracks) if (lower(t.first) == lower(name)) return "/proc/self/fd/" + std::to_string(t.second);
+    return "";
+}
+
+// an anonymous file in memory (memfd), or -1
+static int memFile(const std::string& name)
+{
+#ifdef SYS_memfd_create
+    return int(syscall(SYS_memfd_create, name.c_str(), 0));
+#else
+    (void)name;
+    return -1;
+#endif
 }
 
 FILE* CdImage::fileFor(const std::string& name)
@@ -84,8 +106,8 @@ bool CdImage::parseCue(const std::string& cuePath, const std::string& text, std:
             size_t q1 = line.find('"'), q2 = line.rfind('"');
             std::string name = (q1 != std::string::npos && q2 > q1) ? line.substr(q1 + 1, q2 - q1 - 1) : line.substr(5, line.rfind(' ') - 5);
             // close the length of the previous file's last track
-            file = dir + name;
-            if (!fileSize(file)) {
+            file = m_inMemory ? memTrack(name) : dir + name;
+            if (file.empty() || !fileSize(file)) {
                 // try a case-insensitive match in the folder
                 error = "Missing track file: " + name;
                 return false;
@@ -179,7 +201,7 @@ bool CdImage::unzip(const std::string& zipPath, std::string& cue, std::string& e
         if (!e.name.empty() && e.name.back() != '/') entries.push_back(e);
     }
     std::string outDir = zipPath + ".d/";
-    mkdir(outDir.c_str(), 0755);
+    if (!m_inMemory) mkdir(outDir.c_str(), 0755);
     std::string cueName;
     // place of each entry's data: in the zip (stored) or an unpacked file
     for (auto& e : entries) {
@@ -206,9 +228,15 @@ bool CdImage::unzip(const std::string& zipPath, std::string& cue, std::string& e
             continue;
         }
         std::string out = outDir + base;
-        if (fileSize(out) == e.usize) continue;     // unpacked before
+        if (!m_inMemory && fileSize(out) == e.usize) continue;     // unpacked before
         if (e.method != 8 && e.method != 0) continue;
-        FILE* o = fopen((out + ".part").c_str(), "wb");
+        FILE* o = nullptr;
+        if (m_inMemory) {
+            int mfd = memFile(base);
+            if (mfd < 0) { fclose(f); error = "Can't unpack the disc into memory"; return false; }
+            m_memTracks.push_back({ base, mfd });
+            o = fdopen(dup(mfd), "wb");
+        } else o = fopen((out + ".part").c_str(), "wb");
         if (!o) { fclose(f); error = "Can't unpack the zip (no space?)"; return false; }
         z_stream z{}; inflateInit2(&z, -MAX_WBITS);
         std::vector<uint8_t> in(1 << 20), ob(1 << 20);
@@ -237,6 +265,10 @@ bool CdImage::unzip(const std::string& zipPath, std::string& cue, std::string& e
         }
         inflateEnd(&z);
         fclose(o);
+        if (m_inMemory) {
+            if (r != Z_STREAM_END) { fclose(f); error = "Can't unpack " + base + " (not enough memory, or the connection dropped)"; return false; }
+            continue;
+        }
         if (r != Z_STREAM_END) { remove((out + ".part").c_str()); fclose(f); error = "Can't unpack " + base + " (no space?)"; return false; }
         rename((out + ".part").c_str(), out.c_str());
     }
@@ -253,10 +285,13 @@ bool CdImage::unzip(const std::string& zipPath, std::string& cue, std::string& e
     return true;
 }
 
-bool CdImage::open(const std::string& path, std::string& error)
+bool CdImage::open(const std::string& path, std::string& error, const std::string& name)
 {
     close();
-    std::string ext = lower(path.substr(path.find_last_of('.') + 1));
+    const std::string& kind = name.empty() ? path : name;
+    std::string ext = lower(kind.substr(kind.find_last_of('.') + 1));
+    // a memory file or stream (from the cloud): nothing may be written beside it
+    m_inMemory = path.rfind("/proc/self/fd/", 0) == 0;
     if (ext == "zip") {
         std::string cue;
         if (!unzip(path, cue, error)) return false;

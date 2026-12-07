@@ -50,19 +50,19 @@ static bool readWhole(const RomFile& r, std::vector<uint8_t>& out)
 
 bool HyperScanCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    std::string disc;
+    std::string disc, discName;
     for (auto& r : roms) {
         std::string n = r.name;
         for (auto& c : n) c = char(tolower((unsigned char)c));
         if (n == "bratzlife_32mb.bin") { if (!readWhole(r, m_flash)) { error = "Can't read " + n; return false; } m_flash.resize(0x2000000); continue; }
         if (n == "hyperscan.bin") { if (!readWhole(r, m_bios)) { error = "Can't read hyperscan.bin"; return false; } }
         else if (n == "spg290.bin") { std::vector<uint8_t> d; if (readWhole(r, d)) { d.resize(m_irom.size()); m_irom = d; } }
-        else disc = r.path;
+        else { disc = r.path; discName = r.name; }
     }
     if (!m_flash.empty()) { m_bios.assign(0x100000, 0); m_ram.assign(32 << 20, 0); m_ramMask = 0x1ffffff; reset(); return true; }
     if (m_bios.size() < 0x100000) { error = "hyperscan.bin (the console's BIOS, 1 MB) is missing"; return false; }
     m_bios.resize(0x100000);
-    if (!disc.empty() && !m_cd.open(disc, error)) return false;
+    if (!disc.empty() && !m_cd.open(disc, error, discName)) return false;
     reset();
     return true;
 }

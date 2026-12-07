@@ -19,17 +19,39 @@ object RomStore {
     fun stateFile(ctx: Context, m: MachineDef, slot: Int = 0) =
         File(ctx.filesDir, "states").apply { mkdirs() }.let { File(it, "${m.id}_$slot.state") }
 
-    fun isReady(ctx: Context, m: MachineDef) = m.roms.filter { !it.optional }.all {
-        val f = romFile(ctx, m, it)
-        linkOf(ctx, m, it) != null || (if (it.size == RomSpec.ANY_SIZE) f.length() > 0 else f.length() == it.size)
+    fun isReady(ctx: Context, m: MachineDef) = m.roms.filter { !it.optional }.all { onPhone(ctx, m, it) || it.name in cloudHas(ctx, m) }
+
+    /** the file is on the phone (imported, or linked in the user's folder) */
+    fun onPhone(ctx: Context, m: MachineDef, spec: RomSpec): Boolean {
+        val f = romFile(ctx, m, spec)
+        return linkOf(ctx, m, spec) != null || (if (spec.size == RomSpec.ANY_SIZE) f.length() > 0 else f.length() == spec.size)
+    }
+
+    // ---- files kept in the cloud (see Cloud): roms/<id>/cloud.txt, "ref <ref>" and "has <file>" lines ----
+
+    private fun cloudFile(ctx: Context, m: MachineDef) = File(romDir(ctx, m), "cloud.txt")
+    private fun cloudLines(ctx: Context, m: MachineDef): List<String> =
+        cloudFile(ctx, m).takeIf { it.exists() }?.readLines() ?: emptyList()
+    fun cloudRefs(ctx: Context, m: MachineDef) = cloudLines(ctx, m).filter { it.startsWith("ref ") }.map { it.removePrefix("ref ") }
+    fun cloudHas(ctx: Context, m: MachineDef) = cloudLines(ctx, m).filter { it.startsWith("has ") }.map { it.removePrefix("has ") }.toSet()
+    fun setCloud(ctx: Context, m: MachineDef, refs: List<String>, has: Collection<String>) {
+        if (refs.isEmpty()) { cloudFile(ctx, m).delete(); return }
+        cloudFile(ctx, m).writeText((refs.map { "ref $it" } + has.map { "has $it" }).joinToString("\n", postfix = "\n"))
+    }
+    /** the set's files that only the cloud has: fetched when the machine starts */
+    fun cloudOnly(ctx: Context, m: MachineDef): List<RomSpec> {
+        val has = cloudHas(ctx, m)
+        return m.roms.filter { it.name in has && !onPhone(ctx, m, it) }
     }
 
     // ---- files left in the user's folder (big ones), read through their document URI ----
 
     private fun linkFile(ctx: Context, m: MachineDef, spec: RomSpec) = File(romDir(ctx, m), spec.name + ".link")
     /** The ROM files to hand the core: every required one, and the optional ones that are there. */
-    fun present(ctx: Context, m: MachineDef): List<RomSpec> =
-        m.roms.filter { !it.optional || linkOf(ctx, m, it) != null || romFile(ctx, m, it).length() > 0 }
+    fun present(ctx: Context, m: MachineDef): List<RomSpec> {
+        val cloud = cloudHas(ctx, m)
+        return m.roms.filter { !it.optional || linkOf(ctx, m, it) != null || romFile(ctx, m, it).length() > 0 || it.name in cloud }
+    }
 
     fun linkOf(ctx: Context, m: MachineDef, spec: RomSpec): Uri? =
         linkFile(ctx, m, spec).takeIf { it.exists() }?.readText()?.trim()?.let { Uri.parse(it) }
@@ -144,10 +166,26 @@ object RomStore {
     fun cartStateFile(ctx: Context, m: MachineDef, cart: File) =
         File(ctx.filesDir, "states").apply { mkdirs() }.let { File(it, "${m.id}_${cart.nameWithoutExtension}.state") }
 
+    // a game kept in the cloud: "<title>.cloud" in the game folder, lines: ref, checksum (or size), size
+    data class CloudCart(val ref: String, val crc: Long, val size: Long, val title: String)
+    fun cloudCart(f: File): CloudCart? = runCatching {
+        val l = f.readLines()
+        CloudCart(l[0], l[1].toLong(), l[2].toLong(), f.nameWithoutExtension)
+    }.getOrNull()
+    fun addCloudCart(ctx: Context, m: MachineDef, ref: String, title: String, crc: Long, size: Long): File {
+        val base = title.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "game" }
+        var f = File(cartDir(ctx, m), "$base.cloud")
+        var n = 2
+        while (f.exists()) { f = File(cartDir(ctx, m), "$base ($n).cloud"); n++ }
+        f.writeText("$ref\n$crc\n$size\n")
+        return f
+    }
+
     fun listCarts(ctx: Context, m: MachineDef): List<Cart> =
         (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile }.map { f ->
             // whole-game zips are big: tell them apart by size instead of reading them through
-            val crc = if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
+            val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
+            val crc = cc?.crc ?: if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }

@@ -20,7 +20,9 @@ public:
     };
 
     ~CdImage() { close(); }
-    bool open(const std::string& path, std::string& error);
+    // name: the file's own name when path doesn't carry it (a memory file or stream from the
+    // cloud, /proc/self/fd/N): its extension says what kind of image it is
+    bool open(const std::string& path, std::string& error, const std::string& name = "");
     void close();
     bool loaded() const { return !m_tracks.empty(); }
 
@@ -39,4 +41,9 @@ private:
     FILE* fileFor(const std::string& name);
     std::vector<Track> m_tracks;
     std::vector<std::pair<std::string, FILE*>> m_files;
+    // a zip read from a memory file or stream: its tracks are unpacked into memory files, not
+    // beside it (track name -> /proc/self/fd/N)
+    bool m_inMemory = false;
+    std::vector<std::pair<std::string, int>> m_memTracks;
+    std::string memTrack(const std::string& name) const;
 };

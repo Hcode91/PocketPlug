@@ -205,10 +205,10 @@ PlaydiaCore::PlaydiaCore()
 
 bool PlaydiaCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    std::string disc;
-    for (auto& r : roms) if (!r.path.empty()) disc = r.path;
+    std::string disc, discName;
+    for (auto& r : roms) if (!r.path.empty()) { disc = r.path; discName = r.name; }
     if (disc.empty()) { error = "Pick a Playdia disc (.zip of its .cue and .bin)"; return false; }
-    if (!m_cd.open(disc, error)) return false;
+    if (!m_cd.open(disc, error, discName)) return false;
     // the stream is the largest track; it must be raw (2352-byte CD-XA sectors)
     m_track = -1;
     for (int t = 0; t < m_cd.numTracks(); t++)
