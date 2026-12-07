@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
         // category filters
         val chipRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(10), 0, dp(10)) }
-        for (name in listOf(ALL, FAVS) + CATEGORIES) {
+        for (name in listOf(ALL, FAVS, ACH) + CATEGORIES) {
             val t = TextView(this).apply {
                 text = name
                 textSize = 14f
@@ -229,6 +229,12 @@ class MainActivity : Activity() {
     // ---- favourites and recently played ----
     private fun favourites(): Set<String> = prefs.getStringSet("favourites", emptySet()) ?: emptySet()
     private fun isFav(m: MachineDef) = m.id in favourites()
+
+    // ---- achievements: PocketPlug's own rules files, or RetroAchievements ----
+    private val achMachines: Set<String> by lazy {
+        (assets.list("achievements") ?: emptyArray()).filter { it.endsWith(".txt") }.map { it.removeSuffix(".txt") }.toSet()
+    }
+    private fun hasAchievements(m: MachineDef) = m.id in achMachines || RetroAch.console(m) != 0
     private fun toggleFav(m: MachineDef) {
         val f = favourites().toMutableSet()
         if (!f.remove(m.id)) f.add(m.id)
@@ -249,7 +255,8 @@ class MainActivity : Activity() {
     // ---- the list ----
     private fun matches(m: MachineDef): Boolean {
         if (filter == FAVS && !isFav(m)) return false
-        if (filter != ALL && filter != FAVS && m.category != filter) return false
+        if (filter == ACH && !hasAchievements(m)) return false
+        if (filter != ALL && filter != FAVS && filter != ACH && m.category != filter) return false
         if (query.isEmpty()) return true
         val q = query.lowercase()
         if (listOf(m.title, m.subtitle, m.id, m.chip, m.year, m.category).any { it.lowercase().contains(q) }) return true
@@ -986,6 +993,7 @@ class MainActivity : Activity() {
         const val ACTION_LAUNCH_GAME = "com.hcode91.pocket.LAUNCH_GAME"
         const val ALL = "All"
         const val FAVS = "★ Favourites"
+        const val ACH = "🏆 Achievements"
         const val REQ_IMPORT = 1
         const val REQ_SORT = 2
         const val REQ_FIND = 3

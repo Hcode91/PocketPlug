@@ -12,7 +12,9 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
 import android.os.SystemClock
+import android.annotation.SuppressLint
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -942,6 +944,7 @@ class EmulatorActivity : Activity() {
             }
         }
         attachSetupBubble()
+        attachFastForwardButton()
         hideSystemBars()
     }
 
@@ -2098,7 +2101,15 @@ class EmulatorActivity : Activity() {
                 if (raOn) { synchronized(coreLock) { Native.raFrame(false) }; raPump() }
                 Thread.sleep(16); next = SystemClock.elapsedRealtimeNanos(); continue
             }
-            val n = synchronized(coreLock) {
+            // fast forward: several frames per screen refresh (as many as fit in one at "max"), shown and checked
+            // as usual but without sound
+            val ff = ffOn || ffHeld
+            val reps = if (!ff) 1 else if (ffSpeed == 0) 64 else ffSpeed
+            val ffStart = SystemClock.elapsedRealtimeNanos()
+            var n = 0
+            for (rep in 0 until reps) {
+            if (rep > 0 && ffSpeed == 0 && SystemClock.elapsedRealtimeNanos() - ffStart > frameNs * 3 / 4) break
+            n = synchronized(coreLock) {
                 while (true) {
                     val ev = keyQueue.poll() ?: break
                     Native.keyEvent(handle, ev and 0xff, ev and 0x100 != 0)
@@ -2117,6 +2128,7 @@ class EmulatorActivity : Activity() {
                 apple2?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 r
+            }
             }
             if (raOn) raPump()
             if (workstation != null) workstation?.updateFrame(pixels)
@@ -2158,7 +2170,7 @@ class EmulatorActivity : Activity() {
             else if (backgammon != null) backgammon?.updateFrame(pixels)
             else if (uboard != null) uboard?.updateFrame(pixels)
             else tv.updateFrame(pixels)
-            if (track != null && n > 0) {
+            if (track != null && n > 0 && !ff) {
                 // a blocking write paces emulation to the audio clock
                 track.write(audio, 0, n)
             } else {
@@ -2171,12 +2183,110 @@ class EmulatorActivity : Activity() {
         track?.run { pause(); flush(); release() }
     }
 
+    // ---- fast forward ----
+    @Volatile private var ffOn = false
+    @Volatile private var ffHeld = false
+    /** frames per screen refresh while fast-forwarding; 0 = as many as the phone manages */
+    @Volatile private var ffSpeed = 4
+    private var ffButton: android.widget.TextView? = null
+    private val FF_SPEEDS = intArrayOf(2, 4, 8, 0)
+    private fun ffLabel(sp: Int) = if (sp == 0) "max" else "${sp}×"
+
+    private fun setFastForward(on: Boolean) {
+        ffOn = on
+        updateFfButton()
+    }
+
+    private fun updateFfButton() {
+        val b = ffButton ?: return
+        val on = ffOn || ffHeld
+        b.text = if (on) "» ${ffLabel(ffSpeed)}" else "»"
+        b.setTextColor(if (on) 0xFF000000.toInt() else 0xFFFFFFFF.toInt())
+        (b.background as? android.graphics.drawable.GradientDrawable)?.setColor(if (on) 0xE6FFD34F.toInt() else 0x80000000.toInt())
+    }
+
+    /** A small button over the machine: tap to turn fast forward on and off; drag to move it (remembered per machine). */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attachFastForwardButton() {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        ffSpeed = prefs.getInt("ff_speed", 4)
+        if (!prefs.getBoolean("ff_button", true)) return
+        val dm = resources.displayMetrics
+        val size = (44 * dm.density).toInt()
+        val b = android.widget.TextView(this).apply {
+            gravity = android.view.Gravity.CENTER
+            textSize = 15f
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding((8 * dm.density).toInt(), 0, (8 * dm.density).toInt(), 0)
+            minWidth = size
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = size / 2f; setColor(0x80000000.toInt()) }
+            alpha = 0.85f
+        }
+        ffButton = b
+        updateFfButton()
+        addContentView(b, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, size))
+        // position: saved as fractions of the screen; default near the top right
+        b.post {
+            val root = b.parent as? View ?: return@post
+            val fx = prefs.getFloat("ff_x_${machine.id}", 0.84f)
+            val fy = prefs.getFloat("ff_y_${machine.id}", 0.02f)
+            b.x = (fx * root.width).coerceIn(0f, (root.width - b.width).toFloat().coerceAtLeast(0f))
+            b.y = (fy * root.height).coerceIn(0f, (root.height - b.height).toFloat().coerceAtLeast(0f))
+        }
+        var downX = 0f; var downY = 0f; var startX = 0f; var startY = 0f; var moved = false
+        b.setOnTouchListener { v, e ->
+            val root = v.parent as View
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { downX = e.rawX; downY = e.rawY; startX = v.x; startY = v.y; moved = false }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = e.rawX - downX; val dy = e.rawY - downY
+                    if (moved || dx * dx + dy * dy > 400f) {
+                        moved = true
+                        v.x = (startX + dx).coerceIn(0f, (root.width - v.width).toFloat())
+                        v.y = (startY + dy).coerceIn(0f, (root.height - v.height).toFloat())
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    if (moved) prefs.edit().putFloat("ff_x_${machine.id}", v.x / root.width).putFloat("ff_y_${machine.id}", v.y / root.height).apply()
+                    else { v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP); setFastForward(!ffOn) }
+                }
+            }
+            true
+        }
+    }
+
+    private fun showFastForwardMenu() {
+        paused = true
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val names = FF_SPEEDS.map { if (it == 0) "As fast as possible" else "${it}× speed" }.toMutableList<CharSequence>()
+        val shown = prefs.getBoolean("ff_button", true)
+        names += if (shown) "Hide the » button" else "Show the » button"
+        AlertDialog.Builder(this)
+            .setTitle("Fast forward (now ${if (ffOn) "on" else "off"}, ${ffLabel(ffSpeed)})")
+            .setItems(names.toTypedArray()) { _, w ->
+                paused = false
+                if (w < FF_SPEEDS.size) {
+                    ffSpeed = FF_SPEEDS[w]
+                    prefs.edit().putInt("ff_speed", ffSpeed).apply()
+                    setFastForward(true)
+                } else {
+                    prefs.edit().putBoolean("ff_button", !shown).apply()
+                    if (shown) { (ffButton?.parent as? android.view.ViewGroup)?.removeView(ffButton); ffButton = null }
+                    else attachFastForwardButton()
+                }
+            }
+            .setNeutralButton(if (ffOn) "Turn off" else "Turn on") { _, _ -> paused = false; setFastForward(!ffOn) }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
     private fun showMenu() {
         paused = true
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine)
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
+        items += "Fast forward: ${if (ffOn) "on" else "off"} (${ffLabel(ffSpeed)})..." to { showFastForwardMenu() }
         if (machine.skin != Skin.DESKTOP_3B1 && machine.skin != Skin.ACORN && machine.skin != Skin.KIDS_LAPTOP && machine.skin != Skin.BBC && machine.skin != Skin.CPM && machine.skin != Skin.BK) items += "Save state" to {
             val ok = synchronized(coreLock) { Native.saveState(handle, stateFile.absolutePath) }
             Toast.makeText(this, if (ok) "State saved" else "Couldn't save state", Toast.LENGTH_SHORT).show()
@@ -3093,6 +3203,8 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // a gamepad's right trigger fast-forwards while held
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = true; runOnUiThread { updateFfButton() }; return true }
         baffler?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -3219,6 +3331,7 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = false; runOnUiThread { updateFfButton() }; return true }
         baffler?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)

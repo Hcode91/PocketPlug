@@ -218,11 +218,25 @@ void reset()
     if (s_client && s_gameLoaded) rc_client_reset(s_client);
 }
 
-void stateLoaded()
+bool saveProgress(std::vector<uint8_t>& out)
 {
     std::lock_guard<std::recursive_mutex> g(s_lock);
-    // no progress was saved with the state: start every achievement's conditions afresh
-    if (s_client && s_gameLoaded) rc_client_deserialize_progress_sized(s_client, nullptr, 0);
+    out.clear();
+    if (!s_client || !s_gameLoaded) return false;
+    size_t n = rc_client_progress_size(s_client);
+    if (!n) return false;
+    out.resize(n);
+    if (rc_client_serialize_progress_sized(s_client, out.data(), n) != RC_OK) { out.clear(); return false; }
+    return true;
+}
+
+void stateLoaded(const std::vector<uint8_t>& progress)
+{
+    std::lock_guard<std::recursive_mutex> g(s_lock);
+    if (!s_client || !s_gameLoaded) return;
+    // with no progress saved alongside, every achievement's conditions start afresh
+    if (progress.empty() || rc_client_deserialize_progress_sized(s_client, progress.data(), progress.size()) != RC_OK)
+        rc_client_deserialize_progress_sized(s_client, nullptr, 0);
 }
 
 void takeRequests(std::vector<Request>& out)

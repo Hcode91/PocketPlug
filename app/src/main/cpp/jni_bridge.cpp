@@ -130,16 +130,25 @@ Java_com_hcode91_pocketplug_Native_saveState(JNIEnv* env, jclass, jlong h, jstri
 {
     std::vector<uint8_t> st;
     if (!((Core*)(intptr_t)h)->saveState(st)) return JNI_FALSE;
-    return writeFile(jstr(env, path), st) ? JNI_TRUE : JNI_FALSE;
+    std::string p = jstr(env, path);
+    if (!writeFile(p, st)) return JNI_FALSE;
+    // RetroAchievements' progress goes beside the state, so loading it doesn't restart counting achievements
+    std::vector<uint8_t> ra;
+    if (retroach::saveProgress(ra)) writeFile(p + ".ra", ra);
+    else std::remove((p + ".ra").c_str());
+    return JNI_TRUE;
 }
 
 JNIEXPORT jboolean JNICALL
 Java_com_hcode91_pocketplug_Native_loadState(JNIEnv* env, jclass, jlong h, jstring path)
 {
     std::vector<uint8_t> st;
-    if (!readFile(jstr(env, path), st)) return JNI_FALSE;
+    std::string p = jstr(env, path);
+    if (!readFile(p, st)) return JNI_FALSE;
     if (!((Core*)(intptr_t)h)->loadState(st)) return JNI_FALSE;
-    retroach::stateLoaded();
+    std::vector<uint8_t> ra;
+    readFile(p + ".ra", ra);
+    retroach::stateLoaded(ra);
     return JNI_TRUE;
 }
 

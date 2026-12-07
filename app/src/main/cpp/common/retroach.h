@@ -32,7 +32,10 @@ void unloadGame(Core* core);   // also when the core goes away
 /** after a frame ran (ran = true) or while paused (ran = false) */
 void frame(bool ran);
 void reset();            // the machine was reset
-void stateLoaded();      // a save state was loaded: achievements start over from it
+/** RetroAchievements' progress (counters, primed conditions) to keep with a save state; false if no game */
+bool saveProgress(std::vector<uint8_t>& out);
+/** a save state was loaded, with the progress saved with it (empty: none, the checks start afresh) */
+void stateLoaded(const std::vector<uint8_t>& progress = {});
 void takeRequests(std::vector<Request>& out);
 void httpDone(int id, int status, const std::string& body);
 void events(std::vector<std::string>& out);

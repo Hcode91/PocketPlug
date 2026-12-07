@@ -439,6 +439,12 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 The Apple //e (`apple2ee`) also works with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
+
+RetroAchievements' progress (counters and conditions part-way through) is saved beside each save state (`<state>.ra`) and restored with it, so loading a state doesn't restart achievements that build up over time. The machine list's 🏆 Achievements filter shows every machine with achievements of either kind.
+
+## Fast forward
+
+Every machine can run faster than real time: tap the » button (drag it to move it; it remembers where, per machine), hold a gamepad's right trigger, or use the menu's Fast forward item to pick 2×, 4×, 8× or as fast as the phone manages, or to hide the button. Sound is muted while fast-forwarding. Heavy machines only go as fast as the phone allows.
 ## Using it
 
 1. Install the APK from the latest GitHub Actions run (artifact **PocketPlug-apk**).
