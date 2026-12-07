@@ -404,9 +404,14 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 
 MAME artwork, samples, BIOS files and parent sets are not needed.
 
+## Incomplete machines
+
+A few machines start but can't yet be used as intended; they carry an INCOMPLETE tag in the machine list,
+with what's missing on their page: `gizmondo`, `btm2105`, `bkrankp`, `ban_bldj`, `bratzlfe`.
+
 ## Starting a machine from another app
 
-Launchers and trackers (such as BacklogQuest's home-screen tiles) can start a machine directly:
+Launchers and game trackers can start a machine directly:
 
 ```
 action:  com.hcode91.pocket.LAUNCH_GAME

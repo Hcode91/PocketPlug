@@ -349,6 +349,16 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(2), dp(8), dp(6))
             setOnClickListener { toggleFav(m); renderList() }
         }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        if (m.incomplete != null) frame.addView(TextView(this).apply {
+            text = "INCOMPLETE"
+            textSize = 9f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.BLACK)
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+            background = GradientDrawable().apply { cornerRadius = dp(6).toFloat(); setColor(0xFFFFB86B.toInt()) }
+        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START).apply {
+            setMargins(dp(6), dp(6), 0, 0)
+        })
         if (ready) frame.addView(TextView(this).apply {
             text = "▶"
             textSize = if (compact) 14f else 16f
@@ -552,6 +562,7 @@ class MainActivity : Activity() {
             setTextColor(MUTED)
             setPadding(0, dp(4), 0, dp(10))
         })
+        incompleteNote(m)?.let { c.addView(it) }
         c.addView(TextView(this).apply {
             text = if (m.roms.isEmpty()) "● Built in - no ROM needed"
                 else if (ready) "● ROM ready" else "○ ROM needed: ${m.roms.joinToString { it.name }}"
@@ -569,6 +580,16 @@ class MainActivity : Activity() {
         }
         c.addView(row)
         return c
+    }
+
+    /** "Incomplete: ..." for a machine that can't yet be used as intended */
+    private fun incompleteNote(m: MachineDef): View? = m.incomplete?.let { why ->
+        TextView(this).apply {
+            text = "◐ Incomplete: $why"
+            textSize = 13f
+            setTextColor(0xFFFFB86B.toInt())
+            setPadding(0, 0, 0, dp(10))
+        }
     }
 
     private fun cardShell(highlight: Boolean) = LinearLayout(this).apply {
@@ -596,6 +617,7 @@ class MainActivity : Activity() {
             text = "${m.chip} · ${m.region} · ${m.year} · ${m.id}"
             textSize = 12f; setTextColor(MUTED); setPadding(0, dp(4), 0, dp(10))
         })
+        incompleteNote(m)?.let { c.addView(it) }
         val biosReady = RomStore.isReady(this, m)
         if (m.roms.isNotEmpty()) c.addView(TextView(this).apply {
             text = if (biosReady) "● BIOS ready" else "○ BIOS needed first: ${m.roms.joinToString { it.name }}"
@@ -957,7 +979,7 @@ class MainActivity : Activity() {
 
     companion object {
         /**
-         * The request another app (BacklogQuest's home-screen tiles) sends to start a machine straight
+         * The request another app (a launcher or game tracker) sends to start a machine straight
          * away. Extra "game_id": the machine's set name (e.g. "168pcase"), and for a cartridge machine
          * optionally "/" and the cartridge's title (e.g. "1292apvs/Grand Prix").
          */

@@ -47,6 +47,8 @@ data class MachineDef(
     val cartDisc: Boolean = false,
     /** Getting-started steps, shown in a bubble over the machine (empty: none needed). */
     val setup: List<String> = emptyList(),
+    /** Set when the machine can't yet be used as intended: what's missing, shown on its tile and page. */
+    val incomplete: String? = null,
 )
 
 /** Which shelf of the machine list a machine sits on. */
@@ -766,6 +768,7 @@ object Machines {
         ),
         MachineDef(
             id = "ban_bldj",
+            incomplete = "boots to the title, but starting a game isn't worked out yet",
             title = "Fire Crisis (Blue Dragon)",
             subtitle = "2007 shadow camera game on the same unit as Naruto: drag the two glove spots around the camera window and they show up as cursors over the title. Boots through the warnings to the title screen; how the title wants you to start isn't worked out yet (Bandai Let's! TV Play Kage Hatsudou Taikan! Blue Dragon: Kiwamero! Fire Crisis!; MAME set: ban_bldj)",
             chip = "SSD XaviX 2 (own 32-bit core)",
@@ -1354,6 +1357,7 @@ object Machines {
         ),
         MachineDef(
             id = "gizmondo",
+            incomplete = "stops at \"Unit Initialization Failure\": its Windows CE system is encrypted in the update package, so there's no OS yet",
             title = "Gizmondo",
             subtitle = "2005 handheld running Windows CE. For now the emulator boots the real bootloader to its start-up "
                 + "screen: the Windows CE system in the official update package is encrypted, so it stops at \"Unit "
@@ -1408,6 +1412,7 @@ object Machines {
         ),
         MachineDef(
             id = "bratzlfe",
+            incomplete = "plays only the first screens: no video pictures, menu music or saving yet",
             title = "Life Sim TV Game",
             subtitle = "2007 plug & play life-sim on the same chip as the HyperScan (Bratz Life; MAME set: bratzlfe, "
                 + "which doesn't run in MAME). The chip's own boot ROM was never dumped, so its one job, copying the "
@@ -2316,6 +2321,7 @@ object Machines {
         ),
         MachineDef(
             id = "btm2105",
+            incomplete = "starts up to its status lines only; the serial, modem and printer lines go nowhere and the speech is silent",
             title = "Business Terminal (Electron based)",
             subtitle = "1985 business terminal built round an Acorn Electron with a 64 KB terminal program, 64 KB of "
                 + "battery-backed memory, serial and modem lines and a speech chip, on an amber monitor. It starts up, "
@@ -3747,6 +3753,7 @@ object Machines {
         ),
         MachineDef(
             id = "bkrankp",
+            incomplete = "stops at the menus: no microphone or song cartridges yet",
             title = "Karaoke Party Unit",
             subtitle = "2015 handheld karaoke game with a colour screen: make a nickname, pick songs and sing for a score "
                 + "(Bandai Karaoke Ranking Party; MAME set: bkrankp). No microphone or song cartridges here, so it stops at the menus",
