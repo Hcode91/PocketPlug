@@ -36,7 +36,6 @@ import kotlin.concurrent.thread
  */
 class MainActivity : Activity() {
 
-    private lateinit var list: LinearLayout
     private lateinit var home: LinearLayout
     private var pendingImport: MachineDef? = null
     private var pendingBios = false
@@ -45,10 +44,21 @@ class MainActivity : Activity() {
     private var filter = ALL
     private val chips = ArrayList<TextView>()
 
-    private val thumbs = HashMap<String, Bitmap>()
-    private val thumbViews = HashMap<String, MutableList<ImageView>>()
+    /** machine pictures in memory: only as many as fit in a budget, the rest reload from their files */
+    private val thumbs = object : android.util.LruCache<String, Bitmap>(
+        (Runtime.getRuntime().maxMemory() / 8).coerceAtMost(96L shl 20).toInt()) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+    private val thumbViews = HashMap<String, MutableList<java.lang.ref.WeakReference<ImageView>>>()
     private val toRender = ArrayDeque<MachineDef>()
+    private val loading = HashSet<String>()
     private var rendering = false
+    /** the list is being scrolled: pictures are drawn only once it stops */
+    private var scrolling = false
+    private lateinit var listView: androidx.recyclerview.widget.RecyclerView
+    private val adapter = MachineAdapter()
+    /** which machines are ready to play, worked out once per list update (it reads their files) */
+    private val readyCache = HashMap<String, Boolean>()
     private val ui = Handler(Looper.getMainLooper())
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -98,7 +108,10 @@ class MainActivity : Activity() {
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(e: Editable?) { query = e?.toString()?.trim() ?: ""; renderList() }
+                override fun afterTextChanged(e: Editable?) {
+                    query = e?.toString()?.trim() ?: ""
+                    ui.removeCallbacks(searchUpdate); ui.postDelayed(searchUpdate, 150)
+                }
             })
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
         // category filters
@@ -116,9 +129,24 @@ class MainActivity : Activity() {
         styleChips()
         home.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chipRow) })
 
-        list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(24)) }
-        home.addView(ScrollView(this).apply { addView(list) },
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        // the machines: a recycling grid, so only the tiles on screen exist however many machines there are
+        val glm = androidx.recyclerview.widget.GridLayoutManager(this, columns())
+        glm.spanSizeLookup = object : androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int) = if (adapter.rows[position] is Row.Tile) 1 else glm.spanCount
+        }
+        listView = androidx.recyclerview.widget.RecyclerView(this).apply {
+            layoutManager = glm
+            adapter = this@MainActivity.adapter
+            setPadding(0, 0, 0, dp(24)); clipToPadding = false
+            setItemViewCacheSize(12)
+            addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(rv: androidx.recyclerview.widget.RecyclerView, state: Int) {
+                    scrolling = state != androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_IDLE
+                    if (!scrolling) pumpThumbs()
+                }
+            })
+        }
+        home.addView(listView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(home)
 
         // Started for a machine: go straight to it. When it can't start yet (files missing, or a
@@ -239,9 +267,10 @@ class MainActivity : Activity() {
     private fun recent(): List<MachineDef> =
         (prefs.getString("recent", "") ?: "").split(',').filter { it.isNotEmpty() }.mapNotNull { Machines.byId(it) }
 
-    private fun playable(m: MachineDef): Boolean =
-        if (m.media == MediaKind.CARTRIDGE) RomStore.isReady(this, m) && (m.builtInGame.isNotEmpty() || RomStore.listCarts(this, m).isNotEmpty())
+    private fun playable(m: MachineDef): Boolean = readyCache.getOrPut(m.id) {
+        if (m.media == MediaKind.CARTRIDGE) RomStore.isReady(this, m) && (m.builtInGame.isNotEmpty() || RomStore.cartDir(this, m).listFiles()?.any { it.isFile } == true)
         else RomStore.isReady(this, m)
+    }
 
     private fun play(m: MachineDef) {
         if (m.media == MediaKind.CARTRIDGE) { showDetail(m); return }
@@ -262,63 +291,82 @@ class MainActivity : Activity() {
 
     private fun columns() = maxOf(2, resources.configuration.screenWidthDp / 180)
 
+    private val searchUpdate = Runnable { renderList() }
+
+    // ---- the list: rows of a recycling grid ----
+    private sealed class Row {
+        class Heading(val text: String, val top: Int) : Row()
+        class Shelf(val title: String, val machines: List<MachineDef>) : Row()
+        class Tile(val m: MachineDef) : Row()
+        class Note(val text: String) : Row()
+    }
+
+    private inner class Holder(val v: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(v)
+
+    private inner class MachineAdapter : androidx.recyclerview.widget.RecyclerView.Adapter<Holder>() {
+        var rows: List<Row> = emptyList()
+        override fun getItemCount() = rows.size
+        override fun getItemViewType(position: Int) = when (rows[position]) {
+            is Row.Heading -> 0; is Row.Shelf -> 1; is Row.Tile -> 2; is Row.Note -> 3
+        }
+        override fun onCreateViewHolder(parent: android.view.ViewGroup, type: Int): Holder {
+            val v: View = when (type) {
+                0, 3 -> TextView(this@MainActivity)
+                1 -> LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+                else -> FrameLayout(this@MainActivity).apply { setPadding(dp(5), 0, dp(5), dp(10)) }
+            }
+            v.layoutParams = androidx.recyclerview.widget.RecyclerView.LayoutParams(
+                androidx.recyclerview.widget.RecyclerView.LayoutParams.MATCH_PARENT, androidx.recyclerview.widget.RecyclerView.LayoutParams.WRAP_CONTENT)
+            return Holder(v)
+        }
+        override fun onBindViewHolder(h: Holder, position: Int) {
+            when (val r = rows[position]) {
+                is Row.Heading -> (h.v as TextView).apply {
+                    text = r.text; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+                    setPadding(dp(7), dp(r.top), 0, dp(8))
+                }
+                is Row.Note -> (h.v as TextView).apply {
+                    text = r.text; setTextColor(MUTED); textSize = 15f; setPadding(dp(8), dp(24), dp(8), dp(24))
+                }
+                is Row.Shelf -> (h.v as LinearLayout).apply {
+                    removeAllViews()
+                    addView(TextView(this@MainActivity).apply {
+                        text = r.title; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+                        setPadding(dp(7), dp(6), 0, dp(8))
+                    })
+                    val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(5), 0, 0, 0) }
+                    for (m in r.machines) row.addView(tile(m, compact = true), LinearLayout.LayoutParams(dp(132), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
+                    addView(HorizontalScrollView(this@MainActivity).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+                }
+                is Row.Tile -> (h.v as FrameLayout).apply {
+                    // tiles are small: building one is cheaper than keeping its parts in step
+                    removeAllViews()
+                    addView(tile(r.m, compact = false), FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+                }
+            }
+        }
+    }
+
     private fun renderList() {
-        list.removeAllViews()
-        thumbViews.clear()
+        readyCache.clear()
+        (listView.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount = columns()
+        val rows = ArrayList<Row>()
         val shown = Machines.all.filter { matches(it) }
-        val ready = shown.filter { playable(it) }
-        val needs = shown.filter { !playable(it) }
+        val (ready, needs) = shown.partition { playable(it) }
         if (query.isEmpty() && filter == ALL) {
             val favs = Machines.all.filter { isFav(it) }
-            if (favs.isNotEmpty()) shelf("★  Favourites", favs)
+            if (favs.isNotEmpty()) rows += Row.Shelf("★  Favourites", favs)
             val rec = recent()
-            if (rec.isNotEmpty()) shelf("Recently played", rec)
+            if (rec.isNotEmpty()) rows += Row.Shelf("Recently played", rec)
         }
         if (shown.isEmpty()) {
-            list.addView(TextView(this).apply {
-                text = if (filter == FAVS && query.isEmpty()) "No favourites yet: tap the ☆ on a machine." else "Nothing matches."
-                setTextColor(MUTED); textSize = 15f; setPadding(dp(4), dp(24), dp(4), dp(24))
-            })
-            return
+            rows += Row.Note(if (filter == FAVS && query.isEmpty()) "No favourites yet: tap the ☆ on a machine." else "Nothing matches.")
+        } else {
+            if (ready.isNotEmpty()) { rows += Row.Heading("Ready to play  ·  ${ready.size}", 14); ready.forEach { rows += Row.Tile(it) } }
+            if (needs.isNotEmpty()) { rows += Row.Heading("Needs ROMs  ·  ${needs.size}", 14); needs.forEach { rows += Row.Tile(it) } }
         }
-        if (ready.isNotEmpty()) { heading("Ready to play", ready.size); grid(ready) }
-        if (needs.isNotEmpty()) { heading("Needs ROMs", needs.size); grid(needs) }
-        pumpThumbs()
-    }
-
-    private fun heading(title: String, n: Int) {
-        list.addView(TextView(this).apply {
-            text = "$title  ·  $n"
-            textSize = 17f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
-            setPadding(dp(2), dp(14), 0, dp(8))
-        })
-    }
-
-    private fun shelf(title: String, ms: List<MachineDef>) {
-        list.addView(TextView(this).apply {
-            text = title; textSize = 17f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
-            setPadding(dp(2), dp(6), 0, dp(8))
-        })
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        for (m in ms) row.addView(tile(m, compact = true), LinearLayout.LayoutParams(dp(132), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
-        list.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
-    }
-
-    private fun grid(ms: List<MachineDef>) {
-        val cols = columns()
-        for (i in ms.indices step cols) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            for (j in 0 until cols) {
-                val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
-                    if (j < cols - 1) marginEnd = dp(10)
-                }
-                if (i + j < ms.size) row.addView(tile(ms[i + j], compact = false), lp)
-                else row.addView(View(this), lp)
-            }
-            list.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
-        }
+        adapter.rows = rows
+        @Suppress("NotifyDataSetChanged") adapter.notifyDataSetChanged()
     }
 
     private fun tile(m: MachineDef, compact: Boolean): View {
@@ -401,33 +449,50 @@ class MainActivity : Activity() {
 
     // ---- machine pictures ----
     private fun bindThumb(m: MachineDef, img: ImageView) {
-        thumbViews.getOrPut(m.id) { ArrayList() }.add(img)
-        val b = thumbs[m.id]
+        val list = thumbViews.getOrPut(m.id) { ArrayList() }
+        list.removeAll { it.get() == null || it.get() === img }
+        // a recycled picture view may still be listed for another machine
+        thumbViews.values.forEach { l -> l.removeAll { it.get() === img } }
+        list.add(java.lang.ref.WeakReference(img))
+        val b = thumbs.get(m.id)
         if (b != null) { img.setImageBitmap(b); return }
         img.setImageDrawable(null)
-        if (toRender.none { it.id == m.id }) toRender.addLast(m)
+        loadThumb(m)
     }
 
     private fun showThumb(m: MachineDef, b: Bitmap) {
-        thumbs[m.id] = b
-        thumbViews[m.id]?.forEach { it.setImageBitmap(b) }
+        thumbs.put(m.id, b)
+        thumbViews[m.id]?.forEach { it.get()?.setImageBitmap(b) }
     }
 
-    /** Loads cached pictures, drawing the missing ones one at a time between frames. */
-    private fun pumpThumbs() {
-        if (rendering) return
-        val m = toRender.removeFirstOrNull() ?: return
-        if (thumbs.containsKey(m.id)) { pumpThumbs(); return }
-        rendering = true
+    /** Reads a machine's saved picture off the main thread; draws it (later) if there's none for this version. */
+    private fun loadThumb(m: MachineDef) {
+        if (!loading.add(m.id)) return
         thread {
-            val cached = SkinPreview.cached(this, m)
+            val (b, current) = SkinPreview.load(this, m)
             ui.post {
-                val b = cached ?: SkinPreview.render(this, m)
+                loading.remove(m.id)
                 if (b != null) showThumb(m, b)
-                rendering = false
-                ui.postDelayed({ pumpThumbs() }, if (cached != null) 0L else 16L)
+                if (!current && toRender.none { it.id == m.id }) { toRender.addLast(m); pumpThumbs() }
             }
         }
+    }
+
+    /**
+     * Draws the pictures that are missing or out of date, one at a time, and only while the
+     * list is still (drawing a skin takes a moment on the main thread).
+     */
+    private fun pumpThumbs() {
+        if (rendering || scrolling) return
+        val m = toRender.removeFirstOrNull() ?: return
+        rendering = true
+        ui.postDelayed({
+            if (scrolling) { toRender.addFirst(m); rendering = false; return@postDelayed }
+            val b = SkinPreview.render(this, m)
+            if (b != null) showThumb(m, b)
+            rendering = false
+            ui.postDelayed({ pumpThumbs() }, 32L)
+        }, 16L)
     }
 
     /** The games built into a multi-game unit, from its own menu. Long lists start folded, with a filter. */
@@ -524,9 +589,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(8), dp(8), dp(8))
             background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xFF120D24.toInt()) }
         }
-        thumbViews.getOrPut(m.id) { ArrayList() }.add(img)
-        val b = thumbs[m.id]
-        if (b != null) img.setImageBitmap(b) else { toRender.addFirst(m); pumpThumbs() }
+        bindThumb(m, img)
         page.addView(img, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(260)).apply { bottomMargin = dp(14) })
         page.addView(card(m))
         gamesCard(m)?.let { page.addView(it) }

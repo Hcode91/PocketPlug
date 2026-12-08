@@ -14,10 +14,12 @@ import kotlin.math.roundToInt
 /**
  * Pictures for the machine list: each machine's own skin (the one it plays
  * in), drawn off screen with nothing on its display, cropped to the device
- * and cached as a PNG. Re-drawn when the app's version changes.
+ * and cached as a PNG at about tile size. After an update the old picture is
+ * shown until the new one has been drawn (in the background, while the list
+ * is still).
  */
 object SkinPreview {
-    private const val MAX_SIDE = 640
+    private const val MAX_SIDE = 420
 
     private fun landscape(s: Skin) = s == Skin.ALTAIR || s == Skin.AIM65 || s == Skin.KIT || s == Skin.WIDE_HANDHELD || s == Skin.BEIJUE || s == Skin.ARCADE_GENIUS || s == Skin.GIZMONDO || s == Skin.ZODIAC || s == Skin.BACKGAMMON
 
@@ -27,15 +29,28 @@ object SkinPreview {
     fun cacheFile(ctx: Context, m: MachineDef): File =
         File(File(ctx.filesDir, "thumbs").apply { mkdirs() }, "${m.id}_${version(ctx)}.png")
 
-    /** Removes pictures left over from older versions. */
+    /** Removes pictures of machines that are gone (older versions stay until replaced). */
     fun prune(ctx: Context) {
-        val v = "_${version(ctx)}.png"
-        File(ctx.filesDir, "thumbs").listFiles()?.forEach { if (!it.name.endsWith(v)) it.delete() }
+        val ids = Machines.all.map { it.id }.toSet()
+        File(ctx.filesDir, "thumbs").listFiles()?.forEach { f ->
+            if (f.name.substringBeforeLast('_') !in ids) f.delete()
+        }
     }
 
-    fun cached(ctx: Context, m: MachineDef): Bitmap? {
+    /** this version's picture if there is one */
+    fun cached(ctx: Context, m: MachineDef): Bitmap? = load(ctx, m).let { if (it.second) it.first else null }
+
+    /**
+     * The saved picture: this version's (second = true), or else an older version's to show
+     * until it's redrawn (second = false). Safe off the main thread.
+     */
+    fun load(ctx: Context, m: MachineDef): Pair<Bitmap?, Boolean> {
         val f = cacheFile(ctx, m)
-        return if (f.exists()) android.graphics.BitmapFactory.decodeFile(f.absolutePath) else null
+        if (f.exists()) return android.graphics.BitmapFactory.decodeFile(f.absolutePath) to true
+        val old = File(ctx.filesDir, "thumbs").listFiles()
+            ?.filter { it.name.substringBeforeLast('_') == m.id && it.name.endsWith(".png") }
+            ?.maxByOrNull { it.lastModified() }
+        return (old?.let { android.graphics.BitmapFactory.decodeFile(it.absolutePath) }) to false
     }
 
     private fun tv(ctx: Context) = TvView(ctx, 256, 240)
@@ -145,7 +160,12 @@ object SkinPreview {
         v.draw(Canvas(full))
         val out = crop(full)
         if (out !== full) full.recycle()
-        runCatching { cacheFile(ctx, m).outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        val file = cacheFile(ctx, m)
+        runCatching {
+            file.outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            // older versions' pictures of this machine are no longer needed
+            File(ctx.filesDir, "thumbs").listFiles()?.forEach { if (it != file && it.name.substringBeforeLast('_') == m.id) it.delete() }
+        }
         out
     }.getOrNull()
 
