@@ -92,9 +92,10 @@ class DualScreen(
         val tvRatio = original.firstOrNull { it.first === tv }?.second ?: return
         stack.clear()
         stack.add(tv, tvRatio)
-        val pads = StackLayout(activity, keepShape = true).apply { setBackgroundColor(bgColor) }
+        // no background on the stack itself: FillToContent finds the controller by what is drawn
+        val pads = StackLayout(activity, keepShape = true)
         for ((v, r) in original) if (v !== tv) pads.add(v, r)
-        val p = PadPresentation(activity, d, pads, bgColor)
+        val p = PadPresentation(activity, d, FillToContent(activity, pads, bgColor).apply { setBackgroundColor(bgColor) }, bgColor)
         p.setOnDismissListener { if (presentation === p) { presentation = null; restore() } }
         presentation = p
         try {
