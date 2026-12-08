@@ -125,6 +125,10 @@ class EmulatorActivity : Activity() {
 
     private var width = 256
     private var height = 240
+    /** the view given to setContentView (the TV + controller stack, on those machines) */
+    private var rootView: View? = null
+    /** TV on this screen, controller on a second one (see DualScreen) */
+    private var dual: DualScreen? = null
     private var refresh = 50.0
     private var sampleRate = 44100
 
@@ -938,6 +942,28 @@ class EmulatorActivity : Activity() {
         attachSetupBubble()
         attachFastForwardButton()
         hideSystemBars()
+        // TV + controller machines: the controller can go on a second screen
+        (rootView as? StackLayout)?.let { s ->
+            if (s.childCount > 1 && s.entries().any { it.first === tv }) {
+                val bg = (s.background as? android.graphics.drawable.ColorDrawable)?.color ?: 0xFF0B0814.toInt()
+                dual = DualScreen(this, tv, s, bg)
+            }
+        }
+    }
+
+    override fun setContentView(view: View?) {
+        rootView = view
+        super.setContentView(view)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dual?.start()
+    }
+
+    override fun onStop() {
+        dual?.stop()
+        super.onStop()
     }
 
     // ---- getting-started steps (machines that need more than loading the ROM) ----
@@ -2351,6 +2377,11 @@ class EmulatorActivity : Activity() {
                 tv.scanlines = !tv.scanlines
                 prefs.edit().putBoolean("scanlines", tv.scanlines).apply()
                 tv.invalidate()
+            }
+        }
+        dual?.let { d ->
+            if (d.available) items += (if (d.enabled) "Dual screen: on (controller on the other screen)" else "Dual screen: off") to {
+                d.enabled = !d.enabled
             }
         }
         if (machine.setup.isNotEmpty()) items += "Getting started steps" to {
