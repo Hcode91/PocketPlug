@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to publish a release when a version tag (v1.2.3) is pushed
     steps:
       - uses: actions/checkout@v5
 
@@ -51,3 +53,18 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+
+      # A version tag publishes a release with the signed APK (never one signed with a debug key)
+      - name: Prepare the release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ -z "$PP_KEYSTORE" ]; then echo "No signing key: not publishing"; exit 1; fi
+          cp app/build/outputs/apk/release/app-release.apk "PocketPlug-${GITHUB_REF_NAME#v}.apk"
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PocketPlug ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: PocketPlug-*.apk

@@ -5,6 +5,11 @@ app (like MAME, one core per chip family), with each machine shown the way it wa
 really played: on a CRT TV, with on-screen controls drawn like the original
 controller.
 
+## Download
+
+Get the latest signed APK from the [Releases page](https://github.com/Hcode91/PocketPlug/releases) (Android 8 or
+later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, as listed under [Required files](#required-files).
+
 ## Supported machines
 
 | Machine | Set | Core | Status |
