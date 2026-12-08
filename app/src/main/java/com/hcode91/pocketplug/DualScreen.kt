@@ -33,6 +33,8 @@ class DualScreen(
 ) {
     companion object {
         const val PREF = "dual_screen"
+        /** the other way round: the TV on the second screen, the controller here (a TV or monitor, or a screen you can't touch) */
+        const val SWAP = "dual_swap"
     }
 
     private val dm = activity.getSystemService(DisplayManager::class.java)
@@ -46,6 +48,12 @@ class DualScreen(
     var enabled: Boolean
         get() = prefs.getBoolean(PREF, true)
         set(v) { prefs.edit().putBoolean(PREF, v).apply(); update() }
+
+    /** The TV on the second screen and the controller here, instead of the other way round. */
+    var swapped: Boolean
+        get() = prefs.getBoolean(SWAP, false)
+        set(v) { prefs.edit().putBoolean(SWAP, v).apply(); detach(); update() }
+    private var attachedSwapped = false
 
     /** A second screen is there, so the setting means something. */
     val available get() = otherDisplay() != null
@@ -83,13 +91,15 @@ class DualScreen(
     private fun update() {
         val target = if (started && enabled && original.size > 1) otherDisplay() else null
         val p = presentation
-        if (p != null && p.display.displayId == target?.displayId && p.isShowing) return
+        if (p != null && p.display.displayId == target?.displayId && p.isShowing && attachedSwapped == swapped) return
         if (p != null) detach()
         if (target != null) attach(target)
     }
 
     private fun attach(d: Display) {
         val tvRatio = original.firstOrNull { it.first === tv }?.second ?: return
+        attachedSwapped = swapped
+        if (attachedSwapped) { attachSwapped(d); return }
         stack.clear()
         stack.add(tv, tvRatio)
         // no background on the stack itself: FillToContent finds the controller by what is drawn
@@ -110,6 +120,25 @@ class DualScreen(
         if (savedOrientation == null) savedOrientation = activity.requestedOrientation
         // the TV alone suits a landscape screen
         activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    }
+
+    /** The TV alone on the second screen; the controller stays here, in the stack. */
+    private fun attachSwapped(d: Display) {
+        stack.clear()
+        for ((v, r) in original) if (v !== tv) stack.add(v, r)
+        val holder = android.widget.FrameLayout(activity).apply { setBackgroundColor(android.graphics.Color.BLACK) }
+        holder.addView(tv, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+        val p = PadPresentation(activity, d, holder, android.graphics.Color.BLACK)
+        p.setOnDismissListener { if (presentation === p) { presentation = null; restore() } }
+        presentation = p
+        try {
+            p.show()
+        } catch (e: WindowManager.InvalidDisplayException) {
+            android.util.Log.w("PocketPlug", "dual screen: can't show on display ${d.displayId}", e)
+            presentation = null
+            holder.removeAllViews()
+            restore()
+        }
     }
 
     private fun detach() {

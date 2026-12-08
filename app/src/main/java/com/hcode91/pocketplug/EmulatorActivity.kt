@@ -2195,6 +2195,7 @@ class EmulatorActivity : Activity() {
             else if (uboard != null) uboard?.updateFrame(pixels)
             else tv.updateFrame(pixels)
             picture?.updateFrame(pixels)
+            secondPicture?.updateFrame(pixels)
             if (track != null && n > 0 && !ff) {
                 // a blocking write paces emulation to the audio clock
                 track.write(audio, 0, n)
@@ -2237,6 +2238,8 @@ class EmulatorActivity : Activity() {
     // ---- the picture on its own: filling a landscape screen, or on a second display ----
     /** the picture in this window (fill the screen, or the screens swapped) */
     @Volatile private var picture: PictureView? = null
+    /** the picture on the second screen (screens swapped) */
+    @Volatile private var secondPicture: PictureView? = null
     private var presentation: android.app.Presentation? = null
     private var presentationDisplay = -1
     /** the skin (with its controls), as built for this machine */
@@ -2312,11 +2315,13 @@ class EmulatorActivity : Activity() {
         val second = secondDisplay()
         // TV + controller machines: DualScreen splits them; only "fill the screen" is ours, with one screen
         val dualHere = second != null && dual == null && p.getBoolean(DualScreen.PREF, true)
+        // swapped: the skin stays here and the picture goes there (a TV, or a screen you can't touch)
+        val swap = dualHere && p.getBoolean(DualScreen.SWAP, false)
         val fill = second == null && fillOn()
         closeSecondScreen()
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)
         detach(picture); picture = null
-        if (fill || dualHere) {
+        if (fill || (dualHere && !swap)) {
             detach(root)
             val pv = newPicture()
             picture = pv
@@ -2337,13 +2342,19 @@ class EmulatorActivity : Activity() {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean = this@EmulatorActivity.dispatchKeyEvent(event)
             override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean = this@EmulatorActivity.dispatchGenericMotionEvent(ev)
         }
-        detach(root)
-        pres.setContentView(root)
-        pres.setOnDismissListener { if (presentation === pres) presentation = null }
+        if (swap) {
+            val pv = newPicture()
+            secondPicture = pv
+            pres.setContentView(pv)
+        } else {
+            detach(root)
+            pres.setContentView(root)
+        }
+        pres.setOnDismissListener { if (presentation === pres) { presentation = null; secondPicture = null } }
         runCatching { pres.show(); presentation = pres; presentationDisplay = second.displayId }.onFailure {
             // the display went away, or won't take a window: back to the skin here
-            detach(root)
-            detach(picture); picture = null
+            if (!swap) detach(root)
+            detach(picture); picture = null; secondPicture = null
             if (root.parent == null) content.addView(root, 0, skinParams ?: android.widget.FrameLayout.LayoutParams(-1, -1))
             requestedOrientation = skinOrientation
         }
@@ -2353,6 +2364,7 @@ class EmulatorActivity : Activity() {
     private fun closeSecondScreen() {
         val pres = presentation ?: return
         presentation = null
+        secondPicture = null
         val root = skinRoot
         if (root != null && root.parent != null && root.rootView === pres.window?.decorView) {
             detach(root)
@@ -2472,8 +2484,11 @@ class EmulatorActivity : Activity() {
             if (presentation != null || secondDisplay() != null) {
                 val p = getSharedPreferences("settings", MODE_PRIVATE)
                 val on = p.getBoolean(DualScreen.PREF, true)
-                items += (if (on) "Dual screen: on (controls on the other screen)" else "Dual screen: off") to {
+                items += (if (on) "Dual screen: on (turn off)" else "Dual screen: off (turn on)") to {
                     p.edit().putBoolean(DualScreen.PREF, !on).apply(); updateScreens()
+                }
+                if (on) items += "Swap the screens" to {
+                    p.edit().putBoolean(DualScreen.SWAP, !p.getBoolean(DualScreen.SWAP, false)).apply(); updateScreens()
                 }
             } else {
                 items += (if (fillOn()) "Show the skin and its controls" else "Fill the screen (play with buttons)") to {
@@ -2530,9 +2545,10 @@ class EmulatorActivity : Activity() {
             }
         }
         dual?.let { d ->
-            if (d.available) items += (if (d.enabled) "Dual screen: on (controller on the other screen)" else "Dual screen: off") to {
+            if (d.available) items += (if (d.enabled) "Dual screen: on (turn off)" else "Dual screen: off (turn on)") to {
                 d.enabled = !d.enabled
             }
+            if (d.available && d.enabled) items += "Swap the screens" to { d.swapped = !d.swapped }
         }
         if (machine.setup.isNotEmpty()) items += "Getting started steps" to {
             prefs.edit().putBoolean("setup_hidden_${machine.id}", false).apply()
