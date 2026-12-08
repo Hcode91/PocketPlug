@@ -451,6 +451,11 @@ RetroAchievements' progress (counters and conditions part-way through) is saved 
 
 Every machine can run faster than real time: tap the » button (drag it to move it; it remembers where, per machine), hold a gamepad's right trigger, or use the menu's Fast forward item to pick 2×, 4×, 8× or as fast as the phone manages, or to hide the button. Sound is muted while fast-forwarding. Heavy machines only go as fast as the phone allows.
 
+## Big screens, handhelds and two screens
+
+- **Fill the screen:** on a landscape screen with real buttons (a handheld like the Retroid Pocket, or a phone turned sideways with a controller), the machine's picture alone can fill the display at its proper shape, played with the buttons; tap the picture (or press Back) for the menu. It's on by itself on handhelds whose screen is landscape and have built-in controls, and can be switched for each machine from the menu ("Fill the screen" / "Show the skin and its controls"). Machines whose display is a few lamps or segments always show their skin.
+- **Two screens:** on dual-screen devices (and with a TV, a monitor or Android's simulated second display), the picture goes on the other screen and the skin, with all its controls, stays on the one you touch. "Swap the screens" in the menu turns that round (for a device whose top screen is the main one), and "Second screen" turns it off. To try it on any phone: Developer options → Simulate secondary displays.
+
 ## Files kept in cloud storage
 
 A machine's ROM set (or a console's BIOS) and its games can stay in your cloud storage instead of on the phone: on the machine's page, tap ☁ and pick files with Google Drive (or any app in Android's file picker), or paste a MEGA file or folder link (with its key, the part after `#`). PocketPlug checks them once, keeps only the references, and fetches them each time the machine starts:
