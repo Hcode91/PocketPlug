@@ -941,7 +941,6 @@ class EmulatorActivity : Activity() {
         }
         attachSetupBubble()
         attachFastForwardButton()
-        setupScreens()
         hideSystemBars()
         // TV + controller machines: the controller can go on a second screen
         (rootView as? StackLayout)?.let { s ->
@@ -950,6 +949,8 @@ class EmulatorActivity : Activity() {
                 dual = DualScreen(this, tv, s, bg)
             }
         }
+        // after DualScreen, so the machines it splits are left to it
+        setupScreens()
     }
 
     override fun setContentView(view: View?) {
@@ -2194,7 +2195,6 @@ class EmulatorActivity : Activity() {
             else if (uboard != null) uboard?.updateFrame(pixels)
             else tv.updateFrame(pixels)
             picture?.updateFrame(pixels)
-            secondPicture?.updateFrame(pixels)
             if (track != null && n > 0 && !ff) {
                 // a blocking write paces emulation to the audio clock
                 track.write(audio, 0, n)
@@ -2237,8 +2237,6 @@ class EmulatorActivity : Activity() {
     // ---- the picture on its own: filling a landscape screen, or on a second display ----
     /** the picture in this window (fill the screen, or the screens swapped) */
     @Volatile private var picture: PictureView? = null
-    /** the picture on the second display */
-    @Volatile private var secondPicture: PictureView? = null
     private var presentation: android.app.Presentation? = null
     private var presentationDisplay = -1
     /** the skin (with its controls), as built for this machine */
@@ -2301,50 +2299,53 @@ class EmulatorActivity : Activity() {
 
     private fun detach(v: View?) { (v?.parent as? android.view.ViewGroup)?.removeView(v) }
 
-    /** Puts the skin, the picture or both where they belong for the screens there are now. */
+    /**
+     * Puts the skin and the picture where they belong for the screens there are now. With a second
+     * screen: the picture fills this one and the skin with its controls goes on the other (as
+     * DualScreen does for the TV + controller machines, which it handles itself). With one screen:
+     * the skin, or the picture alone when filling the screen.
+     */
     private fun updateScreens() {
         val root = skinRoot ?: return
         if (!pictureOk) return
         val p = getSharedPreferences("settings", MODE_PRIVATE)
-        val second = if (p.getBoolean("dual_on", true)) secondDisplay() else null
-        val swap = second != null && p.getBoolean("dual_swap", false)
+        val second = secondDisplay()
+        // TV + controller machines: DualScreen splits them; only "fill the screen" is ours, with one screen
+        val dualHere = second != null && dual == null && p.getBoolean(DualScreen.PREF, true)
         val fill = second == null && fillOn()
         closeSecondScreen()
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)
-        // this window: the skin, or the picture (filling the screen, or with the skin on the other screen)
         detach(picture); picture = null
-        if (fill || swap) {
+        if (fill || dualHere) {
             detach(root)
             val pv = newPicture()
             picture = pv
             content.addView(pv, 0, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
-            requestedOrientation = if (fill) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         } else {
             if (root.parent == null) content.addView(root, 0, skinParams ?: android.widget.FrameLayout.LayoutParams(-1, -1))
             if (requestedOrientation != skinOrientation) requestedOrientation = skinOrientation
         }
-        // the other screen: the picture, or the skin when swapped
-        if (second != null) {
-            val pres = object : android.app.Presentation(this, second) {
-                // keys pressed while this screen has focus still reach the machine
-                override fun dispatchKeyEvent(event: KeyEvent): Boolean = this@EmulatorActivity.dispatchKeyEvent(event)
+        if (!dualHere) return
+        val pres = object : android.app.Presentation(this, second!!) {
+            override fun onCreate(savedInstanceState: Bundle?) {
+                super.onCreate(savedInstanceState)
+                // never takes focus, so the device's buttons keep going to the machine; anything
+                // that still arrives here is handed over
+                window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
-            if (swap) {
-                detach(root)
-                pres.setContentView(root)
-            } else {
-                val pv = newPicture()
-                secondPicture = pv
-                pres.setContentView(pv)
-            }
-            pres.setOnDismissListener { if (presentation === pres) { presentation = null; secondPicture = null } }
-            runCatching { pres.show(); presentation = pres; presentationDisplay = second.displayId }.onFailure {
-                // the display went away, or won't take a window: back to the skin here
-                detach(root)
-                if (root.parent == null) content.addView(root, 0, skinParams ?: android.widget.FrameLayout.LayoutParams(-1, -1))
-                detach(picture); picture = null; secondPicture = null
-                requestedOrientation = skinOrientation
-            }
+            override fun dispatchKeyEvent(event: KeyEvent): Boolean = this@EmulatorActivity.dispatchKeyEvent(event)
+            override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean = this@EmulatorActivity.dispatchGenericMotionEvent(ev)
+        }
+        detach(root)
+        pres.setContentView(root)
+        pres.setOnDismissListener { if (presentation === pres) presentation = null }
+        runCatching { pres.show(); presentation = pres; presentationDisplay = second.displayId }.onFailure {
+            // the display went away, or won't take a window: back to the skin here
+            detach(root)
+            detach(picture); picture = null
+            if (root.parent == null) content.addView(root, 0, skinParams ?: android.widget.FrameLayout.LayoutParams(-1, -1))
+            requestedOrientation = skinOrientation
         }
     }
 
@@ -2352,7 +2353,6 @@ class EmulatorActivity : Activity() {
     private fun closeSecondScreen() {
         val pres = presentation ?: return
         presentation = null
-        secondPicture = null
         val root = skinRoot
         if (root != null && root.parent != null && root.rootView === pres.window?.decorView) {
             detach(root)
@@ -2467,25 +2467,23 @@ class EmulatorActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
         items += "Fast forward: ${if (ffOn) "on" else "off"} (${ffLabel(ffSpeed)})..." to { showFastForwardMenu() }
-        if (pictureOk) {
+        // a second screen: machines split by DualScreen have their own item (below); the rest use this one
+        if (pictureOk && dual == null) {
             if (presentation != null || secondDisplay() != null) {
                 val p = getSharedPreferences("settings", MODE_PRIVATE)
-                val on = p.getBoolean("dual_on", true)
-                items += (if (on) "Second screen: on (turn off)" else "Second screen: off (turn on)") to {
-                    p.edit().putBoolean("dual_on", !on).apply(); updateScreens()
-                }
-                if (on) items += "Swap the screens" to {
-                    p.edit().putBoolean("dual_swap", !p.getBoolean("dual_swap", false)).apply(); updateScreens()
+                val on = p.getBoolean(DualScreen.PREF, true)
+                items += (if (on) "Dual screen: on (controls on the other screen)" else "Dual screen: off") to {
+                    p.edit().putBoolean(DualScreen.PREF, !on).apply(); updateScreens()
                 }
             } else {
                 items += (if (fillOn()) "Show the skin and its controls" else "Fill the screen (play with buttons)") to {
                     getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("fill_${machine.id}", !fillOn()).apply(); updateScreens()
                 }
             }
-        }
-        if (machine.skin != Skin.DESKTOP_3B1 && machine.skin != Skin.ACORN && machine.skin != Skin.KIDS_LAPTOP && machine.skin != Skin.BBC && machine.skin != Skin.CPM && machine.skin != Skin.BK) items += "Save state" to {
-            val ok = synchronized(coreLock) { Native.saveState(handle, stateFile.absolutePath) }
-            Toast.makeText(this, if (ok) "State saved" else "Couldn't save state", Toast.LENGTH_SHORT).show()
+        } else if (pictureOk && dual != null && secondDisplay() == null) {
+            items += (if (fillOn()) "Show the skin and its controls" else "Fill the screen (play with buttons)") to {
+                getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("fill_${machine.id}", !fillOn()).apply(); updateScreens()
+            }
         }
         if (machine.skin != Skin.DESKTOP_3B1 && machine.skin != Skin.ACORN && machine.skin != Skin.KIDS_LAPTOP && machine.skin != Skin.BBC && machine.skin != Skin.CPM && machine.skin != Skin.BK) items += (if (stateFile.exists()) "Load state" else "Load state (none saved)") to {
             if (stateFile.exists()) {
