@@ -637,22 +637,49 @@ status, import, play) or tap ▶ to play straight away. ☆ pins a machine to
 Favourites; the last eight machines played sit in Recently played. Multi-game
 units list their games on their page, as their own menus show them (read off
 the menus in the emulator), and searching for a game finds the unit it's in. Find my
-ROMs, Sort a folder and About are in the ⋮ menu.
+ROMs and games, Sort a folder, Box art downloads and About are in the ⋮ menu.
 
-### Find my ROMs
+### Find my ROMs and games
 
-The quickest way to set machines up: tap **⋮ → Find my ROMs** and pick the folder
+The quickest way to set machines up: tap **⋮ → Find my ROMs and games** and pick the folder
 your ROMs are in. PocketPlug looks through it and every subfolder for the files
 each machine needs, by checksum and size, so names and folder layout don't
 matter: MAME zips (and zips inside zips), 7z files, loose files and CHD images
 are all found. Archives are only listed, not unpacked, and loose files are only
-read when their size is one a machine needs.
+read when their size is one a machine needs (or they're small enough to be a cartridge).
 
 You get a list of machines that are ready to set up and ones still missing
 files (with the missing names); one tap copies the found files in. Files over
 100 MB can stay in your folder instead (the machine then reads them from there,
 and stops working if they're moved, until you rescan). The folder is
-remembered: tap Find my ROMs again to rescan; only new or changed files are read.
+remembered: tap Find my ROMs and games again to rescan; only new or changed files are read.
+
+The same scan finds games for the machines you have set up (or are setting up):
+
+- **Cartridges** a machine knows, by checksum, loose or inside zips and 7z files.
+  Loose ones stay in your folder (linked, not copied); ones inside archives are copied out.
+- **Apple II, Atari 8-bit and BBC Micro** disks, tapes and programs (`.woz`, `.nib`, `.2mg`,
+  140 KB `.dsk`/`.do`/`.po`; `.atr`, `.atx`, `.xex`, `.xfd`, `.car`, `.cas`; `.ssd`, `.dsd`, `.uef`),
+  checked by their headers where they have one. They're copied into the library every model of
+  that computer shares (the machines write to their disks).
+- **Palm apps for the Zodiac:** `.prc` apps, the `.pdb` data files that go with them, zips with
+  apps in them (installer `.ini` files are followed; Mac `__MACOSX` / `._` leftovers are skipped)
+  and Zodiac add-on packs (`.cfl` with an installer `.ini`). They go onto the machine's SD card the
+  next time it starts, as **SD card → Add games** would put them. Any Palm app is offered, not only
+  Zodiac games: untick what you don't want.
+
+You see every game found, all ticked, before anything is added. Files that aren't recognised are left alone.
+
+### Games under each machine
+
+A machine with games shows **▾ N games** on its tile; tap it to open a row of the games below
+(tap again, or the row's title, to close it; PocketPlug remembers which are open). Tap a game to
+start it: a cartridge goes in at power on, a disk is booted. Long-press for box art and removing.
+
+Each game's picture is its box art where the libretro thumbnail collection on GitHub has the
+system (Atari 8-bit and Adventure Vision), matched by title and kept on your phone; most
+PocketPlug machines aren't in that collection, so their games show the screen as it was when you
+last left them (after 20 seconds or more of play). **⋮ → Box art downloads** turns the downloads off.
 
 ### Chess computers (Mephisto Academy, Mephisto Almeria, Novag Accord)
 

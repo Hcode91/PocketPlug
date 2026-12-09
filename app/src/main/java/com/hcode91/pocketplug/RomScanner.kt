@@ -51,8 +51,16 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
     private val sizes = HashSet<Long>()
     private val byName = HashMap<String, MutableList<Pair<MachineDef, RomSpec>>>()
 
+    // games: cartridges by checksum (machine, title)
+    private val cartsByCrc = HashMap<Long, MutableList<Pair<MachineDef, String>>>()
+    private var maxCart = 0L
+
     init {
         for (m in Machines.all) {
+            if (m.media == MediaKind.CARTRIDGE && !m.cartDisc && !m.cartWholeZip) {
+                for ((crc, title) in m.knownCarts) cartsByCrc.getOrPut(crc and 0xffffffffL) { ArrayList() } += m to title
+                if (m.knownCarts.isNotEmpty()) maxCart = maxOf(maxCart, if (m.cartMaxSize > 0) m.cartMaxSize else 1L shl 20)
+            }
             for (r in m.roms) {   // cartridge consoles' BIOS files too
                 if (r.size == RomSpec.ANY_SIZE) byName.getOrPut(r.name.lowercase()) { ArrayList() } += m to r
                 else { byCrc.getOrPut(key(r.crc, r.size)) { ArrayList() } += m to r; sizes += r.size }
@@ -139,7 +147,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             when {
                 lower.endsWith(".zip") -> channel(d.id).use { listArchive(it, true, 0, items, null) }
                 lower.endsWith(".7z") -> channel(d.id).use { listArchive(it, false, 0, items, null) }
-                d.size in sizes -> {
+                d.size in sizes || cartCandidate(d) -> {
                     val crc = CRC32()
                     stream(d.id).use { s -> val buf = ByteArray(1 shl 16); while (true) { val n = s.read(buf); if (n <= 0) break; crc.update(buf, 0, n) } }
                     items += Item(crc.value, d.size, null, null)
@@ -162,20 +170,28 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
     // ---- scan ----
 
     fun scan(progress: (String) -> Unit): List<MachineHits> {
-        val cacheFile = File(ctx.filesDir, "scan_cache.txt")
+        // (v2: loose files that might be cartridges are read too)
+        File(ctx.filesDir, "scan_cache.txt").delete()
+        val cacheFile = File(ctx.filesDir, "scan_cache2.txt")
         val cache = HashMap<String, String>()
         if (cacheFile.exists()) cacheFile.readLines().forEach { l -> val i = l.indexOf('\u0004'); if (i > 0) cache[l.substring(0, i)] = l.substring(i + 1) }
         val docs = walk(progress)
+        diskDocs.clear(); looseCrcs.clear(); archived.clear()
         val found = HashMap<String, HashMap<String, Location>>()   // machine -> spec -> where
         for ((i, d) in docs.withIndex()) {
             val lower = d.name.lowercase()
-            if (!(lower.endsWith(".zip") || lower.endsWith(".7z") || d.size in sizes || lower in byName)) continue
+            val disk = diskLibrary(d)
+            if (disk != null) diskDocs += d to disk
+            if (!(lower.endsWith(".zip") || lower.endsWith(".7z") || d.size in sizes || lower in byName || cartCandidate(d))) continue
             progress("Checking ${i + 1} of ${docs.size}: ${d.name}")
             byName[lower]?.let { needs ->
                 if (!lower.endsWith(".chd") || isChd(d))
                     for ((m, r) in needs) found.getOrPut(m.id) { HashMap() }.putIfAbsent(r.name, Location(d.id, d.name, d.size))
             }
-            for (it in contents(d, cache)) {
+            val items = contents(d, cache)
+            archiveGames(d, items)
+            for (it in items) {
+                if (it.entry == null || !isArchiveName(d.name)) looseCrcs += Triple(d, it.crc, it.size)
                 val needs = byCrc[key(it.crc, it.size)] ?: continue
                 for ((m, r) in needs) {
                     val loc = Location(d.id, d.name, d.size, it.entry, it.inner)
@@ -185,10 +201,180 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
                 }
             }
         }
+        findGames(found)
         // keep only cache entries for files still there
         val live = docs.map { "${it.id}\u0001${it.size}\u0001${it.modified}" }.toHashSet()
         cacheFile.writeText(cache.filterKeys { it in live }.entries.joinToString("\n") { "${it.key}\u0004${it.value}" })
         return Machines.all.mapNotNull { m -> found[m.id]?.let { MachineHits(m, it) } }
+    }
+
+    // ---- games ----
+
+    enum class GameKind { CART, DISK, PALM }
+
+    /** A game found: [machines] get it (cartridges); [library] is a shared disk library or a Zodiac. */
+    class GameHit(val title: String, val kind: GameKind, val loc: Location, val machines: List<MachineDef>,
+                  val library: String, val crc: Long = 0, val size: Long = 0, val fileName: String) {
+        val linkable get() = kind == GameKind.CART && loc.entry == null
+    }
+
+    /** What the last scan found, not already installed. */
+    var games: List<GameHit> = emptyList(); private set
+
+    private val diskDocs = ArrayList<Pair<Doc, String>>()            // loose disks, Palm files
+    private val looseCrcs = ArrayList<Triple<Doc, Long, Long>>()      // loose files read whole
+    private val archived = ArrayList<Pair<Location, String>>()        // archive entries: where, library or "cart:crc"
+
+    private val skipExts = setOf("txt", "nfo", "jpg", "jpeg", "png", "gif", "bmp", "webp", "pdf", "htm", "html", "xml", "dat", "ini",
+        "exe", "dll", "mp3", "ogg", "wav", "flac", "mp4", "mkv", "avi", "srm", "sav", "state", "cfg", "json", "md", "doc", "docx", "apk")
+    private fun isArchiveName(n: String) = n.lowercase().let { it.endsWith(".zip") || it.endsWith(".7z") }
+    private fun cartCandidate(d: Doc) = d.size in 1..maxCart && d.name.substringAfterLast('.', "").lowercase() !in skipExts && !isArchiveName(d.name)
+
+    private fun head(d: Doc, n: Int): ByteArray = try {
+        stream(d.id).use { s -> val b = ByteArray(n); var got = 0; while (got < n) { val r = s.read(b, got, n - got); if (r <= 0) break; got += r }; b.copyOf(got) }
+    } catch (_: Exception) { ByteArray(0) }
+
+    /** A computer's disk, tape or program, or a Palm file, by extension and (loose files) header. */
+    private fun libraryFor(name: String, size: Long, head: (() -> ByteArray)?): String? {
+        val ext = name.substringAfterLast('.', "").lowercase()
+        fun starts(vararg b: Int) = head?.invoke()?.let { h -> h.size >= b.size && b.indices.all { (h[it].toInt() and 0xff) == b[it] } } ?: true
+        fun magic(s: String) = starts(*s.map { it.code }.toIntArray())
+        return when (ext) {
+            "woz" -> if (magic("WOZ")) "apple2" else null
+            "2mg" -> if (magic("2IMG")) "apple2" else null
+            "nib" -> if (size == 232960L) "apple2" else null
+            "dsk", "do", "po" -> if (size == 143360L) "apple2" else null
+            "atr" -> if (starts(0x96, 0x02)) "atari8" else null
+            "xex" -> if (starts(0xff, 0xff)) "atari8" else null
+            "atx" -> if (magic("AT8X")) "atari8" else null
+            "car" -> if (magic("CART")) "atari8" else null
+            "cas" -> if (magic("FUJI")) "atari8" else null
+            "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
+            "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) "bbcmicro" else null
+            "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) "bbcmicro" else null
+            "prc", "pdb" -> "palm"
+            else -> null
+        }
+    }
+    private fun diskLibrary(d: Doc): String? {
+        var h: ByteArray? = null
+        return libraryFor(d.name, d.size) { h ?: head(d, 78).also { h = it } }
+    }
+
+    /** Disks and Palm apps inside an archive; cartridges are matched by checksum later. */
+    private fun archiveGames(d: Doc, items: List<Item>) {
+        if (!isArchiveName(d.name)) return
+        // a zip with a Palm app in it is installed whole (it may carry data files and an installer .ini);
+        // so is a small one of Zodiac content files (.cfl, a game's add-on with its installer .ini)
+        if (d.name.lowercase().endsWith(".zip")) {
+            val top = items.filter { it.inner == null && !macJunk(it.entry ?: "") }.map { (it.entry ?: "").lowercase() }
+            if (top.any { it.endsWith(".prc") }) { archived += Location(d.id, d.name, d.size) to "palm"; return }
+            if (top.size <= 12 && top.any { it.endsWith(".cfl") } && top.any { it.endsWith(".ini") }) { archived += Location(d.id, d.name, d.size) to "palm-addon"; return }
+        }
+        for (it in items) {
+            val n = it.inner ?: it.entry ?: continue
+            if (macJunk(n)) continue
+            val lib = libraryFor(n.substringAfterLast('/'), it.size, null) ?: continue
+            if (lib != "palm") archived += Location(d.id, d.name, d.size, it.entry, it.inner) to lib
+        }
+        for (it in items) if (cartsByCrc.containsKey(it.crc) && byCrc[key(it.crc, it.size)] == null)
+            archived += Location(d.id, d.name, d.size, it.entry, it.inner) to "cart:${it.crc}:${it.size}"
+    }
+
+    /** Mac Finder leftovers in zips made on a Mac (AppleDouble "._" copies, .DS_Store). */
+    private fun macJunk(path: String) = path.contains("__MACOSX/") || path.substringAfterLast('/').let { it.startsWith("._") || it == ".DS_Store" }
+
+    private fun findGames(found: Map<String, Map<String, Location>>) {
+        // machines that are set up, or will be by this scan
+        val ready = Machines.all.filter { m -> RomStore.isReady(ctx, m) || found[m.id]?.let { f -> m.roms.filter { !it.optional }.all { it.name in f } } == true }
+        val readyIds = ready.map { it.id }.toSet()
+        fun libMachines(lib: String) = ready.filter { GameLibrary.libraryOf(it) == lib }
+        val zodiacs = ready.filter { it.skin == Skin.ZODIAC }
+        val out = ArrayList<GameHit>()
+        val seen = HashSet<String>()
+
+        // cartridges: loose ones are left where they are, archived ones copied
+        val haveCarts = HashMap<String, Set<Long>>()
+        fun cartHit(loc: Location, crc: Long, size: Long, name: String) {
+            val ms = cartsByCrc[crc]?.filter { it.first.id in readyIds } ?: return
+            val machines = ms.map { it.first }.filter { m -> crc !in haveCarts.getOrPut(m.id) { RomStore.listCarts(ctx, m).map { it.crc and 0xffffffffL }.toSet() } }
+            if (machines.isEmpty() || !seen.add("cart:$crc")) return
+            out += GameHit(ms.first().second, GameKind.CART, loc, machines, "cart", crc, size, name)
+        }
+        for ((d, crc, size) in looseCrcs) if (byCrc[key(crc, size)] == null) cartHit(Location(d.id, d.name, d.size), crc, size, d.name)
+        for ((loc, tag) in archived) if (tag.startsWith("cart:")) {
+            val p = tag.split(':')
+            cartHit(loc, p[1].toLong(), p[2].toLong(), (loc.inner ?: loc.entry ?: loc.docName).substringAfterLast('/'))
+        }
+
+        // computer disks go to the library every model of that computer shares
+        fun diskHit(loc: Location, lib: String, name: String) {
+            val machines = libMachines(lib).ifEmpty { return }
+            if (File(GameLibrary.diskDir(ctx, lib), name).exists() || !seen.add("$lib:${name.lowercase()}")) return
+            out += GameHit(name.substringBeforeLast('.'), GameKind.DISK, loc, machines, lib, fileName = name)
+        }
+        for ((d, lib) in diskDocs) if (lib != "palm") diskHit(Location(d.id, d.name, d.size), lib, d.name)
+        for ((loc, lib) in archived) if (!lib.startsWith("cart:") && !lib.startsWith("palm"))
+            diskHit(loc, lib, (loc.inner ?: loc.entry!!).substringAfterLast('/'))
+
+        // Palm apps (and the data files of the ones found) go onto a Zodiac's card
+        if (zodiacs.isNotEmpty()) {
+            val creators = HashSet<String>()
+            val pdbs = ArrayList<Pair<Doc, ByteArray>>()
+            for ((d, lib) in diskDocs) if (lib == "palm") {
+                val h = head(d, 78)
+                val name = GameLibrary.palmName(h) ?: continue
+                if (d.name.lowercase().endsWith(".prc") && GameLibrary.palmType(h) == "appl") {
+                    creators += GameLibrary.palmCreator(h)
+                    // the file's name: what the user knows it by (the database name can be anything)
+                    if (seen.add("palm:${d.name.lowercase()}")) out += GameHit(d.name.substringBeforeLast('.').ifBlank { name }, GameKind.PALM, Location(d.id, d.name, d.size), zodiacs, "palm", fileName = d.name)
+                } else if (d.name.lowercase().endsWith(".pdb")) pdbs += d to h
+            }
+            for ((d, h) in pdbs) if (GameLibrary.palmCreator(h) in creators && seen.add("palm:${d.name.lowercase()}"))
+                out += GameHit("${GameLibrary.palmName(h) ?: d.name} (data)", GameKind.PALM, Location(d.id, d.name, d.size), zodiacs, "palm", fileName = d.name)
+            for ((loc, lib) in archived) if ((lib == "palm" || lib == "palm-addon") && seen.add("palm:${loc.docName.lowercase()}"))
+                out += GameHit(loc.docName.substringBeforeLast('.') + if (lib == "palm-addon") " (add-on)" else "",
+                    GameKind.PALM, loc, zodiacs, "palm", fileName = loc.docName)
+        }
+        games = out.sortedWith(compareBy({ it.kind }, { it.title.lowercase() }))
+    }
+
+    /** Adds the games picked: cartridges left in the folder are linked, everything else copied. */
+    fun installGames(picked: List<GameHit>, progress: (String) -> Unit): Pair<Int, List<String>> {
+        var added = 0
+        val failed = ArrayList<String>()
+        for ((n, g) in picked.withIndex()) {
+            progress("Adding game ${n + 1} of ${picked.size}: ${g.title}")
+            try {
+                when (g.kind) {
+                    GameKind.CART -> for (m in g.machines) {
+                        if (g.linkable) RomStore.addLinkedCart(ctx, m, uri(g.loc.docId), g.title, g.crc, g.size, g.fileName)
+                        else copyTo(g.loc, File(RomStore.cartDir(ctx, m), g.fileName.replace(Regex("[^A-Za-z0-9 _().-]"), "_")).let { uniq(it) })
+                    }
+                    GameKind.DISK -> copyTo(g.loc, File(GameLibrary.diskDir(ctx, g.library), g.fileName))
+                    GameKind.PALM -> for (m in g.machines) {
+                        copyTo(g.loc, File(GameLibrary.zodiacPending(ctx, m), g.fileName))
+                    }
+                }
+                added++
+            } catch (e: Exception) {
+                failed += "${g.title} (${e.message ?: e.javaClass.simpleName})"
+            }
+        }
+        return added to failed
+    }
+
+    private fun uniq(f: File): File {
+        var o = f; var i = 2
+        while (o.exists()) { o = File(f.parentFile, "${f.nameWithoutExtension} ($i).${f.extension}"); i++ }
+        return o
+    }
+
+    private fun copyTo(loc: Location, dest: File) {
+        dest.parentFile?.mkdirs()
+        val tmp = File(dest.path + ".part")
+        if (loc.entry == null) stream(loc.docId).use { i -> tmp.outputStream().use { i.copyTo(it, 1 shl 20) } } else extract(loc, tmp)
+        if (!tmp.renameTo(dest)) { tmp.delete(); throw java.io.IOException("can't write ${dest.name}") }
     }
 
     // ---- install ----

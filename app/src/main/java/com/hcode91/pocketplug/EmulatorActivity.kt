@@ -58,6 +58,7 @@ class EmulatorActivity : Activity() {
     private var keychain: KeychainGameView? = null
     private var hh: HhView? = null
     private val linkedFds = ArrayList<android.os.ParcelFileDescriptor>()
+    @Volatile private var framesRun = 0L
     private var chess: ChessComputerView? = null
     private var kit: KitBoardView? = null
     private var tabletop: TabletopView? = null
@@ -149,10 +150,18 @@ class EmulatorActivity : Activity() {
             val extra = if (cartPath.isEmpty()) emptyList() else listOf(f)
             val specs = RomStore.present(this, machine)
             // a game kept in the cloud arrives as a memory file or a stream (CloudSession)
+            // a game left in the user's folder is read through its document
+            val linked = if (cartPath.endsWith(".plink")) RomStore.linkedCart(f) else null
+            val linkedPath = if (linked == null) null else {
+                val pfd = runCatching { contentResolver.openFileDescriptor(linked.uri, "r") }.getOrNull()
+                if (pfd == null) { Toast.makeText(this, "${linked.name} isn't in your folder any more - scan it again", Toast.LENGTH_LONG).show(); finish(); return }
+                linkedFds += pfd
+                "/proc/self/fd/${pfd.fd}"
+            }
             val cloudGame = if (cartPath.endsWith(".cloud")) CloudSession.take("cart")?.also { linkedFds += it } else null
             if (cartPath.endsWith(".cloud") && cloudGame == null) { Toast.makeText(this, "Start the game from the machine list", Toast.LENGTH_LONG).show(); finish(); return }
-            names = (specs.map { it.name } + extra.map { if (cloudGame != null) CloudSession.cartName ?: it.name else it.name }).toTypedArray()
-            paths = (specs.map { spec -> romPath(spec) ?: return } + extra.map { if (cloudGame != null) Cloud.path(cloudGame) else it.absolutePath }).toTypedArray()
+            names = (specs.map { it.name } + extra.map { if (cloudGame != null) CloudSession.cartName ?: it.name else linked?.name ?: it.name }).toTypedArray()
+            paths = (specs.map { spec -> romPath(spec) ?: return } + extra.map { if (cloudGame != null) Cloud.path(cloudGame) else linkedPath ?: it.absolutePath }).toTypedArray()
         } else {
             val specs = RomStore.present(this, machine)
             names = specs.map { it.name }.toTypedArray()
@@ -303,6 +312,7 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 if (machine.badge in atariNoBasic && prefs.getBoolean("basic_${machine.id}", false))
                     Native.setOption(handle, 1, 1)
+                startDisk()?.let { loadAtari(it, 2) }
             }
             Skin.BBC -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -318,6 +328,7 @@ class EmulatorActivity : Activity() {
                     Native.setOption(handle, 1, 1)
                     v.padLabels = arrayOf("←", "→", "↑", "↓")
                 }
+                startDisk()?.let { loadBbc(it, true, 0) }
             }
             Skin.APPLE2 -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -336,6 +347,7 @@ class EmulatorActivity : Activity() {
                     val f = java.io.File(apple2Dir(), n)
                     if (f.exists() && Native.mediaInsert(handle, d, apple2Work(f).absolutePath) == null && d == 0) { v.mediaLabel = f.nameWithoutExtension; raGameFile(f) }
                 }
+                startDisk()?.let { loadApple2(it, 0, true) }
             }
             Skin.NIXIE_CLOCK -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -706,6 +718,12 @@ class EmulatorActivity : Activity() {
                 val live = liveFile()
                 if (live.exists()) synchronized(coreLock) { setZodiacClock(); Native.loadState(handle, live.absolutePath) }
                 synchronized(coreLock) { Native.mediaInsert(handle, 0, zodiacCard().absolutePath) }
+                // games found by a folder scan go onto the card now
+                val pending = GameLibrary.zodiacPending(this, machine).listFiles()?.filter { it.isFile }.orEmpty()
+                if (pending.isNotEmpty()) {
+                    addToZodiacCardFiles(pending.map { f -> f.name to { f.inputStream() } })
+                    pending.forEach { it.delete() }
+                }
             }
             Skin.UNIVERSITY_BOARD -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1416,6 +1434,8 @@ class EmulatorActivity : Activity() {
     // ---- Zodiac: the SD card ----
     private val PICK_ZODIAC = 60
     private fun zodiacCard() = java.io.File(diskDir(), "sdcard.img")
+    /** A disk picked in the machine list's games, booted at power on. */
+    private fun startDisk(): java.io.File? = intent.getStringExtra("disk")?.let { java.io.File(it) }?.takeIf { it.exists() }
 
     private fun showZodiacCardMenu() {
         paused = true
@@ -1436,6 +1456,7 @@ class EmulatorActivity : Activity() {
                         .setPositiveButton("Erase") { _, _ ->
                             synchronized(coreLock) {
                                 zodiacCard().delete()
+                                GameLibrary.zodiacClear(this, machine)
                                 Native.mediaEject(handle, 0)
                                 Native.mediaInsert(handle, 0, zodiacCard().absolutePath)
                                 Native.mediaSave(handle, 0, zodiacCard().absolutePath)
@@ -1454,24 +1475,33 @@ class EmulatorActivity : Activity() {
     /** Copies picked files onto the card: Palm files go to /PALM/Launcher; a zip is unpacked,
      *  following a Zodiac "SimpleInstaller" .ini when it has one. */
     private fun addToZodiacCard(uris: List<android.net.Uri>) {
-        val tmpDir = java.io.File(cacheDir, "zodcard").apply { deleteRecursively(); mkdirs() }
-        val adds = mutableListOf<Pair<java.io.File, String?>>()   // file, path on the card (null: by type)
-        var n = 0
-        for (uri in uris) {
+        addToZodiacCardFiles(uris.map { uri ->
             var name = "file"
             contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) name = it.getString(0) ?: name
             }
+            name to { contentResolver.openInputStream(uri) }
+        })
+    }
+
+    private fun addToZodiacCardFiles(sources: List<Pair<String, () -> java.io.InputStream?>>) {
+        val tmpDir = java.io.File(cacheDir, "zodcard").apply { deleteRecursively(); mkdirs() }
+        val adds = mutableListOf<Pair<java.io.File, String?>>()   // file, path on the card (null: by type)
+        var n = 0
+        for ((name, open) in sources) {
             val safe = name.replace(Regex("[^A-Za-z0-9._ ,()-]"), "_").ifEmpty { "file" }
             if (safe.endsWith(".zip", true)) {
                 val dir = java.io.File(tmpDir, "z${n++}").apply { mkdirs() }
                 val files = mutableMapOf<String, java.io.File>()      // zip path (lower case, '/') -> file
                 val paths = mutableMapOf<String, String>()            // lower case -> as in the zip
-                contentResolver.openInputStream(uri)?.use { ins ->
+                open()?.use { ins ->
                     java.util.zip.ZipInputStream(ins).use { zip ->
                         while (true) {
                             val e = zip.nextEntry ?: break
                             if (e.isDirectory || e.name.contains("..")) continue
+                            // zips made on a Mac carry Finder files ("._name.prc" copies, .DS_Store): not for the card
+                            val base = e.name.replace('\\', '/').substringAfterLast('/')
+                            if (e.name.replace('\\', '/').contains("__MACOSX/") || base.startsWith("._") || base == ".DS_Store") continue
                             val f = java.io.File(dir, e.name).apply { parentFile?.mkdirs() }
                             f.outputStream().use { zip.copyTo(it) }
                             val p = e.name.replace('\\', '/')
@@ -1514,7 +1544,7 @@ class EmulatorActivity : Activity() {
                 }
             } else {
                 val f = java.io.File(java.io.File(tmpDir, "f${n++}").apply { mkdirs() }, safe)
-                contentResolver.openInputStream(uri)?.use { ins -> f.outputStream().use { ins.copyTo(it) } }
+                open()?.use { ins -> f.outputStream().use { ins.copyTo(it) } }
                 adds += f to null
             }
         }
@@ -1523,6 +1553,11 @@ class EmulatorActivity : Activity() {
             for ((f, dest) in adds) {
                 val e = Native.mediaInsert(handle, 1, if (dest == null) f.absolutePath else f.absolutePath + "|" + dest)
                 if (e == null) ok++ else { err = e; break }
+                if (f.extension.equals("prc", true)) {
+                    val head = runCatching { f.inputStream().use { i -> ByteArray(78).also { i.read(it) } } }.getOrNull()
+                    if (head != null && GameLibrary.palmType(head) == "appl")
+                        GameLibrary.zodiacAdd(this, machine, GameLibrary.palmName(head) ?: f.nameWithoutExtension, f.name)
+                }
             }
             Native.mediaSave(handle, 0, zodiacCard().absolutePath)
         }
@@ -2143,6 +2178,7 @@ class EmulatorActivity : Activity() {
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
+                framesRun++
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 if (raOn) Native.raFrame(true)
                 workstation?.indicators = Native.mediaActivity(handle)
@@ -2207,6 +2243,9 @@ class EmulatorActivity : Activity() {
             }
         }
         track?.run { pause(); flush(); release() }
+        // the game's picture in the list: its screen when it was left (after a while, not a title card)
+        val shot = intent.getStringExtra("shot")
+        if (shot != null && framesRun > refresh * 20) runCatching { GameLibrary.saveShot(pixels, width, height, java.io.File(shot)) }
     }
 
     /**

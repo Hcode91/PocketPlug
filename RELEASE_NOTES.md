@@ -1,8 +1,9 @@
-**New in 1.1.0**
+**New in 1.2.0**
 
-- **Fill the screen:** on landscape handhelds with built-in controls (Retroid Pocket and similar), the machine's picture now fills the display at its proper shape and you play with the device's buttons. It switches on by itself on those devices and can be toggled per machine from the menu ("Fill the screen" / "Show the skin and its controls"). Tap the picture or press Back for the menu.
-- **Two screens:** on dual-screen devices (Retroid Pocket Duo, AYN Thor), or with a TV, a monitor or Android's simulated second display, the game picture fills the main screen and the controls go on the other one. The TV + controller machines move just their controller there (contributed by xXJSONDeruloXx, tested on a Retroid Pocket Duo Lite Plus); every other machine puts its whole skin with its controls there. "Swap the screens" in the menu turns that round (the picture on a TV, a monitor or a screen you can't touch, the controls on the phone), and "Dual screen" turns it off.
+- **Find my ROMs and games:** the folder scan now also finds games for the machines you have set up: known cartridges by checksum (loose ones stay in your folder, linked rather than copied), Apple II, Atari 8-bit and BBC Micro disks and tapes, and Palm apps for the Zodiac, which go onto its SD card the next time it starts. You see the list, all ticked, before anything is added.
+- **Games under each machine:** a machine with games shows "▾ N games" on its tile; tap it for a row of its games and tap one to start it straight away. Box art comes from the libretro thumbnail collection where it has the system (Atari 8-bit, Adventure Vision); other games show their last screen. Downloads can be turned off in the ⋮ menu.
+- Zodiac: zips made on a Mac no longer put Finder leftovers ("._" files) on the SD card.
 
-**Install:** download `PocketPlug-1.1.0.apk` below; it installs over 1.0.0 and keeps your files and saves.
+**Install:** download `PocketPlug-1.2.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

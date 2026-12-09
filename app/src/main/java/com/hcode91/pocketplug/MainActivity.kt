@@ -59,6 +59,13 @@ class MainActivity : Activity() {
     private val adapter = MachineAdapter()
     /** which machines are ready to play, worked out once per list update (it reads their files) */
     private val readyCache = HashMap<String, Boolean>()
+    /** how many games each machine has (counted once per list update) */
+    private val gameCounts = HashMap<String, Int>()
+    /** game pictures in memory, and the threads that load and fetch them */
+    private val gamePics = object : android.util.LruCache<String, Bitmap>(16 shl 20) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+    private val picPool = java.util.concurrent.Executors.newFixedThreadPool(2)
     private val ui = Handler(Looper.getMainLooper())
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -228,11 +235,21 @@ class MainActivity : Activity() {
 
     private fun overflow(anchor: View) {
         val pm = PopupMenu(this, anchor)
-        pm.menu.add(0, 1, 0, "Find my ROMs")
+        pm.menu.add(0, 1, 0, "Find my ROMs and games")
         pm.menu.add(0, 2, 1, "Sort a folder")
-        pm.menu.add(0, 3, 2, "About")
+        pm.menu.add(0, 4, 2, if (Covers.enabled(this)) "Box art downloads: on" else "Box art downloads: off")
+        pm.menu.add(0, 3, 3, "About")
         pm.setOnMenuItemClickListener {
-            when (it.itemId) { 1 -> findRoms(); 2 -> pickSortFolder(); else -> about() }
+            when (it.itemId) {
+                1 -> findRoms(); 2 -> pickSortFolder()
+                4 -> {
+                    val on = !Covers.enabled(this)
+                    prefs.edit().putBoolean("covers_online", on).apply()
+                    Toast.makeText(this, if (on) "Box art is fetched from the libretro thumbnails on GitHub, for the systems it has"
+                                         else "No box art downloads: games show their last screen", Toast.LENGTH_LONG).show()
+                }
+                else -> about()
+            }
             true
         }
         pm.show()
@@ -244,7 +261,7 @@ class MainActivity : Activity() {
             .setTitle("PocketPlug $ver")
             .setMessage("Plug & play TV games, handhelds, pets and old computers, each in its own skin.\n\n" +
                 "You need your own ROM and cartridge dumps (MAME sets and software-list zips work, as do .7z and raw .bin files). " +
-                "\"Find my ROMs\" sets up every machine it can from one folder.\n\n" +
+                "\"Find my ROMs and games\" sets up every machine it can from one folder, and adds the games it recognises.\n\n" +
                 "Free software under the GNU GPL; see the project's LICENSES folder for the parts it's built from.")
             .setPositiveButton("OK", null)
             .show()
@@ -299,6 +316,7 @@ class MainActivity : Activity() {
         class Shelf(val title: String, val machines: List<MachineDef>) : Row()
         class Tile(val m: MachineDef) : Row()
         class Note(val text: String) : Row()
+        class Games(val m: MachineDef) : Row()
     }
 
     private inner class Holder(val v: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(v)
@@ -307,12 +325,12 @@ class MainActivity : Activity() {
         var rows: List<Row> = emptyList()
         override fun getItemCount() = rows.size
         override fun getItemViewType(position: Int) = when (rows[position]) {
-            is Row.Heading -> 0; is Row.Shelf -> 1; is Row.Tile -> 2; is Row.Note -> 3
+            is Row.Heading -> 0; is Row.Shelf -> 1; is Row.Tile -> 2; is Row.Note -> 3; is Row.Games -> 4
         }
         override fun onCreateViewHolder(parent: android.view.ViewGroup, type: Int): Holder {
             val v: View = when (type) {
                 0, 3 -> TextView(this@MainActivity)
-                1 -> LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+                1, 4 -> LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
                 else -> FrameLayout(this@MainActivity).apply { setPadding(dp(5), 0, dp(5), dp(10)) }
             }
             v.layoutParams = androidx.recyclerview.widget.RecyclerView.LayoutParams(
@@ -338,6 +356,7 @@ class MainActivity : Activity() {
                     for (m in r.machines) row.addView(tile(m, compact = true), LinearLayout.LayoutParams(dp(132), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
                     addView(HorizontalScrollView(this@MainActivity).apply { isHorizontalScrollBarEnabled = false; addView(row) })
                 }
+                is Row.Games -> bindGames(h.v as LinearLayout, r.m)
                 is Row.Tile -> (h.v as FrameLayout).apply {
                     // tiles are small: building one is cheaper than keeping its parts in step
                     removeAllViews()
@@ -349,6 +368,7 @@ class MainActivity : Activity() {
 
     private fun renderList() {
         readyCache.clear()
+        gameCounts.clear()
         (listView.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount = columns()
         val rows = ArrayList<Row>()
         val shown = Machines.all.filter { matches(it) }
@@ -362,7 +382,15 @@ class MainActivity : Activity() {
         if (shown.isEmpty()) {
             rows += Row.Note(if (filter == FAVS && query.isEmpty()) "No favourites yet: tap the ☆ on a machine." else "Nothing matches.")
         } else {
-            if (ready.isNotEmpty()) { rows += Row.Heading("Ready to play  ·  ${ready.size}", 14); ready.forEach { rows += Row.Tile(it) } }
+            if (ready.isNotEmpty()) {
+                rows += Row.Heading("Ready to play  ·  ${ready.size}", 14)
+                // an open games list goes below the row of tiles its machine is in
+                val open = openGames()
+                for (chunk in ready.chunked(columns())) {
+                    chunk.forEach { rows += Row.Tile(it) }
+                    chunk.filter { it.id in open && gameCount(it) > 0 }.forEach { rows += Row.Games(it) }
+                }
+            }
             if (needs.isNotEmpty()) { rows += Row.Heading("Needs ROMs  ·  ${needs.size}", 14); needs.forEach { rows += Row.Tile(it) } }
         }
         adapter.rows = rows
@@ -438,6 +466,16 @@ class MainActivity : Activity() {
             ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(4), dp(2), dp(4), 0)
         })
+        if (!compact && ready && gameCount(m) > 0) t.addView(TextView(this).apply {
+            val open = m.id in openGames()
+            val n = gameCount(m)
+            text = (if (open) "▴ " else "▾ ") + "$n game" + if (n == 1) "" else "s"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(ACCENT)
+            setPadding(dp(4), dp(6), dp(4), dp(2))
+            setOnClickListener { toggleGames(m) }
+        })
         if (!compact) t.addView(TextView(this).apply {
             text = if (ready) "● Ready" else if (m.media == MediaKind.CARTRIDGE && RomStore.isReady(this@MainActivity, m)) "○ Add games" else "○ Needs ROMs"
             textSize = 11f
@@ -445,6 +483,112 @@ class MainActivity : Activity() {
             setPadding(dp(4), dp(3), dp(4), 0)
         })
         return t
+    }
+
+    // ---- each machine's games, under its tile ----
+    private fun openGames(): Set<String> = prefs.getStringSet("games_open", emptySet()) ?: emptySet()
+    private fun toggleGames(m: MachineDef) {
+        val s = openGames().toMutableSet()
+        if (!s.remove(m.id)) s += m.id
+        prefs.edit().putStringSet("games_open", s).apply()
+        renderList()
+    }
+    private fun gameCount(m: MachineDef) = gameCounts.getOrPut(m.id) { runCatching { GameLibrary.count(this, m) }.getOrDefault(0) }
+
+    private fun bindGames(box: LinearLayout, m: MachineDef) {
+        box.removeAllViews()
+        box.tag = m.id
+        box.setPadding(dp(5), 0, 0, dp(14))
+        box.addView(TextView(this).apply {
+            text = "▴  ${m.title}'s games"
+            textSize = 14f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE)
+            setPadding(dp(4), dp(2), 0, dp(8))
+            setOnClickListener { toggleGames(m) }
+        })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(row) })
+        row.addView(TextView(this).apply { text = "Loading…"; setTextColor(MUTED); setPadding(dp(6), dp(30), dp(6), dp(30)) })
+        thread {
+            val games = runCatching { GameLibrary.games(this, m) }.getOrDefault(emptyList())
+            runOnUiThread {
+                if (box.tag != m.id) return@runOnUiThread
+                row.removeAllViews()
+                if (games.isEmpty()) row.addView(TextView(this).apply { text = "No games yet."; setTextColor(MUTED); setPadding(dp(6), dp(20), dp(6), dp(20)) })
+                for (g in games) row.addView(gameCard(m, g), LinearLayout.LayoutParams(dp(108), LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(10) })
+            }
+        }
+    }
+
+    private fun gameCard(m: MachineDef, g: GameLibrary.Game): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setOnClickListener {
+                launchEmu(GameLibrary.intent(this@MainActivity, m, g), m, if (g.cart) g.file else null)
+            }
+            setOnLongClickListener { gameOptions(m, g); true }
+        }
+        val frame = FrameLayout(this).apply {
+            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xFF120D24.toInt()); setStroke(dp(1), 0xFF3C2F6B.toInt()) }
+            clipToOutline = true
+        }
+        // no picture yet: the title's first letter
+        val letter = TextView(this).apply {
+            text = g.title.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "?"
+            textSize = 34f; typeface = Typeface.DEFAULT_BOLD; setTextColor(0xFF5A4A92.toInt()); gravity = Gravity.CENTER
+        }
+        val img = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(3), dp(3), dp(3), dp(3)) }
+        frame.addView(letter, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        frame.addView(img, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        card.addView(frame, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(112)))
+        card.addView(TextView(this).apply {
+            text = (if (g.file.name.endsWith(".cloud")) "☁ " else "") + g.title
+            textSize = 12f; setTextColor(Color.WHITE); maxLines = 2; ellipsize = TextUtils.TruncateAt.END
+            setPadding(dp(2), dp(5), dp(2), 0)
+        })
+        val key = "${m.id}/${g.key}"
+        img.tag = key
+        val cached = gamePics.get(key)
+        if (cached != null) { img.setImageBitmap(cached); letter.visibility = View.INVISIBLE; return card }
+        picPool.execute {
+            val f = GameLibrary.picture(this, m, g) ?: runCatching { Covers.fetch(this, m, g) }.getOrNull()
+            val b = f?.let { runCatching { android.graphics.BitmapFactory.decodeFile(it.path) }.getOrNull() } ?: return@execute
+            gamePics.put(key, b)
+            runOnUiThread { if (img.tag == key) { img.setImageBitmap(b); letter.visibility = View.INVISIBLE } }
+        }
+        return card
+    }
+
+    private fun gameOptions(m: MachineDef, g: GameLibrary.Game) {
+        val lib = GameLibrary.libraryOf(m) ?: return
+        if (lib.startsWith("zodiac_")) {
+            AlertDialog.Builder(this).setTitle(g.title)
+                .setMessage("This app is on ${m.title}'s SD card. Start the machine and use the SD card menu to manage it.")
+                .setPositiveButton("OK", null).show()
+            return
+        }
+        val shared = !lib.startsWith("cart_")
+        AlertDialog.Builder(this).setTitle(g.title)
+            .setItems(arrayOf("Play", "Look for box art again", "Remove")) { _, w ->
+                when (w) {
+                    0 -> launchEmu(GameLibrary.intent(this, m, g), m, if (g.cart) g.file else null)
+                    1 -> {
+                        java.io.File(GameLibrary.coverFile(this, m, g.key).path + ".miss").delete()
+                        gamePics.remove("${m.id}/${g.key}")
+                        renderList()
+                    }
+                    else -> AlertDialog.Builder(this)
+                        .setMessage(if (shared) "Remove ${g.title}? Every ${m.title.substringBefore(' ')} model shares this library."
+                                    else if (g.file.name.endsWith(".plink")) "Remove ${g.title} from ${m.title}? The file stays in your folder."
+                                    else "Remove ${g.title} from ${m.title}?")
+                        .setPositiveButton("Remove") { _, _ ->
+                            g.file.delete(); java.io.File(g.file.path + ".d").deleteRecursively()
+                            GameLibrary.coverFile(this, m, g.key).delete(); GameLibrary.shotFile(this, m, g.key).delete()
+                            gamePics.remove("${m.id}/${g.key}")
+                            renderList()
+                        }
+                        .setNegativeButton("Cancel", null).show()
+                }
+            }.show()
     }
 
     // ---- machine pictures ----
@@ -798,6 +942,7 @@ class MainActivity : Activity() {
 
     /** Starts a machine, first fetching what it keeps in the cloud. false: it starts later (or not). */
     private fun launchEmu(i: Intent, m: MachineDef, cart: java.io.File?, finishAfter: Boolean = false): Boolean {
+        if (cart != null && !i.hasExtra("shot")) i.putExtra("shot", GameLibrary.shotFile(this, m, cart.name).absolutePath)
         if (!CloudSession.needs(this, m, cart)) { startActivity(i); return true }
         val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Connecting…" }
         val dlg = AlertDialog.Builder(this).setTitle("Fetching from the cloud").setView(status).setCancelable(false).show()
@@ -962,7 +1107,7 @@ class MainActivity : Activity() {
         if (saved == null) { pickRomFolder(); return }
         val name = saved.lastPathSegment?.substringAfterLast(':')?.ifEmpty { "your folder" } ?: "your folder"
         AlertDialog.Builder(this)
-            .setTitle("Find my ROMs")
+            .setTitle("Find my ROMs and games")
             .setMessage("Look through $name (and its subfolders) again? Only new or changed files are read.")
             .setPositiveButton("Rescan") { _, _ -> scanRomFolder(saved) }
             .setNeutralButton("Pick another folder") { _, _ -> pickRomFolder() }
@@ -972,9 +1117,11 @@ class MainActivity : Activity() {
 
     private fun pickRomFolder() {
         AlertDialog.Builder(this)
-            .setTitle("Find my ROMs")
+            .setTitle("Find my ROMs and games")
             .setMessage("Pick the folder your ROMs are in. Every machine's files are found in it and its subfolders " +
                 "by their checksums, so names and folders don't matter: MAME zips, 7z files, loose files and CHD images.\n\n" +
+                "Games are found too: known cartridges by checksum, Apple II, Atari and BBC disks and tapes, and Palm apps for the Zodiac. " +
+                "You see the list before anything is added.\n\n" +
                 "Nothing in the folder changes. PocketPlug remembers it, so next time it's one tap to look again.")
             .setPositiveButton("Pick folder") { _, _ ->
                 startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
@@ -1006,8 +1153,8 @@ class MainActivity : Activity() {
         val ready = hits.filter { RomStore.isReady(this, it.machine) }
         val big = complete.flatMap { h -> h.found.values }.any { it.entry == null && it.docSize > RomScanner.LINK_ABOVE }
         val text = buildString {
-            if (complete.isEmpty() && partial.isEmpty()) append("Nothing new: ")
-            append(if (hits.isEmpty()) "no files for any machine were found.\n" else "")
+            if (complete.isEmpty() && partial.isEmpty()) append("No new machines")
+            append(if (hits.isEmpty()) ": no files for any machine were found.\n" else ".\n")
             if (complete.isNotEmpty()) {
                 append("Ready to set up (${complete.size}):\n")
                 for (h in complete) append("   ✓ ${h.machine.title}\n")
@@ -1020,20 +1167,74 @@ class MainActivity : Activity() {
                 }
             }
             if (ready.isNotEmpty()) append("\nAlready set up: ${ready.joinToString { it.machine.title }}\n")
+            if (sc.games.isNotEmpty()) {
+                append("\nGames found (${sc.games.size}):\n")
+                for ((what, n) in sc.games.groupingBy { gameTarget(it) }.eachCount()) append("   🎮 $what: $n\n")
+            }
             if (big) append("\nFiles over 100 MB can stay in your folder instead of being copied (saves space; the machine stops working if you move them).")
         }
         val tv = TextView(this).apply { this.text = text; textSize = 13f; setPadding(dp(20), dp(12), dp(20), dp(12)); setTextIsSelectable(true) }
-        val b = AlertDialog.Builder(this).setTitle("Find my ROMs").setView(ScrollView(this).apply { addView(tv) })
+        val b = AlertDialog.Builder(this).setTitle("Find my ROMs and games").setView(ScrollView(this).apply { addView(tv) })
         // partial machines get their files too, so a later folder can finish them
         val todo = complete + partial
+        val games = sc.games
         if (todo.isNotEmpty()) {
-            b.setPositiveButton("Set up ${complete.size}" + if (partial.isNotEmpty()) " (+${partial.size} partly)" else "") { _, _ -> installScan(sc, todo, big) }
+            b.setPositiveButton("Set up ${complete.size}" + if (partial.isNotEmpty()) " (+${partial.size} partly)" else "") { _, _ ->
+                installScan(sc, todo, big) { if (games.isNotEmpty()) pickGames(sc) }
+            }
+            b.setNegativeButton("Cancel", null)
+        } else if (games.isNotEmpty()) {
+            b.setPositiveButton("Choose games") { _, _ -> pickGames(sc) }
             b.setNegativeButton("Cancel", null)
         } else b.setPositiveButton("OK", null)
         b.show()
     }
 
-    private fun installScan(sc: RomScanner, todo: List<RomScanner.MachineHits>, askLink: Boolean) {
+    private fun gameTarget(g: RomScanner.GameHit) = when (g.kind) {
+        RomScanner.GameKind.CART -> g.machines.first().title + if (g.machines.size > 1) " (+${g.machines.size - 1})" else ""
+        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; else -> "BBC Micro" }
+        RomScanner.GameKind.PALM -> g.machines.first().title
+    }
+
+    /** The games a scan found, all ticked: untick any to leave out, then add. */
+    private fun pickGames(sc: RomScanner) {
+        val games = sc.games
+        val checked = BooleanArray(games.size) { true }
+        val labels = games.map { "${it.title}  ·  ${gameTarget(it)}" + if (it.linkable) "  (stays in your folder)" else "" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Add ${games.size} game${if (games.size == 1) "" else "s"}")
+            .setMultiChoiceItems(labels, checked) { _, i, on -> checked[i] = on }
+            .setPositiveButton("Add") { _, _ ->
+                val picked = games.filterIndexed { i, _ -> checked[i] }
+                if (picked.isEmpty()) return@setPositiveButton
+                val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 14f }
+                val dlg = AlertDialog.Builder(this).setTitle("Adding games").setView(status).setCancelable(false).show()
+                thread {
+                    val r = runCatching { sc.installGames(picked) { msg -> status.post { status.text = msg } } }
+                    runOnUiThread {
+                        dlg.dismiss()
+                        val msg = r.fold(onSuccess = { (n, failed) ->
+                            buildString {
+                                append("Added $n game${if (n == 1) "" else "s"}.")
+                                if (picked.any { it.linkable }) append("\nCartridges stay in your folder: moving or deleting them there takes them out of PocketPlug.")
+                                if (picked.any { it.kind == RomScanner.GameKind.PALM }) append("\nZodiac apps go onto its SD card the next time you start it.")
+                                if (failed.isNotEmpty()) append("\n\nCouldn't add:\n" + failed.take(20).joinToString("\n"))
+                            }
+                        }, onFailure = { "Stopped: ${it.message}" })
+                        // show the new games under their machines
+                        val open = openGames().toMutableSet()
+                        for (g in picked) for (m in g.machines) open += m.id
+                        prefs.edit().putStringSet("games_open", open).apply()
+                        AlertDialog.Builder(this).setTitle("Done").setMessage(msg).setPositiveButton("OK", null).show()
+                        rebuild()
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun installScan(sc: RomScanner, todo: List<RomScanner.MachineHits>, askLink: Boolean, then: () -> Unit = {}) {
         fun go(link: Boolean) {
             val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 14f }
             val dlg = AlertDialog.Builder(this).setTitle("Setting up").setView(status).setCancelable(false).show()
@@ -1048,7 +1249,8 @@ class MainActivity : Activity() {
                             if (r.failed.isNotEmpty()) append("\n\nCouldn't set up:\n" + r.failed.take(20).joinToString("\n"))
                         }
                     }, onFailure = { "Stopped: ${it.message}" })
-                    AlertDialog.Builder(this).setTitle("Done").setMessage(msg).setPositiveButton("OK", null).show()
+                    AlertDialog.Builder(this).setTitle("Done").setMessage(msg).setPositiveButton("OK") { _, _ -> then() }
+                        .setOnCancelListener { then() }.show()
                     rebuild()
                 }
             }

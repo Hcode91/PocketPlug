@@ -181,11 +181,27 @@ object RomStore {
         return f
     }
 
+    // a game left in the user's folder: "<title>.plink" in the game folder, lines: document, checksum, size, file name
+    data class LinkedCart(val uri: Uri, val crc: Long, val size: Long, val name: String)
+    fun linkedCart(f: File): LinkedCart? = runCatching {
+        val l = f.readLines()
+        LinkedCart(Uri.parse(l[0]), l[1].toLong(), l[2].toLong(), l[3])
+    }.getOrNull()
+    fun addLinkedCart(ctx: Context, m: MachineDef, uri: Uri, title: String, crc: Long, size: Long, name: String): File {
+        val base = title.replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "game" }
+        var f = File(cartDir(ctx, m), "$base.plink")
+        var n = 2
+        while (f.exists()) { f = File(cartDir(ctx, m), "$base ($n).plink"); n++ }
+        f.writeText("$uri\n$crc\n$size\n$name\n")
+        return f
+    }
+
     fun listCarts(ctx: Context, m: MachineDef): List<Cart> =
         (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile }.map { f ->
             // whole-game zips are big: tell them apart by size instead of reading them through
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
-            val crc = cc?.crc ?: if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
+            val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
+            val crc = cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }
