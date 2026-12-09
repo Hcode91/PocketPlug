@@ -637,7 +637,7 @@ status, import, play) or tap ▶ to play straight away. ☆ pins a machine to
 Favourites; the last eight machines played sit in Recently played. Multi-game
 units list their games on their page, as their own menus show them (read off
 the menus in the emulator), and searching for a game finds the unit it's in. Find my
-ROMs and games, Sort a folder, Box art downloads and About are in the ⋮ menu.
+ROMs and games, Sort a folder and About are in the ⋮ menu.
 
 ### Find my ROMs and games
 
@@ -669,18 +669,6 @@ The same scan finds games for the machines you have set up (or are setting up):
   Zodiac games: untick what you don't want.
 
 You see every game found, all ticked, before anything is added. Files that aren't recognised are left alone.
-
-### Games under each machine
-
-A machine with games shows **▾ N games** on its tile; tap it to open a row of the games below
-(tap again, or the row's title, to close it; PocketPlug remembers which are open). Tap a game to
-start it: a cartridge goes in at power on, a disk is booted. Long-press a game to give it your own
-cover picture (any image on your phone; it's kept, scaled down, in PocketPlug), to look for box art again or to remove it.
-
-Each game's picture is its box art where the libretro thumbnail collection on GitHub has the
-system (Atari 8-bit and Adventure Vision), matched by title and kept on your phone; most
-PocketPlug machines aren't in that collection, so their games show the screen as it was when you
-last left them (after 20 seconds or more of play). **⋮ → Box art downloads** turns the downloads off.
 
 ### Chess computers (Mephisto Academy, Mephisto Almeria, Novag Accord)
 

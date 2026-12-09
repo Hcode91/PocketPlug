@@ -58,7 +58,6 @@ class EmulatorActivity : Activity() {
     private var keychain: KeychainGameView? = null
     private var hh: HhView? = null
     private val linkedFds = ArrayList<android.os.ParcelFileDescriptor>()
-    @Volatile private var framesRun = 0L
     private var chess: ChessComputerView? = null
     private var kit: KitBoardView? = null
     private var tabletop: TabletopView? = null
@@ -2185,7 +2184,6 @@ class EmulatorActivity : Activity() {
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
-                framesRun++
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 if (raOn) Native.raFrame(true)
                 workstation?.indicators = Native.mediaActivity(handle)
@@ -2250,9 +2248,6 @@ class EmulatorActivity : Activity() {
             }
         }
         track?.run { pause(); flush(); release() }
-        // the game's picture in the list: its screen when it was left (after a while, not a title card)
-        val shot = intent.getStringExtra("shot")
-        if (shot != null && framesRun > refresh * 20) runCatching { GameLibrary.saveShot(pixels, width, height, java.io.File(shot)) }
     }
 
     /**
