@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstring>
 #include <cstdio>
+#include <cstdlib>
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -34,12 +35,14 @@ bool CardImage::open(const std::string& path, uint64_t createBytes, bool& create
         m_p = static_cast<uint8_t*>(p); m_n = size_t(n); m_mapped = true;
     } else {
         // no room in the address space (32-bit): a copy in memory, written back by sync()
-        try { m_mem.assign(size_t(n), 0); } catch (...) { ::close(fd); error = "The card is too big for this device"; return false; }
+        // (the build has no exceptions: calloc says when there's no room)
+        m_heap = static_cast<uint8_t*>(calloc(size_t(n), 1));
+        if (!m_heap) { ::close(fd); error = "The card is too big for this device"; return false; }
         if (!created) {
             size_t got = 0;
-            while (got < m_mem.size()) { ssize_t r = pread(fd, m_mem.data() + got, m_mem.size() - got, off_t(got)); if (r <= 0) break; got += size_t(r); }
+            while (got < size_t(n)) { ssize_t r = pread(fd, m_heap + got, size_t(n) - got, off_t(got)); if (r <= 0) break; got += size_t(r); }
         }
-        m_p = m_mem.data(); m_n = m_mem.size();
+        m_p = m_heap; m_n = size_t(n);
     }
     ::close(fd);
     m_path = path;
@@ -49,7 +52,7 @@ bool CardImage::open(const std::string& path, uint64_t createBytes, bool& create
 void CardImage::close()
 {
     if (m_mapped && m_p) { msync(m_p, m_n, MS_SYNC); munmap(m_p, m_n); }
-    m_mem.clear(); m_mem.shrink_to_fit();
+    free(m_heap); m_heap = nullptr;
     m_p = nullptr; m_n = 0; m_mapped = false;
     m_path.clear();
 }
@@ -60,7 +63,7 @@ bool CardImage::sync()
     if (m_mapped) return msync(m_p, m_n, MS_SYNC) == 0;
     FILE* f = fopen(m_path.c_str(), "r+b");
     if (!f) return false;
-    bool ok = fwrite(m_mem.data(), 1, m_mem.size(), f) == m_mem.size();
+    bool ok = fwrite(m_heap, 1, m_n, f) == m_n;
     fclose(f);
     return ok;
 }

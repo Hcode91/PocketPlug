@@ -33,7 +33,7 @@ private:
     uint8_t* m_p = nullptr;
     size_t m_n = 0;
     bool m_mapped = false;
-    std::vector<uint8_t> m_mem;        // when the file couldn't be mapped
+    uint8_t* m_heap = nullptr;         // a copy in memory, when the file couldn't be mapped
     std::string m_path;
 };
 
