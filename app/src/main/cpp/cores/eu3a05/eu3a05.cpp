@@ -38,8 +38,9 @@ double hue2rgb(double p, double q, double t)
 }
 }
 
-Eu3a05Core::Eu3a05Core()
+Eu3a05Core::Eu3a05Core(bool buzztime) : m_buzz(buzztime)
 {
+    if (m_buzz) m_xram.assign(0x10000, 0);
     buildTables();
     m_frame.assign(256 * 224, 0xff000000u);
     std::memset(&m_s, 0, sizeof(m_s));
@@ -47,10 +48,12 @@ Eu3a05Core::Eu3a05Core()
 
 bool Eu3a05Core::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    if (roms.empty() || roms[0].data.size() < 0x8000) { error = "airblsjs.bin is needed"; return false; }
-    // the external bus is 4 MB, mirrored
-    m_rom.assign(0x400000, 0xff);
-    const auto& d = roms[0].data;
+    if (roms.empty() || roms[0].data.size() < 0x8000) { error = m_buzz ? "buzztimeunit.bin is needed" : "airblsjs.bin is needed"; return false; }
+    // the external bus is 4 MB, mirrored (Buzztime: 2 MB; a cartridge replaces the unit's own ROM)
+    m_rom.assign(m_buzz ? 0x200000 : 0x400000, 0xff);
+    const RomFile* src = &roms[0];
+    if (m_buzz) for (auto& r : roms) if (r.name != "buzztimeunit.bin" && r.data.size() >= 0x8000) src = &r;
+    const auto& d = src->data;
     for (size_t i = 0; i < m_rom.size(); i++) m_rom[i] = d[i % d.size()];
     m_cpu.setBus(this, rdThunk, wrThunk);
     std::memset(&m_s, 0, sizeof(m_s));
@@ -77,6 +80,7 @@ void Eu3a05Core::reset()
     m_s.transpen = 0;
     for (int i = 0; i < 6; i++) { m_s.sndAddr[i] = m_s.sndLen[i] = m_s.sndPos[i] = 0; m_s.adSignal[i] = m_s.adStep[i] = 0; }
     m_s.stopped = 0x3f;
+    m_s.rxReads = 16; m_s.portB = 0; m_s.rxNext = 0; m_s.rxByte = 0; m_s.rxSent = 0; m_s.holdFrames = 0;
     m_s.trigger = 0;
     m_s.volumes[0] = 0xff;
     m_s.volumes[1] = 0x0f;
@@ -104,8 +108,7 @@ uint8_t Eu3a05Core::read(uint16_t a)
     if (a >= 0x5040 && a < 0x5047) {
         int o = a - 0x5040, port = o / 2;
         if (!(o & 1)) return m_s.gpioDdr[port];
-        if (port == 2) return uint8_t(~m_inputs);
-        return 0xff;
+        return portRead(port);
     }
     if (a >= 0x5060 && a < 0x506e) return m_s.ram5060[a - 0x5060];
     if (a >= 0x5080 && a < 0x50c0) return sndRead(a - 0x5080);
@@ -115,10 +118,11 @@ uint8_t Eu3a05Core::read(uint16_t a)
 void Eu3a05Core::write(uint16_t a, uint8_t d)
 {
     if (a < 0x4000) { m_s.ram[a] = d; return; }
+    if (a >= 0x6000 && a < 0xe000) { extWrite(uint32_t(m_s.bank) * 0x8000u + (a - 0x6000), d); return; }
     if (a >= 0x4800 && a < 0x4a00) { m_s.palram[a - 0x4800] = d; updatePen((a - 0x4800) / 2); return; }
     if (a >= 0x5000 && a < 0x5020) { sysWrite(a - 0x5000, d); return; }
     if (a >= 0x5020 && a < 0x5040) { vidWrite(a - 0x5020, d); return; }
-    if (a >= 0x5040 && a < 0x5047) { int o = a - 0x5040; if (!(o & 1)) m_s.gpioDdr[o / 2] = d; return; }
+    if (a >= 0x5040 && a < 0x5047) { int o = a - 0x5040; if (!(o & 1)) m_s.gpioDdr[o / 2] = d; else portWrite(o / 2, d); return; }
     if (a >= 0x5060 && a < 0x506e) { m_s.ram5060[a - 0x5060] = d; return; }
     if (a >= 0x5080 && a < 0x50c0) { sndWrite(a - 0x5080, d); return; }
 }
@@ -452,10 +456,54 @@ size_t Eu3a05Core::readAudio(int16_t* out, size_t maxSamples)
     return n;
 }
 
+uint8_t Eu3a05Core::portRead(int port)
+{
+    if (!m_buzz) return port == 2 ? uint8_t(~m_inputs) : 0xff;
+    if (port != 0) return 0xff;
+    // the receiver clocks a byte out while port B asks for one: two reads per half-clock
+    // (the clock, then the data bit), high then low, four times
+    if (m_s.rxReads >= 16 && (m_s.portB & 1)) {
+        m_s.rxByte = remoteByte();
+        if (m_s.rxByte) m_s.rxReads = 0;
+    }
+    int half = m_s.rxReads / 2;
+    if (half >= 8) return 0;
+    m_s.rxReads++;
+    uint8_t clock = (half & 1) ? 0 : 1;
+    uint8_t bit = (m_s.rxByte >> (7 - half)) & 1;
+    return uint8_t(clock | bit << 1);
+}
+
+// A remote sends its key code when a key goes down, then (held for 0.25 s) eight times a second:
+// [remote 3 bits][key 3 bits][2] (key 7 is the remote's OK key). With nothing to send the receiver
+// stays quiet (the game's read times out). Inputs: bits 8n..8n+7 are remote n's keys 0-7 (n = 0-3).
+uint8_t Eu3a05Core::remoteByte()
+{
+    m_s.rxSent &= m_inputs;   // released keys can be sent again
+    for (int i = 0; i < 4; i++) {
+        int id = (m_s.rxNext + i) & 3;
+        uint32_t down = (m_inputs & ~m_s.rxSent) >> (8 * id) & 0xff;
+        if (!down) continue;
+        int key = 0; while (!(down >> key & 1)) key++;
+        m_s.rxSent |= 1u << (8 * id + key);
+        m_s.rxNext = uint8_t((id + 1) & 3);
+        return uint8_t(id << 5 | key << 2 | 2);
+    }
+    return 0;
+}
+
+void Eu3a05Core::portWrite(int port, uint8_t d)
+{
+    if (!m_buzz || port != 1) return;
+    if ((d & 1) && !(m_s.portB & 1)) m_s.rxReads = 16;   // a new request: the next read starts a byte
+    if (!(d & 1)) m_s.rxReads = 16;
+    m_s.portB = d;
+}
+
 // ---------------- frame ----------------
 void Eu3a05Core::setInputs(uint32_t pressed)
 {
-    bool rst = (pressed & 0x100) && !(m_inputs & 0x100);
+    bool rst = !m_buzz && (pressed & 0x100) && !(m_inputs & 0x100);
     m_inputs = pressed;
     if (rst) reset();
 }
@@ -470,9 +518,14 @@ void Eu3a05Core::runFrame()
         int n = m_cpu.step();
         done += n;
         m_s.timerCycles -= n;
-        while (m_s.timerCycles <= 0) { m_s.timerCycles += timerPeriod; customInterrupt(0); }
+        while (m_s.timerCycles <= 0) { m_s.timerCycles += timerPeriod; customInterrupt(m_buzz ? 1 : 0); }
         m_s.sndCycles += n;
         while (m_s.sndCycles >= sndPeriod) { m_s.sndCycles -= sndPeriod; soundSample(); }
+    }
+    if (m_buzz) {
+        // a held key repeats after 12 frames, then every 6
+        m_s.holdFrames = m_inputs ? m_s.holdFrames + 1 : 0;
+        if (m_s.holdFrames >= 12 && (m_s.holdFrames - 12) % 6 == 0) m_s.rxSent = 0;
     }
     render();
     customInterrupt(9);        // vblank
@@ -486,17 +539,19 @@ bool Eu3a05Core::saveState(std::vector<uint8_t>& out)
     uint32_t magic = 0x35304145;   // 'EA05'
     auto put = [&](const void* p, size_t n) { const uint8_t* b = (const uint8_t*)p; out.insert(out.end(), b, b + n); };
     put(&magic, 4); put(&m_s, sizeof(m_s)); put(&c, sizeof(c));
+    if (m_buzz) put(m_xram.data(), m_xram.size());
     return true;
 }
 
 bool Eu3a05Core::loadState(const std::vector<uint8_t>& in)
 {
     struct Regs { uint16_t pc; uint8_t a, x, y, s, p, irq, nmi; } c;
-    if (in.size() != 4 + sizeof(m_s) + sizeof(c)) return false;
+    if (in.size() != 4 + sizeof(m_s) + sizeof(c) + m_xram.size()) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x35304145) return false;
     std::memcpy(&m_s, in.data() + 4, sizeof(m_s));
     std::memcpy(&c, in.data() + 4 + sizeof(m_s), sizeof(c));
+    if (m_buzz) std::memcpy(m_xram.data(), in.data() + 4 + sizeof(m_s) + sizeof(c), m_xram.size());
     m_cpu.pc = c.pc; m_cpu.a = c.a; m_cpu.x = c.x; m_cpu.y = c.y; m_cpu.s = c.s; m_cpu.p = c.p;
     m_cpu.m_irqLine = c.irq; m_cpu.m_nmiPending = c.nmi;
     for (int i = 0; i < 256; i++) updatePen(i);

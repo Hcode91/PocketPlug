@@ -1,0 +1,5 @@
+# Bandai Zaxxon: the score shown at the top is RAM nibbles 95 (thousands) to 92 (ones); 10 is a blank digit
+first_hit | First Strike | Score your first points | 5 | dig[95,94,93,92]>=1 @10
+score50 | Fortress Breaker | Score 50 points in one game | 10 | dig[95,94,93,92]>=50 @10
+score150 | Space Ace | Score 150 points in one game | 20 | dig[95,94,93,92]>=150 @10
+score300 | Robot Slayer | Score 300 points in one game | 35 | dig[95,94,93,92]>=300 @10

@@ -1730,6 +1730,20 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "bzaxxon",
+            title = "Sky Fortress VFD Game",
+            subtitle = "1982 tall tabletop with a colour VFD: fly over the fortress walls and through space, shooting "
+                + "fuel tanks, guns and fighters; FIRE starts a game, SELECT picks game 1 or 2 (Bandai Zaxxon, licensed from Sega; MAME set: bzaxxon)",
+            chip = "Hitachi HD38800 (HMCS44)",
+            region = "Japan",
+            year = "1982",
+            roms = listOf(
+                RomSpec("hd38800b19", 0x1100L, 0x4fecb80dL),
+                RomSpec("bzaxxon.svg", 521091L, 0x3df4c10bL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "bgalaxn",
             title = "Beam Galaxy VFD Game",
             subtitle = "1981 tall tabletop with a colour VFD: the alien formation dives at you; move left / right "

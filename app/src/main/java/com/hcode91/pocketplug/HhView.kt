@@ -459,6 +459,7 @@ class HhSkin(
             "bcheetah" -> cheetahCar()
             "bfriskyt" -> plumberTom()
             "bultrman" -> monsterBattle()
+            "bzaxxon" -> skyFortress()
             "bigtrak" -> bigTrak()
             "bgunf" -> gunDuel()
             "bgalaxn" -> beamGalaxy()
@@ -1368,6 +1369,39 @@ class HhSkin(
                 s.color = 0xFFF2C21E.toInt(); s.strokeWidth = 5f; c.drawRoundRect(150f, 555f, 1110f, 750f, 20f, 20f, s)
             },
         )
+
+        /** Bandai Zaxxon (placeholder until a photo; no maker's or game's name): the tall blue case with
+         *  the hooded VFD (the real one reflects its lower half in a mirror for depth; the emulation shows
+         *  the whole tube flat), the stick on the left, SELECT in the middle and the big FIRE key on the right. */
+        private fun skyFortress(): HhSkin {
+            val blue = 0xFF2A4FA8.toInt()
+            return HhSkin(
+                1000f, 1460f, 0xFF101420.toInt(),
+                screen = RectF(290f, 130f, 710f, 870f), bezel = 0xFF040406.toInt(), bezelPad = 10f,
+                menu = PointF(500f, 1425f),
+                controls = listOf(
+                    Control(Kind.STICK, 250f, 1140f, 110f, color = 0xFF1A1A1E.toInt(), base = 0xFF0C0C10.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 500f, 1230f, 34f, color = 0xFFDADCE2.toInt(), base = 0xFF5A5E66.toInt(), bit = 1 shl 5,
+                        label = "SELECT", labelAbove = true, labelColor = Color.WHITE, labelSize = 24f),
+                    Control(Kind.BUTTON, 770f, 1140f, 84f, color = 0xFFE8442E.toInt(), base = 0xFF7A1C12.toInt(), bit = 1 shl 4,
+                        label = "FIRE", labelAbove = true, labelColor = Color.WHITE, labelSize = 30f),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(78f, 48f, 938f, 1408f, 40f, 40f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFF3A64C4.toInt(), blue, 0xFF1E3C86.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(70f, 40f, 930f, 1400f, 40f, 40f, p); p.shader = null
+                    // the hood over the screen
+                    p.color = 0xFF14244E.toInt(); c.drawRoundRect(230f, 70f, 770f, 940f, 30f, 30f, p)
+                    s.color = 0xFF6E8EDC.toInt(); s.strokeWidth = 4f; c.drawRoundRect(230f, 70f, 770f, 940f, 30f, 30f, s)
+                    // the control deck
+                    p.color = 0xFF1A2E66.toInt(); c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, p)
+                    s.color = 0xFF8FA8E8.toInt(); s.strokeWidth = 3f; c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, s)
+                    // speaker slots
+                    p.color = 0xFF0E1A3C.toInt()
+                    for (i in 0 until 4) c.drawRoundRect(420f, 1040f + i * 30f, 580f, 1056f + i * 30f, 6f, 6f, p)
+                },
+            )
+        }
 
         /** Bandai Frisky Tom (1981), from a photo, without the name: the black case with a brushed cream
          *  face, teal stripes above and below the teal-framed VFD window, on the left the SOUND OFF slide,

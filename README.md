@@ -67,6 +67,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Frisky Tom (Bandai, 1981) | `bfriskyt` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, START and one button |
 | Galaxian (Bandai, 1981) | `bgalaxn` | NEC uPD553C (own uCOM-4 core) | VFD, left / right and FIRE, 2-level sound |
 | Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Left / right and the attack button; score and 1-bit sound |
+| Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Placeholder skin until a photo |
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
 | System Control Car: Cheetah (Bandai, 1979) | `bcheetah` | TI TMS1000 (own core) | Programmable buggy: its motors are shown as lights |
 | Big Trak (Milton Bradley, 1979) | `bigtrak` | TI TMS1000 (own core) | Programmable tank: the keypad, the gearbox sensor and 4-level sound; the skin drives it round a floor from its motor outputs |
@@ -237,6 +238,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Frisky Tom (Bandai) | `bfriskyt` | `hd38800a77`, `bfriskyt.svg` | 4,352 / 413,553 bytes | `a2445c4f`, `8c7e96f9` |
 | Galaxian (Bandai) | `bgalaxn` | `d553c_103`, `bgalaxn.svg` | 2,048 / 153,620 bytes | `a6330519`, `6ef7249d` |
 | Ultraman Monster Battle | `bultrman` | `hd38800b52`, `bultrman.svg` | 4,352 / 405,725 bytes | `88d372dc`, `dfbe1dd2` |
+| Zaxxon (Bandai) | `bzaxxon` | `hd38800b19`, `bzaxxon.svg` | 4,352 / 521,091 bytes | `4fecb80d`, `3df4c10b` |
 | Gunfighter (Bandai) | `bgunf` | `d553c_084`, `bgunf.svg` | 2,048 / 140,908 bytes | `a924ba9b`, `6bbeb80b` |
 | System Control Car: Cheetah | `bcheetah` | `mp0915`, `tms1000_common2_micro.pla`, `tms1000_bcheetah_output.pla` | 1,024 / 867 / 365 bytes | `2968c81e`, `d33da3cf`, `cc6d1ecd` |
 | Big Trak | `bigtrak` | `mp3301a`, `tms1000_common4_micro.pla`, `tms1000_bigtrak_output.pla` | 1,024 / 867 / 365 bytes | `1351bcdd`, `80912d0a`, `63be45f6` |

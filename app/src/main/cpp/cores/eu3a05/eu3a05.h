@@ -18,7 +18,9 @@
 
 class Eu3a05Core : public Core {
 public:
-    Eu3a05Core();
+    // buzztime: Cadaco Buzztime (2 MB BIOS or cartridge, 64 KB of RAM at 800000 on the external bus,
+    // the second timer, the remote receiver on port A)
+    explicit Eu3a05Core(bool buzztime = false);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
     void runFrame() override;
@@ -38,7 +40,14 @@ private:
     static void wrThunk(void* c, uint16_t a, uint8_t d) { static_cast<Eu3a05Core*>(c)->write(a, d); }
     uint8_t read(uint16_t a);
     void write(uint16_t a, uint8_t d);
-    uint8_t ext(uint32_t a) const { return m_rom[a & (m_rom.size() - 1)]; }
+    uint8_t ext(uint32_t a) const {
+        if (m_buzz && (a & 0x800000)) return m_xram[a & 0xffff];
+        return m_rom[a & (m_rom.size() - 1)];
+    }
+    void extWrite(uint32_t a, uint8_t d) { if (m_buzz && (a & 0x800000)) m_xram[a & 0xffff] = d; }
+    uint8_t portRead(int port);
+    void portWrite(int port, uint8_t d);
+    uint8_t remoteByte();
     uint8_t sysRead(int o);
     void sysWrite(int o, uint8_t d);
     uint8_t vidRead(int o);
@@ -57,6 +66,8 @@ private:
     void soundSample();
     int adpcmClock(int ch, uint8_t nib);
 
+    bool m_buzz = false;
+    std::vector<uint8_t> m_xram;
     std::vector<uint8_t> m_rom;
     M6502 m_cpu;
     std::vector<uint32_t> m_frame;
@@ -84,6 +95,11 @@ private:
         uint32_t sndAddr[6], sndLen[6], sndPos[6];
         int32_t adSignal[6], adStep[6];
         uint8_t stopped, trigger, volumes[2], r50a4, r50a9, pad1[2];
+        // Buzztime remote receiver: the byte being sent (clock on A0, data on A1, MSB first),
+        // the read count since the request, the last port B and whose turn it is
+        uint8_t rxByte, rxReads, portB, rxNext;
+        uint32_t rxSent;   // keys already reported (a remote sends a key once per press)
+        uint32_t holdFrames;   // how long keys have been held (they repeat after a while)
         // timing
         int32_t timerCycles, sndCycles;
         uint32_t rng;

@@ -13,7 +13,7 @@ constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON };
 
 }
 
@@ -76,6 +76,11 @@ const Hmcs40Game kGames[] = {
     } },
     // Bandai Ultraman Monster Battle (1983): HD38800B52; B1 (the button) is INT0, left / right on D5 / D6
     { "bultrman", BULTRMAN, HMCS40::HMCS44, false, 350000, "hd38800b52", "bultrman.svg", 8, 19, 0, {} },
+    // Bandai Zaxxon (1982): HD38800B19; D7-D10 select right / up / left / down on INT1, B1 (fire) is INT0,
+    // D3 reads SELECT (B2)
+    { "bzaxxon", BZAXXON, HMCS40::HMCS44, false, 450000, "hd38800b19", "bzaxxon.svg", 11, 19, 4, {
+        { { { 0x01, RIGHT } } }, { { { 0x01, UP } } }, { { { 0x01, LEFT } } }, { { { 0x01, DOWN } } },
+    } },
 };
 
 const Hmcs40Game* find(const std::string& id)
@@ -150,6 +155,7 @@ void HhHmcs40Core::inputsChanged()
     case BPENGO: setInterrupt(0, readInputs(4) != 0); setInterrupt(1, in(B1)); break;
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
     case BULTRMAN: setInterrupt(0, in(B1)); break;
+    case BZAXXON: setInterrupt(0, in(B1)); setInterrupt(1, readInputs(4) != 0); break;
     case BFRISKYT: setInterrupt(0, in(B2)); setInterrupt(1, readInputs(5) != 0); break;
     default: break;
     }
@@ -204,6 +210,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
     case BDORAMON:
     case BFRISKYT:
     case BULTRMAN:
+    case BZAXXON:
         if (index < 4) {
             // R0x-R3x: vfd plate
             int shift = index * 4;
@@ -228,6 +235,7 @@ uint16_t HhHmcs40Core::readD()
     case ALNATTCK: return readInputs(7) & 0x20;   // D5: multiplexed inputs
     case BDORAMON: return uint16_t((in(UP) ? 0x10 : 0) | (in(RIGHT) ? 0x20 : 0) | (in(DOWN) ? 0x40 : 0));
     case BULTRMAN: return uint16_t((in(LEFT) ? 0x20 : 0) | (in(RIGHT) ? 0x40 : 0));
+    case BZAXXON: return in(B2) ? 0x08 : 0;
     case BMBOXING: return uint16_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 2 : 0) | (in(12) ? 4 : 0));
     default: break;
     }
@@ -264,6 +272,14 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         speaker(data >> 7 & 1);                     // D7: speaker
         m_s.grid = data >> 8 & 0xff;                // D8-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
+        updateDisplay();
+        break;
+    case BZAXXON:
+        speaker(data >> 4 & 1);                     // D4: speaker
+        m_s.inpMux = data >> 7 & 0xf;               // D7-D10: input mux (INT1)
+        setInterrupt(1, readInputs(4) != 0);
+        m_s.grid = data >> 5 & 0x7ff;               // D5-D15: vfd grid
+        m_s.plate = (m_s.plate & ~(uint64_t(0x7) << 16)) | (uint64_t(data & 0x7) << 16);   // D0-D2: plate
         updateDisplay();
         break;
     case BULTRMAN:
