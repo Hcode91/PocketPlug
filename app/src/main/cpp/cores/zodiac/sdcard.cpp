@@ -2,6 +2,68 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <cstdio>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+// ---------------------------------------------------------------------------
+// the image file
+// ---------------------------------------------------------------------------
+bool CardImage::open(const std::string& path, uint64_t createBytes, bool& created, std::string& error)
+{
+    close();
+    created = false;
+    int fd = ::open(path.c_str(), O_RDWR | O_CREAT, 0644);
+    if (fd < 0) { error = "Can't open the card image"; return false; }
+    struct stat st{};
+    fstat(fd, &st);
+    uint64_t n = uint64_t(st.st_size);
+    if (n == 0) {
+        // a new card: a sparse file takes no more room than what's written to it
+        if (ftruncate(fd, off_t(createBytes)) != 0) { ::close(fd); error = "No room for a new card"; return false; }
+        n = createBytes;
+        created = true;
+    } else if (n % 512) {
+        n = (n + 511) & ~uint64_t(511);
+        if (ftruncate(fd, off_t(n)) != 0) { ::close(fd); error = "Can't open the card image"; return false; }
+    }
+    void* p = mmap(nullptr, size_t(n), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (p != MAP_FAILED) {
+        m_p = static_cast<uint8_t*>(p); m_n = size_t(n); m_mapped = true;
+    } else {
+        // no room in the address space (32-bit): a copy in memory, written back by sync()
+        try { m_mem.assign(size_t(n), 0); } catch (...) { ::close(fd); error = "The card is too big for this device"; return false; }
+        if (!created) {
+            size_t got = 0;
+            while (got < m_mem.size()) { ssize_t r = pread(fd, m_mem.data() + got, m_mem.size() - got, off_t(got)); if (r <= 0) break; got += size_t(r); }
+        }
+        m_p = m_mem.data(); m_n = m_mem.size();
+    }
+    ::close(fd);
+    m_path = path;
+    return true;
+}
+
+void CardImage::close()
+{
+    if (m_mapped && m_p) { msync(m_p, m_n, MS_SYNC); munmap(m_p, m_n); }
+    m_mem.clear(); m_mem.shrink_to_fit();
+    m_p = nullptr; m_n = 0; m_mapped = false;
+    m_path.clear();
+}
+
+bool CardImage::sync()
+{
+    if (!m_p) return false;
+    if (m_mapped) return msync(m_p, m_n, MS_SYNC) == 0;
+    FILE* f = fopen(m_path.c_str(), "r+b");
+    if (!f) return false;
+    bool ok = fwrite(m_mem.data(), 1, m_mem.size(), f) == m_mem.size();
+    fclose(f);
+    return ok;
+}
 
 // ---------------------------------------------------------------------------
 // the card
@@ -149,10 +211,9 @@ static inline void wr32(uint8_t* p, uint32_t v) { for (int i = 0; i < 4; i++) p[
 
 static const uint32_t PART_START = 63;
 
-std::vector<uint8_t> format(uint64_t bytes)
+void format(CardImage& img)
 {
-    uint32_t total = uint32_t(bytes / 512);
-    std::vector<uint8_t> img(size_t(total) * 512, 0);
+    uint32_t total = uint32_t(img.size() / 512);
     uint32_t part = total - PART_START;
     uint32_t spc = 4;
     while (spc < 64 && part / spc > 65000) spc *= 2;
@@ -201,16 +262,16 @@ std::vector<uint8_t> format(uint64_t bytes)
     uint8_t* root = bs + (reserved + 2 * fatSz) * 512;
     std::memcpy(root, "ZODIAC SD  ", 11);
     root[11] = 0x08;
-    return img;
 }
 
 namespace {
 struct Vol {
-    std::vector<uint8_t>& img;
+    CardImage& img;
+    uint32_t next = 2;            // where the next free cluster is looked for
     uint64_t base = 0;            // partition start (bytes)
     uint32_t spc = 0, reserved = 0, fatSz = 0, rootEntries = 0, clusters = 0;
     uint64_t fatAt = 0, rootAt = 0, dataAt = 0;
-    explicit Vol(std::vector<uint8_t>& i) : img(i) {}
+    explicit Vol(CardImage& i) : img(i) {}
 
     bool open()
     {
@@ -247,13 +308,16 @@ struct Vol {
     uint32_t freeCount() const { uint32_t n = 0; for (uint32_t c = 2; c < clusters + 2; c++) if (!fat(c)) n++; return n; }
     uint32_t alloc(uint32_t prev)
     {
-        for (uint32_t c = 2; c < clusters + 2; c++)
+        for (uint32_t k = 0; k < clusters; k++) {
+            uint32_t c = 2 + (next - 2 + k) % clusters;
             if (!fat(c)) {
+                next = c + 1 < clusters + 2 ? c + 1 : 2;
                 setFat(c, 0xffff);
                 if (prev) setFat(prev, uint16_t(c));
                 std::memset(cluster(c), 0, clusterBytes());
                 return c;
             }
+        }
         return 0;
     }
     void freeChain(uint32_t c)
@@ -423,14 +487,14 @@ void removeEntry(Vol& v, uint32_t dir, long i)
 }
 } // namespace
 
-uint64_t freeBytes(const std::vector<uint8_t>& img)
+uint64_t freeBytes(CardImage& img)
 {
-    Vol v(const_cast<std::vector<uint8_t>&>(img));
+    Vol v(img);
     if (!v.open()) return 0;
     return uint64_t(v.freeCount()) * v.clusterBytes();
 }
 
-bool addFile(std::vector<uint8_t>& img, const std::string& path, const std::vector<uint8_t>& data, std::string& error)
+bool addFile(CardImage& img, const std::string& path, const std::vector<uint8_t>& data, std::string& error)
 {
     Vol v(img);
     if (!v.open()) { error = "The card isn't FAT16"; return false; }
@@ -484,6 +548,41 @@ bool addFile(std::vector<uint8_t>& img, const std::string& path, const std::vect
         return false;
     }
     return true;
+}
+
+namespace {
+bool copyDir(Vol& v, uint32_t dir, CardImage& to, const std::string& at, int depth, std::string& error)
+{
+    auto s = v.slots(dir);
+    for (size_t i = 0; i < s.size(); i++) {
+        const uint8_t* e = s[i];
+        if (e[0] == 0) break;
+        if (e[0] == 0xe5 || e[11] == 0x0f || (e[11] & 0x08) || e[0] == '.') continue;
+        std::string name = longName(s, i);
+        uint32_t first = rd16(e + 26);
+        if (e[11] & 0x10) {
+            if (depth < 16 && first >= 2 && !copyDir(v, first, to, at + "/" + name, depth + 1, error)) return false;
+            continue;
+        }
+        uint32_t size = rd32(e + 28);
+        std::vector<uint8_t> data;
+        data.reserve(size);
+        for (uint32_t c = first; c >= 2 && c < 0xfff8 && data.size() < size; c = v.fat(c)) {
+            size_t k = std::min<size_t>(v.clusterBytes(), size - data.size());
+            data.insert(data.end(), v.cluster(c), v.cluster(c) + k);
+        }
+        data.resize(size);
+        if (!addFile(to, at + "/" + name, data, error)) return false;
+    }
+    return true;
+}
+} // namespace
+
+bool copyAll(CardImage& from, CardImage& to, std::string& error)
+{
+    Vol v(from);
+    if (!v.open()) { error = "The card isn't FAT16"; return false; }
+    return copyDir(v, 0, to, "", 0, error);
 }
 
 } // namespace fat

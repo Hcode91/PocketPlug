@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <unistd.h>
 
 namespace {
 int dbg() { static int v = getenv("ZODDBG") ? atoi(getenv("ZODDBG")) : 0; return v; }
@@ -1456,23 +1457,42 @@ void ZodiacCore::mmcIrq()
 // ---------------------------------------------------------------------------
 // SD card media
 // ---------------------------------------------------------------------------
-static const uint64_t NEW_CARD_BYTES = 128ull << 20;
+// A new card: 1000 MB (FAT16 with 16 KB clusters, as a 1 GB card came formatted); smaller
+// where a 32-bit process can't map that much. The image file is sparse: it only takes the room
+// its files do. Cards made before were 128 MB; one that fills up is moved to a new, bigger one.
+static const uint64_t NEW_CARD_BYTES = sizeof(void*) >= 8 ? 1000ull << 20 : 256ull << 20;
+
+bool ZodiacCore::growCard(std::string& error)
+{
+    std::string path = m_sd.image.path();
+    if (path.empty() || m_sd.image.size() >= NEW_CARD_BYTES) return false;
+    std::string tmp = path + ".new";
+    unlink(tmp.c_str());
+    {
+        CardImage bigger;
+        bool created = false;
+        if (!bigger.open(tmp, NEW_CARD_BYTES, created, error)) return false;
+        fat::format(bigger);
+        if (!fat::copyAll(m_sd.image, bigger, error)) { bigger.close(); unlink(tmp.c_str()); return false; }
+        bigger.sync();
+    }
+    m_sd.image.close();
+    if (rename(tmp.c_str(), path.c_str()) != 0) { error = "Can't replace the card"; unlink(tmp.c_str()); }
+    bool created = false;
+    std::string e2;
+    if (!m_sd.image.open(path, NEW_CARD_BYTES, created, e2)) { error = e2; return false; }
+    if (created) fat::format(m_sd.image);
+    return error.empty();
+}
 
 bool ZodiacCore::mediaInsert(int drive, const std::string& path, std::string& error)
 {
     if (drive == 0) {
-        std::vector<uint8_t> img;
-        if (FILE* f = fopen(path.c_str(), "rb")) {
-            fseek(f, 0, SEEK_END);
-            long n = ftell(f);
-            fseek(f, 0, SEEK_SET);
-            if (n > 0) { img.resize(size_t(n)); if (fread(img.data(), 1, img.size(), f) != img.size()) img.clear(); }
-            fclose(f);
-        }
-        if (img.empty()) img = fat::format(NEW_CARD_BYTES);
-        img.resize((img.size() + 511) & ~size_t(511));
-        m_sd.image.swap(img);
-        m_sd.dirty = false;
+        m_sd.image.close();
+        bool created = false;
+        if (!m_sd.image.open(path, NEW_CARD_BYTES, created, error)) return false;
+        if (created) fat::format(m_sd.image);
+        m_sd.dirty = created;
         m_sd.reset();
         m_sdOut = std::max(0, SD_BOOT_FRAMES - int(m_sinceReset));
         gpioInputsChanged();
@@ -1498,8 +1518,14 @@ bool ZodiacCore::mediaInsert(int drive, const std::string& path, std::string& er
             for (auto& ch : ext) ch = char(tolower((unsigned char)ch));
             dest = (ext == "prc" || ext == "pdb" || ext == "pqa") ? "/PALM/Launcher/" + name : "/" + name;
         }
-        if (!m_sd.present()) { m_sd.image = fat::format(NEW_CARD_BYTES); m_sd.reset(); }
-        if (!fat::addFile(m_sd.image, dest, data, error)) return false;
+        if (!m_sd.present()) { error = "No card in the slot"; return false; }
+        if (!fat::addFile(m_sd.image, dest, data, error)) {
+            // an old, small card: move everything to a bigger one and try again
+            std::string e2;
+            if (error != "The card is full" || !growCard(e2)) { if (!e2.empty()) error += " (" + e2 + ")"; return false; }
+            error.clear();
+            if (!fat::addFile(m_sd.image, dest, data, error)) return false;
+        }
         m_sd.dirty = true;
         // out and back in, so Palm OS looks at the card again
         m_sd.reset();
@@ -1514,19 +1540,19 @@ bool ZodiacCore::mediaInsert(int drive, const std::string& path, std::string& er
 bool ZodiacCore::mediaSave(int drive, const std::string& path)
 {
     if (drive != 0 || !m_sd.present()) return false;
-    if (!m_sd.dirty) if (FILE* e = fopen(path.c_str(), "rb")) { fclose(e); return true; }   // unchanged
+    // the card is its file: changes only need flushing (a different path gets a copy)
+    if (path == m_sd.image.path()) { bool ok = m_sd.image.sync(); if (ok) m_sd.dirty = false; return ok; }
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return false;
     bool ok = fwrite(m_sd.image.data(), 1, m_sd.image.size(), f) == m_sd.image.size();
     fclose(f);
-    if (ok) m_sd.dirty = false;
     return ok;
 }
 
 void ZodiacCore::mediaEject(int drive)
 {
     if (drive != 0) return;
-    m_sd.image.clear();
+    m_sd.image.close();
     m_sd.reset();
     gpioInputsChanged();
 }

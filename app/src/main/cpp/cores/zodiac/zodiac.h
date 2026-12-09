@@ -206,6 +206,7 @@ private:
     std::vector<uint16_t> m_mmcResp;
     size_t m_mmcRespPos = 0;
     uint32_t m_mmcRead = 0, m_mmcWrite = 0;     // data bytes the host still has to take / give
+    bool growCard(std::string& error);
     bool sdPresent() const { return m_sd.present() && m_sdOut == 0; }
     uint32_t mmcRead(uint32_t off);
     void mmcWrite(uint32_t off, uint32_t v);

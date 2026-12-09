@@ -5,9 +5,41 @@
 #include <string>
 #include <vector>
 
+// The card's bytes: the image file mapped into memory (only the parts in use are read, and
+// writes go straight to the file), or a copy in memory where mapping isn't possible.
+class CardImage {
+public:
+    CardImage() = default;
+    CardImage(const CardImage&) = delete;
+    CardImage& operator=(const CardImage&) = delete;
+    ~CardImage() { close(); }
+
+    // Opens the image file; a missing or empty one is made (sparse) of createBytes and
+    // created is set: it then needs formatting.
+    bool open(const std::string& path, uint64_t createBytes, bool& created, std::string& error);
+    void close();
+    bool sync();                       // writes changes back to the file
+    const std::string& path() const { return m_path; }
+
+    uint8_t* data() { return m_p; }
+    const uint8_t* data() const { return m_p; }
+    size_t size() const { return m_n; }
+    bool empty() const { return m_n == 0; }
+    uint8_t* begin() { return m_p; }
+    uint8_t& operator[](size_t i) { return m_p[i]; }
+    const uint8_t& operator[](size_t i) const { return m_p[i]; }
+
+private:
+    uint8_t* m_p = nullptr;
+    size_t m_n = 0;
+    bool m_mapped = false;
+    std::vector<uint8_t> m_mem;        // when the file couldn't be mapped
+    std::string m_path;
+};
+
 class SdCard {
 public:
-    std::vector<uint8_t> image;       // the whole card, a multiple of 512 bytes
+    CardImage image;                   // the whole card, a multiple of 512 bytes
     bool dirty = false;               // written since it was loaded or saved
 
     bool present() const { return !image.empty(); }
@@ -37,11 +69,13 @@ private:
 
 // FAT16 image building: format a blank card and copy files onto it.
 namespace fat {
-// A new card image (MBR, one FAT16 partition) of the given size in bytes.
-std::vector<uint8_t> format(uint64_t bytes);
+// Formats a new, all-zero card image (MBR, one FAT16 partition).
+void format(CardImage& img);
 // Copies a file onto the card at an absolute path ("/PALM/Launcher/Game.prc"), making the
 // folders it needs and replacing a file of that name. False if the card is full or not FAT16.
-bool addFile(std::vector<uint8_t>& img, const std::string& path, const std::vector<uint8_t>& data, std::string& error);
+bool addFile(CardImage& img, const std::string& path, const std::vector<uint8_t>& data, std::string& error);
 // Free bytes on the card (0 if it can't be read).
-uint64_t freeBytes(const std::vector<uint8_t>& img);
+uint64_t freeBytes(CardImage& img);
+// Copies every file and folder of one card onto another (a bigger one).
+bool copyAll(CardImage& from, CardImage& to, std::string& error);
 }

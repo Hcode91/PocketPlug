@@ -721,8 +721,8 @@ class EmulatorActivity : Activity() {
                 // games found by a folder scan go onto the card now
                 val pending = GameLibrary.zodiacPending(this, machine).listFiles()?.filter { it.isFile }.orEmpty()
                 if (pending.isNotEmpty()) {
-                    addToZodiacCardFiles(pending.map { f -> f.name to { f.inputStream() } })
-                    pending.forEach { it.delete() }
+                    // kept for next time if the card couldn't take them all
+                    if (addToZodiacCardFiles(pending.map { f -> f.name to { f.inputStream() } })) pending.forEach { it.delete() }
                 }
             }
             Skin.UNIVERSITY_BOARD -> {
@@ -1484,7 +1484,8 @@ class EmulatorActivity : Activity() {
         })
     }
 
-    private fun addToZodiacCardFiles(sources: List<Pair<String, () -> java.io.InputStream?>>) {
+    /** false if something couldn't go on the card */
+    private fun addToZodiacCardFiles(sources: List<Pair<String, () -> java.io.InputStream?>>): Boolean {
         val tmpDir = java.io.File(cacheDir, "zodcard").apply { deleteRecursively(); mkdirs() }
         val adds = mutableListOf<Pair<java.io.File, String?>>()   // file, path on the card (null: by type)
         var n = 0
@@ -1562,7 +1563,13 @@ class EmulatorActivity : Activity() {
             Native.mediaSave(handle, 0, zodiacCard().absolutePath)
         }
         tmpDir.deleteRecursively()
-        Toast.makeText(this, err ?: if (ok == 0) "Nothing to add" else "Copied $ok file${if (ok == 1) "" else "s"} to the card", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, when {
+            err != null && ok > 0 -> "Copied $ok file${if (ok == 1) "" else "s"} to the card, then: $err"
+            err != null -> err
+            ok == 0 -> "Nothing to add"
+            else -> "Copied $ok file${if (ok == 1) "" else "s"} to the card"
+        }, Toast.LENGTH_LONG).show()
+        return err == null
     }
 
     private val PICK_ACORN_FLOPPY = 46
