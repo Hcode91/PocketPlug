@@ -93,9 +93,29 @@ object GameLibrary {
     private fun picDir(ctx: Context, m: MachineDef) = File(ctx.filesDir, "covers/${libraryOf(m) ?: m.id}").apply { mkdirs() }
     fun coverFile(ctx: Context, m: MachineDef, key: String) = File(picDir(ctx, m), "box_${safe(key)}.png")
     fun shotFile(ctx: Context, m: MachineDef, key: String) = File(picDir(ctx, m), "shot_${safe(key)}.png")
-    /** The picture to show: box art, else the last screen, else none yet. */
+    fun customFile(ctx: Context, m: MachineDef, key: String) = File(picDir(ctx, m), "own_${safe(key)}.png")
+    /** The picture to show: the user's own, else box art, else the last screen, else none yet. */
     fun picture(ctx: Context, m: MachineDef, g: Game): File? =
-        coverFile(ctx, m, g.key).takeIf { it.exists() } ?: shotFile(ctx, m, g.key).takeIf { it.exists() }
+        customFile(ctx, m, g.key).takeIf { it.exists() } ?: coverFile(ctx, m, g.key).takeIf { it.exists() }
+            ?: shotFile(ctx, m, g.key).takeIf { it.exists() }
+
+    /** Saves a picture the user picked as a game's cover (scaled down to list size). */
+    fun setCustom(ctx: Context, m: MachineDef, key: String, uri: android.net.Uri) {
+        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+        if (opts.outWidth <= 0) throw java.io.IOException("not a picture")
+        var sample = 1
+        while (maxOf(opts.outWidth, opts.outHeight) / (sample * 2) >= 600) sample *= 2
+        val b = ctx.contentResolver.openInputStream(uri)?.use {
+            android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: throw java.io.IOException("not a picture")
+        val scale = minOf(1f, 400f / maxOf(b.width, b.height))
+        val s = if (scale < 1f) Bitmap.createScaledBitmap(b, (b.width * scale).toInt().coerceAtLeast(1), (b.height * scale).toInt().coerceAtLeast(1), true) else b
+        val out = customFile(ctx, m, key)
+        val tmp = File(out.path + ".part")
+        tmp.outputStream().use { s.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        if (!tmp.renameTo(out)) throw java.io.IOException("can't save the picture")
+    }
 
     /** Starts a game: a cartridge goes in at power on, a disk is booted, a Zodiac shows its launcher. */
     fun intent(ctx: Context, m: MachineDef, g: Game): Intent {

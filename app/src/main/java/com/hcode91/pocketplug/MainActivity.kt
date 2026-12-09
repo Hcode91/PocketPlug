@@ -558,37 +558,52 @@ class MainActivity : Activity() {
         return card
     }
 
+    /** the game whose cover is being picked */
+    private var pendingCover: Pair<MachineDef, GameLibrary.Game>? = null
+
     private fun gameOptions(m: MachineDef, g: GameLibrary.Game) {
         val lib = GameLibrary.libraryOf(m) ?: return
-        if (lib.startsWith("zodiac_")) {
+        val zodiac = lib.startsWith("zodiac_")
+        val shared = !lib.startsWith("cart_") && !zodiac
+        val key = "${m.id}/${g.key}"
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += (if (zodiac) "Start ${m.title}" else "Play") to { launchEmu(GameLibrary.intent(this, m, g), m, if (g.cart) g.file else null); Unit }
+        items += "Choose a cover picture…" to {
+            pendingCover = m to g
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE); type = "image/*"
+            }, REQ_COVER)
+        }
+        if (GameLibrary.customFile(this, m, g.key).exists()) items += "Remove my cover picture" to {
+            GameLibrary.customFile(this, m, g.key).delete()
+            gamePics.remove(key); renderList()
+        }
+        if (Covers.repoFor(m) != null) items += "Look for box art again" to {
+            GameLibrary.coverFile(this, m, g.key).delete()
+            java.io.File(GameLibrary.coverFile(this, m, g.key).path + ".miss").delete()
+            gamePics.remove(key); renderList()
+        }
+        if (zodiac) items += "Remove…" to {
             AlertDialog.Builder(this).setTitle(g.title)
                 .setMessage("This app is on ${m.title}'s SD card. Start the machine and use the SD card menu to manage it.")
-                .setPositiveButton("OK", null).show()
-            return
-        }
-        val shared = !lib.startsWith("cart_")
-        AlertDialog.Builder(this).setTitle(g.title)
-            .setItems(arrayOf("Play", "Look for box art again", "Remove")) { _, w ->
-                when (w) {
-                    0 -> launchEmu(GameLibrary.intent(this, m, g), m, if (g.cart) g.file else null)
-                    1 -> {
-                        java.io.File(GameLibrary.coverFile(this, m, g.key).path + ".miss").delete()
-                        gamePics.remove("${m.id}/${g.key}")
-                        renderList()
-                    }
-                    else -> AlertDialog.Builder(this)
-                        .setMessage(if (shared) "Remove ${g.title}? Every ${m.title.substringBefore(' ')} model shares this library."
-                                    else if (g.file.name.endsWith(".plink")) "Remove ${g.title} from ${m.title}? The file stays in your folder."
-                                    else "Remove ${g.title} from ${m.title}?")
-                        .setPositiveButton("Remove") { _, _ ->
-                            g.file.delete(); java.io.File(g.file.path + ".d").deleteRecursively()
-                            GameLibrary.coverFile(this, m, g.key).delete(); GameLibrary.shotFile(this, m, g.key).delete()
-                            gamePics.remove("${m.id}/${g.key}")
-                            renderList()
-                        }
-                        .setNegativeButton("Cancel", null).show()
+                .setPositiveButton("OK", null).show(); Unit
+        } else items += "Remove…" to {
+            AlertDialog.Builder(this)
+                .setMessage(if (shared) "Remove ${g.title}? Every ${m.title.substringBefore(' ')} model shares this library."
+                            else if (g.file.name.endsWith(".plink")) "Remove ${g.title} from ${m.title}? The file stays in your folder."
+                            else "Remove ${g.title} from ${m.title}?")
+                .setPositiveButton("Remove") { _, _ ->
+                    g.file.delete(); java.io.File(g.file.path + ".d").deleteRecursively()
+                    GameLibrary.coverFile(this, m, g.key).delete(); GameLibrary.shotFile(this, m, g.key).delete()
+                    GameLibrary.customFile(this, m, g.key).delete()
+                    gamePics.remove(key)
+                    renderList()
                 }
-            }.show()
+                .setNegativeButton("Cancel", null).show(); Unit
+        }
+        AlertDialog.Builder(this).setTitle(g.title)
+            .setItems(items.map { it.first }.toTypedArray()) { _, w -> items[w].second() }
+            .show()
     }
 
     // ---- machine pictures ----
@@ -1362,6 +1377,21 @@ class MainActivity : Activity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_COVER) {
+            val (m, g) = pendingCover ?: return
+            pendingCover = null
+            val uri = data?.data ?: return
+            if (resultCode != RESULT_OK) return
+            thread {
+                val r = runCatching { GameLibrary.setCustom(this, m, g.key, uri) }
+                runOnUiThread {
+                    r.onFailure { Toast.makeText(this, "Couldn't use that picture: ${it.message}", Toast.LENGTH_LONG).show() }
+                    gamePics.remove("${m.id}/${g.key}")
+                    renderList()
+                }
+            }
+            return
+        }
         if (requestCode == REQ_FIND) {
             val tree = data?.data
             if (resultCode == RESULT_OK && tree != null) {
@@ -1444,6 +1474,7 @@ class MainActivity : Activity() {
         const val REQ_SORT = 2
         const val REQ_FIND = 3
         const val REQ_CLOUD = 4
+        const val REQ_COVER = 5
         val BG = 0xFF0E0B1A.toInt()
         val ACCENT = 0xFFFF4FD8.toInt()
         val MUTED = 0xFF9A90C2.toInt()

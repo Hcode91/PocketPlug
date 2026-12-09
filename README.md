@@ -674,7 +674,8 @@ You see every game found, all ticked, before anything is added. Files that aren'
 
 A machine with games shows **▾ N games** on its tile; tap it to open a row of the games below
 (tap again, or the row's title, to close it; PocketPlug remembers which are open). Tap a game to
-start it: a cartridge goes in at power on, a disk is booted. Long-press for box art and removing.
+start it: a cartridge goes in at power on, a disk is booted. Long-press a game to give it your own
+cover picture (any image on your phone; it's kept, scaled down, in PocketPlug), to look for box art again or to remove it.
 
 Each game's picture is its box art where the libretro thumbnail collection on GitHub has the
 system (Atari 8-bit and Adventure Vision), matched by title and kept on your phone; most
