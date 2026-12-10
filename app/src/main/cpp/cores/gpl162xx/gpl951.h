@@ -162,7 +162,8 @@ public:
     void i80_data_out(u16 d) { m_lcdc.data(d); }
     u16 port_in(int port);
     void port_out(int, u16) {}
-    u16 adc_in(int) { return 0; }
+    // LINEIN 5 is the battery: the toys check it is above 0x8660 (MAME reads its ADC5 as 0xffff)
+    u16 adc_in(int ch) { return m_toy && ch == 5 ? 0xffff : 0; }
 
     // generalplus_gpl951xx_device
     void recieve_spi_fifo_data(u8 data);
