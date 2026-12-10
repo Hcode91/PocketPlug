@@ -426,6 +426,13 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 uint16_t Spg2xxCore::porta_r()
 {
     if (m_cfg.board == 6) return 0;     // "P1" unused (active high)
+    if (m_cfg.board == 7) {
+        // carled99 "P1": steer left 0x08, right 0x10 (active high); the rest DIPs left high
+        uint16_t v = 0xffe7;
+        if (m_inputs & 0x04) v |= 0x08;
+        if (m_inputs & 0x08) v |= 0x10;
+        return v;
+    }
     if (m_cfg.board == 4) return uint16_t(m_eeprom.doRead() << 3);
     if (m_cfg.board == 5) {
         // "P1", active low: mat buttons 1-4, select (bits 0-4); the rest are DIPs left high
@@ -463,6 +470,21 @@ uint16_t Spg2xxCore::portb_r()
     if (m_cfg.board == 3 || m_cfg.board == 5) return 0xffff;
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
+    if (m_cfg.board == 7) {
+        // carled99 "P2", active high: left, down, right, up, menu select, menu back, accelerate, brake.
+        // Inputs: up 0x01, down 0x02, left 0x04, right 0x08, accelerate 0x10, brake 0x20,
+        // select 0x40, back 0x80
+        uint32_t in = m_inputs; uint16_t v = 0xff00;
+        if (in & 0x04) v |= 0x01;
+        if (in & 0x02) v |= 0x02;
+        if (in & 0x08) v |= 0x04;
+        if (in & 0x01) v |= 0x08;
+        if (in & 0x40) v |= 0x10;
+        if (in & 0x80) v |= 0x20;
+        if (in & 0x10) v |= 0x40;
+        if (in & 0x20) v |= 0x80;
+        return v;
+    }
     if (m_cfg.board == 4) {
         // "P2", active low: up, down, left, right, A, X, Y, B (input bits 0-3, 4 A, 5 B, 6 X, 7 Y)
         uint32_t in = m_inputs; uint16_t v = 0xffff;

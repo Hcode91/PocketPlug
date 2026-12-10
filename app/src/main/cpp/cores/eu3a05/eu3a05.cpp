@@ -48,9 +48,9 @@ Eu3a05Core::Eu3a05Core(bool buzztime) : m_buzz(buzztime)
 
 bool Eu3a05Core::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    if (roms.empty() || roms[0].data.size() < 0x8000) { error = m_buzz ? "buzztimeunit.bin is needed" : "airblsjs.bin is needed"; return false; }
+    if (roms.empty() || roms[0].data.size() < 0x8000) { error = m_buzz ? "buzztimeunit.bin is needed" : m_a13 ? "carledwardsracing.bin is needed" : "airblsjs.bin is needed"; return false; }
     // the external bus is 4 MB, mirrored (Buzztime: 2 MB; a cartridge replaces the unit's own ROM)
-    m_rom.assign(m_buzz ? 0x200000 : 0x400000, 0xff);
+    m_rom.assign(m_buzz ? 0x200000 : m_a13 ? 0x100000 : 0x400000, 0xff);
     const RomFile* src = &roms[0];
     if (m_buzz) for (auto& r : roms) if (r.name != "buzztimeunit.bin" && r.data.size() >= 0x8000) src = &r;
     const auto& d = src->data;
@@ -99,7 +99,7 @@ uint8_t Eu3a05Core::read(uint16_t a)
     if (a < 0x4000) return m_s.ram[a];
     if (a >= 0xe000) {
         if ((a == 0xfffa || a == 0xfffb)) return m_s.customNmi ? uint8_t(m_s.nmiVector >> ((a & 1) * 8)) : 0;
-        return ext(0x3f8000u + (a - 0xe000));
+        return ext((m_a13 ? 0u : 0x3f8000u) + (a - 0xe000));
     }
     if (a >= 0x6000) return ext(uint32_t(m_s.bank) * 0x8000u + (a - 0x6000));
     if (a >= 0x4800 && a < 0x4a00) return m_s.palram[a - 0x4800];
@@ -137,7 +137,7 @@ uint8_t Eu3a05Core::sysRead(int o)
         return uint8_t(m_s.rng >> 16);
     case 0x07: return m_s.intmask[0];
     case 0x08: return m_s.intmask[1];
-    case 0x0b: return 0x00;                 // PAL
+    case 0x0b: return m_a13 ? 0xff : 0x00;  // NTSC / PAL
     case 0x0c: return m_s.rombankHi;
     case 0x0d: return m_s.rombankLo;
     default:
@@ -153,7 +153,7 @@ void Eu3a05Core::sysWrite(int o, uint8_t d)
     case 0x07: m_s.intmask[0] = d; return;
     case 0x08: m_s.intmask[1] = d; return;
     case 0x0c: m_s.rombankHi = d; m_s.bank = uint16_t(m_s.rombankLo | m_s.rombankHi << 8); return;
-    case 0x0d: m_s.rombankLo = d; return;
+    case 0x0d: m_s.rombankLo = d; if (m_a13) m_s.bank = uint16_t(m_s.rombankLo | m_s.rombankHi << 8); return;
     case 0x16:
         if (d) {
             uint32_t src = m_s.dma[0] | m_s.dma[1] << 8 | m_s.dma[2] << 16;
@@ -236,10 +236,12 @@ void Eu3a05Core::vidWrite(int o, uint8_t d)
 // tilemaps at 0600 in RAM, sprites at 3E00
 bool Eu3a05Core::tileData(int base, int drawpri, int& tile, int& attr, int& unk2)
 {
-    auto vram = [&](int off) -> uint8_t { int a = off + 0x600; return a < 0x4000 ? m_s.ram[a] : 0; };
-    tile = vram(base * 4) | vram(base * 4 + 1) << 8;
-    attr = vram(base * 4 + 2);
-    unk2 = vram(base * 4 + 3);
+    const int vb = m_a13 ? 0x200 : 0x600;
+    auto vram = [&](int off) -> uint8_t { int a = off + vb; return a < 0x4000 ? m_s.ram[a] : 0; };
+    const int n = (m_a13 && !(m_s.vidctrl & 0x80)) ? 2 : 4;
+    tile = vram(base * n) | vram(base * n + 1) << 8;
+    attr = n == 4 ? vram(base * 4 + 2) : 0;
+    unk2 = n == 4 ? vram(base * 4 + 3) : 0;
     if (unk2 == 0x07) attr = 0;
     int priority = attr & 0x0f;
     if ((drawpri == 0 && priority == 0x0f) || (drawpri == 1 && priority != 0x0f)) return false;
@@ -322,7 +324,8 @@ void Eu3a05Core::drawTilemaps(int drawpri)
 
 void Eu3a05Core::drawSprites()
 {
-    auto spr = [&](int off) -> uint8_t { int a = off + 0x3e00; return a < 0x4000 ? m_s.ram[a] : 0; };
+    const int sb = m_a13 ? 0x1000 : 0x3e00;
+    auto spr = [&](int off) -> uint8_t { int a = off + sb; return a < 0x4000 ? m_s.ram[a] : 0; };
     int base0 = (m_s.sprBaseLo | m_s.sprBaseHi << 8) * 0x100;
     for (int i = 512 - 8; i >= 0; i -= 8) {
         uint8_t x = spr(i + 2), y = spr(i + 1);
@@ -333,6 +336,8 @@ void Eu3a05Core::drawSprites()
         int colour = attr & 0xf0;
         if (colour & 0x80) colour = 0;
         if (!(flags & 0x80)) continue;
+        // the EU3A13 picks one of four 64K texture pages with bits 4-5 of byte 6
+        const int base = base0 + (m_a13 ? 0x10000 * ((spr(i + 6) & 0x30) >> 4) : 0);
         int sx = (flags & 0x01) ? 16 : 8, sy = (flags & 0x02) ? 16 : 8;
         if (dblX) sx *= 2;
         if (dblY) sy *= 2;
@@ -342,7 +347,7 @@ void Eu3a05Core::drawSprites()
             uint32_t* row = &m_frame[dy * 256];
             uint8_t* rowpri = &m_pri[dy * 256];
             for (int xx = 0; xx < sx; xx++) {
-                int addr = base0 + ((texX + (dblX ? xx >> 1 : xx)) & 0xff);
+                int addr = base + ((texX + (dblX ? xx >> 1 : xx)) & 0xff);
                 addr += ((texY + (dblY ? yy >> 1 : yy)) & 0xff) * 256;
                 uint8_t pix = ext(uint32_t(addr));
                 if (pix == m_s.transpen) continue;
@@ -458,6 +463,22 @@ size_t Eu3a05Core::readAudio(int16_t* out, size_t maxSamples)
 
 uint8_t Eu3a05Core::portRead(int port)
 {
+    if (m_a13) {
+        // port B, active low: start / pause 0x01, select 0x02, button 1 0x04, button 2 0x08, left 0x10,
+        // right 0x20, up 0x40, down 0x80. Inputs (the TV pad): up 0x01, down 0x02, left 0x04, right 0x08,
+        // A = button 1 0x10, B = button 2 0x20, START = start / pause 0x40, C = select 0x80
+        if (port != 1) return 0xff;
+        uint8_t v = 0;
+        if (m_inputs & 0x40) v |= 0x01;
+        if (m_inputs & 0x80) v |= 0x02;
+        if (m_inputs & 0x10) v |= 0x04;
+        if (m_inputs & 0x20) v |= 0x08;
+        if (m_inputs & 0x04) v |= 0x10;
+        if (m_inputs & 0x08) v |= 0x20;
+        if (m_inputs & 0x01) v |= 0x40;
+        if (m_inputs & 0x02) v |= 0x80;
+        return uint8_t(~v);
+    }
     if (!m_buzz) return port == 2 ? uint8_t(~m_inputs) : 0xff;
     if (port != 0) return 0xff;
     // the receiver clocks a byte out while port B asks for one: two reads per half-clock
@@ -503,14 +524,14 @@ void Eu3a05Core::portWrite(int port, uint8_t d)
 // ---------------- frame ----------------
 void Eu3a05Core::setInputs(uint32_t pressed)
 {
-    bool rst = !m_buzz && (pressed & 0x100) && !(m_inputs & 0x100);
+    bool rst = !m_buzz && !m_a13 && (pressed & 0x100) && !(m_inputs & 0x100);
     m_inputs = pressed;
     if (rst) reset();
 }
 
 void Eu3a05Core::runFrame()
 {
-    const int perFrame = CPU_HZ / 50;
+    const int perFrame = CPU_HZ / (m_a13 ? 60 : 50);
     const int timerPeriod = CPU_HZ / 2048;
     const int sndPeriod = CPU_HZ / 8000;
     int done = 0;
@@ -518,7 +539,7 @@ void Eu3a05Core::runFrame()
         int n = m_cpu.step();
         done += n;
         m_s.timerCycles -= n;
-        while (m_s.timerCycles <= 0) { m_s.timerCycles += timerPeriod; customInterrupt(m_buzz ? 1 : 0); }
+        while (m_s.timerCycles <= 0) { m_s.timerCycles += timerPeriod; customInterrupt(m_buzz || m_a13 ? 1 : 0); }
         m_s.sndCycles += n;
         while (m_s.sndCycles >= sndPeriod) { m_s.sndCycles -= sndPeriod; soundSample(); }
     }

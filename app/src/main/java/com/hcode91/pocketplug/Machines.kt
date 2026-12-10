@@ -2667,6 +2667,31 @@ object Machines {
             badge = "airblsjs",
         ),
         MachineDef(
+            id = "carled99",
+            title = "Stock Car Wheel 99",
+            subtitle = "Plug & play steering wheel with an oval stock-car racer: practise, set up the car and race "
+                + "for position over several laps. The d-pad steers, A accelerates, B brakes, START selects and C "
+                + "goes back (Excalibur Carl Edwards 99; MAME set: carled99)",
+            chip = "Sunplus SPG24x (u'nSP)",
+            region = "USA",
+            year = "200x",
+            roms = listOf(RomSpec("carledwards.u2", 0x400000L, 0x8921f13aL)),
+            skin = Skin.PLUG_PAD,
+        ),
+        MachineDef(
+            id = "carlecfg",
+            title = "Chase for Glory Racer",
+            subtitle = "Plug & play stock-car racer seen from behind the car: pick Practice or Championship, then "
+                + "drive the oval, mind your tyres and fuel and climb the field. The d-pad steers, A accelerates, "
+                + "B brakes, START starts and pauses, C is SELECT (Excalibur Carl Edwards' Chase for Glory; "
+                + "MAME set: carlecfg, which doesn't run in MAME)",
+            chip = "Elan EU3A13 (6502 SoC)",
+            region = "USA",
+            year = "200x",
+            roms = listOf(RomSpec("carledwardsracing.bin", 0x100000L, 0x920f633eL)),
+            skin = Skin.PLUG_PAD,
+        ),
+        MachineDef(
             id = "al8800b",
             title = "8800b Microcomputer (front panel)",
             subtitle = "1976 S-100 computer run from its front panel: toggle a program into memory with the "

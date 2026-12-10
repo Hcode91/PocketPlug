@@ -1,0 +1,4 @@
+# Chase for Glory (MAME carlecfg). RAM: 0x20 = 10 during a race, 0x83 = your lap, 0x8d = laps in the race, 0x3b = tyres, 0x9e = fuel
+second_lap | Lap Two | Start the second lap of a race | 10 | u8[32]==10 && u8[131]==2 @30
+white_flag | White Flag | Start the final lap of a race of three laps or more | 20 | u8[32]==10 && u8[141]>=3 && u8[131]==u8[141] @30
+gentle_touch | Gentle Touch | Start the second lap with your tyres at 50 or better | 30 | u8[32]==10 && u8[131]==2 && u8[59]>=50 && u8[59]<=99 @30

@@ -21,13 +21,18 @@ public:
     // buzztime: Cadaco Buzztime (2 MB BIOS or cartridge, 64 KB of RAM at 800000 on the external bus,
     // the second timer, the remote receiver on port A)
     explicit Eu3a05Core(bool buzztime = false);
+    // The EU3A13 (Carl Edwards' Chase for Glory): tilemaps at 0200 and sprites at 1000 in RAM,
+    // 2-byte tilemap entries unless video control bit 7, the ROM bank also moves on a write to its
+    // low byte, the second timer; a 1 MB ROM; buttons on port B
+    static Eu3a05Core* eu3a13() { auto* c = new Eu3a05Core(false); c->m_a13 = true; return c; }
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
     void runFrame() override;
     const uint32_t* frameBuffer() const override { return m_frame.data(); }
     int frameWidth() const override { return 256; }
     int frameHeight() const override { return 224; }
-    double refreshRate() const override { return 50.0; }
+    double refreshRate() const override { return m_a13 ? 60.0 : 50.0; }
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); }
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override;
@@ -67,6 +72,7 @@ private:
     int adpcmClock(int ch, uint8_t nib);
 
     bool m_buzz = false;
+    bool m_a13 = false;
     std::vector<uint8_t> m_xram;
     std::vector<uint8_t> m_rom;
     M6502 m_cpu;

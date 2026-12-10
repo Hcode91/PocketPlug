@@ -411,6 +411,7 @@ struct Spg2xxConfig {
                                   // 4 = Hasbro 93LC66 boards (backybbs: pad on port B, EEPROM on port A),
                                   // 5 = plain P1/P3 pads, active low (ban_krkk: two players' mat buttons)
                                   // 6 = pad on P2, active high, buttons 1-3 (barbpet)
+                                  // 7 = Excalibur's wheel (carled99): steering on P1, the rest on P2, active high
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
     bool decryptAcFf = false;     // init_ablkickb: bitswap + xor 0xfafa on every word
     bool decryptZeus = false;     // init_zeus (spg2xx_lexibook.cpp)
@@ -441,6 +442,8 @@ public:
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
+    // achievements: main RAM, 16-bit words (u16[2 * address])
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", (const uint8_t*)m_ram, sizeof(m_ram) }); }
 
     // bus
     uint16_t read_word(uint32_t address) override;

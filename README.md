@@ -117,6 +117,8 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | BOB-85 (Josef Kratochvil, 1984) | `bob85` | Intel 8085 (8080 core with RIM / SIM), six latched 7-segment digits, 22-key pad | The monitor runs: SMEM / NEXT memory entry, GO. Not yet: cassette |
 | BK-0010, BK-0010.01, BK-0010 + floppy card, BK-0011, BK-0011M (Elektronika) | `bk0010`, `bk001001`, `bk0010fd`, `bk0011`, `bk0011m` | K1801VM1 (port of MAME's T-11 core, PDP-11 instruction set) with its timer, the 1801VP014 keyboard controller, 512 x 256 bitmap (colour or black and white), BK-0011 banking and palettes, 1-bit speaker; .bin programs load and start from the menu | FOCAL, Vilnius BASIC and the BK-0011 monitor / BASIC boot and take typed lines; no floppy drives or tape yet |
 | Air-Blaster Joystick (Advance Bright, 2005) | `airblsjs` | Elan EU3A05 (6502 SoC: banked 4 MB ROM, DMA, tile/sprite video, 6 ADPCM channels) | Menu and the games run (tested: the first 3D stage); identical to MAME's frames on the title. Enemy patterns differ run to run (the chip's random register) |
+| Carl Edwards 99 (Excalibur) | `carled99` | Sunplus SPG24x (u'nSP) | Menus, practice and full races run. TV-pad controls (steer, accelerate, brake); achievements for speed, laps and position |
+| Carl Edwards' Chase for Glory (Excalibur) | `carlecfg` | Elan EU3A13 (the EU3A05 core with the EU3A13's RAM layout, 2-byte tilemap entries, 4 sprite texture pages, fixed bank at ROM 0) | Title, race setup and full races run with correct graphics (MAME lists it as not working). TV-pad controls; achievements for laps and tyres |
 | Altair 8800b (MITS, 1976) | `al8800b` | Intel 8080, front panel (LEDs, address/data and control switches), 88-2SIO terminal, 88-DCDD 8" disks | Front panel works (examine, deposit, run, single step, accumulator switches; the bus lights while running), Kill the Bit built in; terminal and disks as on the turnkey (booting disks uses the turnkey's boot PROM) |
 | Altair 8800b Turnkey (MITS, 1977) | `al8800bt` | Intel 8080, turnkey monitor and disk boot PROMs, 88-2SIO terminal (VT100 or ADM-3A codes), 88-DCDD 8" disks | Monitor runs; boots CP/M 2.2, Disk BASIC and their games from SIMH-style `.dsk` images (MAME doesn't run this set) |
 | AIM 65 (Rockwell, 1977 microcomputer) | `aim65` | 6502 + two 6522 VIAs, 6532 RIOT, 6821 PIA, five 4-character 16-segment displays, 20-column thermal printer | Monitor runs and prints as in MAME: memory display and change, the printer, text entry (no cassette or TTY) |
@@ -312,6 +314,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | | | `master rev a 174b.u6` (adam zip), `keyboard.u2` (adam_kb), `printer.u2` (adam_prn) | 2 KB each | `035a7a3d`, `ef204746`, `e8db783b` |
 | | | `adam disk u10 ad 31 rev a 09-27-84.u10` (adam_fdc) | 4 KB | `4b0b7143` |
 | Air-Blaster Joystick | `airblsjs` | `airblsjs.bin` | 4 MB (4,194,304 bytes) | `d10a6a84` |
+| Carl Edwards 99 | `carled99` | `carledwards.u2` | 4 MB (4,194,304 bytes) | `8921f13a` |
+| Carl Edwards' Chase for Glory | `carlecfg` | `carledwardsracing.bin` | 1 MB (1,048,576 bytes) | `920f633e` |
 | Altair 8800b | `al8800b` | `8800b front panel.bin` | 256 bytes | `8b462c1b` |
 | Altair 8800b Turnkey | `al8800bt` | `turnmon.bin`, `88dskrom.bin` | 256 bytes each | `5c629294`, `7c5232f3` |
 | AIM 65 | `aim65` | `aim65mon.z23`, `aim65mon.z22` | 4 KB each | `90e44afe`, `d01914b0` |

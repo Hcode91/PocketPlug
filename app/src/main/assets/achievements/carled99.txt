@@ -1,0 +1,8 @@
+# Carl Edwards 99: RAM words (byte address = 2 x word). In a race, words 10178 / 10179 hold 10174 / 19273
+# (the race screen's data; the same RAM holds other things elsewhere); 10180 is the lap, 10181 the
+# position, 5769 the speed (twice the MPH shown)
+full_throttle | Full Throttle | Reach 200 MPH in a race | 10 | u16[20356]==10174 && u16[20358]==19273 && u16[11538]>=400 @30
+second_lap | Halfway Home | Start the second lap of a race | 10 | u16[20356]==10174 && u16[20358]==19273 && u16[20360]==2 @30
+top_five | Top Five | Run in the top five on lap 2 or later | 20 | u16[20356]==10174 && u16[20358]==19273 && u16[20360]>=2 && u16[20362]>=1 && u16[20362]<=5 @120
+ragged_edge | Ragged Edge | Hold 230 MPH for a moment | 25 | u16[20356]==10174 && u16[20358]==19273 && u16[11538]>=460 @15
+out_in_front | Out in Front | Lead a race on lap 2 or later | 40 | u16[20356]==10174 && u16[20358]==19273 && u16[20360]>=2 && u16[20362]==1 @120

@@ -280,6 +280,14 @@ Core* createCore(const std::string& id)
         c.pal = false;
         return new Spg2xxCore(c);
     }
+    if (id == "carled99") {   // Excalibur Carl Edwards 99 (SPG24x, 60 Hz, wheel and pedals)
+        Spg2xxConfig c;
+        c.romName = "carledwards.u2";
+        c.romSize = 0x400000;
+        c.board = 7;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
     if (id == "ban_krkk") {   // Bandai Let's! TV Play Zunou Family Mattore (SPG24x, 60 Hz, mat)
         Spg2xxConfig c;
         c.romName = "quiz.bin";
@@ -315,6 +323,8 @@ Core* createCore(const std::string& id)
         return new AdvisionCore();
     if (id == "airblsjs")     // Air-Blaster Joystick (Elan EU3A05)
         return new Eu3a05Core();
+    if (id == "carlecfg")     // Excalibur Carl Edwards' Chase for Glory (Elan EU3A13)
+        return Eu3a05Core::eu3a13();
     if (id == "batvgc")       // Thinkway motion-gear TV games (Elan EU3A14)
         return new Eu3a14Core(id);
     if (id == "al8800b")      // Altair 8800b (front panel)
