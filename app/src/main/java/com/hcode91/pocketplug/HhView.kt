@@ -1463,32 +1463,55 @@ class HhSkin(
             )
         }
 
+        /**
+         * Bandai's FL tabletop as in the photo: a pale grey-blue cabinet, the big screen window
+         * between two columns of black louvres with white bracket marks, and the control deck below:
+         * the orange POWER and SOUND slide switches and SELECT key along the top, the big orange
+         * START / FIRE key on the left, the black ball-top stick on the right under ACTION.
+         * (The real one shows the tall VFD tube through a mirror; it's drawn flat here.)
+         */
         private fun skyFortress(): HhSkin {
-            val blue = 0xFF2A4FA8.toInt()
+            val shell = 0xFFAFC4D6.toInt()
+            val orange = 0xFFF0782C.toInt()
+            val ink = 0xFF1A2430.toInt()
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 24f; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
             return HhSkin(
-                1000f, 1460f, 0xFF101420.toInt(),
-                screen = RectF(290f, 130f, 710f, 870f), bezel = 0xFF040406.toInt(), bezelPad = 10f,
+                1000f, 1460f, 0xFF141A20.toInt(),
+                screen = RectF(290f, 90f, 710f, 838f), bezel = 0xFF050608.toInt(), bezelPad = 10f,
                 menu = PointF(500f, 1425f),
                 controls = listOf(
-                    Control(Kind.STICK, 250f, 1140f, 110f, color = 0xFF1A1A1E.toInt(), base = 0xFF0C0C10.toInt(), arrows = true, eightWay = false),
-                    Control(Kind.BUTTON, 500f, 1230f, 34f, color = 0xFFDADCE2.toInt(), base = 0xFF5A5E66.toInt(), bit = 1 shl 5,
-                        label = "SELECT", labelAbove = true, labelColor = Color.WHITE, labelSize = 24f),
-                    Control(Kind.BUTTON, 770f, 1140f, 84f, color = 0xFFE8442E.toInt(), base = 0xFF7A1C12.toInt(), bit = 1 shl 4,
-                        label = "FIRE", labelAbove = true, labelColor = Color.WHITE, labelSize = 30f),
+                    Control(Kind.STICK, 760f, 1190f, 100f, color = 0xFF141414.toInt(), base = 0xFF8A9AA8.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 560f, 1040f, 34f, color = orange, base = 0xFF8A3E12.toInt(), bit = 1 shl 5,
+                        label = "SELECT", labelAbove = true, labelColor = ink, labelSize = 22f),
+                    Control(Kind.BUTTON, 250f, 1230f, 74f, color = orange, base = 0xFF8A3E12.toInt(), bit = 1 shl 4,
+                        label = "FIRE", labelAbove = false, labelColor = ink, labelSize = 26f),
                 ),
                 drawBody = { c, p, s ->
-                    p.color = 0x66000000; c.drawRoundRect(78f, 48f, 938f, 1408f, 40f, 40f, p)
-                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFF3A64C4.toInt(), blue, 0xFF1E3C86.toInt()), null, Shader.TileMode.CLAMP)
-                    c.drawRoundRect(70f, 40f, 930f, 1400f, 40f, 40f, p); p.shader = null
-                    // the hood over the screen
-                    p.color = 0xFF14244E.toInt(); c.drawRoundRect(230f, 70f, 770f, 940f, 30f, 30f, p)
-                    s.color = 0xFF6E8EDC.toInt(); s.strokeWidth = 4f; c.drawRoundRect(230f, 70f, 770f, 940f, 30f, 30f, s)
-                    // the control deck
-                    p.color = 0xFF1A2E66.toInt(); c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, p)
-                    s.color = 0xFF8FA8E8.toInt(); s.strokeWidth = 3f; c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, s)
-                    // speaker slots
-                    p.color = 0xFF0E1A3C.toInt()
-                    for (i in 0 until 4) c.drawRoundRect(420f, 1040f + i * 30f, 580f, 1056f + i * 30f, 6f, 6f, p)
+                    p.color = 0x66000000; c.drawRoundRect(78f, 38f, 938f, 1408f, 24f, 24f, p)
+                    p.shader = LinearGradient(0f, 30f, 0f, 1400f, intArrayOf(0xFFC6D6E4.toInt(), shell, 0xFF8EA4B8.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(70f, 30f, 930f, 1400f, 24f, 24f, p); p.shader = null
+                    // the louvres beside the screen window, with their white bracket marks
+                    p.color = 0xFF101418.toInt()
+                    for (i in 0 until 9) {
+                        c.drawRect(110f, 110f + i * 80f, 250f, 150f + i * 80f, p)
+                        c.drawRect(750f, 110f + i * 80f, 890f, 150f + i * 80f, p)
+                    }
+                    s.color = Color.WHITE; s.strokeWidth = 5f
+                    c.drawLine(268f, 300f, 268f, 640f, s); c.drawLine(268f, 300f, 240f, 320f, s); c.drawLine(268f, 640f, 240f, 620f, s)
+                    c.drawLine(732f, 300f, 732f, 640f, s); c.drawLine(732f, 300f, 760f, 320f, s); c.drawLine(732f, 640f, 760f, 620f, s)
+                    // the deck, framed by a thin black line
+                    p.color = 0xFFA2B8CC.toInt(); c.drawRoundRect(100f, 900f, 900f, 1370f, 16f, 16f, p)
+                    s.color = ink; s.strokeWidth = 3f; c.drawRoundRect(130f, 930f, 870f, 1340f, 10f, 10f, s)
+                    // POWER and SOUND slide switches (decor; the menu has the sound)
+                    for ((x, label) in listOf(250f to "POWER", 400f to "SOUND")) {
+                        c.drawText(label, x, 1010f, tp)
+                        p.color = orange; c.drawRoundRect(x - 45f, 1024f, x + 45f, 1056f, 6f, 6f, p)
+                        tp.textSize = 16f; c.drawText("OFF / ON", x, 1080f, tp); tp.textSize = 24f
+                    }
+                    c.drawText("START", 250f, 1140f, tp)
+                    c.drawText("ACTION", 760f, 1060f, tp)
+                    // the FL badge (the game's name stays off the skin)
+                    tp.textSize = 56f; c.drawText("FL", 480f, 1250f, tp); tp.textSize = 24f
                 },
             )
         }

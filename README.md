@@ -68,7 +68,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Frisky Tom (Bandai, 1981) | `bfriskyt` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, START and one button |
 | Galaxian (Bandai, 1981) | `bgalaxn` | NEC uPD553C (own uCOM-4 core) | VFD, left / right and FIRE, 2-level sound |
 | Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Left / right and the attack button; score and 1-bit sound |
-| Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Placeholder skin until a photo |
+| Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Skin after a photo of the real FL tabletop |
 | Donkey Kong (Coleco, 1982) | `cdkong` | Hitachi HD38820 (HMCS45, own HMCS40 core), tall colour VFD from MAME's SVG | Stick and JUMP (also starts a game); the score, and the speaker's volume fading as on MAME. Achievements for the score. Skin after a photo of the real one |
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
 | System Control Car: Cheetah (Bandai, 1979) | `bcheetah` | TI TMS1000 (own core) | Programmable buggy: its motors are shown as lights |
