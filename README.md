@@ -60,6 +60,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Safari (Bambino, 1981) | `bmsafari` | NEC uPD552C (uCOM-44, own core), VFD drawn from MAME's SVG | Jeep moves and fires at the animals; three-position skill switch |
 | Alien Chase tabletop (Tomy, 1984) | `alnchase` | NEC uPD553C (uCOM-43, own core), two-sided VFD from MAME's SVG | Every element's lit time over 600 frames within a few frames of MAME |
 | Alphie robot (Playskool, 1978) | `alphie` | TI TMS1000 (own core) | LED and sound output match MAME with the same presses |
+| Chroma-Chime (Chromatronics, 1977) | `cchime` | TI TMS1000 (own core) | A programmable door chime with no display: the TUNE / BANK switches pick one of 24 tunes, TEMPO and TONE switches stand in for the knobs, FRONT and REAR bells play them. No achievements (it's a doorbell) |
 | Burger Time (Bandai, 1983) | `bbtime` | Hitachi HD38820 (own HMCS40 core) | VFD, joystick, two buttons |
 | Pengo (Bandai, 1983) | `bpengo` | Hitachi HD38820 (own HMCS40 core), VFD drawn from MAME's SVG | Maze, enemies and block pushing play; stick plus START / ATTACK |
 | Crazy Climber (Bandai, 1982) | `bcclimbr` | NEC uPD553C (own uCOM-4 core) | VFD, two levers |
@@ -68,6 +69,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Galaxian (Bandai, 1981) | `bgalaxn` | NEC uPD553C (own uCOM-4 core) | VFD, left / right and FIRE, 2-level sound |
 | Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Left / right and the attack button; score and 1-bit sound |
 | Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Placeholder skin until a photo |
+| Donkey Kong (Coleco, 1982) | `cdkong` | Hitachi HD38820 (HMCS45, own HMCS40 core), tall colour VFD from MAME's SVG | Stick and JUMP (also starts a game); the score, and the speaker's volume fading as on MAME. Achievements for the score. Placeholder skin until a photo |
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
 | System Control Car: Cheetah (Bandai, 1979) | `bcheetah` | TI TMS1000 (own core) | Programmable buggy: its motors are shown as lights |
 | Big Trak (Milton Bradley, 1979) | `bigtrak` | TI TMS1000 (own core) | Programmable tank: the keypad, the gearbox sensor and 4-level sound; the skin drives it round a floor from its motor outputs |
@@ -124,6 +126,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | AIM 65 (Rockwell, 1977 microcomputer) | `aim65` | 6502 + two 6522 VIAs, 6532 RIOT, 6821 PIA, five 4-character 16-segment displays, 20-column thermal printer | Monitor runs and prints as in MAME: memory display and change, the printer, text entry (no cassette or TTY) |
 | Acorn System 1 (1979 microcomputer kit) | `acrnsys1` | MOS 6502 + INS8154, 8-digit LED display, KB1 keypad | Monitor runs as in MAME: memory display and change, go, step through addresses (no cassette) |
 | Entex Adventure Vision | `advision` | Intel 8048 (own MCS-48 port) + COP411 sound CPU, 40-LED spinning-mirror display | BIOS + cartridge; the test cart's picture matches MAME's frame exactly, sound effects follow MAME's timing |
+| Casio Loopy | `casloopy` | Hitachi SH7021 (SH-1) + VDP + NEC uPD937 sound: LoopyMSE (GPL-3) | BIOS + cartridge; the BIOS checks and starts a test cartridge. Sticker printing answers "no seal cartridge"; no save states yet (LoopyMSE has none), battery RAM lasts the session |
 | APF M-1000 / MP1000 | `apfm1000` | Motorola MC6800 (the MC6801 core in 6800 mode) + MC6847 VDG and MC6821 PIA (own ports) | Rocket Patrol from the BIOS; the menu and play frames match MAME pixel for pixel with the same presses |
 | Atari Flashback (mini 7800) | `afbm7800` | NES-compatible clone with an MMC3-style mapper (VT02/03 PPU + 2A03 APU, PAL timing as in MAME) | Menu and games match MAME's frames; RESET on the console returns to the menu |
 | 4 Player System 10-in-1 (Advance Bright) | `abl4play` | 65C816 TV game SoC ("trkfldch": tile layers, sprites, YUV palette, DMA) | Menu and all games start and play, up to four players; matches MAME's frames. No sound (unknown, as in MAME) |
@@ -233,6 +236,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Safari | `bmsafari` | `d552c_049`, `bmsafari.svg` | 1,024 / 275,393 bytes | `82fa3cbe`, `a6a91b41` |
 | Alien Chase | `alnchase` | `d553c_258`, `alnchase.svg` | 2,048 / 576,555 bytes | `c5284ff5`, `b2c1734b` |
 | Alphie | `alphie` | `us4280809`, `tms1000_common2_micro.pla` | 1,024 / 867 bytes | `f8f14013`, `d33da3cf` |
+| Chroma-Chime | `cchime` | `mp0027a.n1`, `tms1000_common2_micro.pla`, `tms1000_cchime_output.pla` | 1,024 / 867 / 365 bytes | `8b5e2c4d`, `d33da3cf`, `75d68c56` |
 | Burger Time (Bandai) | `bbtime` | `hd38820a65`, `bbtime.svg` | 4,352 / 461,598 bytes | `33611faf`, `297f30de` |
 | Pengo (Bandai) | `bpengo` | `hd38820a63`, `bpengo.svg` | 4,352 / 565,069 bytes | `ebd6bc64`, `29ad1525` |
 | Crazy Climber (Bandai) | `bcclimbr` | `d553c_170`, `bcclimbr.svg` | 2,048 / 219,983 bytes | `fc2eabdb`, `776a80ad` |
@@ -241,6 +245,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Galaxian (Bandai) | `bgalaxn` | `d553c_103`, `bgalaxn.svg` | 2,048 / 153,620 bytes | `a6330519`, `6ef7249d` |
 | Ultraman Monster Battle | `bultrman` | `hd38800b52`, `bultrman.svg` | 4,352 / 405,725 bytes | `88d372dc`, `dfbe1dd2` |
 | Zaxxon (Bandai) | `bzaxxon` | `hd38800b19`, `bzaxxon.svg` | 4,352 / 521,091 bytes | `4fecb80d`, `3df4c10b` |
+| Donkey Kong (Coleco) | `cdkong` | `hd38820a45`, `cdkong.svg` | 4,352 / 359,187 bytes | `196b8070`, `cc9f4e32` |
 | Gunfighter (Bandai) | `bgunf` | `d553c_084`, `bgunf.svg` | 2,048 / 140,908 bytes | `a924ba9b`, `6bbeb80b` |
 | System Control Car: Cheetah | `bcheetah` | `mp0915`, `tms1000_common2_micro.pla`, `tms1000_bcheetah_output.pla` | 1,024 / 867 / 365 bytes | `2968c81e`, `d33da3cf`, `cc6d1ecd` |
 | Big Trak | `bigtrak` | `mp3301a`, `tms1000_common4_micro.pla`, `tms1000_bigtrak_output.pla` | 1,024 / 867 / 365 bytes | `1351bcdd`, `80912d0a`, `63be45f6` |
@@ -321,6 +326,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | AIM 65 | `aim65` | `aim65mon.z23`, `aim65mon.z22` | 4 KB each | `90e44afe`, `d01914b0` |
 | Acorn System 1 | `acrnsys1` | `acrnsys1.bin` | 512 bytes | `43dcfc16` |
 | Adventure Vision | `advision` | BIOS: `ins8048-11kdp_n.u5`, `cop411l-kcn_n.u8` | 1 KB, 512 bytes | `279e33d1`, `81e95975` |
+| Casio Loopy | `casloopy` | BIOS: `hd6437021.lsi302`, `hn62434fa.lsi352` | 32 KB, 512 KB | `8c57ff9f`, `8f51fa17` |
 | MP1000 | `apfm1000` | BIOS: `apf_4000.rom`; cartridges optional | 2 KB | `cc6ac840` |
 | | | Plus your own cartridge dumps (4 KB each), added as games | - | - |
 | Atari Flashback | `afbm7800` | `atariflashbackmini7800.bin` | 1 MB (1,048,576 bytes) | `da4d9483` |
@@ -1137,6 +1143,7 @@ app/src/main/cpp/
   cores/spg2xx/         SunPlus SPG2xx (u'nSP CPU, tiles/sprites, 16-voice SPU)
   cores/ngen/           Convergent NGEN: 80186 (+ timers, DMA, interrupts), 8259, 8254,
                         8251, 6845 text video, WD2797 / WD1010 disk module
+  cores/loopy/          Casio Loopy: LoopyMSE (GPL-3, SH-1 + VDP + uPD937) in mse/, glue in loopy.cpp
   cores/vt369/          VT NES-on-a-chip family: VT02/03, VT "4FFx", VT369 (+ SH6578)
   cores/tm990/          TM 990/189: TMS9980A (tms9980.h), TMS9901s, TMS9918 (tms9918.h)
   cores/nixie4004/       Intel 4004 CPU (i4004.h) and the 4004 Nixie Clock board

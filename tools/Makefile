@@ -9,7 +9,7 @@ DEFS = -DPOCKETPLUG -DXAVIX_DEBUG '-DMUSASHI_CNF="../m68kconf.h"'
 CPP = ../app/src/main/cpp
 SRC = headless.cpp $(CPP)/core_registry.cpp \
       $(wildcard $(CPP)/common/*.cpp) $(CPP)/common/chd/chd.cpp $(CPP)/common/z80/z80.cpp $(wildcard $(CPP)/common/ymfm/*.cpp) $(wildcard $(CPP)/common/tms5110/*.cpp) \
-      $(wildcard $(CPP)/cores/*/*.cpp) $(wildcard $(CPP)/cores/trkfld/g65816/*.cpp)
+      $(wildcard $(CPP)/cores/*/*.cpp) $(wildcard $(CPP)/cores/trkfld/g65816/*.cpp) $(shell find $(CPP)/cores/loopy/mse -name "*.cpp")
 # the UNIX PC core (FreeBee + Musashi) is C
 FB = $(CPP)/cores/unixpc/freebee
 CSRC = $(wildcard $(FB)/*.c) $(FB)/musashi/m68kcpu.c $(FB)/musashi/m68kops.c \

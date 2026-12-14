@@ -49,4 +49,8 @@ private:
     } m_s;
     void gearTo(uint64_t t);
     void bigtrakOut();
+    // Chroma-Chime (not saved: they only shape the sound and the tempo of a playing tune)
+    uint64_t m_tempoEnd = 0;   // the tempo knob's one-shot timer runs until this clock (K8 reads it)
+    uint64_t m_volT = 0;       // when O2 last struck the chime (the volume decays from there)
+    uint16_t m_prevO = 0;
 };

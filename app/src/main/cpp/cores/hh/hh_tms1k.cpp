@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "hh_tms1k.h"
+#include <cmath>
 #include <cstring>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 
 namespace {
-enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB };
+enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME };
 // the guessed output PLA (O0 = bit 0 of the index)
 const uint16_t kAlphieOpla[0x20] = { 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1, 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1 };
 }
@@ -28,6 +29,9 @@ struct Tms1kGame {
 
 namespace {
 const Tms1kGame kGames[] = {
+    // Chromatronics Chroma-Chime (1977): TMS1000 programmable doorbell, no display. Options: 0 switch 1 (A-H),
+    // 1 switch 2 (1-3), 2 tempo knob and 3 tone knob (0-2: low / middle / high)
+    { "cchime", CCHIME, TMS1K::TMS1000, 400000, "mp0027a.n1", "tms1000_common2_micro.pla", "tms1000_cchime_output.pla", nullptr, "", 1, 1 },
     // Playskool Alphie (1978): TMS1000, 5 LEDs on the robot
     { "alphie", ALPHIE, TMS1K::TMS1000, 350000, "us4280809", "tms1000_common2_micro.pla", nullptr, kAlphieOpla, "", 1, 5 },
     // Coleco Amaze-A-Tron (1978): TMS1100, 2 digits + 2 LEDs, 5x5 pressure board
@@ -166,6 +170,7 @@ void HhTms1kCore::inputsChanged()
     case ALPHIE: if (pressed & 1) setPower(true); break;       // the button turns it back on
     case ARCMANIA: if (pressed & 7) setPower(true); break;     // the orange buttons do
     case BBEAR: if (pressed & 0x30) setPower(true); break;     // the mouth or body sensor
+    case CCHIME: if (pressed & 0x30) setPower(true); break;    // either doorbell button
     default: break;
     }
 }
@@ -250,6 +255,14 @@ uint8_t HhTms1kCore::readK()
         k |= uint8_t((in(22) | in(21) << 1) << sh);
         return k;
     }
+    case CCHIME: {
+        // R0-R7 + K1-K4: the selected tune (switch 1 picks the R line, switch 2 the K line);
+        // K4: the rear doorbell; K8: the tempo knob's timer still running
+        uint8_t k = (m_s.r >> (m_opt[0] & 7) & 1) ? uint8_t(1 << (m_opt[1] > 2 ? 2 : m_opt[1])) : 0;
+        if (in(5)) k |= 4;
+        if (now() < m_tempoEnd) k |= 8;
+        return k;
+    }
     case ARCMANIA: {
         // O3: Alien Raiders (6), yellow 2 (7), Rattler (8); O4: Run Amuk (3), yellow 1 (4), Sneak Attack (5);
         // O6: orange 1-3 (0-2)
@@ -277,6 +290,17 @@ void HhTms1kCore::writeO(uint16_t o)
     case BLASTIT: m_disp.matrix(now(), m_s.r >> 1, o & 0x7f); break;
     case BSHIP: m_disp.matrix(now(), 1, o >> 4 & 1); break;                    // O4: the light bulb
     case BSHIPB: m_disp.matrix(now(), 1, o >> 7 & 1); break;                   // O7: the light bulb
+    case CCHIME: {
+        // O2 rising: strike the chime (full volume); it then fades, slower with the tone knob up
+        if (~m_prevO & o & 4) m_volT = now();
+        m_prevO = o;
+        double ms = double(now() - m_volT) / m_hz * 1000.0;
+        double tone = m_opt[3] == 0 ? 10 : m_opt[3] == 2 ? 90 : 50;
+        double div = 1.005 - tone * ((1.005 - 1.0005) / 100.0);
+        // O6 + O7 (both low): speaker out
+        speakerLevel(((~o >> 6 & 1) & (~o >> 7 & 1)) ? std::pow(div, -ms) : 0.0);
+        break;
+    }
     case ARCMANIA:
         speakerLevel(__builtin_popcount(unsigned(o & 7)) / 3.0);
         m_s.inpMux = uint16_t((o >> 3 & 3) | (o >> 4 & 4));
@@ -341,6 +365,17 @@ void HhTms1kCore::writeR(uint32_t r)
         m_s.inpMux = uint16_t(r & 0x7ff);    // R0-R10: input mux
         m_s.r = r;
         break;
+    case CCHIME: {
+        // R9 falling: start the tempo knob's timer (50-100 ms)
+        if (m_s.r & ~r & 0x200) {
+            double tempo = m_opt[2] == 0 ? 10 : m_opt[2] == 2 ? 90 : 50;
+            m_tempoEnd = now() + uint64_t((50.0 + tempo * 0.5) / 1000.0 * m_hz);
+        }
+        bool off = !(r & 0x400) && !in(4) && !in(5);   // R10 low: power off, unless a doorbell is held
+        m_s.r = r;
+        if (off) setPower(false);
+        break;
+    }
     case ARCMANIA:
         m_disp.matrix(now(), 1, r >> 1);
         m_s.r = r;

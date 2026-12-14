@@ -82,6 +82,7 @@
 #include "cores/archi/archi.h"
 #include "cores/nixie4004/nixieclock.h"
 #include "cores/tm990/tm990.h"
+#include "cores/loopy/loopy.h"
 
 Core* createCore(const std::string& id)
 {
@@ -321,6 +322,8 @@ Core* createCore(const std::string& id)
         return new AdamCore();
     if (id == "advision")     // Entex Adventure Vision (BIOS + cartridge)
         return new AdvisionCore();
+    if (id == "casloopy")     // Casio Loopy (LoopyMSE)
+        return new LoopyCore();
     if (id == "airblsjs")     // Air-Blaster Joystick (Elan EU3A05)
         return new Eu3a05Core();
     if (id == "carlecfg")     // Excalibur Carl Edwards' Chase for Glory (Elan EU3A13)

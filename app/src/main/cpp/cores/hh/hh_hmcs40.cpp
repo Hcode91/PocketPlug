@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "hh_hmcs40.h"
+#include <cmath>
 #include <cstring>
 
 namespace {
@@ -13,7 +14,7 @@ constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG };
 
 }
 
@@ -81,6 +82,8 @@ const Hmcs40Game kGames[] = {
     { "bzaxxon", BZAXXON, HMCS40::HMCS44, false, 450000, "hd38800b19", "bzaxxon.svg", 11, 19, 4, {
         { { { 0x01, RIGHT } } }, { { { 0x01, UP } } }, { { { 0x01, LEFT } } }, { { { 0x01, DOWN } } },
     } },
+    // Coleco Donkey Kong (1982): HD38820A45; JUMP (B1) is INT0, up / right / down / left read on D0 / D1 / D2 / D15
+    { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
 
 const Hmcs40Game* find(const std::string& id)
@@ -155,6 +158,7 @@ void HhHmcs40Core::inputsChanged()
     case BPENGO: setInterrupt(0, readInputs(4) != 0); setInterrupt(1, in(B1)); break;
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
     case BULTRMAN: setInterrupt(0, in(B1)); break;
+    case CDKONG: setInterrupt(0, in(B1)); break;
     case BZAXXON: setInterrupt(0, in(B1)); setInterrupt(1, readInputs(4) != 0); break;
     case BFRISKYT: setInterrupt(0, in(B2)); setInterrupt(1, readInputs(5) != 0); break;
     default: break;
@@ -190,6 +194,10 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
             updateDisplay();
         }
         break;
+    case CDKONG:
+        // R13: speaker volume up (it decays while off)
+        if (index == 1 && (data & 8)) m_volSet = now();
+        [[fallthrough]];
     case BBTIME:
     case BPENGO:
         if (index < 7) {
@@ -236,6 +244,7 @@ uint16_t HhHmcs40Core::readD()
     case BDORAMON: return uint16_t((in(UP) ? 0x10 : 0) | (in(RIGHT) ? 0x20 : 0) | (in(DOWN) ? 0x40 : 0));
     case BULTRMAN: return uint16_t((in(LEFT) ? 0x20 : 0) | (in(RIGHT) ? 0x40 : 0));
     case BZAXXON: return in(B2) ? 0x08 : 0;
+    case CDKONG: return uint16_t((in(UP) ? 1 : 0) | (in(RIGHT) ? 2 : 0) | (in(DOWN) ? 4 : 0) | (in(LEFT) ? 0x8000 : 0));
     case BMBOXING: return uint16_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 2 : 0) | (in(12) ? 4 : 0));
     default: break;
     }
@@ -282,6 +291,18 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.plate = (m_s.plate & ~(uint64_t(0x7) << 16)) | (uint64_t(data & 0x7) << 16);   // D0-D2: plate
         updateDisplay();
         break;
+    case CDKONG: {
+        // D3: speaker, at a volume that falls by 1/1.02 a millisecond after R13 last raised it
+        double vol = 1.0;
+        if (!(m_s.r[1] & 8)) {
+            double ms = double(now() - m_volSet) / (m_g->clock / 4.0) * 1000.0;
+            vol = std::pow(1.02, -ms);
+        }
+        speakerLevel((data >> 3 & 1) ? vol : 0.0);
+        m_s.grid = data >> 4 & 0x7ff;               // D4-D14: vfd grid
+        updateDisplay();
+        break;
+    }
     case BULTRMAN:
         speaker(data >> 7 & 1);                     // D7: speaker
         m_s.grid = data >> 8 & 0xff;                // D8-D15: vfd grid

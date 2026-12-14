@@ -43,4 +43,6 @@ private:
         uint8_t intLine[2];
     } m_s;
     void setInterrupt(int line, bool state);
+    // Coleco Donkey Kong: when R13 last turned the speaker volume up (cycles); not saved, it only shapes the sound
+    uint64_t m_volSet = 0;
 };

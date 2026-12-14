@@ -460,6 +460,8 @@ class HhSkin(
             "bfriskyt" -> plumberTom()
             "bultrman" -> monsterBattle()
             "bzaxxon" -> skyFortress()
+            "cdkong" -> girderClimber()
+            "cchime" -> melodyDoorbell()
             "bigtrak" -> bigTrak()
             "bgunf" -> gunDuel()
             "bgalaxn" -> beamGalaxy()
@@ -1373,6 +1375,80 @@ class HhSkin(
         /** Bandai Zaxxon (placeholder until a photo; no maker's or game's name): the tall blue case with
          *  the hooded VFD (the real one reflects its lower half in a mirror for depth; the emulation shows
          *  the whole tube flat), the stick on the left, SELECT in the middle and the big FIRE key on the right. */
+        /** Chromatronics' wall chime: no display, two bell pushes, the tune switches and the tempo / tone knobs. */
+        private fun melodyDoorbell(): HhSkin {
+            val wood = 0xFF7A4A26.toInt()
+            val brass = 0xFFD8B256.toInt()
+            return HhSkin(
+                1000f, 1460f, 0xFF1A120C.toInt(),
+                screen = RectF(), bezel = 0, bezelPad = 0f,
+                menu = PointF(500f, 1425f),
+                controls = listOf(
+                    Control(Kind.SWITCH, 500f, 560f, 40f, color = brass, option = 0, initial = 0,
+                        positions = listOf("A", "B", "C", "D", "E", "F", "G", "H"), label = "TUNE",
+                        labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 26f),
+                    Control(Kind.SWITCH, 500f, 760f, 40f, color = brass, option = 1, initial = 0,
+                        positions = listOf("1", "2", "3"), label = "BANK",
+                        labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 26f),
+                    Control(Kind.SWITCH, 290f, 950f, 34f, color = brass, option = 2, initial = 1,
+                        positions = listOf("SLOW", "", "FAST"), label = "TEMPO",
+                        labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 22f),
+                    Control(Kind.SWITCH, 710f, 950f, 34f, color = brass, option = 3, initial = 1,
+                        positions = listOf("SHORT", "", "LONG"), label = "TONE",
+                        labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 22f),
+                    Control(Kind.BUTTON, 300f, 1200f, 90f, color = 0xFFF2EEE4.toInt(), base = brass, bit = 1 shl 4,
+                        label = "FRONT DOOR", labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 26f),
+                    Control(Kind.BUTTON, 700f, 1200f, 90f, color = 0xFFF2EEE4.toInt(), base = brass, bit = 1 shl 5,
+                        label = "REAR DOOR", labelAbove = true, labelColor = 0xFFF4E6C8.toInt(), labelSize = 26f),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(98f, 58f, 918f, 1088f, 30f, 30f, p)
+                    p.shader = LinearGradient(0f, 50f, 0f, 1080f, intArrayOf(0xFF94603A.toInt(), wood, 0xFF573218.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(90f, 50f, 910f, 1080f, 30f, 30f, p); p.shader = null
+                    // the brass chime tubes and the grille
+                    for (i in 0 until 6) {
+                        p.color = brass; c.drawRoundRect(190f + i * 110f, 110f, 250f + i * 110f, 420f - i * 24f, 24f, 24f, p)
+                        p.color = 0x55FFFFFF; c.drawRect(204f + i * 110f, 120f, 214f + i * 110f, 400f - i * 24f, p)
+                    }
+                    s.color = brass; s.strokeWidth = 4f; c.drawRoundRect(130f, 470f, 870f, 1040f, 20f, 20f, s)
+                    // the two bell pushes outside
+                    p.color = 0xFF2A1C12.toInt()
+                    c.drawRoundRect(190f, 1110f, 410f, 1330f, 24f, 24f, p); c.drawRoundRect(590f, 1110f, 810f, 1330f, 24f, 24f, p)
+                },
+            )
+        }
+
+        /** Coleco's tall red tabletop: the colour VFD under a hood, a joystick on the left and JUMP on the right. */
+        private fun girderClimber(): HhSkin {
+            val red = 0xFFC42A22.toInt()
+            return HhSkin(
+                1000f, 1460f, 0xFF140C0C.toInt(),
+                screen = RectF(290f, 120f, 710f, 868f), bezel = 0xFF050404.toInt(), bezelPad = 10f,
+                menu = PointF(500f, 1425f),
+                controls = listOf(
+                    Control(Kind.STICK, 260f, 1150f, 110f, color = 0xFF1A1A1E.toInt(), base = 0xFF0C0C10.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 750f, 1150f, 86f, color = 0xFFF2C230.toInt(), base = 0xFF7A5A10.toInt(), bit = 1 shl 4,
+                        label = "JUMP", labelAbove = true, labelColor = Color.WHITE, labelSize = 30f),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(78f, 48f, 938f, 1408f, 40f, 40f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFFE0443A.toInt(), red, 0xFF8E1A14.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(70f, 40f, 930f, 1400f, 40f, 40f, p); p.shader = null
+                    // the hood over the screen
+                    p.color = 0xFF3A0C0A.toInt(); c.drawRoundRect(230f, 64f, 770f, 940f, 30f, 30f, p)
+                    s.color = 0xFFF2C230.toInt(); s.strokeWidth = 4f; c.drawRoundRect(230f, 64f, 770f, 940f, 30f, 30f, s)
+                    // the control deck
+                    p.color = 0xFF6E1410.toInt(); c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, p)
+                    s.color = 0xFFF2C230.toInt(); s.strokeWidth = 3f; c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, s)
+                    // girder stripes and the speaker grille
+                    p.color = 0xFFF2C230.toInt()
+                    for (i in 0 until 3) c.drawRect(130f, 960f + i * 8f, 870f, 963f + i * 8f, p)
+                    p.color = 0xFF3A0C0A.toInt()
+                    for (i in 0 until 4) c.drawRoundRect(430f, 1050f + i * 30f, 570f, 1066f + i * 30f, 6f, 6f, p)
+                },
+            )
+        }
+
         private fun skyFortress(): HhSkin {
             val blue = 0xFF2A4FA8.toInt()
             return HhSkin(

@@ -1,0 +1,5 @@
+# Coleco Donkey Kong (MAME cdkong). RAM nibbles 2, 1, 0 = the score's hundreds, tens and units
+first_points | Over the Barrel | Score your first points | 5 | dig[2,1,0]>=1 @10
+twenty_five | Barrel Hopper | Score 25 points | 10 | dig[2,1,0]>=25 @10
+seventy_five | Girder Climber | Score 75 points | 25 | dig[2,1,0]>=75 @10
+one_fifty | Kong Tamer | Score 150 points | 50 | dig[2,1,0]>=150 @10

@@ -10,7 +10,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2 }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -57,7 +57,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -1744,6 +1744,36 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "cchime",
+            title = "Melody Doorbell",
+            subtitle = "1977 programmable door chime with no display: set the TUNE (A-H) and BANK (1-3) switches to "
+                + "pick one of 24 tunes for the front door, set the tempo and tone, then ring the FRONT or REAR bell "
+                + "(Chromatronics Chroma-Chime; MAME set: cchime)",
+            chip = "TI TMS1000",
+            region = "USA",
+            year = "1977",
+            roms = listOf(
+                RomSpec("mp0027a.n1", 0x400L, 0x8b5e2c4dL),
+                RomSpec("tms1000_common2_micro.pla", 867L, 0xd33da3cfL),
+                RomSpec("tms1000_cchime_output.pla", 365L, 0x75d68c56L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cdkong",
+            title = "Girder Climber VFD Game",
+            subtitle = "1982 tall tabletop with a colour VFD: climb the girders to the top while the ape rolls barrels "
+                + "down at you; JUMP over them for points and starts a game (Coleco Donkey Kong, licensed from Nintendo; MAME set: cdkong)",
+            chip = "Hitachi HD38820 (HMCS45)",
+            region = "USA",
+            year = "1982",
+            roms = listOf(
+                RomSpec("hd38820a45", 0x1100L, 0x196b8070L),
+                RomSpec("cdkong.svg", 359187L, 0xcc9f4e32L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "bgalaxn",
             title = "Beam Galaxy VFD Game",
             subtitle = "1981 tall tabletop with a colour VFD: the alien formation dives at you; move left / right "
@@ -2652,6 +2682,34 @@ object Machines {
                 0x6fa040cdL to "Code Red (homebrew)",
             ),
             badge = "advision",
+        ),
+        MachineDef(
+            id = "casloopy",
+            title = "Casio Loopy",
+            subtitle = "1995 Japanese console with a built-in sticker printer. Import the console's BIOS zip, then add "
+                + "your cartridge dumps (single-file .bin, either byte order) or homebrew. Printing stickers isn't "
+                + "emulated: the game is told the seal cartridge is missing (Casio My Seal Computer SV-100; MAME set: casloopy)",
+            chip = "Hitachi SH7021 (SH-1) @ 16 MHz + NEC uPD937",
+            region = "Japan",
+            year = "1995",
+            roms = listOf(
+                RomSpec("hd6437021.lsi302", 0x8000L, 0x8c57ff9fL),
+                RomSpec("hn62434fa.lsi352", 0x80000L, 0x8f51fa17L),
+            ),
+            skin = Skin.LOOPY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x400000,
+            knownCarts = mapOf(
+                0x665cd0a2L to "Anime Land",
+                0x35539985L to "Chakra-kun no Omajinai Paradise",
+                0x0b850185L to "Dream Change: Kokin-chan no Fashion Party",
+                0x39a417d6L to "HariHari Seal Paradise",
+                0x338a5af7L to "Lupiton no Wonder Palette",
+                0x63d59881L to "Nigaoe Artist",
+                0x9cd4d282L to "Pasokon Collection",
+                0x5764591fL to "Video Seal Wordprocessor",
+                0x291ab2bcL to "Wanwan Aijou Monogatari",
+            ),
         ),
         MachineDef(
             id = "airblsjs",
