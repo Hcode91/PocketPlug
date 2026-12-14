@@ -42,13 +42,14 @@ bool LoopyCore::load(const std::vector<RomFile>& roms, std::string& error)
     if (m_bios.size() != BIOS_SIZE) { error = "hd6437021.lsi302 (the Loopy BIOS) is needed"; return false; }
     if (m_sound.size() != SOUND_SIZE) { error = "hn62434fa.lsi352 (the Loopy sound ROM) is needed"; return false; }
     if (m_cart.size() < 0x480) { error = "No cartridge"; return false; }
-    // The header's first word is where the cart sits (0E000000). A dump with its bytes swapped in
-    // pairs reads 00 0E 00 00: put it back in the console's byte order.
-    if (rd32be(m_cart, 0) != 0x0E000000) {
-        if (m_cart[0] == 0x00 && m_cart[1] == 0x0E && m_cart[2] == 0 && m_cart[3] == 0) {
+    // The header's first word is where the checksummed area starts, inside the cart at 0Exxxxxx.
+    // A dump with its bytes swapped in pairs (as MAME's software list keeps them) reads 00 0E xx xx:
+    // put it back in the console's byte order.
+    if (m_cart[0] != 0x0E) {
+        if (m_cart[1] == 0x0E) {
             for (size_t i = 0; i + 1 < m_cart.size(); i += 2) std::swap(m_cart[i], m_cart[i + 1]);
         } else {
-            error = "This isn't a Loopy cartridge (its header doesn't start at 0E000000)";
+            error = "This isn't a Loopy cartridge (its header doesn't point into the cartridge at 0E000000)";
             return false;
         }
     }

@@ -2701,6 +2701,7 @@ object Machines {
             cartMaxSize = 0x400000,
             knownCarts = mapOf(
                 0x665cd0a2L to "Anime Land",
+                0x3fd9713bL to "Anime Land",
                 0x35539985L to "Chakra-kun no Omajinai Paradise",
                 0x0b850185L to "Dream Change: Kokin-chan no Fashion Party",
                 0x39a417d6L to "HariHari Seal Paradise",

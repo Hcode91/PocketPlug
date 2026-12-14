@@ -1418,33 +1418,47 @@ class HhSkin(
             )
         }
 
-        /** Coleco's tall red tabletop: the colour VFD under a hood, a joystick on the left and JUMP on the right. */
+        /**
+         * Coleco's tabletop as in the photo: a sea-green cabinet with a deep blue hood over the colour
+         * VFD and a striped red / yellow / white marquee, blue side art, and an orange-red control
+         * deck with yellow and white stripes along its front: the cream joystick on the left, the
+         * OFF / ON slide switch in the middle and the round yellow JUMP button on the right.
+         */
         private fun girderClimber(): HhSkin {
-            val red = 0xFFC42A22.toInt()
+            val green = 0xFF7FA79C.toInt()
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2A1A16.toInt(); textSize = 22f; textAlign = Paint.Align.CENTER }
             return HhSkin(
-                1000f, 1460f, 0xFF140C0C.toInt(),
-                screen = RectF(290f, 120f, 710f, 868f), bezel = 0xFF050404.toInt(), bezelPad = 10f,
+                1000f, 1460f, 0xFF10161A.toInt(),
+                screen = RectF(290f, 170f, 710f, 918f), bezel = 0xFF050608.toInt(), bezelPad = 10f,
                 menu = PointF(500f, 1425f),
                 controls = listOf(
-                    Control(Kind.STICK, 260f, 1150f, 110f, color = 0xFF1A1A1E.toInt(), base = 0xFF0C0C10.toInt(), arrows = true, eightWay = false),
-                    Control(Kind.BUTTON, 750f, 1150f, 86f, color = 0xFFF2C230.toInt(), base = 0xFF7A5A10.toInt(), bit = 1 shl 4,
-                        label = "JUMP", labelAbove = true, labelColor = Color.WHITE, labelSize = 30f),
+                    Control(Kind.STICK, 270f, 1150f, 100f, color = 0xFFF0E6CC.toInt(), base = 0xFF2A2A2E.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 760f, 1110f, 62f, color = 0xFFF8D860.toInt(), base = 0xFF8A6A18.toInt(), bit = 1 shl 4,
+                        label = "JUMP", labelAbove = false, labelColor = Color.WHITE, labelSize = 28f),
                 ),
                 drawBody = { c, p, s ->
-                    p.color = 0x66000000; c.drawRoundRect(78f, 48f, 938f, 1408f, 40f, 40f, p)
-                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFFE0443A.toInt(), red, 0xFF8E1A14.toInt()), null, Shader.TileMode.CLAMP)
-                    c.drawRoundRect(70f, 40f, 930f, 1400f, 40f, 40f, p); p.shader = null
-                    // the hood over the screen
-                    p.color = 0xFF3A0C0A.toInt(); c.drawRoundRect(230f, 64f, 770f, 940f, 30f, 30f, p)
-                    s.color = 0xFFF2C230.toInt(); s.strokeWidth = 4f; c.drawRoundRect(230f, 64f, 770f, 940f, 30f, 30f, s)
-                    // the control deck
-                    p.color = 0xFF6E1410.toInt(); c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, p)
-                    s.color = 0xFFF2C230.toInt(); s.strokeWidth = 3f; c.drawRoundRect(110f, 990f, 890f, 1370f, 30f, 30f, s)
-                    // girder stripes and the speaker grille
-                    p.color = 0xFFF2C230.toInt()
-                    for (i in 0 until 3) c.drawRect(130f, 960f + i * 8f, 870f, 963f + i * 8f, p)
-                    p.color = 0xFF3A0C0A.toInt()
-                    for (i in 0 until 4) c.drawRoundRect(430f, 1050f + i * 30f, 570f, 1066f + i * 30f, 6f, 6f, p)
+                    // the cabinet
+                    p.color = 0x66000000; c.drawRoundRect(88f, 48f, 928f, 1408f, 36f, 36f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFF94BBB0.toInt(), green, 0xFF5E8278.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(80f, 40f, 920f, 1400f, 36f, 36f, p); p.shader = null
+                    // blue side panels
+                    p.color = 0xFF4CA6E0.toInt()
+                    c.drawRoundRect(100f, 150f, 210f, 950f, 16f, 16f, p); c.drawRoundRect(790f, 150f, 900f, 950f, 16f, 16f, p)
+                    // the striped marquee over the hood
+                    val bands = intArrayOf(0xFFE04030.toInt(), 0xFFF2C440.toInt(), 0xFFF6F2E8.toInt(), 0xFFE04030.toInt())
+                    for (i in bands.indices) { p.color = bands[i]; c.drawRect(230f, 62f + i * 22f, 770f, 84f + i * 22f, p) }
+                    // the deep blue hood around the screen
+                    p.color = 0xFF2C64B8.toInt(); c.drawRoundRect(240f, 150f, 760f, 960f, 20f, 20f, p)
+                    p.color = 0xFF1A3C78.toInt(); c.drawRect(260f, 920f, 740f, 960f, p)
+                    // the control deck: orange-red with yellow and white stripes along the front
+                    p.color = 0xFFE8542C.toInt(); c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, p)
+                    p.color = 0xFFF2C440.toInt(); c.drawRect(120f, 1270f, 880f, 1292f, p); c.drawRect(120f, 1316f, 880f, 1336f, p)
+                    p.color = 0xFFF6F2E8.toInt(); c.drawRect(120f, 1292f, 880f, 1316f, p)
+                    s.color = 0xFF3E5A52.toInt(); s.strokeWidth = 4f; c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, s)
+                    // the OFF / ON slide switch
+                    p.color = 0xFF2A1A16.toInt(); c.drawRoundRect(470f, 1040f, 530f, 1064f, 10f, 10f, p)
+                    p.color = 0xFF14100E.toInt(); c.drawRoundRect(506f, 1034f, 524f, 1070f, 6f, 6f, p)
+                    c.drawText("OFF", 440f, 1060f, tp); c.drawText("ON", 556f, 1060f, tp)
                 },
             )
         }
