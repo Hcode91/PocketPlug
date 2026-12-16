@@ -47,6 +47,7 @@ private:
     Kind m_kind;
     bool m_running = false;
     std::string m_bios, m_game, m_stateTmp;
+    uint8_t m_gameCrc[4] = {};   // the cartridge file's CRC-32, little-endian: the "game" region achievements check
     std::vector<uint32_t> m_fb;
     std::vector<int16_t> m_stereo;
     std::vector<int16_t> m_audio;

@@ -1,0 +1,8 @@
+# V.Smile (MAME vsmile, on V.Dream). Achievements belong to one cartridge each: the "game" region
+# holds the cartridge file's CRC-32 (u32:game[0]); "ram" is the console's work RAM (16-bit words,
+# so word n is byte 2n).
+#
+# The Lion King - Simba's Big Adventure (USA), CRC 08af3249: ram byte 874 = the Learning Zone game's score
+lk_leaf_3 | Leaf Peeper | The Lion King: score 3 in a Learning Zone game | 10 | u32:game[0]==0x08af3249 && u16[874]>=3 && u16[874]<=200 @10
+lk_leaf_6 | Hakuna Matata | The Lion King: score 6 in a Learning Zone game | 20 | u32:game[0]==0x08af3249 && u16[874]>=6 && u16[874]<=200 @10
+lk_leaf_10 | King of the Jungle | The Lion King: score 10 in a Learning Zone game | 40 | u32:game[0]==0x08af3249 && u16[874]>=10 && u16[874]<=200 @10

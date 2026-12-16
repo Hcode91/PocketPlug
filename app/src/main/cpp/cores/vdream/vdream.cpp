@@ -12,6 +12,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <zlib.h>
 
 extern "C" const uint16_t* Bus_RamPtr(uint32_t* words);   // vd/vsmile/bus.h (C, not wrapped)
 
@@ -45,6 +46,15 @@ bool VdreamCore::load(const std::vector<RomFile>& roms, std::string& error)
     if (m_bios.empty()) { error = std::string(want[0]) + " (the console's BIOS) is needed"; return false; }
     // No cartridge: the console on its own (the BIOS run as the program)
     if (m_game.empty()) m_game = m_bios;
+    // Which cartridge it is, for achievements that belong to one game
+    if (FILE* f = std::fopen(m_game.c_str(), "rb")) {
+        uLong crc = crc32(0L, Z_NULL, 0);
+        unsigned char buf[65536];
+        size_t n;
+        while ((n = std::fread(buf, 1, sizeof buf, f)) > 0) crc = crc32(crc, buf, uInt(n));
+        std::fclose(f);
+        for (int i = 0; i < 4; i++) m_gameCrc[i] = uint8_t(crc >> (8 * i));
+    }
     m_stateTmp = dirOf(m_bios) + "/.vdream_state.tmp";
     return start(error);
 }
@@ -137,6 +147,7 @@ void VdreamCore::memory(std::vector<MemRegion>& out)
     uint32_t words = 0;
     if (const uint16_t* ram = Bus_RamPtr(&words))
         out.push_back({ "ram", reinterpret_cast<const uint8_t*>(ram), size_t(words) * 2 });
+    out.push_back({ "game", m_gameCrc, sizeof m_gameCrc });
 }
 
 // V.Dream saves states to a file: go through a scratch file beside the BIOS
