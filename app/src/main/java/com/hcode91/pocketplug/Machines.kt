@@ -10,7 +10,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -57,7 +57,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -2682,6 +2682,55 @@ object Machines {
                 0x6fa040cdL to "Code Red (homebrew)",
             ),
             badge = "advision",
+        ),
+        MachineDef(
+            id = "vsmile",
+            title = "TV Learning Console",
+            subtitle = "2004 learning console for the TV with a joystick controller: import the console's BIOS zip, then add "
+                + "your cartridge (Smartridge) dumps. With no cartridge it plays the console's own intro "
+                + "(VTech V.Smile; MAME set: vsmile; runs on the V.Dream emulator)",
+            chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
+            region = "Worldwide",
+            year = "2004",
+            roms = listOf(
+                RomSpec("vsmile_v103.bin", 0x200000L, 0x387fbc24L),
+                RomSpec("vsmile_v102.bin", 0x200000L, 0x0cd0bdf5L, optional = true),
+                RomSpec("vsmile_v100.bin", 0x200000L, 0x205c5296L, optional = true),
+            ),
+            skin = Skin.VSMILE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+        ),
+        MachineDef(
+            id = "vsmilem",
+            title = "Motion Learning Console",
+            subtitle = "2008 motion-controller version of the TV learning console: plays the same cartridges and the "
+                + "Motion ones. The standard joystick pad stands in for the motion controller "
+                + "(VTech V.Smile Motion; MAME set: vsmilem; runs on the V.Dream emulator)",
+            chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
+            region = "Worldwide",
+            year = "2008",
+            roms = listOf(
+                RomSpec("vsmilemotion.bin", 0x200000L, 0x60fa5426L),
+                RomSpec("vmotionbios.bin", 0x200000L, 0x427087eaL, optional = true),
+            ),
+            skin = Skin.VSMILE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+        ),
+        MachineDef(
+            id = "vsmileb",
+            title = "Baby Learning Console",
+            subtitle = "2006 baby's learning console with a big-key pad and a built-in game (Learn & Discover Home), "
+                + "plus its own cartridges. MODE switches the pad between its three modes "
+                + "(VTech V.Smile Baby; MAME set: vsmileb; runs on the V.Dream emulator)",
+            chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
+            region = "Worldwide",
+            year = "2006",
+            roms = listOf(RomSpec("vsmilebabybios.bin", 0x800000L, 0x58d4caa0L)),
+            skin = Skin.VSMILE_BABY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
         ),
         MachineDef(
             id = "casloopy",

@@ -83,6 +83,7 @@
 #include "cores/nixie4004/nixieclock.h"
 #include "cores/tm990/tm990.h"
 #include "cores/loopy/loopy.h"
+#include "cores/vdream/vdream.h"
 
 Core* createCore(const std::string& id)
 {
@@ -322,6 +323,12 @@ Core* createCore(const std::string& id)
         return new AdamCore();
     if (id == "advision")     // Entex Adventure Vision (BIOS + cartridge)
         return new AdvisionCore();
+    if (id == "vsmile")       // VTech V.Smile (V.Dream)
+        return new VdreamCore(VdreamCore::Kind::VSMILE);
+    if (id == "vsmileb")      // VTech V.Smile Baby (V.Dream)
+        return new VdreamCore(VdreamCore::Kind::VSMILE_BABY);
+    if (id == "vsmilem")      // VTech V.Smile Motion (V.Dream)
+        return new VdreamCore(VdreamCore::Kind::VSMILE_MOTION);
     if (id == "casloopy")     // Casio Loopy (LoopyMSE)
         return new LoopyCore();
     if (id == "airblsjs")     // Air-Blaster Joystick (Elan EU3A05)

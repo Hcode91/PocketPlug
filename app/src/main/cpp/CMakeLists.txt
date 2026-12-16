@@ -51,6 +51,13 @@ file(GLOB BBC_C_SOURCES CONFIGURE_DEPENDS ${BBC}/*.c ${BBC}/bem/*.c ${BBC}/shim/
 set_source_files_properties(${BBC_C_SOURCES} PROPERTIES
     COMPILE_FLAGS "-std=gnu99 -O2 -w -include errno.h -include time.h -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types -include ${BBC}/bem_rename.h -I${BBC}/shim -I${BBC}/bem")
 
+# VTech V.Smile family: V.Dream's vdcore (GPL-3+) with its rcheevos copy (MIT), in C; every global
+# name is prefixed vd_ by vd_rename.h so they can't clash with the other C cores
+set(VDREAM ${CMAKE_CURRENT_SOURCE_DIR}/cores/vdream)
+file(GLOB_RECURSE VDREAM_C_SOURCES CONFIGURE_DEPENDS ${VDREAM}/vd/*.c ${VDREAM}/rcheevos/src/*.c)
+set_source_files_properties(${VDREAM_C_SOURCES} PROPERTIES
+    COMPILE_FLAGS "-std=gnu11 -O2 -w -include ${VDREAM}/vd_rename.h -DRC_STATIC -DRC_DISABLE_LUA -I${VDREAM}/vd -I${VDREAM}/rcheevos/include")
+
 # CHD images: the LZMA SDK (public domain) and libFLAC's decoder (BSD-3), in C
 set(CHD ${CMAKE_CURRENT_SOURCE_DIR}/common/chd)
 file(GLOB CHD_FLAC_SOURCES CONFIGURE_DEPENDS ${CHD}/flac/*.c)
@@ -88,6 +95,7 @@ add_library(pocketplug SHARED
     ${ACORN_C_SOURCES}
     ${ARCHI_C_SOURCES}
     ${BBC_C_SOURCES}
+    ${VDREAM_C_SOURCES}
     ${CHD_FLAC_SOURCES}
     ${GWAVE_LUA_SOURCES}
     ${GWAVE_MPEG2_SOURCES}

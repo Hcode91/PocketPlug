@@ -81,6 +81,7 @@ class EmulatorActivity : Activity() {
     private var hsPad: HyperScanPadView? = null
     private var pdPad: PlaydiaPadView? = null
     private var lpPad: LoopyPadView? = null
+    private var vsPad: MultiTouchPad? = null
     private var gwRemote: GameWaveRemoteView? = null
     private var backgammon: BackgammonView? = null
     private var uboard: UniversityBoardView? = null
@@ -688,6 +689,22 @@ class EmulatorActivity : Activity() {
                     add(tv, 0.75f)
                     add(console, 0.22f)
                     add(remote, 1.0f)
+                })
+            }
+            Skin.VSMILE, Skin.VSMILE_BABY -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val baby = machine.skin == Skin.VSMILE_BABY
+                val pad: MultiTouchPad = (if (baby) VSmileBabyPadView(this) else VSmilePadView(this)).apply { onInput = { setTouch(1, it) } }
+                vsPad = pad
+                val console = VSmileConsoleView(this, baby).apply {
+                    onReset = { synchronized(coreLock) { Native.reset(handle) } }
+                    onPower = { powerCycle() }
+                }
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0E1A2E.toInt())
+                    add(tv, 0.85f)
+                    add(console, 0.3f)
+                    add(pad, 0.65f)
                 })
             }
             Skin.LOOPY -> {
@@ -2896,6 +2913,8 @@ class EmulatorActivity : Activity() {
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)
         Skin.LOOPY -> LpBits.keyBit(code)
+        Skin.VSMILE -> VsBits.keyBit(code)
+        Skin.VSMILE_BABY -> VsBits.babyKeyBit(code)
         Skin.GAME_WAVE -> GwBits.keyBit(code)
         Skin.BACKGAMMON -> when (code) {
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> 1 shl 0
@@ -3063,6 +3082,19 @@ class EmulatorActivity : Activity() {
             if (x < -0.5f) m = m or GwBits.LEFT
             if (x > 0.5f) m = m or GwBits.RIGHT
             if (m != stickMask) { stickMask = m; setTouch(3, m); gwRemote?.externalMask = keyInputs or m }
+            return true
+        }
+        if (machine.skin == Skin.VSMILE && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // the left stick and hat drive the V.Smile's joystick
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            var m = 0
+            if (y < -0.5f) m = m or VsBits.UP
+            if (y > 0.5f) m = m or VsBits.DOWN
+            if (x < -0.5f) m = m or VsBits.LEFT
+            if (x > 0.5f) m = m or VsBits.RIGHT
+            if (m != stickMask) { stickMask = m; setTouch(3, m); vsPad?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.LOOPY && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -3604,6 +3636,7 @@ class EmulatorActivity : Activity() {
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
         lpPad?.externalMask = keyInputs or stickMask
+        vsPad?.externalMask = keyInputs or stickMask
         gwRemote?.externalMask = keyInputs or stickMask
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }
@@ -3727,6 +3760,7 @@ class EmulatorActivity : Activity() {
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
         lpPad?.externalMask = keyInputs or stickMask
+        vsPad?.externalMask = keyInputs or stickMask
         gwRemote?.externalMask = keyInputs or stickMask
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }

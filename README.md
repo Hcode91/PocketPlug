@@ -127,6 +127,9 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Acorn System 1 (1979 microcomputer kit) | `acrnsys1` | MOS 6502 + INS8154, 8-digit LED display, KB1 keypad | Monitor runs as in MAME: memory display and change, go, step through addresses (no cassette) |
 | Entex Adventure Vision | `advision` | Intel 8048 (own MCS-48 port) + COP411 sound CPU, 40-LED spinning-mirror display | BIOS + cartridge; the test cart's picture matches MAME's frame exactly, sound effects follow MAME's timing |
 | Casio Loopy | `casloopy` | Hitachi SH7021 (SH-1) + VDP + NEC uPD937 sound: LoopyMSE (GPL-3) | BIOS + cartridge; Anime Land runs (title, menus, the face and animal makers, sound) from either byte order. Sticker printing answers "no seal cartridge"; no save states yet (LoopyMSE has none), battery RAM lasts the session |
+| VTech V.Smile | `vsmile` | Sunplus SPG243 (u'nSP) + PPU + SPU: V.Dream's vdcore (GPL-3) | BIOS (v1.03, or v1.02 / v1.00) + cartridge; with no cartridge, the console's intro. Joystick pad (stick, red / yellow / blue / green, ENTER, HELP, EXIT, ABC); save states |
+| VTech V.Smile Motion | `vsmilem` | as the V.Smile, on V.Dream's vdcore | Its BIOS + V.Smile or Motion cartridges; asks for a cartridge without one. The joystick pad stands in for the motion controller |
+| VTech V.Smile Baby | `vsmileb` | as the V.Smile, on V.Dream's vdcore | BIOS (with its built-in game, Learn & Discover Home) + Baby cartridges. Big-key pad with the cloud, ball, EXIT and the three-way mode switch |
 | APF M-1000 / MP1000 | `apfm1000` | Motorola MC6800 (the MC6801 core in 6800 mode) + MC6847 VDG and MC6821 PIA (own ports) | Rocket Patrol from the BIOS; the menu and play frames match MAME pixel for pixel with the same presses |
 | Atari Flashback (mini 7800) | `afbm7800` | NES-compatible clone with an MMC3-style mapper (VT02/03 PPU + 2A03 APU, PAL timing as in MAME) | Menu and games match MAME's frames; RESET on the console returns to the menu |
 | 4 Player System 10-in-1 (Advance Bright) | `abl4play` | 65C816 TV game SoC ("trkfldch": tile layers, sprites, YUV palette, DMA) | Menu and all games start and play, up to four players; matches MAME's frames. No sound (unknown, as in MAME) |
@@ -327,6 +330,9 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Acorn System 1 | `acrnsys1` | `acrnsys1.bin` | 512 bytes | `43dcfc16` |
 | Adventure Vision | `advision` | BIOS: `ins8048-11kdp_n.u5`, `cop411l-kcn_n.u8` | 1 KB, 512 bytes | `279e33d1`, `81e95975` |
 | Casio Loopy | `casloopy` | BIOS: `hd6437021.lsi302`, `hn62434fa.lsi352` | 32 KB, 512 KB | `8c57ff9f`, `8f51fa17` |
+| VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
+| VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
+| VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
 | MP1000 | `apfm1000` | BIOS: `apf_4000.rom`; cartridges optional | 2 KB | `cc6ac840` |
 | | | Plus your own cartridge dumps (4 KB each), added as games | - | - |
 | Atari Flashback | `afbm7800` | `atariflashbackmini7800.bin` | 1 MB (1,048,576 bytes) | `da4d9483` |
@@ -1144,6 +1150,7 @@ app/src/main/cpp/
   cores/ngen/           Convergent NGEN: 80186 (+ timers, DMA, interrupts), 8259, 8254,
                         8251, 6845 text video, WD2797 / WD1010 disk module
   cores/loopy/          Casio Loopy: LoopyMSE (GPL-3, SH-1 + VDP + uPD937) in mse/, glue in loopy.cpp
+  cores/vdream/         VTech V.Smile / Baby / Motion: V.Dream's vdcore (GPL-3) in vd/, globals prefixed by vd_rename.h, glue in vdream.cpp
   cores/vt369/          VT NES-on-a-chip family: VT02/03, VT "4FFx", VT369 (+ SH6578)
   cores/tm990/          TM 990/189: TMS9980A (tms9980.h), TMS9901s, TMS9918 (tms9918.h)
   cores/nixie4004/       Intel 4004 CPU (i4004.h) and the 4004 Nixie Clock board

@@ -37,6 +37,11 @@ GW = $(CPP)/cores/gamewave
 GWSRC = $(wildcard $(GW)/lua/*.c) $(wildcard $(GW)/mpeg2/*.c)
 GWOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(GWSRC))
 
+# V.Smile family: V.Dream's vdcore and its rcheevos copy, in C; globals prefixed by vd_rename.h
+VD = $(CPP)/cores/vdream
+VDSRC = $(shell find $(VD)/vd $(VD)/rcheevos/src -name "*.c")
+VDOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(VDSRC))
+
 # CHD reading: the LZMA SDK and libFLAC's decoder, in C
 CHD = $(CPP)/common/chd
 CHDSRC = $(CHD)/lzma/LzmaDec.c $(wildcard $(CHD)/flac/*.c)
@@ -52,8 +57,8 @@ RCDEFS = -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC
 AWLIB = obj/applewin/libapplewin.a
 AWSRC = $(shell find $(CPP)/third_party/applewin -name '*.cpp' -o -name '*.c' -o -name '*.h')
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) -lpthread -lz -lm
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) -lpthread -lz -lm
 
 $(AWLIB): $(AWSRC) applewin/CMakeLists.txt
 	cmake -S applewin -B obj/applewin -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -62,6 +67,10 @@ $(AWLIB): $(AWSRC) applewin/CMakeLists.txt
 obj/third_party/rcheevos/%.o: $(RC)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) -O2 -std=gnu99 -w $(RCDEFS) -I$(RC)/include -c $< -o $@
+
+obj/cores/vdream/%.o: $(VD)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) -O2 -w -std=gnu11 -include $(VD)/vd_rename.h -DRC_STATIC -DRC_DISABLE_LUA -I$(VD)/vd -I$(VD)/rcheevos/include -c $< -o $@
 
 obj/cores/archi/%.o: $(AR)/%.c
 	@mkdir -p $(dir $@)
