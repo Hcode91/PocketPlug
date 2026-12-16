@@ -194,7 +194,7 @@ object Machines {
         ),
         MachineDef(
             id = "1292apvs",
-            title = "1292 Advanced Programmable Video System",
+            title = "Radofin 1292 Advanced Programmable Video System",
             subtitle = "Radofin, 1976 - cartridge console (VC 4000 compatible)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -209,7 +209,7 @@ object Machines {
         ),
         MachineDef(
             id = "1392apvs",
-            title = "1392 Advanced Programmable Video System",
+            title = "Radofin 1392 Advanced Programmable Video System",
             subtitle = "Radofin - the 1292 with a built-in power supply; shares its games",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -224,7 +224,7 @@ object Machines {
         ),
         MachineDef(
             id = "vc4000",
-            title = "VC 4000",
+            title = "Interton VC 4000",
             subtitle = "Interton, 1978 - the German cartridge console the family is named after; plays the same cartridges (MAME set: vc4000)",
             chip = "Signetics 2650 + 2636",
             region = "Germany",
@@ -239,7 +239,7 @@ object Machines {
         ),
         MachineDef(
             id = "spc4000",
-            title = "Super Play Computer 4000",
+            title = "Grundig Super Play Computer 4000",
             subtitle = "Grundig, 1979 - VC 4000 compatible (MAME set: spc4000)",
             chip = "Signetics 2650 + 2636",
             region = "Germany",
@@ -254,7 +254,7 @@ object Machines {
         ),
         MachineDef(
             id = "cx3000tc",
-            title = "CX 3000 Tele Computer",
+            title = "Palson CX 3000 Tele Computer",
             subtitle = "Palson, 1979 - VC 4000 compatible (MAME set: cx3000tc)",
             chip = "Signetics 2650 + 2636",
             region = "Spain",
@@ -269,7 +269,7 @@ object Machines {
         ),
         MachineDef(
             id = "tvc4000",
-            title = "TVC-4000",
+            title = "Koerting TVC-4000",
             subtitle = "Koerting, 1979 - VC 4000 compatible (MAME set: tvc4000)",
             chip = "Signetics 2650 + 2636",
             region = "Argentina",
@@ -284,7 +284,7 @@ object Machines {
         ),
         MachineDef(
             id = "mpu1000",
-            title = "MPU-1000",
+            title = "Acetronic MPU-1000",
             subtitle = "Acetronic, 1979 - 1292 compatible (MAME set: mpu1000)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -299,7 +299,7 @@ object Machines {
         ),
         MachineDef(
             id = "mpu2000",
-            title = "MPU-2000",
+            title = "Acetronic MPU-2000",
             subtitle = "Acetronic, 1979 - 1292 compatible (MAME set: mpu2000)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -314,7 +314,7 @@ object Machines {
         ),
         MachineDef(
             id = "pp1292",
-            title = "PP-1292 Advanced Programmable Video System",
+            title = "Audio Sonic PP-1292 Advanced Programmable Video System",
             subtitle = "Audio Sonic, 1978 - 1292 compatible (MAME set: pp1292)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -329,7 +329,7 @@ object Machines {
         ),
         MachineDef(
             id = "pp1392",
-            title = "PP-1392 Advanced Programmable Video System",
+            title = "Audio Sonic PP-1392 Advanced Programmable Video System",
             subtitle = "Audio Sonic, 1978 - 1292 compatible (MAME set: pp1392)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -344,7 +344,7 @@ object Machines {
         ),
         MachineDef(
             id = "f1392",
-            title = "1392 (New Zealand)",
+            title = "Fountain 1392 (New Zealand)",
             subtitle = "Fountain, 1979 - 1292 compatible (MAME set: f1392)",
             chip = "Signetics 2650 + 2636",
             region = "New Zealand",
@@ -359,7 +359,7 @@ object Machines {
         ),
         MachineDef(
             id = "fforce2",
-            title = "Force 2",
+            title = "Fountain Force 2",
             subtitle = "Fountain, 1979 - 1292 compatible (MAME set: fforce2)",
             chip = "Signetics 2650 + 2636",
             region = "New Zealand / Australia",
@@ -374,7 +374,7 @@ object Machines {
         ),
         MachineDef(
             id = "hmg1292",
-            title = "HMG 1292",
+            title = "Hanimex HMG 1292",
             subtitle = "Hanimex, 1979 - 1292 compatible (MAME set: hmg1292)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -389,7 +389,7 @@ object Machines {
         ),
         MachineDef(
             id = "hmg1392",
-            title = "HMG 1392",
+            title = "Hanimex HMG 1392",
             subtitle = "Hanimex, 1979 - 1292 compatible (MAME set: hmg1392)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -404,7 +404,7 @@ object Machines {
         ),
         MachineDef(
             id = "lnsy1392",
-            title = "1392 (France)",
+            title = "Lansay 1392 (France)",
             subtitle = "Lansay, 1979 - 1292 compatible (MAME set: lnsy1392)",
             chip = "Signetics 2650 + 2636",
             region = "Europe",
@@ -419,7 +419,7 @@ object Machines {
         ),
         MachineDef(
             id = "vc6000",
-            title = "VC 6000",
+            title = "Prinztronic VC 6000",
             subtitle = "Prinztronic, 1979 - 1292 compatible (MAME set: vc6000)",
             chip = "Signetics 2650 + 2636",
             region = "UK",
@@ -434,7 +434,7 @@ object Machines {
         ),
         MachineDef(
             id = "database",
-            title = "Database",
+            title = "Voltmace Database",
             subtitle = "Voltmace, 1979 - VC 4000 compatible (MAME set: database)",
             chip = "Signetics 2650 + 2636",
             region = "UK",
@@ -449,7 +449,7 @@ object Machines {
         ),
         MachineDef(
             id = "vmdtbase",
-            title = "Database Games-Computer",
+            title = "Videomaster Database Games-Computer",
             subtitle = "Videomaster, 1979 - VC 4000 compatible (MAME set: vmdtbase)",
             chip = "Signetics 2650 + 2636",
             region = "UK",
@@ -464,7 +464,7 @@ object Machines {
         ),
         MachineDef(
             id = "rwtrntcs",
-            title = "Television Computer System",
+            title = "Rowtron Television Computer System",
             subtitle = "Rowtron, 1979 - VC 4000 compatible (MAME set: rwtrntcs)",
             chip = "Signetics 2650 + 2636",
             region = "UK",
@@ -479,7 +479,7 @@ object Machines {
         ),
         MachineDef(
             id = "telngtcs",
-            title = "Television Computer System (Teleng)",
+            title = "Teleng Television Computer System",
             subtitle = "Teleng, 1979 - VC 4000 compatible (MAME set: telngtcs)",
             chip = "Signetics 2650 + 2636",
             region = "UK",
@@ -494,7 +494,7 @@ object Machines {
         ),
         MachineDef(
             id = "krvnjvtv",
-            title = "Jeu Video TV Karvan",
+            title = "SOE Jeu Video TV Karvan",
             subtitle = "SOE, 1979 - VC 4000 compatible (MAME set: krvnjvtv)",
             chip = "Signetics 2650 + 2636",
             region = "France",
@@ -509,7 +509,7 @@ object Machines {
         ),
         MachineDef(
             id = "oc2000",
-            title = "OC-2000",
+            title = "SOE OC-2000",
             subtitle = "SOE, 1979 - VC 4000 compatible (MAME set: oc2000)",
             chip = "Signetics 2650 + 2636",
             region = "France",
@@ -524,7 +524,7 @@ object Machines {
         ),
         MachineDef(
             id = "mpt05",
-            title = "MPT-05",
+            title = "ITMC MPT-05",
             subtitle = "ITMC, 1980 - VC 4000 compatible (MAME set: mpt05)",
             chip = "Signetics 2650 + 2636",
             region = "France",
@@ -539,7 +539,7 @@ object Machines {
         ),
         MachineDef(
             id = "h21",
-            title = "Video Computer H-21",
+            title = "TRQ Video Computer H-21",
             subtitle = "TRQ, 1982 - VC 4000 compatible (MAME set: h21)",
             chip = "Signetics 2650 + 2636",
             region = "Spain",
@@ -554,7 +554,7 @@ object Machines {
         ),
         MachineDef(
             id = "tama",
-            title = "Egg Pet - Generation 1",
+            title = "Bandai Tamagotchi (Gen. 1)",
             subtitle = "1996 keychain virtual pet (MAME set: tama). Lives in real time.",
             chip = "Epson E0C6S46",
             region = "Japan / World",
@@ -569,7 +569,7 @@ object Machines {
         ),
         MachineDef(
             id = "tamaang",
-            title = "Egg Pet - Angel",
+            title = "Bandai Tenshitchi no Tamagotchi",
             subtitle = "1997 angel virtual pet (MAME set: tamaang). Shake it to help it. Lives in real time.",
             chip = "Epson E0C6S48",
             region = "Japan / World",
@@ -609,7 +609,7 @@ object Machines {
         ),
         MachineDef(
             id = "240in1ar",
-            title = "240-in-1 Mini Arcade",
+            title = "Thumbs Up 240-in-1 Mini Arcade",
             subtitle = "Palm-sized upright arcade cabinet with joystick and sampled-music games (MAME set: 240in1ar)",
             chip = "VT369 (NES on a chip, sound CPU)",
             region = "UK / Europe",
@@ -619,10 +619,10 @@ object Machines {
         ),
         MachineDef(
             id = "academy",
-            title = "Academy Chess Computer",
+            title = "Hegener + Glaser Mephisto Academy",
             subtitle = "1989 magnetic-sensor chess computer with a 2-line LCD and a red LED in every square. "
                 + "Import the academy zip and MAME's hd44780 zip (the LCD's character ROM). "
-                + "(Hegener + Glaser Mephisto Academy; MAME set: academy)",
+                + "(MAME set: academy)",
             chip = "W65C02 @ 4.9 MHz + HD44780 LCD",
             region = "Germany",
             year = "1989",
@@ -636,9 +636,9 @@ object Machines {
         ),
         MachineDef(
             id = "accord",
-            title = "Accord Chess Computer",
+            title = "Novag Accord",
             subtitle = "1987 press-sensory chess computer: press a piece's square to lift it and its new square "
-                + "to put it down; LEDs beside the ranks and files show its moves (Novag Accord; MAME set: accord)",
+                + "to put it down; LEDs beside the ranks and files show its moves (MAME set: accord)",
             chip = "Hitachi HD6301X0 @ 8 MHz",
             region = "Hong Kong",
             year = "1987",
@@ -648,10 +648,10 @@ object Machines {
         ),
         MachineDef(
             id = "arbv2",
-            title = "Auto Response Board V2",
+            title = "AVE ARB V2",
             subtitle = "2012 rebuild of the 1980 wooden magnetic chess board, with Sargon 4.0 built in. The "
                 + "computer's moves light the squares; keys 0-6, W and B set up games, and RESET works while "
-                + "HALT is held (AVE ARB V2; MAME set: arbv2)",
+                + "HALT is held (MAME set: arbv2)",
             chip = "WDC 65C02 @ 16 MHz",
             region = "UK",
             year = "2012",
@@ -661,10 +661,10 @@ object Machines {
         ),
         MachineDef(
             id = "vcc",
-            title = "Voice Chess Challenger",
+            title = "Fidelity Voice Chess Challenger",
             subtitle = "1979 talking chess computer: key your moves in (from square, to square, EN) and it speaks "
                 + "its replies and shows them on the LEDs. The board has no sensors: move the pieces yourself. "
-                + "LV sets the level, RE resets (Fidelity Voice Chess Challenger; MAME set: vcc)",
+                + "LV sets the level, RE resets (MAME set: vcc)",
             chip = "Zilog Z80 @ 4 MHz + TSI S14001A speech",
             region = "USA",
             year = "1979",
@@ -679,10 +679,10 @@ object Machines {
         ),
         MachineDef(
             id = "avcc",
-            title = "Advanced Voice Chess Challenger",
+            title = "Fidelity Advanced Voice Chess Challenger",
             subtitle = "1980 stronger talking chess computer on the same board: key moves in (from, to, EN); it "
                 + "speaks its moves and shows them on the LEDs. Move the pieces yourself. Import the avcc zip and "
-                + "MAME's vcc zip (shared program and speech ROMs) (Fidelity Advanced Voice Chess Challenger; MAME set: avcc)",
+                + "MAME's vcc zip (shared program and speech ROMs) (MAME set: avcc)",
             chip = "Zilog Z80 @ 4 MHz + TSI S14001A speech",
             region = "USA",
             year = "1980",
@@ -696,10 +696,10 @@ object Machines {
         ),
         MachineDef(
             id = "bambball",
-            title = "Basketball (Bambino)",
+            title = "Bambino Basketball - Dribble Away",
             subtitle = "1979 red VFD basketball game: the arrows move the ball carrier, LOW / MEDIUM / HIGH "
                 + "dribble and SHOOT shoots. Switches set the skill level and one or two teams "
-                + "(Bambino Basketball - Dribble Away; MAME set: bambball)",
+                + "(MAME set: bambball)",
             chip = "Hitachi HD38750 (HMCS43)",
             region = "Japan",
             year = "1979",
@@ -711,9 +711,9 @@ object Machines {
         ),
         MachineDef(
             id = "bmsoccer",
-            title = "Kick The Goal Soccer",
+            title = "Bambino Kick The Goal Soccer",
             subtitle = "1979 one-on-one VFD football: steer the ball-carrier past the defenders and shoot past the goalkeeper, "
-                + "who a second player can work from the far end (Bambino Kick The Goal Soccer; MAME set: bmsoccer)",
+                + "who a second player can work from the far end (MAME set: bmsoccer)",
             chip = "NEC uPD552C (uCOM-44)",
             region = "Japan",
             year = "1979",
@@ -726,9 +726,9 @@ object Machines {
         ),
         MachineDef(
             id = "bmsafari",
-            title = "Safari Hunt",
+            title = "Bambino Safari",
             subtitle = "1981 VFD shooting game: drive the jeep across the plain and fire at the lions, elephants and crocodiles "
-                + "that wander past (Bambino Safari; MAME set: bmsafari)",
+                + "that wander past (MAME set: bmsafari)",
             chip = "NEC uPD552C (uCOM-44)",
             region = "Japan",
             year = "1981",
@@ -740,9 +740,9 @@ object Machines {
         ),
         MachineDef(
             id = "bmboxing",
-            title = "Knock-Out Boxing",
+            title = "Bambino Knock-Em Out Boxing",
             subtitle = "1979 two-boxer VFD game: each side has HIGH / MEDIUM / LOW punches and NORMAL / BACK / DUCKING "
-                + "positions; play the computer or a friend (Bambino Knock-Em Out Boxing; MAME set: bmboxing)",
+                + "positions; play the computer or a friend (MAME set: bmboxing)",
             chip = "Hitachi HD38750 (HMCS43)",
             region = "Japan",
             year = "1979",
@@ -755,7 +755,7 @@ object Machines {
         ),
         MachineDef(
             id = "backybbs",
-            title = "Backyard Baseball & Soccer",
+            title = "Hasbro Backyard Baseball & Soccer",
             subtitle = "2005 plug-and-play pad with two kids' sports games: the D-pad moves, X picks in the menus, "
                 + "B goes back, A and Y are the action buttons, PAUSE opens the menu. Settings are kept in the "
                 + "pad's EEPROM (save state to keep them) (MAME set: backybbs)",
@@ -769,7 +769,7 @@ object Machines {
         MachineDef(
             id = "ban_bldj",
             incomplete = "boots to the title, but starting a game isn't worked out yet",
-            title = "Fire Crisis (Blue Dragon)",
+            title = "Bandai Let's! TV Play Blue Dragon: Kiwamero! Fire Crisis!",
             subtitle = "2007 shadow camera game on the same unit as Naruto: drag the two glove spots around the camera window and they show up as cursors over the title. Boots through the warnings to the title screen; how the title wants you to start isn't worked out yet (Bandai Let's! TV Play Kage Hatsudou Taikan! Blue Dragon: Kiwamero! Fire Crisis!; MAME set: ban_bldj)",
             chip = "SSD XaviX 2 (own 32-bit core)",
             region = "Japan",
@@ -780,8 +780,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_dn1j",
-            title = "Miracle Parade",
-            subtitle = "2007 rhythm game on a unit with three round keys: blue and green pick in the menus, yellow decides, and in the parade you tap the matching key as the notes come round. Name entry, the character pick and the songs play (Bandai Let's! TV Play Disney Characters: Oto! Iro! Ton-Ton! Miracle Parade; MAME set: ban_dn1j)",
+            title = "Bandai Let's! TV Play Disney Characters: Oto! Iro! Ton-Ton! Miracle Parade",
+            subtitle = "2007 rhythm game on a unit with three round keys: blue and green pick in the menus, yellow decides, and in the parade you tap the matching key as the notes come round. Name entry, the character pick and the songs play (MAME set: ban_dn1j)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2007",
@@ -791,8 +791,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_gkrj",
-            title = "Gekiwaza Shuutoku (Gekiranger)",
-            subtitle = "2007 camera martial-arts game: hold both hands over Start to begin, then copy the moves with your hands in the camera window (Bandai Let's! TV Play Gekiwaza Shuutoku Gekiranger: Super Gekiranger e no Michi; MAME set: ban_gkrj)",
+            title = "Bandai Let's! TV Play Gekiwaza Shuutoku Gekiranger: Super Gekiranger e no Michi",
+            subtitle = "2007 camera martial-arts game: hold both hands over Start to begin, then copy the moves with your hands in the camera window (MAME set: ban_gkrj)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2007",
@@ -802,8 +802,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_um2j",
-            title = "Daikaijuu Battle (Ultra)",
-            subtitle = "2007 camera monster-fighting game: hold both hands over Start to begin, then steer and strike with your hands in the camera window (Bandai Let's! TV Play Taikan Daikaijuu Battle: Ayatsure! Ultra Daikaijuu!; MAME set: ban_um2j)",
+            title = "Bandai Let's! TV Play Taikan Daikaijuu Battle: Ayatsure! Ultra Daikaijuu!",
+            subtitle = "2007 camera monster-fighting game: hold both hands over Start to begin, then steer and strike with your hands in the camera window (MAME set: ban_um2j)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2007",
@@ -813,8 +813,8 @@ object Machines {
         ),
         MachineDef(
             id = "banmrid",
-            title = "Survival Fight (Ryuki)",
-            subtitle = "2002 first-person fighting TV game on a Mega Drive chip: ▶ moves through the menus and fighters, OK picks, ● attacks in battle (the second key is the other move). Story fights play (Bandai Kamen Rider Ryuki: Survival Fight; MAME set: banmrid)",
+            title = "Bandai Kamen Rider Ryuki: Survival Fight",
+            subtitle = "2002 first-person fighting TV game on a Mega Drive chip: ▶ moves through the menus and fighters, OK picks, ● attacks in battle (the second key is the other move). Story fights play (MAME set: banmrid)",
             chip = "Mega Drive on a chip (68000 + Z80 + VDP + YM2612)",
             region = "Japan",
             year = "2002",
@@ -824,8 +824,8 @@ object Machines {
         ),
         MachineDef(
             id = "bananlap",
-            title = "Bread Hero Laptop",
-            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music, maths, English and Japanese lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (Bandai Anpanman PC, orange; MAME set: bananlap)",
+            title = "Bandai Anpanman PC (orange)",
+            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music, maths, English and Japanese lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (MAME set: bananlap)",
             chip = "GeneralPlus GPL32612 (ARM926 + 2D PPU), 8 MB SPI flash",
             region = "Japan",
             year = "2018",
@@ -835,8 +835,8 @@ object Machines {
         ),
         MachineDef(
             id = "bananlapa",
-            title = "Bread Hero Colour Laptop Smart",
-            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music, maths and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (Bandai Anpanman Color PC Smart; MAME set: bananlapa)",
+            title = "Bandai Anpanman Color PC Smart",
+            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music, maths and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (MAME set: bananlapa)",
             chip = "GeneralPlus GPL32612 (ARM926 + 2D PPU), 8 MB SPI flash",
             region = "Japan",
             year = "2018",
@@ -846,8 +846,8 @@ object Machines {
         ),
         MachineDef(
             id = "bandslap",
-            title = "Wonderful Dream Laptop",
-            subtitle = "Children's learning laptop with a kana keyboard and mouse, with film characters: games, drawing, music, maths, English and Japanese. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (Bandai Disney Wonderful Dream PC; MAME set: bandslap)",
+            title = "Bandai Disney Wonderful Dream PC",
+            subtitle = "Children's learning laptop with a kana keyboard and mouse, with film characters: games, drawing, music, maths, English and Japanese. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (MAME set: bandslap)",
             chip = "GeneralPlus GPL32612 (ARM926 + 2D PPU), 8 MB SPI flash",
             region = "Japan",
             year = "2010s",
@@ -857,8 +857,8 @@ object Machines {
         ),
         MachineDef(
             id = "bandplap",
-            title = "Wonderful Sweet Laptop",
-            subtitle = "Children's learning laptop with a kana keyboard and mouse, with princess characters: games, drawing, music and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (Bandai Disney Wonderful Sweet PC; MAME set: bandplap)",
+            title = "Bandai Disney Wonderful Sweet PC",
+            subtitle = "Children's learning laptop with a kana keyboard and mouse, with princess characters: games, drawing, music and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (MAME set: bandplap)",
             chip = "GeneralPlus GPL32612 (ARM926 + 2D PPU), 8 MB SPI flash",
             region = "Japan",
             year = "2010s",
@@ -868,8 +868,8 @@ object Machines {
         ),
         MachineDef(
             id = "bandolap",
-            title = "Robot Cat Learning Laptop",
-            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (Bandai Doraemon learning PC; MAME set: bandolap)",
+            title = "Bandai Doraemon learning PC",
+            subtitle = "Children's learning laptop with a kana keyboard and mouse: games, drawing, music and lessons. Drag on the screen to move the pointer and tap it to click (or hold the mouse button); the coloured keys open the menus, the kana keys type, けす deletes and the cursor keys move the pointer. (MAME set: bandolap)",
             chip = "GeneralPlus GPL32612 (ARM926 + 2D PPU), 8 MB SPI flash",
             region = "Japan",
             year = "2010s",
@@ -879,8 +879,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_naru",
-            title = "Naruto Ninja Taikan",
-            subtitle = "2006 camera game: stand in front of the unit and throw ninja moves with the glove. Hold a glove over a button to pick it, punch in battle. Menus, story and battles work with sound; the live camera picture behind the action is blank (Bandai Let's! TV Play Naruto Ninja Taikan: Dattebayo!; MAME set: ban_naru)",
+            title = "Bandai Let's! TV Play Naruto Ninja Taikan: Dattebayo!",
+            subtitle = "2006 camera game: stand in front of the unit and throw ninja moves with the glove. Hold a glove over a button to pick it, punch in battle. Menus, story and battles work with sound; the live camera picture behind the action is blank (MAME set: ban_naru)",
             chip = "SSD XaviX 2 (own 32-bit core)",
             region = "Japan",
             year = "2006",
@@ -890,8 +890,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_omt",
-            title = "Onmyou Taisenki",
-            subtitle = "2005 camera sword game: the camera tracks the sticker on the toy sword. swing it top to bottom in the camera window to strike, hold ⇧ (the drive raised to the unit) for the battle menu, and O picks (Bandai Let's! TV Play Touin Ougi Onmyou Taisenki; MAME set: ban_omt)",
+            title = "Bandai Let's! TV Play Touin Ougi Onmyou Taisenki",
+            subtitle = "2005 camera sword game: the camera tracks the sticker on the toy sword. swing it top to bottom in the camera window to strike, hold ⇧ (the drive raised to the unit) for the battle menu, and O picks (MAME set: ban_omt)",
             chip = "SSD 2000 (XaviX, 6502 core)",
             region = "Japan",
             year = "2005",
@@ -901,8 +901,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_onep",
-            title = "Punch Battle (One Piece)",
-            subtitle = "2004 boxing game: the camera follows the reflective stickers on two gloves. O starts and skips; drag the gloves in the camera window and tap or flick one to punch. (Bandai Let's! TV Play Taikan Kakutou One Piece Punch Battle; MAME set: ban_onep)",
+            title = "Bandai Let's! TV Play Taikan Kakutou One Piece Punch Battle",
+            subtitle = "2004 boxing game: the camera follows the reflective stickers on two gloves. O starts and skips; drag the gloves in the camera window and tap or flick one to punch. (MAME set: ban_onep)",
             chip = "SSD 2000 (XaviX, 6502 core)",
             region = "Japan",
             year = "2004",
@@ -912,8 +912,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_ordj",
-            title = "Ongeki Battle (Kamen Rider Hibiki)",
-            subtitle = "2005 drumming fight: beat the two taiko heads and the rims with the sticks. Hit the heads for strikes and the rims for side hits; the battles and rapid-fire specials play (Bandai Let's! TV Play Ongeki Battle! Kamen Rider Hibiki; MAME set: ban_ordj)",
+            title = "Bandai Let's! TV Play Ongeki Battle! Kamen Rider Hibiki",
+            subtitle = "2005 drumming fight: beat the two taiko heads and the rims with the sticks. Hit the heads for strikes and the rims for side hits; the battles and rapid-fire specials play (MAME set: ban_ordj)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2005",
@@ -923,8 +923,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_pr2j",
-            title = "Issho ni Henshin! (Yes! PreCure 5)",
-            subtitle = "2007 action game played with your hands in front of the camera: the two stickers are your hands: together they steer the pointer (hold it on a button to pick), and in battle you strike left, right, up or both ways as the enemies come, then bring them back to the middle. The camera is mirrored (Bandai Yes! PreCure 5: Issho ni Henshin! Metamorphose!; MAME set: ban_pr2j)",
+            title = "Bandai Yes! PreCure 5: Issho ni Henshin! Metamorphose!",
+            subtitle = "2007 action game played with your hands in front of the camera: the two stickers are your hands: together they steer the pointer (hold it on a button to pick), and in battle you strike left, right, up or both ways as the enemies come, then bring them back to the middle. The camera is mirrored (MAME set: ban_pr2j)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2007",
@@ -934,8 +934,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_tam2",
-            title = "Tamagotchi School Senshuken",
-            subtitle = "2006 plug-in TV game of school contests: the arrows move through the menus, the big yellow button picks (Bandai Let's! TV Play Tamagotchi; MAME set: ban_tam2)",
+            title = "Bandai Let's! TV Play Tamagotchi",
+            subtitle = "2006 plug-in TV game of school contests: the arrows move through the menus, the big yellow button picks (MAME set: ban_tam2)",
             chip = "Sunplus SPG24x (u'nSP)",
             region = "Japan",
             year = "2006",
@@ -945,8 +945,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_ult",
-            title = "Narikiri Fight (Ultraman)",
-            subtitle = "2006 camera fighting game: strike the poses and fire the beam with your arms. Hold a hand over a button to pick it, and in battle move your hands the way the arrows show (Bandai Let's! TV Play Narikiri Fight Ultraman; MAME set: ban_ult)",
+            title = "Bandai Let's! TV Play Narikiri Fight Ultraman",
+            subtitle = "2006 camera fighting game: strike the poses and fire the beam with your arms. Hold a hand over a button to pick it, and in battle move your hands the way the arrows show (MAME set: ban_ult)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2006",
@@ -956,8 +956,8 @@ object Machines {
         ),
         MachineDef(
             id = "ban_bkgj",
-            title = "Mission Start (Boukenger)",
-            subtitle = "2006 run-and-shoot adventure: step on the floor mat's left and right pads to aim and to choose, and pull the toy gun's trigger to shoot and to pick. Story missions and free play (Bandai Let's! TV Play Narikiri Taikan Boukenger: Hashire! Ute! Mission Start!!; MAME set: ban_bkgj)",
+            title = "Bandai Let's! TV Play Narikiri Taikan Boukenger: Hashire! Ute! Mission Start!!",
+            subtitle = "2006 run-and-shoot adventure: step on the floor mat's left and right pads to aim and to choose, and pull the toy gun's trigger to shoot and to pick. Story missions and free play (MAME set: ban_bkgj)",
             chip = "SSD 2002 SuperXaviX (6502 core)",
             region = "Japan",
             year = "2006",
@@ -967,9 +967,9 @@ object Machines {
         ),
         MachineDef(
             id = "bittboy",
-            title = "Pocket FC 300-in-1",
+            title = "BittBoy Mini FC 300 in 1",
             subtitle = "2017 pocket handheld with 300 8-bit games on a menu of ten a page (left / right pages, START plays) "
-                + "(BittBoy Mini FC 300 in 1; MAME set: bittboy)",
+                + "(MAME set: bittboy)",
             chip = "VTxx NES-on-a-chip with $42xx registers, 2 x 16 MB flash",
             region = "China",
             year = "2017",
@@ -978,9 +978,9 @@ object Machines {
         ),
         MachineDef(
             id = "bl339",
-            title = "Peanut Handheld 339-in-1",
+            title = "BaoBaoLong Handheld Game Console 339-in-1",
             subtitle = "Blue-and-white handheld with 339 8-bit games sorted into six categories (shooting, action, fighting, "
-                + "sport, puzzle, roles); START opens a category and plays (BaoBaoLong Handheld Game Console 339-in-1; MAME set: bl339)",
+                + "sport, puzzle, roles); START opens a category and plays (MAME set: bl339)",
             chip = "VTxx NES-on-a-chip with $42xx registers, 16 MB flash with swapped address and data lines (MAME: not working)",
             region = "China",
             year = "201x",
@@ -990,9 +990,9 @@ object Machines {
         ),
         MachineDef(
             id = "bistro",
-            title = "Kids' TV Kitchen",
+            title = "Sega Toys Bistro Kids: Boku mo Watashi mo Kok-san!",
             subtitle = "2001 Japanese plug-into-the-TV cooking game: the chef walks you through recipes; the blue key "
-                + "moves along the menus and the red key picks (Sega Toys Bistro Kids: Boku mo Watashi mo Kok-san!; MAME set: bistro)",
+                + "moves along the menus and the red key picks (MAME set: bistro)",
             chip = "SSD XaviX (6502 core, own emulation)",
             region = "Japan",
             year = "2001",
@@ -1002,10 +1002,10 @@ object Machines {
         ),
         MachineDef(
             id = "ban_krrj",
-            title = "Keroro Dotabata Daikessen",
+            title = "Bandai Let's! TV Play Keroro Gunsou Dai Panic! Dotabata Daikessen de Arimasu",
             subtitle = "2006 Japanese party game on a floor mat: step on the red and green pads to move "
                 + "left and right through the menus, O to pick, X to cancel, then race through the mini-games "
-                + "(Bandai Let's! TV Play Keroro Gunsou Dai Panic! Dotabata Daikessen de Arimasu; MAME set: ban_krrj)",
+                + "(MAME set: ban_krrj)",
             chip = "SSD XaviX (6502 core, own emulation)",
             region = "Japan",
             year = "2006",
@@ -1015,10 +1015,10 @@ object Machines {
         ),
         MachineDef(
             id = "ban_krkk",
-            title = "Zunou Family Mattore",
+            title = "Bandai Let's! TV Play Nou to Karada o Kitaeru Taikan Zunou Family Mattore",
             subtitle = "2006 Japanese brain-and-body training mat for one or two players: step on the blue, "
                 + "yellow, red and green panels to answer and pick, SELECT to choose. Tap the panels here "
-                + "(Bandai Let's! TV Play Nou to Karada o Kitaeru Taikan Zunou Family Mattore; MAME set: ban_krkk)",
+                + "(MAME set: ban_krkk)",
             chip = "Sunplus SPG24x (u'nSP)",
             region = "Japan",
             year = "2006",
@@ -1028,7 +1028,7 @@ object Machines {
         ),
         MachineDef(
             id = "backgamc",
-            title = "Backgammon Challenger",
+            title = "Fidelity Backgammon Challenger",
             subtitle = "1979 backgammon computer: you key in your moves (FROM, TO, EN) and it shows its dice and "
                 + "moves on the LEDs (FROM / DBL / TO). Drag the checkers yourself, as on the real board; long-press "
                 + "the frame to set them up again (Fidelity Backgammon Challenger; MAME "
@@ -1041,10 +1041,10 @@ object Machines {
         ),
         MachineDef(
             id = "avrmax",
-            title = "AVR-Max Chess Computer",
+            title = "Elektor AVR-Max",
             subtitle = "2009 magazine build: micro-Max chess on an ATmega88 with a 4-digit LED display. Key your move "
                 + "(e.g. E5 B2 E5 D4 for e2-e4) and press GO twice; FN 1 new game, FN 2 level. The board on screen is "
-                + "only for moving the pieces yourself (Elektor AVR-Max; MAME set: avrmax)",
+                + "only for moving the pieces yourself (MAME set: avrmax)",
             chip = "Atmel ATmega88 @ 8 MHz",
             region = "Netherlands",
             year = "2009",
@@ -1054,9 +1054,9 @@ object Machines {
         ),
         MachineDef(
             id = "avrmaxg",
-            title = "AVR-Max-Schachzwerg",
+            title = "Elektor AVR-Max-Schachzwerg",
             subtitle = "German edition of the AVR-Max: the same micro-Max chess on an ATmega88 with a 4-digit LED "
-                + "display, German display text (Elektor AVR-Max-Schachzwerg; MAME set: avrmaxg)",
+                + "display, German display text (MAME set: avrmaxg)",
             chip = "Atmel ATmega88 @ 8 MHz",
             region = "Germany",
             year = "2009",
@@ -1066,10 +1066,10 @@ object Machines {
         ),
         MachineDef(
             id = "atm18mcc",
-            title = "ATM18 Mini Chess Computer",
+            title = "Elektor ATM18 Mini Chess Computer",
             subtitle = "2009 magazine build: micro-Max chess on the ATM18 board with a 4 x 20 LCD. Key your move and "
                 + "press GO twice; FN for setup. Import the atm18mcc zip and MAME's hd44780u zip (the LCD's "
-                + "character ROM) (Elektor ATM18 Mini Chess Computer; MAME set: atm18mcc)",
+                + "character ROM) (MAME set: atm18mcc)",
             chip = "Atmel ATmega88 @ 16 MHz + HD44780U LCD",
             region = "Netherlands",
             year = "2009",
@@ -1082,10 +1082,10 @@ object Machines {
         ),
         MachineDef(
             id = "amsterd",
-            title = "Amsterdam Chess Computer",
+            title = "Hegener + Glaser Mephisto Amsterdam",
             subtitle = "1985 world microcomputer champion program on a 68000, in the modular magnetic board with "
                 + "a 4-digit LCD module and the 18-key keypad module. Moves show on the LCD (e.g. E7E5) and with "
-                + "the square LEDs; press both RES keys together to reset (Hegener + Glaser Mephisto Amsterdam; MAME set: amsterd)",
+                + "the square LEDs; press both RES keys together to reset (MAME set: amsterd)",
             chip = "Motorola 68000 @ 12 MHz",
             region = "Germany",
             year = "1985",
@@ -1098,9 +1098,9 @@ object Machines {
         ),
         MachineDef(
             id = "bup",
-            title = "Blitz and Problem Module",
+            title = "Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 1",
             subtitle = "1985 chess program module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
-                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 1; MAME set: bup)",
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (MAME set: bup)",
             chip = "Rockwell R65C02 @ 3.7 MHz",
             region = "Germany",
             year = "1985",
@@ -1113,9 +1113,9 @@ object Machines {
         ),
         MachineDef(
             id = "bupa",
-            title = "Blitz and Problem Module (set 2)",
+            title = "Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 2",
             subtitle = "Second release of the 1985 blitz and problem module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
-                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 2; MAME set: bupa; the first ROM comes from the bup zip)",
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (MAME set: bupa; the first ROM comes from the bup zip)",
             chip = "Rockwell R65C02 @ 3.7 MHz",
             region = "Germany",
             year = "1985",
@@ -1128,9 +1128,9 @@ object Machines {
         ),
         MachineDef(
             id = "bupb",
-            title = "Blitz and Problem Module (set 3)",
+            title = "Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 3",
             subtitle = "Third release of the 1985 blitz and problem module in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
-                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul, set 3; MAME set: bupb)",
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (MAME set: bupb)",
             chip = "Rockwell R65C02 @ 3.7 MHz",
             region = "Germany",
             year = "1985",
@@ -1143,9 +1143,9 @@ object Machines {
         ),
         MachineDef(
             id = "bupp",
-            title = "Blitz and Problem Module (prototype)",
+            title = "Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul prototype",
             subtitle = "January 1985 prototype of the blitz and problem module on slower hardware with a beeper, in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
-                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Hegener + Glaser Mephisto Blitz- und Problemlösungs-Modul prototype; MAME set: bupp; the first ROM comes from the bup zip)",
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (MAME set: bupp; the first ROM comes from the bup zip)",
             chip = "Rockwell R65C02 @ 2.1 MHz",
             region = "Germany",
             year = "1985",
@@ -1158,9 +1158,9 @@ object Machines {
         ),
         MachineDef(
             id = "bup25",
-            title = "Blitz and Problem Module (2025 update)",
+            title = "Lars Hjorth's Mephisto Blitz- und Problemlösungs-Modul v25.2",
             subtitle = "2025 free update of the blitz and problem module by one of its original team, with new features, in the modular magnetic board with the 4-digit LCD module: blitz games and problem solving (mate in N, set up "
-                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (Lars Hjorth's Mephisto Blitz- und Problemlösungs-Modul v25.2; MAME set: bup25)",
+                + "positions with the piece keys). Moves show on the LCD and with the square LEDs; both RES keys together reset (MAME set: bup25)",
             chip = "Rockwell R65C02 @ 3.7 MHz",
             region = "Germany",
             year = "2025",
@@ -1173,9 +1173,9 @@ object Machines {
         ),
         MachineDef(
             id = "beluga",
-            title = "Beluga Chess Computer",
+            title = "Novag Beluga",
             subtitle = "1990 button-board chess computer with rank and file LEDs and a small LCD for the moves; "
-                + "David Kittinger's program (Novag Beluga; MAME set: beluga)",
+                + "David Kittinger's program (MAME set: beluga)",
             chip = "Hitachi HD6301Y0 @ 16 MHz",
             region = "Hong Kong",
             year = "1990",
@@ -1192,9 +1192,9 @@ object Machines {
         ),
         MachineDef(
             id = "berl16",
-            title = "Berlin 68000 Chess Computer",
+            title = "Hegener + Glaser Mephisto Berlin 68000 v0.03",
             subtitle = "1992 wooden button-board chess computer with an LED in every square and a 2-line LCD, Richard Lang's program on a 68000. "
-                + "Import the berl16 zip and MAME's hd44780 zip (the LCD's character ROM) (Hegener + Glaser Mephisto Berlin 68000 v0.03; MAME set: berl16)",
+                + "Import the berl16 zip and MAME's hd44780 zip (the LCD's character ROM) (MAME set: berl16)",
             chip = "Motorola 68000 @ 12.288 MHz + HD44780 LCD",
             region = "Germany",
             year = "1992",
@@ -1212,9 +1212,9 @@ object Machines {
         ),
         MachineDef(
             id = "berl16a",
-            title = "Berlin 68000 Chess Computer (v0.02)",
+            title = "Hegener + Glaser Mephisto Berlin 68000 v0.02",
             subtitle = "The earlier program version. Import the berl16a zip, the berl16 zip (the shared even ROM) and MAME's hd44780 zip "
-                + "(Hegener + Glaser Mephisto Berlin 68000 v0.02; MAME set: berl16a)",
+                + "(MAME set: berl16a)",
             chip = "Motorola 68000 @ 12.288 MHz + HD44780 LCD",
             region = "Germany",
             year = "1992",
@@ -1232,9 +1232,9 @@ object Machines {
         ),
         MachineDef(
             id = "berlinp",
-            title = "Berlin Professional Chess Computer",
+            title = "Hegener + Glaser Mephisto Berlin Professional 68020",
             subtitle = "1994 Berlin with the stronger Genius engine on a 68020 at 24 MHz. Import the berlinp zip and MAME's hd44780 zip "
-                + "(Hegener + Glaser Mephisto Berlin Professional 68020; MAME set: berlinp)",
+                + "(MAME set: berlinp)",
             chip = "Motorola 68EC020 @ 24.576 MHz + HD44780 LCD",
             region = "Germany",
             year = "1994",
@@ -1251,9 +1251,9 @@ object Machines {
         ),
         MachineDef(
             id = "berlinpl",
-            title = "Berlin Professional Chess Computer (London)",
+            title = "Mephisto Berlin Professional 68020, London upgrade",
             subtitle = "The Berlin Professional with Richard Lang's London upgrade. Import the berlinpl zip and MAME's hd44780 zip "
-                + "(Mephisto Berlin Professional 68020, London upgrade; MAME set: berlinpl)",
+                + "(MAME set: berlinpl)",
             chip = "Motorola 68EC020 @ 24.576 MHz + HD44780 LCD",
             region = "Germany",
             year = "1996",
@@ -1270,10 +1270,10 @@ object Machines {
         ),
         MachineDef(
             id = "alm32",
-            title = "Almeria 32 Bit Chess Module",
+            title = "Hegener + Glaser Mephisto Almeria 32 Bit",
             subtitle = "1988 world microcomputer chess champion program on a 68020, in the plug-in display module "
                 + "on a wooden magnetic-sensor board with an LED in every square. Import the alm32 zip and "
-                + "MAME's hd44780 zip (the LCD's character ROM). (Hegener + Glaser Mephisto Almeria 32 Bit; MAME set: alm32)",
+                + "MAME's hd44780 zip (the LCD's character ROM). (MAME set: alm32)",
             chip = "Motorola 68020 @ 12.288 MHz + HD44780 LCD",
             region = "Germany",
             year = "1988",
@@ -1290,10 +1290,10 @@ object Machines {
         ),
         MachineDef(
             id = "alm16",
-            title = "Almeria 16 Bit Chess Module",
+            title = "Hegener + Glaser Mephisto Almeria 16 Bit (v0.13)",
             subtitle = "1988 world microcomputer chess champion program on a 68000, in the plug-in display module "
                 + "on a wooden magnetic-sensor board with an LED in every square. Import the alm16 zip and "
-                + "MAME's hd44780 zip (the LCD's character ROM). (Hegener + Glaser Mephisto Almeria 16 Bit (v0.13); MAME set: alm16)",
+                + "MAME's hd44780 zip (the LCD's character ROM). (MAME set: alm16)",
             chip = "Motorola 68000 @ 12.288 MHz + HD44780 LCD",
             region = "Germany",
             year = "1988",
@@ -1311,10 +1311,10 @@ object Machines {
         ),
         MachineDef(
             id = "alm16a",
-            title = "Almeria 16 Bit (v0.121) Chess Module",
+            title = "Hegener + Glaser Mephisto Almeria 16 Bit (v0.121)",
             subtitle = "1988 world microcomputer chess champion program on a 68000, in the plug-in display module "
                 + "on a wooden magnetic-sensor board with an LED in every square. Import the alm16a zip and "
-                + "MAME's hd44780 zip (the LCD's character ROM). (Hegener + Glaser Mephisto Almeria 16 Bit (v0.121); MAME set: alm16a)",
+                + "MAME's hd44780 zip (the LCD's character ROM). (MAME set: alm16a)",
             chip = "Motorola 68000 @ 12.288 MHz + HD44780 LCD",
             region = "Germany",
             year = "1988",
@@ -1332,11 +1332,11 @@ object Machines {
         ),
         MachineDef(
             id = "atgame40",
-            title = "40 Bonus Games in 1",
+            title = "AtGames 40 Bonus Games in 1",
             subtitle = "Mega Drive-style plug & play with 40 small games (Air Hockey, Black Sheep, Chess, Space "
                 + "Hunter...). START picks a game in the menu; RESET goes back to it. The console's own extended "
                 + "graphics mode (256 colours, 6-bit tiles) is emulated, so all 40 games show their screens "
-                + "(MAME shows 17) (AtGames / Firecore; MAME set: atgame40)",
+                + "(MAME shows 17) (MAME set: atgame40)",
             chip = "Firecore (Mega Drive on a chip: 68000 + Z80 + VDP + YM2612)",
             region = "Europe",
             year = "2012",
@@ -1345,10 +1345,10 @@ object Machines {
         ),
         MachineDef(
             id = "atgsms",
-            title = "20 Master System & Game Gear Classics",
+            title = "AtGames 20 Master System & Game Gear Classics",
             subtitle = "Plug & play TV pad with 20 Master System and Game Gear games (Sonic Chaos, Alex Kidd, "
                 + "Columns, Fantasy Zone...). Pick a game in the menu with A; RESET goes back to the menu. Game "
-                + "Gear games fill the TV picture (AtGames; MAME set: atgsms, which doesn't run in MAME)",
+                + "Gear games fill the TV picture (MAME set: atgsms, which doesn't run in MAME)",
             chip = "AtGames SMS-on-a-chip (Z80 + SMS / Game Gear VDP + PSG)",
             region = "USA",
             year = "2006",
@@ -1358,11 +1358,11 @@ object Machines {
         MachineDef(
             id = "gizmondo",
             incomplete = "stops at \"Unit Initialization Failure\": its Windows CE system is encrypted in the update package, so there's no OS yet",
-            title = "Gizmondo",
+            title = "Tiger Telematics Gizmondo (system)",
             subtitle = "2005 handheld running Windows CE. For now the emulator boots the real bootloader to its start-up "
                 + "screen: the Windows CE system in the official update package is encrypted, so it stops at \"Unit "
                 + "Initialization Failure\". A raw flash dump from a console would be needed to go further; to play games, "
-                + "use Gizmondo games instead (Tiger Telematics; MAME set: gizmondo, which doesn't run in MAME)",
+                + "use Tiger Telematics Gizmondo (games) instead (MAME set: gizmondo, which doesn't run in MAME)",
             chip = "Samsung S3C2440 (ARM920T @ 400 MHz) + NVIDIA GoForce 4500, 64 MB DiskOnChip G3",
             region = "Europe",
             year = "2005",
@@ -1378,7 +1378,7 @@ object Machines {
         ),
         MachineDef(
             id = "zodiac",
-            title = "Zodiac handheld",
+            title = "Tapwave Zodiac",
             subtitle = "Full hardware emulation of the 2003 Palm OS game handheld: it runs the system ROM from "
                 + "the maker's official 1.1 update (zodiac_1.1_update.prc, or the zip it came in). Palm OS runs "
                 + "with touch (tap the screen), the analog stick, buttons and sound, and its memory is kept between "
@@ -1393,7 +1393,7 @@ object Machines {
         ),
         MachineDef(
             id = "hyperscan",
-            title = "HyperScan",
+            title = "Mattel HyperScan",
             subtitle = "Mattel's 2006 CD console with an RFID card scanner. Import the console's BIOS zip (hyperscan.bin "
                 + "and spg290.bin), then add a game disc as a .zip of its .cue and .bin (or a lone .bin or .iso). The "
                 + "console boots its BIOS, loads the game from the CD at the real drive's speed (loading screens take a "
@@ -1413,8 +1413,8 @@ object Machines {
         MachineDef(
             id = "bratzlfe",
             incomplete = "plays only the first screens: no video pictures, menu music or saving yet",
-            title = "Life Sim TV Game",
-            subtitle = "2007 plug & play life-sim on the same chip as the HyperScan (Bratz Life; MAME set: bratzlfe, "
+            title = "Bratz Life",
+            subtitle = "2007 plug & play life-sim on the same chip as the HyperScan (MAME set: bratzlfe, "
                 + "which doesn't run in MAME). The chip's own boot ROM was never dumped, so its one job, copying the "
                 + "loader from flash, is done for it. The disc's middle picks; the silver keys are MENU, TIPS, DEL and OK. The "
                 + "game's video clips show black (their MPEG-4 decoder isn't emulated), the clips' own sound should "
@@ -1427,7 +1427,7 @@ object Machines {
         ),
         MachineDef(
             id = "playdia",
-            title = "Playdia",
+            title = "Bandai Playdia",
             subtitle = "Bandai's 1994 CD console for animated, interactive stories and quizzes. No BIOS is needed: add "
                 + "a disc as a .zip of its .cue and .bin files. The disc plays as its video and sound stream, and "
                 + "follows its choices: B picks, the D-pad moves between options, A is the other answer "
@@ -1443,7 +1443,7 @@ object Machines {
         ),
         MachineDef(
             id = "gamewave",
-            title = "Game Wave",
+            title = "ZAPiT Game Wave",
             subtitle = "ZAPiT's 2005 DVD player and family game console. No BIOS is needed: add a game disc as its "
                 + ".iso (or a .zip holding one). The game's own scripts run directly, with its DVD video, stills, "
                 + "sounds and on-screen graphics. Up to six players each have a coloured remote: tap a colour above "
@@ -1459,7 +1459,7 @@ object Machines {
         ),
         MachineDef(
             id = "gizgame",
-            title = "Gizmondo games",
+            title = "Tiger Telematics Gizmondo (games)",
             subtitle = "Plays Gizmondo games straight from their files, without the console's system software: "
                 + "the emulator answers the game's Windows CE and OpenGL ES calls itself. Add a game as a .zip of "
                 + "its SD card files (the .exe and its data folder). Play is the Play button, Stop backs out; "
@@ -1475,11 +1475,11 @@ object Machines {
         ),
         MachineDef(
             id = "arcadege",
-            title = "Arcade Genius",
+            title = "Millennium 2000 Arcade Genius",
             subtitle = "Camera handheld with a menu of games in Action, Puzzle, Relax, Simulation, Sport and Table "
                 + "rooms (Airborne, Balloon Boy, Flag Match...). Pick with the D-pad and A; B goes back. The games "
                 + "and menus run with their sound effects; the camera (DC, DV) isn't emulated and nothing is saved "
-                + "(Millennium 2000; MAME set: arcadege, which doesn't run in MAME)",
+                + "(MAME set: arcadege, which doesn't run in MAME)",
             chip = "GeneralPlus GPL32600A (ARM926 @ 200 MHz + 2D PPU)",
             region = "Germany",
             year = "2000s",
@@ -1488,10 +1488,10 @@ object Machines {
         ),
         MachineDef(
             id = "astrocde",
-            title = "Professional Arcade",
+            title = "Bally Professional Arcade",
             subtitle = "1978 console with four built-in programs: pick one with the keypad number, then follow the "
                 + "screen (= is GO). The hand controller's knob turns (drag round its ring) and pushes as a stick; "
-                + "add cartridges of up to 8 KB (Bally Professional Arcade; MAME set: astrocde)",
+                + "add cartridges of up to 8 KB (MAME set: astrocde)",
             chip = "Zilog Z80 @ 1.79 MHz + Bally custom video and I/O chips",
             region = "USA",
             year = "1978",
@@ -1504,9 +1504,9 @@ object Machines {
         ),
         MachineDef(
             id = "astrocdl",
-            title = "Home Library Computer",
+            title = "Bally Home Library Computer",
             subtitle = "1977 first release of the same console, with Gunfight, Checkmate, Calculator and Scribbling "
-                + "built in; shares the cartridge library (Bally Home Library Computer; MAME set: astrocdl)",
+                + "built in; shares the cartridge library (MAME set: astrocdl)",
             chip = "Zilog Z80 @ 1.79 MHz + Bally custom video and I/O chips",
             region = "USA",
             year = "1977",
@@ -1519,9 +1519,9 @@ object Machines {
         ),
         MachineDef(
             id = "astrocdw",
-            title = "Computer System (white)",
+            title = "Bally Computer System",
             subtitle = "The white-cased Bally Computer System, the same console with the four built-in programs; "
-                + "shares the cartridge library (Bally Computer System; MAME set: astrocdw)",
+                + "shares the cartridge library (MAME set: astrocdw)",
             chip = "Zilog Z80 @ 1.79 MHz + Bally custom video and I/O chips",
             region = "USA",
             year = "1977",
@@ -1534,9 +1534,9 @@ object Machines {
         ),
         MachineDef(
             id = "bbcbc",
-            title = "Bridge Companion",
+            title = "Unicard BBC Bridge Companion",
             subtitle = "1985 bridge-playing console for the TV: plug in a bridge cartridge (bidding, defence, club and "
-                + "master play) and bid with the suit keys (Unicard BBC Bridge Companion; MAME set: bbcbc)",
+                + "master play) and bid with the suit keys (MAME set: bbcbc)",
             chip = "Z80 + TMS9129 VDP",
             region = "UK",
             year = "1985",
@@ -1555,10 +1555,10 @@ object Machines {
         ),
         MachineDef(
             id = "beena",
-            title = "Picture-book console",
+            title = "Sega Toys Advanced Pico Beena",
             subtitle = "2005 educational console for the TV: a storyware book sits in the lid and the pen points at "
                 + "its pages or at the drawing tablet, with a pad and a big red button at each side. Import the BIOS zip, "
-                + "then add a game cartridge dump (Sega Toys Advanced Pico BEENA; MAME set: beena). Speech and sound "
+                + "then add a game cartridge dump (MAME set: beena). Speech and sound "
                 + "effects play; the MIDI music isn't emulated yet",
             chip = "Sega Toys 9H0-0008 (Applause AP2010: big-endian ARM7TDMI @ 81 MHz, tile/sprite/bitmap video, PCM)",
             region = "Japan",
@@ -1578,10 +1578,10 @@ object Machines {
         ),
         MachineDef(
             id = "apfm1000",
-            title = "MP1000 TV Game",
+            title = "APF M-1000",
             subtitle = "1978 console with Rocket Patrol built in and two joystick-and-keypad controllers. "
                 + "Import the console's BIOS zip to play Rocket Patrol, then add cartridge dumps "
-                + "(APF M-1000 / MP1000; MAME set: apfm1000)",
+                + "(MAME set: apfm1000)",
             chip = "Motorola MC6800 + MC6847 VDG",
             region = "USA",
             year = "1978",
@@ -1613,9 +1613,9 @@ object Machines {
         ),
         MachineDef(
             id = "arcade10",
-            title = "Mini Arcade Console 10-in-1",
+            title = "Fizz Creations Mini Arcade Console 10-in-1",
             subtitle = "Palm-sized arcade handheld with 10 games on a colour screen: pick one with the arrows and "
-                + "START, then play with the arrows, A and B (Fizz Creations; MAME set: arcade10)",
+                + "START, then play with the arrows, A and B (MAME set: arcade10)",
             chip = "Sitronix ST2302U (65C02) + SPI flash",
             region = "UK",
             year = "2010s",
@@ -1627,9 +1627,9 @@ object Machines {
         ),
         MachineDef(
             id = "arcade3d",
-            title = "Arcade 3D 15-in-1",
+            title = "Millennium Arcade 3D",
             subtitle = "TV console with 15 games built in: shooters, puzzles, sports and racing. Press START at "
-                + "the title, then pick a game with the d-pad and A (Millennium Arcade 3D; MAME set: arcade3d)",
+                + "the title, then pick a game with the d-pad and A (MAME set: arcade3d)",
             chip = "SunPlus SPG24x (unSP)",
             region = "Europe",
             year = "2000s",
@@ -1638,10 +1638,10 @@ object Machines {
         ),
         MachineDef(
             id = "alphie",
-            title = "Alphie Electronic Robot",
+            title = "Playskool Alphie",
             subtitle = "1978 robot toy: slide the question and answer arms to a picture on its card, "
                 + "pick an activity (questions, lunar landing, robot land, tunes) and press its button; the chest "
-                + "LEDs and beeps answer (Playskool Alphie; MAME set: alphie)",
+                + "LEDs and beeps answer (MAME set: alphie)",
             chip = "TI TMS1000",
             region = "USA",
             year = "1978",
@@ -1653,9 +1653,9 @@ object Machines {
         ),
         MachineDef(
             id = "bbear",
-            title = "Talking Bear Puppet",
+            title = "Hasbro / Tiger Bingo Bear",
             subtitle = "1986 talking hand puppet with speech: open and close his mouth to make him talk, scratch his "
-                + "neck when he asks, hug him (Hasbro / Tiger Bingo Bear; MAME set: bbear)",
+                + "neck when he asks, hug him (MAME set: bbear)",
             chip = "TI TMS1100 + TMS5110A speech",
             region = "USA",
             year = "1986",
@@ -1675,9 +1675,9 @@ object Machines {
         ),
         MachineDef(
             id = "bbtime",
-            title = "Burger Chef VFD Game",
+            title = "Bandai Burger Time",
             subtitle = "1983 tall tabletop with a colour VFD: walk the burger parts down to the plates and stay away "
-                + "from the chasing food (Bandai Burger Time; MAME set: bbtime)",
+                + "from the chasing food (MAME set: bbtime)",
             chip = "Hitachi HD38820 (HMCS45)",
             region = "Japan",
             year = "1983",
@@ -1689,9 +1689,9 @@ object Machines {
         ),
         MachineDef(
             id = "bpengo",
-            title = "Ice Block Penguin VFD Game",
+            title = "Bandai Pengo",
             subtitle = "1983 colour-VFD tabletop: push ice blocks to crush the enemies chasing you round the maze "
-                + "(Bandai Pengo, licensed from Sega; MAME set: bpengo)",
+                + "(MAME set: bpengo)",
             chip = "Hitachi HD38820 (HMCS45)",
             region = "Japan",
             year = "1983",
@@ -1703,9 +1703,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfriskyt",
-            title = "Plumber Tom VFD Game",
+            title = "Bandai Frisky Tom",
             subtitle = "1981 wide tabletop with a colour VFD: fix the pipes to bring water to the shower, "
-                + "climbing the ladders with the stick; the ATTACK : START key starts and attacks, the slide turns the sound off (Bandai Frisky Tom; MAME set: bfriskyt)",
+                + "climbing the ladders with the stick; the ATTACK : START key starts and attacks, the slide turns the sound off (MAME set: bfriskyt)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "Japan",
             year = "1981",
@@ -1717,9 +1717,9 @@ object Machines {
         ),
         MachineDef(
             id = "bultrman",
-            title = "Monster Battle VFD Game",
+            title = "Bandai Ultraman Monster Battle",
             subtitle = "1983 wide tabletop with a colour VFD: move left and right along the city and strike the "
-                + "giant monsters before they wreck it (Bandai Ultraman Monster Battle; MAME set: bultrman)",
+                + "giant monsters before they wreck it (MAME set: bultrman)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "Japan",
             year = "1983",
@@ -1731,9 +1731,9 @@ object Machines {
         ),
         MachineDef(
             id = "bzaxxon",
-            title = "Sky Fortress VFD Game",
+            title = "Bandai Zaxxon",
             subtitle = "1982 tall tabletop with a colour VFD: fly over the fortress walls and through space, shooting "
-                + "fuel tanks, guns and fighters; FIRE starts a game, SELECT picks game 1 or 2 (Bandai Zaxxon, licensed from Sega; MAME set: bzaxxon)",
+                + "fuel tanks, guns and fighters; FIRE starts a game, SELECT picks game 1 or 2 (MAME set: bzaxxon)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "Japan",
             year = "1982",
@@ -1745,10 +1745,10 @@ object Machines {
         ),
         MachineDef(
             id = "cchime",
-            title = "Melody Doorbell",
+            title = "Chromatronics Chroma-Chime",
             subtitle = "1977 programmable door chime with no display: set the TUNE (A-H) and BANK (1-3) switches to "
                 + "pick one of 24 tunes for the front door, set the tempo and tone, then ring the FRONT or REAR bell "
-                + "(Chromatronics Chroma-Chime; MAME set: cchime)",
+                + "(MAME set: cchime)",
             chip = "TI TMS1000",
             region = "USA",
             year = "1977",
@@ -1761,10 +1761,10 @@ object Machines {
         ),
         MachineDef(
             id = "cdlyoko",
-            title = "Virtual World 25-in-1",
+            title = "Ingo Devices / Senca Code Lyoko 25-in-1",
             subtitle = "2011 colour handheld themed on a cartoon about a virtual world: 25 games in five zones (the "
                 + "show's own games, puzzle, sports, action and more). The d-pad moves, A is OK and fires, B goes back "
-                + "(Ingo Devices / Senca Code Lyoko 25-in-1; MAME set: cdlyoko)",
+                + "(MAME set: cdlyoko)",
             chip = "Sunplus SPG24x (u'nSP)",
             region = "Europe",
             year = "2011",
@@ -1773,10 +1773,10 @@ object Machines {
         ),
         MachineDef(
             id = "cfrogger",
-            title = "Pond Hopper VFD Game",
+            title = "Coleco Frogger",
             subtitle = "1981 tall tabletop with a colour VFD: hop the frog across the road and over the logs and "
                 + "turtles to the five homes. The stick hops, START (the reset button) starts a new game and the SKILL "
-                + "switch sets the difficulty (Coleco Frogger, licensed from Sega; MAME set: cfrogger)",
+                + "switch sets the difficulty (MAME set: cfrogger)",
             chip = "Mitsubishi M58846 (MELPS 4)",
             region = "USA",
             year = "1981",
@@ -1788,11 +1788,11 @@ object Machines {
         ),
         MachineDef(
             id = "chalgear",
-            title = "Study Gear Handheld",
+            title = "Benesse Challenge Gear",
             subtitle = "2002 Japanese learning handheld for primary-school children: a story adventure with quizzes on "
                 + "its 100 x 64 LCD and a calculator keypad. Press ON / OFF to switch it on, OK to start. The GRADE switch "
                 + "picks the 5th-grade (ms040501) or 4th-grade (ms040402) firmware; progress saves to its EEPROM "
-                + "(Benesse Challenge Gear; MAME set: chalgear, which doesn't run in MAME)",
+                + "(MAME set: chalgear, which doesn't run in MAME)",
             chip = "Oki MSM66573 (nX-8/500S) @ 4 MHz",
             region = "Japan",
             year = "2002",
@@ -1805,10 +1805,10 @@ object Machines {
         ),
         MachineDef(
             id = "cgalaxn",
-            title = "Swarm Attack VFD Game",
+            title = "Coleco Galaxian",
             subtitle = "1981 tall tabletop with a colour VFD: shoot the diving alien swarm. At the start, LEFT picks the "
                 + "classic game and RIGHT the Attackers game; FIRE starts. The PLAYERS switch is for the head-to-head modes "
-                + "(Coleco Galaxian, licensed from Namco; MAME set: cgalaxn)",
+                + "(MAME set: cgalaxn)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "USA",
             year = "1981",
@@ -1820,9 +1820,9 @@ object Machines {
         ),
         MachineDef(
             id = "cdkong",
-            title = "Girder Climber VFD Game",
+            title = "Coleco Donkey Kong",
             subtitle = "1982 tall tabletop with a colour VFD: climb the girders to the top while the ape rolls barrels "
-                + "down at you; JUMP over them for points and starts a game (Coleco Donkey Kong, licensed from Nintendo; MAME set: cdkong)",
+                + "down at you; JUMP over them for points and starts a game (MAME set: cdkong)",
             chip = "Hitachi HD38820 (HMCS45)",
             region = "USA",
             year = "1982",
@@ -1834,9 +1834,9 @@ object Machines {
         ),
         MachineDef(
             id = "bgalaxn",
-            title = "Beam Galaxy VFD Game",
+            title = "Bandai Galaxian",
             subtitle = "1981 tall tabletop with a colour VFD: the alien formation dives at you; move left / right "
-                + "and FIRE (which also starts a game); the slide sets skill 1 or 2 (Bandai Galaxian, sold in the US as Moon Alien; MAME set: bgalaxn)",
+                + "and FIRE (which also starts a game); the slide sets skill 1 or 2 (MAME set: bgalaxn)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1981",
@@ -1848,9 +1848,9 @@ object Machines {
         ),
         MachineDef(
             id = "bgunf",
-            title = "Gun Duel VFD Game",
+            title = "Bandai Gunfighter",
             subtitle = "1980 wide tabletop with a colour VFD: two gunfighters face off across the desert, each moving up and down "
-                + "behind the cacti and firing; the PLAYERS slide sets Auto 1-3 against the machine or Manual for two (Bandai Gunfighter; MAME set: bgunf)",
+                + "behind the cacti and firing; the PLAYERS slide sets Auto 1-3 against the machine or Manual for two (MAME set: bgunf)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1980",
@@ -1862,9 +1862,9 @@ object Machines {
         ),
         MachineDef(
             id = "bcclimbr",
-            title = "Building Climber VFD Game",
+            title = "Bandai Crazy Climber",
             subtitle = "1982 tall tabletop with a colour VFD: climb the skyscraper with a lever for each hand, "
-                + "dodging falling objects (Bandai Crazy Climber; MAME set: bcclimbr)",
+                + "dodging falling objects (MAME set: bcclimbr)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1982",
@@ -1876,9 +1876,9 @@ object Machines {
         ),
         MachineDef(
             id = "bdoramon",
-            title = "Dorayaki Catch VFD Game",
+            title = "Bandai Dokodemo Dorayaki Doraemon",
             subtitle = "1983 wide tabletop with a colour VFD: catch the pancakes for the robot cat "
-                + "(Bandai Dokodemo Dorayaki Doraemon; MAME set: bdoramon)",
+                + "(MAME set: bdoramon)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "Japan",
             year = "1983",
@@ -1890,11 +1890,11 @@ object Machines {
         ),
         MachineDef(
             id = "bship",
-            title = "Electronic Sea Battle Game",
+            title = "Milton Bradley Electronic Battleship 4750A",
             subtitle = "1977 two-player board game: hide your fleet on the peg grid, then call shots by letter and "
                 + "number; the console tells hit or miss and the lamp flashes for a hit. This first model's sounds "
                 + "came from a discrete circuit that isn't emulated, so it is silent: the lamp shows hits "
-                + "(Milton Bradley Electronic Battleship 4750A; MAME set: bship)",
+                + "(MAME set: bship)",
             chip = "TI TMS1000",
             region = "USA",
             year = "1977",
@@ -1911,7 +1911,7 @@ object Machines {
         ),
         MachineDef(
             id = "bshipb",
-            title = "Electronic Sea Battle Game (2nd model)",
+            title = "Milton Bradley Electronic Battleship 4750B",
             subtitle = "1978 second model of the sea battle board game, with an SN76477 sound chip; that chip isn't "
                 + "emulated, so it is silent and the lamp shows hits (Milton Bradley Electronic Battleship 4750B; "
                 + "MAME set: bshipb). Import the bship zip as well: it holds the shared micro PLA",
@@ -1931,9 +1931,9 @@ object Machines {
         ),
         MachineDef(
             id = "bshipg",
-            title = "Electronic Sea Battle Game (COP420 model)",
+            title = "Milton Bradley Electronic Battleship 4750G",
             subtitle = "1982 single-chip model of the sea battle board game, with its sounds (a 3-bit DAC) and the "
-                + "hit lamp (Milton Bradley Electronic Battleship 4750G; MAME set: bshipg)",
+                + "hit lamp (MAME set: bshipg)",
             chip = "National Semiconductor COP420",
             region = "USA",
             year = "1982",
@@ -1946,9 +1946,9 @@ object Machines {
         ),
         MachineDef(
             id = "bigtrak",
-            title = "Programmable Tank",
+            title = "Milton Bradley Big Trak",
             subtitle = "1979 programmable six-wheel tank: key in up to 16 steps (moves, turns, fire, hold), press GO and watch it drive "
-                + "them on the floor above the keypad (Milton Bradley Big Trak; MAME set: bigtrak)",
+                + "them on the floor above the keypad (MAME set: bigtrak)",
             chip = "TI TMS1000",
             region = "USA",
             year = "1979",
@@ -1965,9 +1965,9 @@ object Machines {
         ),
         MachineDef(
             id = "bcheetah",
-            title = "Programmable Buggy",
+            title = "Bandai System Control Car: Cheetah",
             subtitle = "1979 programmable toy car: key in up to 24 moves (a direction with a time 1-4), switch to RUN "
-                + "and press GO; the lights show its motors (Bandai System Control Car: Cheetah; MAME set: bcheetah)",
+                + "and press GO; the lights show its motors (MAME set: bcheetah)",
             chip = "TI TMS1000",
             region = "Japan",
             year = "1979",
@@ -1984,9 +1984,9 @@ object Machines {
         ),
         MachineDef(
             id = "amaztron",
-            title = "Amaze-A-Tron Maze Game",
+            title = "Coleco Amaze-A-Tron",
             subtitle = "1978 hidden-maze board game: press GAME SELECT to pick a game, GAME START, then press the "
-                + "numbered squares to move; the LEDs show whose turn it is (Coleco Amaze-A-Tron; MAME set: amaztron)",
+                + "numbered squares to move; the LEDs show whose turn it is (MAME set: amaztron)",
             chip = "TI TMS1100",
             region = "USA",
             year = "1978",
@@ -1999,10 +1999,10 @@ object Machines {
         ),
         MachineDef(
             id = "arcmania",
-            title = "Arcade Mania Mini Arcade",
+            title = "Milton Bradley Electronic Arcade Mania",
             subtitle = "1983 board game's electronic \"machine\": press an orange button to switch it on, then a "
                 + "game button (Run Amuk, Sneak Attack, Alien Raiders, Rattler) and play with the others on the "
-                + "9 lights (Milton Bradley Electronic Arcade Mania; MAME set: arcmania)",
+                + "9 lights (MAME set: arcmania)",
             chip = "TI TMS1100",
             region = "USA",
             year = "1983",
@@ -2015,10 +2015,10 @@ object Machines {
         ),
         MachineDef(
             id = "arrball",
-            title = "Arrange Ball",
+            title = "Tandy Arrange Ball",
             subtitle = "1980 LED puzzle: SHOT sends a ball round the arc into the numbered grid, STOP halts it; "
                 + "line the lit lamps up to the pattern for the level. SLOW / FAST sets the speed "
-                + "(Tandy Arrange Ball; MAME set: arrball)",
+                + "(MAME set: arrball)",
             chip = "TI TMS1000",
             region = "Japan",
             year = "1980",
@@ -2031,9 +2031,9 @@ object Machines {
         ),
         MachineDef(
             id = "blastit",
-            title = "Brick Blaster",
+            title = "Entex Blast It",
             subtitle = "1980 LED breakout: slide the paddle with the arrow keys and fire the ball up into three rows of bricks; "
-                + "the side switch picks AM or PRO (Entex Blast It; MAME set: blastit)",
+                + "the side switch picks AM or PRO (MAME set: blastit)",
             chip = "TI TMS1000",
             region = "USA",
             year = "1980",
@@ -2046,9 +2046,9 @@ object Machines {
         ),
         MachineDef(
             id = "bankshot",
-            title = "Bank Shot",
+            title = "Parker Brothers Bank Shot: Electronic Pool",
             subtitle = "1980 electronic pool on a 70-LED table: SELECT picks the game, BALL UP / BALL OVER place the balls, "
-                + "AIM and ANGLE line up the shot, CUE UP / SHOOT takes it (Parker Brothers Bank Shot: Electronic Pool; MAME set: bankshot)",
+                + "AIM and ANGLE line up the shot, CUE UP / SHOOT takes it (MAME set: bankshot)",
             chip = "TI TMS1400",
             region = "USA",
             year = "1980",
@@ -2061,10 +2061,10 @@ object Machines {
         ),
         MachineDef(
             id = "bassmate",
-            title = "Bassmate Computer",
+            title = "Telko Bassmate Computer",
             subtitle = "1984 fishing advisor on two LCDs: set the season, water temperature, depth, time of day, "
                 + "structure, cover, clarity and wind, then COMPUTE for the lure and spot to try. Also a clock "
-                + "with an alarm (made by Nintendo for Telko; MAME set: bassmate)",
+                + "with an alarm (MAME set: bassmate)",
             chip = "Sharp SM511",
             region = "USA",
             year = "1984",
@@ -2078,9 +2078,9 @@ object Machines {
         ),
         MachineDef(
             id = "barbpet",
-            title = "Pet Rescue",
+            title = "Mattel I Love Pets: Pet Rescue",
             subtitle = "2005 TV game: find lost pets around the house and garden, wash, feed and play with them. "
-                + "Stick moves, A picks up and uses things (Mattel \"I Love Pets - Pet Rescue\"; MAME set: barbpet)",
+                + "Stick moves, A picks up and uses things (MAME set: barbpet)",
             chip = "Sunplus SPG2xx (unSP 16-bit)",
             region = "USA",
             year = "2005",
@@ -2090,10 +2090,10 @@ object Machines {
         ),
         MachineDef(
             id = "batvgc",
-            title = "Motion Gear: Night City Fighter",
+            title = "Thinkway M.A.G. Motion Gear: Night City Fighter",
             subtitle = "Strap-on motion-gear fighting game: punch, jab, guard and kick your way through a "
                 + "city of villains. The pads send the band's moves over its radio link "
-                + "(Thinkway Interactive M.A.G.; MAME set: batvgc)",
+                + "(MAME set: batvgc)",
             chip = "Elan EU3A14 (6502 TV game SoC)",
             region = "USA",
             year = "200x",
@@ -2103,9 +2103,9 @@ object Machines {
         ),
         MachineDef(
             id = "bb6578",
-            title = "TV Games Baseball",
+            title = "DaiDaiXing TV Games Baseball",
             subtitle = "Baseball with a sensor bat: set up the match with the pad (START picks), then swing "
-                + "to hit. A is a full swing, B a medium one (DaiDaiXing; MAME set: bb6578)",
+                + "to hit. A is a full swing, B a medium one (MAME set: bb6578)",
             chip = "SH6578 NES-on-a-chip + security chip",
             region = "China",
             year = "200x",
@@ -2115,9 +2115,9 @@ object Machines {
         ),
         MachineDef(
             id = "astrocmd",
-            title = "Astro Command Tabletop",
+            title = "Epoch Astro Command",
             subtitle = "1982 VFD shooter: fight off the invaders with MISSILE and BOMB, steer with the "
-                + "joystick; SELECT picks the game, START begins (Epoch Astro Command; MAME set: astrocmd)",
+                + "joystick; SELECT picks the game, START begins (MAME set: astrocmd)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1982",
@@ -2129,11 +2129,11 @@ object Machines {
         ),
         MachineDef(
             id = "atakaast",
-            title = "Ataka Asteroidov LCD Game",
+            title = "Elektronika IM-53 Ataka Asteroidov",
             subtitle = "1992 LCD game in the Game & Watch style: guard the planet from the four corners. The cross "
                 + "pad's up / down work the left cannons, B and A the right ones; GAME A, GAME B start. Import the "
                 + "atakaast zip and MAME's gnw_mmouse zip, which holds the same program "
-                + "(Elektronika IM-53; MAME set: atakaast)",
+                + "(MAME set: atakaast)",
             chip = "Kvazar KB1013VK1-2 (Sharp SM5A)",
             region = "USSR",
             year = "1992",
@@ -2145,11 +2145,11 @@ object Machines {
         ),
         MachineDef(
             id = "brke23p2",
-            title = "Brick Game 96-in-1",
+            title = "E-Star E-23 Plus Mark II Brick Game 96-in-1",
             subtitle = "The tall brick-game handheld with 96 game variations on a 10 x 20 dot LCD. LEFT / RIGHT / "
                 + "DOWN / ROTATE play; in the menu LEFT picks the level, RIGHT the speed, DOWN the game, START / "
                 + "PAUSE begins; ON / OFF wakes it if it has switched itself off "
-                + "(E-Star E-23 Plus Mark II; MAME set: brke23p2)",
+                + "(MAME set: brke23p2)",
             chip = "Holtek HT1190 (4-bit, LCD driver, melody generator)",
             region = "Unknown",
             year = "1993",
@@ -2162,9 +2162,9 @@ object Machines {
         ),
         MachineDef(
             id = "auslalom",
-            title = "Autoslalom LCD Game",
+            title = "Elektronika IM-23 Autoslalom",
             subtitle = "1991 LCD skiing-style car game: steer through the gates with the arrow keys, SPEED to go "
-                + "faster; GAME A / GAME B start, TIME shows the clock (Elektronika IM-23; MAME set: auslalom)",
+                + "faster; GAME A / GAME B start, TIME shows the clock (MAME set: auslalom)",
             chip = "Kvazar KB1013VK1-2 (Sharp SM5A)",
             region = "USSR",
             year = "1991",
@@ -2176,10 +2176,10 @@ object Machines {
         ),
         MachineDef(
             id = "autorace",
-            title = "Auto Race LED Game",
+            title = "Mattel Auto Race",
             subtitle = "1976 LED racing handheld: slide START / RESET to start, shift through GEAR 1-4 and steer "
                 + "the car (the bright bar at the bottom) round the others with the slide at the foot of the "
-                + "track (Mattel Auto Race; MAME set: autorace)",
+                + "track (MAME set: autorace)",
             chip = "Rockwell B6000",
             region = "USA",
             year = "1976",
@@ -2188,10 +2188,10 @@ object Machines {
         ),
         MachineDef(
             id = "alnattck",
-            title = "Alien Attack Tabletop",
+            title = "Coleco Alien Attack",
             subtitle = "1981 orange tabletop VFD game: hold MOVE and push the stick to move, hold FIRE and push "
                 + "it to shoot that way. The slide switch picks skill 1 or 2, or turns it off "
-                + "(Coleco Alien Attack; MAME set: alnattck)",
+                + "(MAME set: alnattck)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "USA",
             year = "1981",
@@ -2203,10 +2203,10 @@ object Machines {
         ),
         MachineDef(
             id = "alnchase",
-            title = "Alien Chase Tabletop",
+            title = "Tomy Alien Chase",
             subtitle = "1984 two-sided VFD game: each player sees the screen from their own side. Push the "
                 + "stick up to start; the switches set power, sound, level and one or two players "
-                + "(Tomy Alien Chase; MAME set: alnchase)",
+                + "(MAME set: alnchase)",
             chip = "NEC uPD553C (uCOM-43)",
             region = "Japan",
             year = "1984",
@@ -2218,9 +2218,9 @@ object Machines {
         ),
         MachineDef(
             id = "alienfev",
-            title = "Alien Fever Pachislot Keychain",
+            title = "Epoch Chibi Pachi: Alien Fever",
             subtitle = "1997 pocket pachislot game on a key chain: pull the HANDLE to spin the reels, "
-                + "MODE and SELECT for its menus (Epoch Chibi Pachi: Alien Fever; MAME set: alienfev)",
+                + "MODE and SELECT for its menus (MAME set: alienfev)",
             chip = "Epson E0C6S46",
             region = "Japan",
             year = "1997",
@@ -2229,10 +2229,10 @@ object Machines {
         ),
         MachineDef(
             id = "afbm7800",
-            title = "Retro Flashback Console",
+            title = "Atari Flashback",
             subtitle = "2004 mini console styled after a 1980s machine, with classic games remade for "
                 + "a NES-type chip: Adventure, Asteroids, Centipede and more. Fire picks a game; RESET goes "
-                + "back to the menu (Atari Flashback; MAME set: afbm7800)",
+                + "back to the menu (MAME set: afbm7800)",
             chip = "NES-compatible SoC + MMC3-style mapper",
             region = "USA",
             year = "2004",
@@ -2242,10 +2242,10 @@ object Machines {
         ),
         MachineDef(
             id = "boris",
-            title = "Talking-Display Chess Computer",
+            title = "Applied Concepts Boris",
             subtitle = "1978 chess computer with no board of its own: you play on a real board and type moves on the pad, "
                 + "and its scrolling 16-segment display talks back (\"awaits your move\"). Revision 01 "
-                + "(Applied Concepts Boris; MAME set: boris)",
+                + "(MAME set: boris)",
             chip = "Mostek MK3850 (F8) @ 2 MHz + MK3853",
             region = "USA",
             year = "1978",
@@ -2258,8 +2258,8 @@ object Machines {
         ),
         MachineDef(
             id = "borisa",
-            title = "Talking-Display Chess Computer (first revision)",
-            subtitle = "The first 1978 program, which opens with \"plays black\" (Applied Concepts Boris rev. 00; MAME set: borisa)",
+            title = "Applied Concepts Boris rev. 00",
+            subtitle = "The first 1978 program, which opens with \"plays black\" (MAME set: borisa)",
             chip = "Mostek MK3850 (F8) @ 2 MHz + MK3853",
             region = "USA",
             year = "1978",
@@ -2272,9 +2272,9 @@ object Machines {
         ),
         MachineDef(
             id = "borisdpl",
-            title = "Travel Chess Computer Diplomat",
+            title = "Applied Concepts Boris Diplomat",
             subtitle = "1979 travel version: one F3870 chip and an eight-digit LED display; you move the pieces on your own "
-                + "board (Applied Concepts Boris Diplomat; MAME set: borisdpl)",
+                + "board (MAME set: borisdpl)",
             chip = "Fairchild F3870 (F8) @ 1.5 MHz",
             region = "USA",
             year = "1979",
@@ -2285,9 +2285,9 @@ object Machines {
         ),
         MachineDef(
             id = "brainbaf",
-            title = "Word Puzzle Handheld",
+            title = "Mattel Brain Baffler",
             subtitle = "1979 LED word-game handheld with eight games, mostly for two players: guess the hidden word, "
-                + "unscramble, build words and buy letters (Mattel Brain Baffler; MAME set: brainbaf)",
+                + "unscramble, build words and buy letters (MAME set: brainbaf)",
             chip = "Rockwell MM78LA (PPS-4/1) @ 440 kHz",
             region = "USA",
             year = "1979",
@@ -2300,9 +2300,9 @@ object Machines {
         ),
         MachineDef(
             id = "bridgeb",
-            title = "Bridge Bidding Helper",
+            title = "Fidelity Bridge Bidder",
             subtitle = "1980 bridge companion that doesn't play the hand: you key in your cards and it advises the "
-                + "bidding on a 12-character LED line (Fidelity Bridge Bidder; MAME set: bridgeb)",
+                + "bidding on a 12-character LED line (MAME set: bridgeb)",
             chip = "Zilog Z80 @ ~1 MHz + Z80 PIO, 3 x DL1414",
             region = "USA",
             year = "1980",
@@ -2316,10 +2316,10 @@ object Machines {
         ),
         MachineDef(
             id = "bridgec",
-            title = "Bridge Card-Reading Computer",
+            title = "Fidelity Bridge Challenger",
             subtitle = "1979 bridge computer that plays the other three hands: deal real cards and swipe each past its "
                 + "scanner; bids and plays show on an eight-character VFD with the bidding LEDs "
-                + "(Fidelity Bridge Challenger; MAME set: bridgec)",
+                + "(MAME set: bridgec)",
             chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
             region = "USA",
             year = "1979",
@@ -2335,10 +2335,10 @@ object Machines {
         ),
         MachineDef(
             id = "bridgeca",
-            title = "Advanced Bridge Card-Reading Computer",
+            title = "Fidelity Advanced Bridge Challenger",
             subtitle = "1979 bridge computer with a larger program: it plays the other three hands from real cards "
                 + "swiped past its scanner, bids and plays on an eight-character VFD with the bidding LEDs "
-                + "(Fidelity Advanced Bridge Challenger; MAME set: bridgeca)",
+                + "(MAME set: bridgeca)",
             chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
             region = "USA",
             year = "1979",
@@ -2354,9 +2354,9 @@ object Machines {
         ),
         MachineDef(
             id = "bridgecv",
-            title = "Talking Bridge Card-Reading Computer",
+            title = "Fidelity Voice Bridge Challenger",
             subtitle = "1979 bridge computer that speaks its bids and plays (S14001A speech) on the advanced program, "
-                + "reading real cards through its scanner (Fidelity Voice Bridge Challenger; MAME set: bridgecv). "
+                + "reading real cards through its scanner (MAME set: bridgecv). "
                 + "Import the bridgeca zip as well: it holds the program ROMs",
             chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243, TSI S14001A speech",
             region = "USA",
@@ -2374,9 +2374,9 @@ object Machines {
         ),
         MachineDef(
             id = "bridgec3",
-            title = "Bridge Card-Reading Computer III",
+            title = "Fidelity Bridge Challenger III",
             subtitle = "1982 third model: plays and scores contract bridge against you with cards you swipe past its "
-                + "scanner (Fidelity Bridge Challenger III; MAME set: bridgec3)",
+                + "scanner (MAME set: bridgec3)",
             chip = "Zilog Z80 @ 2.5 MHz + Intel 8041 + 8243",
             region = "USA",
             year = "1982",
@@ -2392,9 +2392,9 @@ object Machines {
         ),
         MachineDef(
             id = "bruc100",
-            title = "Italian MSX Computer",
+            title = "Frael Bruc 100-1",
             subtitle = "1987 Italian MSX1 home computer with its maker's MCL extended BASIC: after the logo, any key "
-                + "goes to BASIC with 28815 bytes free (Frael Bruc 100-1; MAME set: bruc100)",
+                + "goes to BASIC with 28815 bytes free (MAME set: bruc100)",
             chip = "Zilog Z80 @ 3.58 MHz, TMS9129, AY-3-8910, 64 KB RAM",
             region = "Italy",
             year = "1987",
@@ -2407,9 +2407,9 @@ object Machines {
         ),
         MachineDef(
             id = "bruc100a",
-            title = "Italian MSX Computer (2nd model)",
+            title = "Frael Bruc 100-2",
             subtitle = "1988 second model of the Italian MSX1 computer, starting in its BASIC DIDATTICA menu; the "
-                + "firmware version (1.3, 1.2 or 1.1) is in the menu (Frael Bruc 100-2; MAME set: bruc100a)",
+                + "firmware version (1.3, 1.2 or 1.1) is in the menu (MAME set: bruc100a)",
             chip = "Zilog Z80 @ 3.58 MHz, TMS9129, AY-3-8910, 64 KB RAM",
             region = "Italy",
             year = "1988",
@@ -2425,11 +2425,11 @@ object Machines {
         MachineDef(
             id = "btm2105",
             incomplete = "starts up to its status lines only; the serial, modem and printer lines go nowhere and the speech is silent",
-            title = "Business Terminal (Electron based)",
+            title = "BT Merlin M2105",
             subtitle = "1985 business terminal built round an Acorn Electron with a 64 KB terminal program, 64 KB of "
                 + "battery-backed memory, serial and modem lines and a speech chip, on an amber monitor. It starts up, "
                 + "checks its memory and shows its status screens; the serial, modem and printer lines go nowhere and the "
-                + "speech is silent (BT Merlin M2105; MAME set: btm2105, plus os_basic.ic2 from the electron zip)",
+                + "speech is silent (MAME set: btm2105, plus os_basic.ic2 from the electron zip)",
             chip = "MOS 6502 @ 2 MHz + Electron ULA",
             region = "UK",
             year = "1985",
@@ -2453,10 +2453,10 @@ object Machines {
         ),
         MachineDef(
             id = "busicom",
-            title = "Printing Calculator (1971)",
+            title = "Busicom 141-PF",
             subtitle = "The calculator the first microprocessor was made for: four Intel 4004 chips' worth of program in five "
                 + "ROMs, working a drum printer. Sums print on the paper roll (totals with a star, negatives in red); "
-                + "it adds like an adding machine: 12 + 34 + then = (Busicom 141-PF; MAME set: busicom)",
+                + "it adds like an adding machine: 12 + 34 + then = (MAME set: busicom)",
             chip = "Intel 4004 @ 750 kHz",
             region = "Japan",
             year = "1971",
@@ -2475,7 +2475,7 @@ object Machines {
             title = "Apple IIe (enhanced)",
             subtitle = "The 1985 enhanced Apple //e, the 8-bit computer found in schools across America, with 128 KB, 80 columns "
                 + "and a Disk II drive. Disks (.dsk .do .po .nib .woz); RetroAchievements (softcore). Runs on AppleWin. Import the apple2ee "
-                + "and a2diskiing zips (Apple //e enhanced; MAME sets: apple2ee, a2diskiing)",
+                + "and a2diskiing zips (MAME sets: apple2ee, a2diskiing)",
             chip = "65C02 @ 1 MHz, Disk II, Mockingboard (AppleWin)",
             region = "USA",
             year = "1985",
@@ -2490,9 +2490,9 @@ object Machines {
         ),
         MachineDef(
             id = "bmjr",
-            title = "Basic Master Junior",
+            title = "Hitachi Basic Master Jr. MB-6885",
             subtitle = "1981 Japanese 6800 home computer with BASIC in ROM, a 32x24 text screen with a bitmap mode and a "
-                + "5-bit sound DAC (Hitachi Basic Master Jr. MB-6885; MAME set: bmjr)",
+                + "5-bit sound DAC (MAME set: bmjr)",
             chip = "Hitachi HD46800 (6800) @ 0.75 MHz",
             region = "Japan",
             year = "1981",
@@ -2508,9 +2508,9 @@ object Machines {
         ),
         MachineDef(
             id = "bml3",
-            title = "Basic Master Level 3",
+            title = "Hitachi Basic Master Level 3 MB-6890",
             subtitle = "1980 Japanese 6809 computer (the \"Peach\"): Microsoft Level-3 BASIC, 80x25 colour text with "
-                + "per-character attributes and graphics (Hitachi Basic Master Level 3 MB-6890; MAME set: bml3)",
+                + "per-character attributes and graphics (MAME set: bml3)",
             chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
             region = "Japan",
             year = "1980",
@@ -2527,9 +2527,9 @@ object Machines {
         ),
         MachineDef(
             id = "bml3mk2",
-            title = "Basic Master Level 3 Mark II",
+            title = "Hitachi Basic Master Level 3 Mark II MB-6891",
             subtitle = "1982 revision of the 6809 Level 3 in a one-piece case with a numeric pad, here with the kanji ROM "
-                + "card (Hitachi Basic Master Level 3 Mark II MB-6891; MAME set: bml3mk2)",
+                + "card (MAME set: bml3mk2)",
             chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
             region = "Japan",
             year = "1982",
@@ -2547,9 +2547,9 @@ object Machines {
         ),
         MachineDef(
             id = "bml3mk5",
-            title = "Basic Master Level 3 Mark 5",
+            title = "Hitachi Basic Master Level 3 Mark 5 MB-6892",
             subtitle = "1983 last Level 3: adds the three-plane user character (IG) RAM for 8-colour graphics characters, "
-                + "with the kanji ROM card (Hitachi Basic Master Level 3 Mark 5 MB-6892; MAME set: bml3mk5)",
+                + "with the kanji ROM card (MAME set: bml3mk5)",
             chip = "Motorola 6809 @ 1 MHz, HD46505 CRTC",
             region = "Japan",
             year = "1983",
@@ -2567,9 +2567,9 @@ object Machines {
         ),
         MachineDef(
             id = "bit90",
-            title = "Home Computer 90",
+            title = "Bit Corporation Bit90",
             subtitle = "1983 Taiwanese BASIC home computer that also plays ColecoVision cartridges: BIT90 BASIC with sound and "
-                + "graphics keywords on a green-key keyboard; the controller strip plays cartridges (Bit Corporation Bit90; MAME set: bit90)",
+                + "graphics keywords on a green-key keyboard; the controller strip plays cartridges (MAME set: bit90)",
             chip = "Zilog Z80 @ 3.58 MHz, TMS9929A, SN76489A",
             region = "Taiwan",
             year = "1983",
@@ -2589,9 +2589,9 @@ object Machines {
         ),
         MachineDef(
             id = "bk0010",
-            title = "Keyboard Computer 10 (FOCAL)",
+            title = "Elektronika BK-0010",
             subtitle = "1985 Soviet home computer built into its keyboard and plugged into a TV: a 16-bit PDP-11-compatible "
-                + "CPU, 32 KB of RAM, the monitor and the FOCAL language in ROM (Elektronika BK-0010; MAME set: bk0010)",
+                + "CPU, 32 KB of RAM, the monitor and the FOCAL language in ROM (MAME set: bk0010)",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, 1-bit speaker",
             region = "USSR",
             year = "1985",
@@ -2609,9 +2609,9 @@ object Machines {
         ),
         MachineDef(
             id = "bk001001",
-            title = "Keyboard Computer 10.01 (BASIC)",
+            title = "Elektronika BK-0010.01",
             subtitle = "1987 version of the 10 with Vilnius BASIC in ROM in place of FOCAL; the most common model "
-                + "(Elektronika BK-0010.01; MAME set: bk001001, with monit10.rom from the bk0010 set)",
+                + "(MAME set: bk001001, with monit10.rom from the bk0010 set)",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, 1-bit speaker",
             region = "USSR",
             year = "1987",
@@ -2630,7 +2630,7 @@ object Machines {
         ),
         MachineDef(
             id = "bk0010fd",
-            title = "Keyboard Computer 10 + Floppy Card",
+            title = "Elektronika BK-0010 with the KMD controller",
             subtitle = "The 10 with the floppy controller card and 16 KB more RAM (Elektronika BK-0010 with the KMD controller; "
                 + "MAME set: bk0010fd, with monit10.rom and focal.rom from the bk0010 set). No disk drives yet: it stops in the monitor",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, floppy controller ROM",
@@ -2650,9 +2650,9 @@ object Machines {
         ),
         MachineDef(
             id = "bk0011",
-            title = "Keyboard Computer 11",
+            title = "Elektronika BK-0011",
             subtitle = "1989 successor: 128 KB of banked RAM, colour palettes, two screen pages and a BASIC in ROM, "
-                + "with the floppy controller (Elektronika BK-0011; MAME set: bk0011, plus disk_253.rom from bk_kmd). No disk drives yet",
+                + "with the floppy controller (MAME set: bk0011, plus disk_253.rom from bk_kmd). No disk drives yet",
             chip = "K1801VM1 (PDP-11 instruction set) @ 4 MHz, 512x256 bitmap with 16 palettes, floppy controller ROM",
             region = "USSR",
             year = "1989",
@@ -2674,8 +2674,8 @@ object Machines {
         ),
         MachineDef(
             id = "bk0011m",
-            title = "Keyboard Computer 11M",
-            subtitle = "1990 revision of the 11; it starts straight into its BASIC (Elektronika BK-0011M; MAME set: bk0011m, "
+            title = "Elektronika BK-0011M",
+            subtitle = "1990 revision of the 11; it starts straight into its BASIC (MAME set: bk0011m, "
                 + "plus disk_326.rom from bk_kmd). No disk drives yet",
             chip = "K1801VM1 (PDP-11 instruction set) @ 4 MHz, 512x256 bitmap with 16 palettes, floppy controller ROM",
             region = "USSR",
@@ -2698,10 +2698,10 @@ object Machines {
         ),
         MachineDef(
             id = "adam",
-            title = "Adam Family Computer",
+            title = "Coleco Adam",
             subtitle = "1983 home computer built round a games console: it starts its built-in SmartWriter "
                 + "word processor, boots 160 KB disks and plays ColecoVision cartridges (both from the console's "
-                + "front). Import the adam zip and its adam_kb, adam_prn and adam_fdc zips (Coleco Adam; MAME set: adam)",
+                + "front). Import the adam zip and its adam_kb, adam_prn and adam_fdc zips (MAME set: adam)",
             chip = "Zilog Z80 @ 3.58 MHz + TMS9928A, ADAMnet 6801s",
             region = "USA",
             year = "1983",
@@ -2719,10 +2719,10 @@ object Machines {
         ),
         MachineDef(
             id = "advision",
-            title = "Adventure Vision",
+            title = "Entex Adventure Vision",
             subtitle = "1982 tabletop console whose picture is a column of 40 red LEDs swept across the "
                 + "window by a spinning mirror. Import the console's BIOS zip, then add your cartridge dumps "
-                + "(Entex Adventure Vision; MAME set: advision)",
+                + "(MAME set: advision)",
             chip = "Intel 8048 @ 11 MHz + COP411 sound",
             region = "USA",
             year = "1982",
@@ -2744,10 +2744,10 @@ object Machines {
         ),
         MachineDef(
             id = "vsmile",
-            title = "TV Learning Console",
+            title = "VTech V.Smile",
             subtitle = "2004 learning console for the TV with a joystick controller: import the console's BIOS zip, then add "
                 + "your cartridge (Smartridge) dumps. With no cartridge it plays the console's own intro "
-                + "(VTech V.Smile; MAME set: vsmile; runs on the V.Dream emulator)",
+                + "(MAME set: vsmile; runs on the V.Dream emulator)",
             chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
             region = "Worldwide",
             year = "2004",
@@ -2762,10 +2762,10 @@ object Machines {
         ),
         MachineDef(
             id = "vsmilem",
-            title = "Motion Learning Console",
+            title = "VTech V.Smile Motion",
             subtitle = "2008 motion-controller version of the TV learning console: plays the same cartridges and the "
                 + "Motion ones. The standard joystick pad stands in for the motion controller "
-                + "(VTech V.Smile Motion; MAME set: vsmilem; runs on the V.Dream emulator)",
+                + "(MAME set: vsmilem; runs on the V.Dream emulator)",
             chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
             region = "Worldwide",
             year = "2008",
@@ -2779,10 +2779,10 @@ object Machines {
         ),
         MachineDef(
             id = "vsmileb",
-            title = "Baby Learning Console",
+            title = "VTech V.Smile Baby",
             subtitle = "2006 baby's learning console with a big-key pad and a built-in game (Learn & Discover Home), "
                 + "plus its own cartridges. MODE switches the pad between its three modes "
-                + "(VTech V.Smile Baby; MAME set: vsmileb; runs on the V.Dream emulator)",
+                + "(MAME set: vsmileb; runs on the V.Dream emulator)",
             chip = "Sunplus SPG243 (u'nSP) @ 27 MHz",
             region = "Worldwide",
             year = "2006",
@@ -2796,7 +2796,7 @@ object Machines {
             title = "Casio Loopy",
             subtitle = "1995 Japanese console with a built-in sticker printer. Import the console's BIOS zip, then add "
                 + "your cartridge dumps (single-file .bin, either byte order) or homebrew. Printing stickers isn't "
-                + "emulated: the game is told the seal cartridge is missing (Casio My Seal Computer SV-100; MAME set: casloopy)",
+                + "emulated: the game is told the seal cartridge is missing (MAME set: casloopy)",
             chip = "Hitachi SH7021 (SH-1) @ 16 MHz + NEC uPD937",
             region = "Japan",
             year = "1995",
@@ -2822,10 +2822,10 @@ object Machines {
         ),
         MachineDef(
             id = "airblsjs",
-            title = "Air-Blaster Joystick",
+            title = "Advance Bright Air-Blaster Joystick",
             subtitle = "2005 flight stick with the games inside: five shooters, two flown into the screen "
                 + "and three scrolling. Push the stick (or the hat) to fly, TRIGGER fires, MISSILE drops "
-                + "a missile (Advance Bright; MAME set: airblsjs)",
+                + "a missile (MAME set: airblsjs)",
             chip = "Elan EU3A05 (6502 SoC)",
             region = "Europe",
             year = "2005",
@@ -2835,10 +2835,10 @@ object Machines {
         ),
         MachineDef(
             id = "carled99",
-            title = "Stock Car Wheel 99",
+            title = "Excalibur Carl Edwards 99",
             subtitle = "Plug & play steering wheel with an oval stock-car racer: practise, set up the car and race "
                 + "for position over several laps. The d-pad steers, A accelerates, B brakes, START selects and C "
-                + "goes back (Excalibur Carl Edwards 99; MAME set: carled99)",
+                + "goes back (MAME set: carled99)",
             chip = "Sunplus SPG24x (u'nSP)",
             region = "USA",
             year = "200x",
@@ -2847,7 +2847,7 @@ object Machines {
         ),
         MachineDef(
             id = "carlecfg",
-            title = "Chase for Glory Racer",
+            title = "Excalibur Carl Edwards' Chase for Glory",
             subtitle = "Plug & play stock-car racer seen from behind the car: pick Practice or Championship, then "
                 + "drive the oval, mind your tyres and fuel and climb the field. The d-pad steers, A accelerates, "
                 + "B brakes, START starts and pauses, C is SELECT (Excalibur Carl Edwards' Chase for Glory; "
@@ -2860,10 +2860,10 @@ object Machines {
         ),
         MachineDef(
             id = "al8800b",
-            title = "8800b Microcomputer (front panel)",
+            title = "MITS Altair 8800b",
             subtitle = "1976 S-100 computer run from its front panel: toggle a program into memory with the "
                 + "16 switches, EXAMINE and DEPOSIT, then RUN and watch the lights. Kill the Bit is in the "
-                + "menu; a terminal and 8\" disks are attached (MITS Altair 8800b; MAME set: al8800b)",
+                + "menu; a terminal and 8\" disks are attached (MAME set: al8800b)",
             chip = "Intel 8080 @ 2 MHz, 64 KB, 88-2SIO, 88-DCDD",
             region = "USA",
             year = "1976",
@@ -2873,10 +2873,10 @@ object Machines {
         ),
         MachineDef(
             id = "al8800bt",
-            title = "8800b Turnkey with terminal",
+            title = "MITS Altair 8800b Turnkey",
             subtitle = "1977 front-panel-less S-100 box in its blue rack: it starts in a monitor on the "
                 + "terminal and boots CP/M or Disk BASIC from 8\" disks (games like Ladder, Zork, Star Trek). "
-                + "(MITS Altair 8800b Turnkey; MAME set: al8800bt)",
+                + "(MAME set: al8800bt)",
             chip = "Intel 8080 @ 2 MHz, 63 KB, 88-2SIO, 88-DCDD",
             region = "USA",
             year = "1977",
@@ -2889,10 +2889,10 @@ object Machines {
         ),
         MachineDef(
             id = "aim65",
-            title = "Advanced Interactive Microcomputer",
+            title = "Rockwell AIM 65",
             subtitle = "1977 6502 board computer with a full keyboard, a 20-character LED display and a "
                 + "built-in thermal printer. The monitor answers single-letter commands: M shows memory, "
-                + "PRINT turns the printer on and off, I enters text (Rockwell AIM 65; MAME set: aim65)",
+                + "PRINT turns the printer on and off, I enters text (MAME set: aim65)",
             chip = "6502 @ 1 MHz + 6522 x2, 6532, 6821",
             region = "USA",
             year = "1977",
@@ -2905,10 +2905,10 @@ object Machines {
         ),
         MachineDef(
             id = "bob85",
-            title = "8085 Trainer Board",
+            title = "BOB-85 Trainer Board",
             subtitle = "1984 Czechoslovak home-built trainer: an 8085 with 1 KB of RAM, a hex pad and six LED digits "
                 + "running a 768-byte monitor. SMEM and an address opens memory, NEXT steps on, GO and an "
-                + "address runs a program (BOB-85; MAME set: bob85)",
+                + "address runs a program (MAME set: bob85)",
             chip = "Intel 8085A @ 2.5 MHz",
             region = "Czechoslovakia",
             year = "1984",
@@ -2919,10 +2919,10 @@ object Machines {
         ),
         MachineDef(
             id = "acrnsys1",
-            title = "System 1 Microcomputer Kit",
+            title = "Acorn System 1",
             subtitle = "1979 kit computer: a 6502 with 1 KB of RAM, a hex keypad and an eight-digit LED display "
                 + "running a 512-byte monitor. Press m and type an address to see and change memory; "
-                + "g runs a program (Acorn System 1; MAME set: acrnsys1)",
+                + "g runs a program (MAME set: acrnsys1)",
             chip = "MOS 6502 @ 1 MHz + INS8154",
             region = "UK",
             year = "1979",
@@ -2932,10 +2932,10 @@ object Machines {
         ),
         MachineDef(
             id = "abl4play",
-            title = "4 Player System 10-in-1",
+            title = "Advance Bright 4 Player System 10-in-1",
             subtitle = "TV console with four pads and ten party games for up to four players: Fortress "
                 + "Defender, Cannon Ball, Wizard Ball and more. Silent: its sound chip isn't known yet "
-                + "(Advance Bright; MAME set: abl4play)",
+                + "(MAME set: abl4play)",
             chip = "65C816-based TV game SoC",
             region = "Hong Kong",
             year = "200x",
@@ -2945,9 +2945,9 @@ object Machines {
         ),
         MachineDef(
             id = "ablkickb",
-            title = "Kick Boxing",
+            title = "Advance Bright Kick Boxing",
             subtitle = "2006 TV game with motion sensors on both gloves and both feet: punch, kick and guard your "
-                + "way through a world tour (Advance Bright; MAME set: ablkickb)",
+                + "way through a world tour (MAME set: ablkickb)",
             chip = "SunPlus SPG24x (u'nSP)",
             region = "Hong Kong",
             year = "2006",
@@ -2957,9 +2957,9 @@ object Machines {
         ),
         MachineDef(
             id = "ablmini",
-            title = "Double Players Mini Joystick 80-in-1",
+            title = "Advance Bright Double Players Mini Joystick 80-in-1",
             subtitle = "Two little teal-and-white joysticks with ball tops and 80 NES-style games for two players "
-                + "(Advance Bright; MAME set: ablmini)",
+                + "(MAME set: ablmini)",
             chip = "VT02 / VT03 NES-on-a-chip (PAL)",
             region = "Europe",
             year = "200x",
@@ -2969,9 +2969,9 @@ object Machines {
         ),
         MachineDef(
             id = "ablpinb",
-            title = "Pinball",
+            title = "Advance Bright Pinball",
             subtitle = "Plug-in pinball: flipper buttons on both sides, a spring plunger and a nudge button, "
-                + "with five tables (Advance Bright; MAME set: ablpinb)",
+                + "with five tables (MAME set: ablpinb)",
             chip = "VT02 / VT03 NES-on-a-chip (PAL)",
             region = "Europe",
             year = "200x",
@@ -2981,9 +2981,9 @@ object Machines {
         ),
         MachineDef(
             id = "ablping",
-            title = "Super Ping Pong",
+            title = "Advance Bright Super Ping Pong",
             subtitle = "Table tennis played with a sensor bat. Tap the bat to swing. The umpire's voice chip "
-                + "isn't emulated, so it plays silently over the music (Advance Bright; MAME set: ablping)",
+                + "isn't emulated, so it plays silently over the music (MAME set: ablping)",
             chip = "VT02 / VT03 NES-on-a-chip (PAL)",
             region = "Europe",
             year = "2006",
@@ -2993,9 +2993,9 @@ object Machines {
         ),
         MachineDef(
             id = "abltenni",
-            title = "Wireless Tennis",
+            title = "Advance Bright Wireless Tennis",
             subtitle = "2006 tennis with a wireless motion racket: press its button to toss, swing to serve and "
-                + "return (Advance Bright; MAME set: abltenni)",
+                + "return (MAME set: abltenni)",
             chip = "SunPlus SPG24x (u'nSP)",
             region = "Hong Kong",
             year = "2006",
@@ -3005,9 +3005,9 @@ object Machines {
         ),
         MachineDef(
             id = "ablwikid",
-            title = "Joystick 14-in-1",
+            title = "Advance Bright Wikid Joystick 14-in-1",
             subtitle = "Plug-and-play joystick with 14 games: space shooters, racing and puzzles "
-                + "(Advance Bright \"Wikid Joystick\"; MAME set: ablwikid)",
+                + "(MAME set: ablwikid)",
             chip = "SH6578 NES-on-a-chip (PAL)",
             region = "Europe",
             year = "200x",
@@ -3016,7 +3016,7 @@ object Machines {
         ),
         MachineDef(
             id = "a6plus",
-            title = "A6Plus Mini Arcade",
+            title = "Retro Arcade FC A6Plus",
             subtitle = "White and blue mini arcade cabinet: a 912-in-1 menu that loads the NES games from its SD card "
                 + "(MAME set: a6plus, with the a6plus.chd card image)",
             chip = "VT369 (NES on a chip) + SD card",
@@ -3035,7 +3035,7 @@ object Machines {
         ),
         MachineDef(
             id = "265games",
-            title = "265-in-1 Handheld",
+            title = "265-in-1 Handheld Game",
             subtitle = "Colour handheld with 265 sports, arcade and puzzle games in five game zones (MAME set: 265games)",
             chip = "SunPlus SPG2xx (u'nSP)",
             region = "Europe",
@@ -3045,7 +3045,7 @@ object Machines {
         ),
         MachineDef(
             id = "4004clk",
-            title = "4004 Nixie Clock",
+            title = "John L. Weinrich 4004 Nixie Clock",
             subtitle = "2008 home-built clock run by the Intel 4004, the first microprocessor: six nixie tubes, "
                 + "date, time and a retirement countdown. Set from the phone's clock (MAME set: 4004clk)",
             chip = "Intel 4004 (4-bit), 4001 ROM x16, 4002 RAM",
@@ -3060,7 +3060,7 @@ object Machines {
         ),
         MachineDef(
             id = "3b1",
-            title = "PC 7300 / 3B1 Desktop",
+            title = "AT&T UNIX PC (PC 7300 / 3B1)",
             subtitle = "1985 AT&T desktop computer (the UNIX PC) with a mouse-driven window manager over System V. "
                 + "Install from your own 3.51 disk set onto the built-in 64 MB hard disk (MAME set: 3b1)",
             chip = "Motorola 68010, WD2797 + WD2010",
@@ -3082,7 +3082,7 @@ object Machines {
         ),
         MachineDef(
             id = "a1200xl",
-            title = "1200XL Home Computer",
+            title = "Atari 1200XL",
             subtitle = "1982 Atari 8-bit computer with 64 KB, function keys and keyboard lights. Load your own "
                 + "disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a1200xl)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
@@ -3105,7 +3105,7 @@ object Machines {
         ),
         MachineDef(
             id = "a400",
-            title = "400 Home Computer",
+            title = "Atari 400",
             subtitle = "1979 Atari 8-bit computer with the flat keyboard, here with the common 48 KB upgrade. Load your "
                 + "own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a400)",
             chip = "6502B, ANTIC, CTIA/GTIA, POKEY (Atari800)",
@@ -3129,7 +3129,7 @@ object Machines {
         ),
         MachineDef(
             id = "a400pal",
-            title = "400 Home Computer (PAL)",
+            title = "Atari 400 (PAL)",
             subtitle = "The European 400 (50 Hz). Import the a400 zip as well as a400pal: the floating-point chip "
                 + "is only in the a400 zip (MAME set: a400pal)",
             chip = "6502B, ANTIC, CTIA/GTIA, POKEY (Atari800)",
@@ -3153,7 +3153,7 @@ object Machines {
         ),
         MachineDef(
             id = "a800",
-            title = "800 Home Computer",
+            title = "Atari 800",
             subtitle = "1979 Atari 8-bit computer with a full-travel keyboard, 48 KB and the cartridge door. Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a800)",
             chip = "6502B, ANTIC, CTIA/GTIA, POKEY (Atari800)",
             region = "USA",
@@ -3176,7 +3176,7 @@ object Machines {
         ),
         MachineDef(
             id = "a800pal",
-            title = "800 Home Computer (PAL)",
+            title = "Atari 800 (PAL)",
             subtitle = "The European 800 (50 Hz). Import the a800 zip as well as a800pal: the floating-point chip is only in the a800 zip (MAME set: a800pal)",
             chip = "6502B, ANTIC, CTIA/GTIA, POKEY (Atari800)",
             region = "Europe",
@@ -3199,7 +3199,7 @@ object Machines {
         ),
         MachineDef(
             id = "a800xl",
-            title = "800XL Home Computer",
+            title = "Atari 800XL",
             subtitle = "1983 Atari 8-bit computer, 64 KB and BASIC built in. Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a800xl)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
             region = "USA",
@@ -3220,7 +3220,7 @@ object Machines {
         ),
         MachineDef(
             id = "a800xlp",
-            title = "800XL Home Computer (PAL)",
+            title = "Atari 800XL (PAL)",
             subtitle = "The European 800XL (50 Hz). Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a800xlp)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
             region = "Europe",
@@ -3241,7 +3241,7 @@ object Machines {
         ),
         MachineDef(
             id = "a600xl",
-            title = "600XL Home Computer",
+            title = "Atari 600XL",
             subtitle = "1983 compact XL with BASIC built in; here with the 64 KB expansion. Import the a800xl (or a800xlp) zip as well: the BASIC chip is only there. Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a600xl)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
             region = "USA / Europe",
@@ -3262,7 +3262,7 @@ object Machines {
         ),
         MachineDef(
             id = "a65xe",
-            title = "65XE Home Computer",
+            title = "Atari 65XE",
             subtitle = "1985 XE with 64 KB and BASIC built in. Import the a800xl zip as well: the OS chip is only there. Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a65xe)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
             region = "USA / Europe",
@@ -3283,7 +3283,7 @@ object Machines {
         ),
         MachineDef(
             id = "a800xe",
-            title = "800XE Home Computer",
+            title = "Atari 800XE",
             subtitle = "1987 XE for Central and Eastern Europe (50 Hz), 64 KB and BASIC built in. Load your own disk, program, cartridge or tape files (.atr .xex .car .rom .cas) (MAME set: a800xe)",
             chip = "6502C, ANTIC, GTIA, POKEY (Atari800)",
             region = "Europe",
@@ -3304,7 +3304,7 @@ object Machines {
         ),
         MachineDef(
             id = "a130xe",
-            title = "130XE Home Computer",
+            title = "Atari 130XE",
             subtitle = "1985 Atari 8-bit computer with 128 KB and BASIC built in. Import the a800xl zip as well: "
                 + "the OS chip is only in that one. Load your own disk, program, cartridge or tape files "
                 + "(.atr .xex .car .rom .cas) (MAME set: a130xe)",
@@ -3327,7 +3327,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa305",
-            title = "Archimedes 305",
+            title = "Acorn Archimedes 305",
             subtitle = "1987 Acorn ARM2 home computer with 512 KB: the first Archimedes, in the low beige box under its monitor (MAME set: aa305)",
             chip = "ARM2, MEMC, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3356,7 +3356,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa310",
-            title = "Archimedes 310",
+            title = "Acorn Archimedes 310",
             subtitle = "1987 Acorn ARM2 computer with 1 MB, the model most early Archimedes software was written for (MAME set: aa310)",
             chip = "ARM2, MEMC, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3385,7 +3385,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa440",
-            title = "Archimedes 440",
+            title = "Acorn Archimedes 440",
             subtitle = "1987 Acorn ARM2 workstation with 4 MB and a hard disk interface (MAME set: aa440)",
             chip = "ARM2, MEMC, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3414,7 +3414,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa4101",
-            title = "Archimedes 410/1",
+            title = "Acorn Archimedes 410/1",
             subtitle = "1989 Acorn ARM2 computer with 1 MB and RISC OS 2 (MEMC1a) (MAME set: aa4101)",
             chip = "ARM2, MEMC1a, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3447,7 +3447,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa540",
-            title = "Archimedes 540",
+            title = "Acorn Archimedes 540",
             subtitle = "1990 Acorn ARM3 workstation (26 MHz, cache) with 4 MB (MAME set: aa540)",
             chip = "ARM3, MEMC1a, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3476,7 +3476,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa3000",
-            title = "A3000 Home Computer",
+            title = "Acorn BBC A3000",
             subtitle = "1989 Acorn ARM2 home computer built into its keyboard, here with 2 MB (MAME set: aa3000)",
             chip = "ARM2, MEMC1a, VIDC, IOC (Arculator)",
             region = "UK",
@@ -3509,7 +3509,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa5000",
-            title = "A5000 Desktop Computer",
+            title = "Acorn A5000",
             subtitle = "1991 Acorn ARM3 (25 MHz) desktop with 4 MB, high-density floppies and an IDE hard disk (MAME set: aa5000, with riscos311_apps.chd)",
             chip = "ARM3, MEMC1a, VIDC1a, IOEB, 82C711 (Arculator)",
             region = "UK",
@@ -3535,7 +3535,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa3010",
-            title = "A3010 Home Computer",
+            title = "Acorn A3010",
             subtitle = "1992 Acorn ARM250 games and family computer in its keyboard, green function keys, 1 MB (MAME set: aa3010)",
             chip = "ARM250 (Arculator)",
             region = "UK",
@@ -3550,7 +3550,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa3010_de",
-            title = "A3010 Home Computer (German)",
+            title = "Acorn A3010 (German)",
             subtitle = "1993 German A3010: RISC OS 3.11 in German, 1 MB (MAME set: aa3010_de)",
             chip = "ARM250 (Arculator)",
             region = "Germany",
@@ -3565,7 +3565,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa3020",
-            title = "A3020 Home Computer",
+            title = "Acorn A3020",
             subtitle = "1992 Acorn ARM250 computer in its keyboard with an internal IDE hard disk, 2 MB (MAME set: aa3020, with riscos311_apps.chd)",
             chip = "ARM250 (Arculator)",
             region = "UK",
@@ -3581,7 +3581,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa4000",
-            title = "A4000 Desktop Computer",
+            title = "Acorn A4000",
             subtitle = "1992 Acorn ARM250 desktop with 2 MB and an IDE hard disk (MAME set: aa4000, with riscos311_apps.chd)",
             chip = "ARM250 (Arculator)",
             region = "UK",
@@ -3597,7 +3597,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa4",
-            title = "A4 Portable Computer",
+            title = "Acorn A4",
             subtitle = "1992 Acorn ARM3 laptop with a greyscale LCD, 2 MB and an IDE hard disk (MAME set: aa4, with riscos311_apps.chd)",
             chip = "ARM3, LCD controller (Arculator)",
             region = "UK",
@@ -3614,7 +3614,7 @@ object Machines {
         ),
         MachineDef(
             id = "aa500",
-            title = "A500 Development System",
+            title = "Acorn A500 Development System",
             subtitle = "1986 prototype the Archimedes was developed on, with RISC OS 3.10 for it (MAME set: aa500)",
             chip = "ARM2 (Arculator)",
             region = "UK",
@@ -3635,7 +3635,7 @@ object Machines {
         ),
         MachineDef(
             id = "a7000",
-            title = "A7000 Desktop Computer",
+            title = "Acorn A7000",
             subtitle = "1995 Acorn RISC OS 3.60 computer (ARM7500, 32 MHz), here with 32 MB. Floppies (.adf) and "
                 + "your own files through HostFS (MAME set: a7000)",
             chip = "ARM7500 (RPCEmu)",
@@ -3657,7 +3657,7 @@ object Machines {
         ),
         MachineDef(
             id = "a7000p",
-            title = "A7000+ Desktop Computer",
+            title = "Acorn A7000+",
             subtitle = "1997 Acorn RISC OS 3.71 computer (ARM7500FE, 48 MHz, floating point), here with 32 MB. "
                 + "Floppies (.adf) and your own files through HostFS (MAME set: a7000p)",
             chip = "ARM7500FE (RPCEmu)",
@@ -3679,7 +3679,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbca",
-            title = "Model A Microcomputer",
+            title = "Acorn BBC Micro Model A",
             subtitle = "1981 British school computer, 16 KB, tapes only (.uef .csw). Import the bbca zip and saa5050.zip (MAME set: bbca)",
             chip = "6502, 6845 CRTC, teletext, SN76489 (B-em)",
             region = "UK",
@@ -3695,7 +3695,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcb",
-            title = "Model B Microcomputer",
+            title = "Acorn BBC Micro Model B",
             subtitle = "1981 British school computer, 32 KB with the disc system. Discs (.ssd .dsd) and tapes (.uef .csw). Import the bbcb zip, "
                 + "bbc_acorn8271.zip (the disc ROM) and saa5050.zip (MAME set: bbcb)",
             chip = "6502, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3713,7 +3713,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcb_us",
-            title = "Model B Microcomputer (US)",
+            title = "Acorn BBC Micro Model B (US)",
             subtitle = "1983 American version (60 Hz) with a word processor in ROM. Discs (.ssd .dsd) and tapes. Import the bbcb_us zip and "
                 + "saa5050.zip (MAME set: bbcb_us)",
             chip = "6502, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3732,7 +3732,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcbp",
-            title = "Model B+ 64K Microcomputer",
+            title = "Acorn BBC Micro Model B+ 64K",
             subtitle = "1985 update of the Model B with 64 KB and a double-density disc system. Discs (.ssd .dsd) and tapes. Import the bbcbp zip "
                 + "and saa5050.zip (MAME set: bbcbp)",
             chip = "6502, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3749,7 +3749,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcbp128",
-            title = "Model B+ 128K Microcomputer",
+            title = "Acorn BBC Micro Model B+ 128K",
             subtitle = "The B+ with 128 KB of sideways RAM. Discs (.ssd .dsd) and tapes. Import the bbcbp128 zip and saa5050.zip (MAME set: bbcbp128)",
             chip = "6502, 6845 CRTC, teletext, SN76489 (B-em)",
             region = "UK",
@@ -3765,7 +3765,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcm",
-            title = "Master 128",
+            title = "Acorn BBC Master 128",
             subtitle = "1986 successor with 128 KB, a 65C12 and a numeric keypad. DFS and ADFS discs (.ssd .dsd .adf .adl) and tapes. Import the bbcm zip and saa5050.zip "
                 + "(MAME set: bbcm)",
             chip = "65SC12, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3782,7 +3782,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcmt",
-            title = "Master Turbo",
+            title = "Acorn BBC Master Turbo",
             subtitle = "The Master 128 with a 4 MHz 65C102 second processor. Import the bbcmt zip, bbc_tube_65c102.zip and saa5050.zip "
                 + "(MAME set: bbcmt)",
             chip = "65SC12 + 65C102 second processor (B-em)",
@@ -3800,7 +3800,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcm512",
-            title = "Master 512",
+            title = "Acorn BBC Master 512",
             subtitle = "The Master 128 with an 80186 second processor for DOS Plus and GEM: load the DOS Plus boot disc (.adl / .img). Import the bbcm512 zip, "
                 + "bbc_tube_80186.zip and saa5050.zip (MAME set: bbcm512)",
             chip = "65SC12 + 80186 second processor (B-em)",
@@ -3819,7 +3819,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcmet",
-            title = "Master Econet Terminal",
+            title = "Acorn BBC Master Econet Terminal",
             subtitle = "1986 network station version of the Master, no disc drive: it starts in BASIC. Import the bbcmet zip and saa5050.zip "
                 + "(MAME set: bbcmet)",
             chip = "65SC12, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3836,7 +3836,7 @@ object Machines {
         ),
         MachineDef(
             id = "bbcmc",
-            title = "Master Compact",
+            title = "Acorn BBC Master Compact",
             subtitle = "1986 compact Master with a 3.5\" drive for ADFS discs (.adf .adl). Import the bbcmc zip and "
                 + "saa5050.zip (MAME set: bbcmc)",
             chip = "65SC12, 6845 CRTC, teletext, SN76489 (B-em)",
@@ -3852,10 +3852,10 @@ object Machines {
         ),
         MachineDef(
             id = "beijuehh",
-            title = "220-in-1 16-bit Handheld",
+            title = "Beijue 16 Bit Handheld Games",
             subtitle = "White PSP-style handheld with 220 16-bit games behind a scrolling menu (racing, table tennis, "
                 + "bowling, puzzles...). A, X and S are button 1, B, Y and R button 2, N the menu key "
-                + "(Beijue 16 Bit Handheld Games; MAME set: beijuehh, which doesn't play its sound)",
+                + "(MAME set: beijuehh, which doesn't play its sound)",
             chip = "GeneralPlus GPL16218B (u'nSP 2.0 @ 96 MHz) with 2D PPU and SPU, 128 MB ROM in 8 MB banks",
             region = "China",
             year = "201x",
@@ -3864,9 +3864,9 @@ object Machines {
         ),
         MachineDef(
             id = "bornkidh",
-            title = "100-in-1 16-bit Handheld",
+            title = "BornKid 16 Bit Handheld Games model GB-10X",
             subtitle = "Handheld with 100 16-bit games on the same board as the 220-in-1 (racing, sports, puzzles...). A, X and S "
-                + "are button 1, B, Y and R button 2, N the menu key (BornKid 16 Bit Handheld Games model GB-10X; MAME set: bornkidh)",
+                + "are button 1, B, Y and R button 2, N the menu key (MAME set: bornkidh)",
             chip = "GeneralPlus GPL16218B (u'nSP 2.0 @ 96 MHz) with 2D PPU and SPU, 64 MB ROM in 8 MB banks",
             region = "China",
             year = "201x",
@@ -3875,9 +3875,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfmpac",
-            title = "Mini Arcade: Maze Chase",
+            title = "Basic Fun Ms. Pac-Man Mini Arcade",
             subtitle = "The 1982 maze game in a mini cabinet. Stick, one button and START on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Ms. Pac-Man mini arcade; MAME sets: bfmpac + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bfmpac + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with 2D PPU and SPU, 1 MB encrypted SPI flash",
             region = "USA",
             year = "2017",
@@ -3889,9 +3889,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfgalaga",
-            title = "Mini Arcade: Space Swarm",
+            title = "Basic Fun Galaga Mini Arcade",
             subtitle = "The 1981 space shooter in a mini cabinet. Stick, one button and START on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Galaga mini arcade; MAME sets: bfgalaga + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bfgalaga + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with 2D PPU and SPU, 1 MB encrypted SPI flash",
             region = "USA",
             year = "2017",
@@ -3903,9 +3903,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfdigdug",
-            title = "Mini Arcade: Underground",
+            title = "Basic Fun Dig Dug Mini Arcade",
             subtitle = "The 1982 digging game in a mini cabinet. Stick, one button and START on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Dig Dug mini arcade; MAME sets: bfdigdug + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bfdigdug + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with 2D PPU and SPU, 1 MB encrypted SPI flash",
             region = "USA",
             year = "2018",
@@ -3917,9 +3917,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfpacman",
-            title = "Mini Arcade: Dot Muncher",
+            title = "Basic Fun Pac-Man Mini Arcade",
             subtitle = "The 1980 maze game in a mini cabinet. Stick, one button and START on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Pac-Man mini arcade; MAME sets: bfpacman + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bfpacman + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with 2D PPU and SPU, 1 MB encrypted SPI flash",
             region = "USA",
             year = "2018",
@@ -3931,9 +3931,9 @@ object Machines {
         ),
         MachineDef(
             id = "bfspyhnt",
-            title = "Mini Arcade: Road Agent",
+            title = "Basic Fun Spy Hunter Mini Arcade",
             subtitle = "The 1983 spy driving game in a mini cabinet. Stick, GUNS, MISSILES and START on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Spy Hunter mini arcade; MAME sets: bfspyhnt + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bfspyhnt + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with 2D PPU and SPU, 2 MB encrypted SPI flash",
             region = "USA",
             year = "2019",
@@ -3945,9 +3945,9 @@ object Machines {
         ),
         MachineDef(
             id = "bftetris",
-            title = "Mini Arcade: Falling Blocks",
+            title = "Basic Fun Tetris Mini Arcade",
             subtitle = "The falling-blocks puzzle in a mini cabinet. MOVE stick, START and the two rotate buttons on a palm-sized upright cabinet; ON/OFF resets, the sound key sets the volume "
-                + "(Basic Fun Tetris mini arcade; MAME sets: bftetris + the chip's boot ROM, gpl951.bin)",
+                + "(MAME sets: bftetris + the chip's boot ROM, gpl951.bin)",
             chip = "GeneralPlus GPL951xx (u'nSP 2.0 @ 48 MHz) with SPU, 2 MB encrypted SPI flash; the game draws straight to the LCD controller",
             region = "USA",
             year = "2020",
@@ -3960,9 +3960,9 @@ object Machines {
         MachineDef(
             id = "bkrankp",
             incomplete = "stops at the menus: no microphone or song cartridges yet",
-            title = "Karaoke Party Unit",
+            title = "Bandai Karaoke Ranking Party",
             subtitle = "2015 handheld karaoke game with a colour screen: make a nickname, pick songs and sing for a score "
-                + "(Bandai Karaoke Ranking Party; MAME set: bkrankp). No microphone or song cartridges here, so it stops at the menus",
+                + "(MAME set: bkrankp). No microphone or song cartridges here, so it stops at the menus",
             chip = "GeneralPlus GPL16250 (u'nSP 2.0) booting from a 4 MB SPI flash; the boot ROM's first copy is simulated as in MAME",
             region = "Japan",
             year = "2015",
@@ -3975,9 +3975,9 @@ object Machines {
         ),
         MachineDef(
             id = "bkid218",
-            title = "218-in-1 Handheld",
+            title = "BornKid BC-19 Handheld Game Console",
             subtitle = "Upright colour handheld with 218 small action, shooting and puzzle games behind an English / Chinese menu; "
-                + "D-pad, A, B and START (BornKid BC-19 Handheld Game Console; MAME set: bkid218)",
+                + "D-pad, A, B and START (MAME set: bkid218)",
             chip = "GeneralPlus GPL162xx (u'nSP 2.0) with an internal boot ROM, 8 MB SPI flash, 320x240 LCD driven over its own bus; no sound yet (as in MAME)",
             region = "China",
             year = "201x",
@@ -4004,9 +4004,9 @@ object Machines {
         ),
         MachineDef(
             id = "88in1joy",
-            title = "Joystick88",
+            title = "Play Vision Joystick88",
             subtitle = "Plug-and-play joystick for the TV with 88 NES-style games: stick, A, B, turbo and "
-                + "SELECT / START on a horseshoe pad (Play Vision; MAME set: 88in1joy)",
+                + "SELECT / START on a horseshoe pad (MAME set: 88in1joy)",
             chip = "VT02 / VT03 NES-on-a-chip",
             region = "UK / Europe",
             year = "201x",
@@ -4015,7 +4015,7 @@ object Machines {
         ),
         MachineDef(
             id = "990189",
-            title = "TM 990/189 University Board",
+            title = "Texas Instruments TM 990/189 University Board",
             subtitle = "1978 Texas Instruments teaching computer: a single board with a 10-digit LED display and "
                 + "a 45-key calculator keyboard, running University BASIC (MAME set: 990189)",
             chip = "TMS9980A, TMS9901 x2",
@@ -4034,7 +4034,7 @@ object Machines {
         ),
         MachineDef(
             id = "990189v",
-            title = "TM 990/189 + Video Board",
+            title = "Texas Instruments TM 990/189 with Video Board",
             subtitle = "The University Board with TI's colour video board (TMS9918): University BASIC draws in colour "
                 + "and four demos are built in - NEW, LOAD0-3, RUN (MAME set: 990189v)",
             chip = "TMS9980A, TMS9901 x2, TMS9918",
@@ -4055,9 +4055,9 @@ object Machines {
         ),
         MachineDef(
             id = "blit",
-            title = "Bitmap Window Terminal",
+            title = "AT&T Blit",
             subtitle = "1981 Bell Labs 68000 terminal with an 800 x 1024 upright bitmap screen, a keyboard and a three-button mouse, "
-                + "built to run windowed programs loaded from a UNIX host; with the loopback plug what you type comes back (AT&T Blit; MAME set: blit)",
+                + "built to run windowed programs loaded from a UNIX host; with the loopback plug what you type comes back (MAME set: blit)",
             chip = "Motorola 68000 @ 8.25 MHz, 2 x 6850 ACIA, 256 KB RAM (MAME: not working, no keyboard or mouse)",
             region = "USA",
             year = "1981",
@@ -4077,9 +4077,9 @@ object Machines {
         ),
         MachineDef(
             id = "bitgrpha",
-            title = "Bitmap Graphics Terminal (rev A)",
+            title = "BBN BitGraph rev A, ROM 1.25",
             subtitle = "1981 American 68000 graphics terminal with a 768 x 1024 upright bitmap screen and an ASCII keyboard; "
-                + "with the loopback plug on its host port what you type comes back to it (BBN BitGraph rev A, ROM 1.25; MAME set: bitgrpha)",
+                + "with the loopback plug on its host port what you type comes back to it (MAME set: bitgrpha)",
             chip = "Motorola 68000 @ 6.9 MHz, 3 + 1 x 6850 ACIA, 6821 PIA, AY-3-8912, ER2055 EAROM",
             region = "USA",
             year = "1981",
@@ -4091,9 +4091,9 @@ object Machines {
         ),
         MachineDef(
             id = "bitgrphb",
-            title = "Bitmap Graphics Terminal (rev B)",
+            title = "BBN BitGraph rev B, ROM 2.33 alpha or 3.0P",
             subtitle = "1982 revision of the 68000 graphics terminal: more memory, a faster clock and a mouse pointer "
-                + "(BBN BitGraph rev B, ROM 2.33 alpha or 3.0P; MAME set: bitgrphb, not working there)",
+                + "(MAME set: bitgrphb, not working there)",
             chip = "Motorola 68000 @ 6.9 MHz, 3 x 6850 ACIA, 6821 PIA, AY-3-8912, ER2055 EAROM",
             region = "USA",
             year = "1982",
@@ -4110,8 +4110,8 @@ object Machines {
         ),
         MachineDef(
             id = "bigboard",
-            title = "Z80 CP/M Board Computer",
-            subtitle = "1980 single-board CP/M computer with its own 80 x 24 video, an ASCII keyboard and two 8\" drives; boots CP/M from disk (Digital Research Computers Big Board; MAME set: bigboard)",
+            title = "Digital Research Computers Big Board",
+            subtitle = "1980 single-board CP/M computer with its own 80 x 24 video, an ASCII keyboard and two 8\" drives; boots CP/M from disk (MAME set: bigboard)",
             chip = "Zilog Z80 @ 2.5 MHz, FD1771, Z80 PIO / CTC / SIO",
             region = "USA",
             year = "1980",
@@ -4127,8 +4127,8 @@ object Machines {
         ),
         MachineDef(
             id = "bigboard5",
-            title = "Z80 CP/M Board Computer (5.25\" drives)",
-            subtitle = "The 1980 CP/M board computer on 5.25\" drives, a common field change (Digital Research Computers Big Board with SA-400 drives; MAME set: bigboard5)",
+            title = "Digital Research Computers Big Board with SA-400 drives",
+            subtitle = "The 1980 CP/M board computer on 5.25\" drives, a common field change (MAME set: bigboard5)",
             chip = "Zilog Z80 @ 2.5 MHz, FD1771, Z80 PIO / CTC / SIO",
             region = "USA",
             year = "1980",
@@ -4144,8 +4144,8 @@ object Machines {
         ),
         MachineDef(
             id = "mk82",
-            title = "Z80 CP/M Board Computer (Italy)",
-            subtitle = "1982 Italian build of the CP/M board computer, same monitor and 8\" drives (Scomar MK-82; MAME set: mk82)",
+            title = "Scomar MK-82",
+            subtitle = "1982 Italian build of the CP/M board computer, same monitor and 8\" drives (MAME set: mk82)",
             chip = "Zilog Z80 @ 2.5 MHz, FD1771, Z80 PIO / CTC / SIO",
             region = "Italy",
             year = "1982",
@@ -4161,8 +4161,8 @@ object Machines {
         ),
         MachineDef(
             id = "mojmikro",
-            title = "Z80 CP/M Board Computer (Slovenia)",
-            subtitle = "1985 Slovenian magazine build of the CP/M board computer with its own monitor and a Yugoslav character set (Moj mikro Slovenija; MAME set: mojmikro)",
+            title = "Moj mikro Slovenija",
+            subtitle = "1985 Slovenian magazine build of the CP/M board computer with its own monitor and a Yugoslav character set (MAME set: mojmikro)",
             chip = "Zilog Z80 @ 2.5 MHz, FD1771, Z80 PIO / CTC / SIO",
             region = "Yugoslavia",
             year = "1985",
@@ -4177,8 +4177,8 @@ object Machines {
         ),
         MachineDef(
             id = "x820",
-            title = "Z80 Office CP/M Computer",
-            subtitle = "1981 office CP/M computer built on the same board, with 5.25\" drives; A boots the system, T is a typewriter mode (Xerox 820; MAME set: x820, monitor v2.0)",
+            title = "Xerox 820",
+            subtitle = "1981 office CP/M computer built on the same board, with 5.25\" drives; A boots the system, T is a typewriter mode (MAME set: x820, monitor v2.0)",
             chip = "Zilog Z80 @ 2.5 MHz, FD1771, Z80 PIO / CTC / SIO",
             region = "USA",
             year = "1981",
@@ -4194,8 +4194,8 @@ object Machines {
         ),
         MachineDef(
             id = "bigbord2",
-            title = "Z80 CP/M Board Computer II",
-            subtitle = "1982 second-generation CP/M board computer: 4 MHz, 6845 video with attributes, double-density 8\" drives (Ferguson / Digital Research Computers Big Board II; MAME set: bigbord2)",
+            title = "Ferguson / Digital Research Computers Big Board II",
+            subtitle = "1982 second-generation CP/M board computer: 4 MHz, 6845 video with attributes, double-density 8\" drives (MAME set: bigbord2)",
             chip = "Zilog Z80 @ 4 MHz, MB8877, 6845 + CRT8002, 2 x CTC, SIO",
             region = "USA",
             year = "1982",
@@ -4211,7 +4211,7 @@ object Machines {
         ),
         MachineDef(
             id = "ngen",
-            title = "NGEN CP-001 Workstation",
+            title = "Convergent Technologies NGEN CP-001",
             subtitle = "1983 office workstation (Convergent Technologies NGEN, sold as the Burroughs B26) running "
                 + "BTOS / CTOS from floppy and a 10 MB winchester. Insert your own system disks (MAME set: ngen)",
             chip = "Intel 80186, WD2797 + WD1010",
