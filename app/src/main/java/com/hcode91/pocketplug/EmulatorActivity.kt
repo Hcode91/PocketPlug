@@ -81,6 +81,7 @@ class EmulatorActivity : Activity() {
     private var hsPad: HyperScanPadView? = null
     private var pdPad: PlaydiaPadView? = null
     private var lpPad: LoopyPadView? = null
+    private var cgPad: ChallengeGearPadView? = null
     private var vsPad: MultiTouchPad? = null
     private var gwRemote: GameWaveRemoteView? = null
     private var backgammon: BackgammonView? = null
@@ -705,6 +706,25 @@ class EmulatorActivity : Activity() {
                     add(tv, 0.85f)
                     add(console, 0.3f)
                     add(pad, 0.65f)
+                })
+            }
+            Skin.CHALLENGE_GEAR -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val grade = prefs.getInt("cg_grade_${machine.id}", 0)
+                synchronized(coreLock) { Native.setOption(handle, 0, grade) }
+                val pad = ChallengeGearPadView(this).apply {
+                    grade4 = grade == 1
+                    onInput = { setTouch(1, it) }
+                    onGrade = { g ->
+                        prefs.edit().putInt("cg_grade_${machine.id}", g).apply()
+                        synchronized(coreLock) { Native.setOption(handle, 0, g) }
+                    }
+                }
+                cgPad = pad
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF1C1430.toInt())
+                    add(tv, 0.62f)
+                    add(pad, 1.0f)
                 })
             }
             Skin.LOOPY -> {
@@ -2913,6 +2933,7 @@ class EmulatorActivity : Activity() {
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)
         Skin.LOOPY -> LpBits.keyBit(code)
+        Skin.CHALLENGE_GEAR -> CgBits.keyBit(code)
         Skin.VSMILE -> VsBits.keyBit(code)
         Skin.VSMILE_BABY -> VsBits.babyKeyBit(code)
         Skin.GAME_WAVE -> GwBits.keyBit(code)
@@ -3636,6 +3657,7 @@ class EmulatorActivity : Activity() {
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
         lpPad?.externalMask = keyInputs or stickMask
+        cgPad?.externalMask = keyInputs or stickMask
         vsPad?.externalMask = keyInputs or stickMask
         gwRemote?.externalMask = keyInputs or stickMask
         backgammon?.externalMask = keyInputs
@@ -3760,6 +3782,7 @@ class EmulatorActivity : Activity() {
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
         lpPad?.externalMask = keyInputs or stickMask
+        cgPad?.externalMask = keyInputs or stickMask
         vsPad?.externalMask = keyInputs or stickMask
         gwRemote?.externalMask = keyInputs or stickMask
         backgammon?.externalMask = keyInputs

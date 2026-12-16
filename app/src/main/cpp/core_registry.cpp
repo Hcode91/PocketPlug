@@ -51,6 +51,7 @@
 #include "cores/hh/hh_ht11xx.h"
 #include "cores/hh/hh_cop400.h"
 #include "cores/hh/hh_melps4.h"
+#include "cores/chalgear/chalgear.h"
 #include "cores/msx/msx.h"
 #include "cores/hh/hh_sm511.h"
 #include "cores/hh/hh_rw5000.h"
@@ -385,6 +386,7 @@ Core* createCore(const std::string& id)
         return new MsxCore(id);
     if (HhCop400Core::known(id))   // COP400 handhelds (bshipg)
         return new HhCop400Core(id);
+    if (id == "chalgear") return new ChalgearCore();   // Benesse Challenge Gear (MSM66573)
     if (HhMelps4Core::known(id))   // MELPS 4 handhelds (cfrogger)
         return new HhMelps4Core(id);
     if (HhHt11xxCore::known(id))   // Holtek HT11xx LCD handhelds (brke23p2)

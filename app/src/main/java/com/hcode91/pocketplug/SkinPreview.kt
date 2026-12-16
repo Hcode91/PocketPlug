@@ -111,6 +111,7 @@ object SkinPreview {
         Skin.GAME_WAVE -> stack(ctx, tv(ctx) to 0.75f, GameWaveConsoleView(ctx) to 0.22f, GameWaveRemoteView(ctx) to 1.0f)
         Skin.PLAYDIA -> stack(ctx, tv(ctx) to 0.85f, PlaydiaConsoleView(ctx) to 0.3f, PlaydiaPadView(ctx) to 0.65f)
         Skin.LOOPY -> stack(ctx, tv(ctx) to 0.85f, LoopyConsoleView(ctx) to 0.3f, LoopyPadView(ctx) to 0.65f)
+        Skin.CHALLENGE_GEAR -> stack(ctx, tv(ctx) to 0.62f, ChallengeGearPadView(ctx) to 1.0f)
         Skin.VSMILE -> stack(ctx, tv(ctx) to 0.85f, VSmileConsoleView(ctx, false) to 0.3f, VSmilePadView(ctx) to 0.65f)
         Skin.VSMILE_BABY -> stack(ctx, tv(ctx) to 0.85f, VSmileConsoleView(ctx, true) to 0.3f, VSmileBabyPadView(ctx) to 0.65f)
         Skin.HYPERSCAN -> stack(ctx, tv(ctx) to 0.85f, HyperScanConsoleView(ctx) to 0.3f, HyperScanPadView(ctx) to 0.65f)

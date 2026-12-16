@@ -125,6 +125,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/vdream/vd/*` | GPL-3.0-or-later | V.Dream's emulation core, vdcore 2.0.0 (FODSOFT, Néo Foderé de Frutos) - `cores/vdream/LICENSE`. Unchanged; built with every global symbol prefixed `vd_` through the generated `cores/vdream/vd_rename.h` |
 | `app/src/main/cpp/cores/vdream/rcheevos/*` | MIT | rcheevos as V.Dream ships it (RetroAchievements) - `cores/vdream/rcheevos/LICENSE`; prefixed `vd_` like the core |
 | `app/src/main/cpp/cores/vdream/vdream.*`, `vd_rename.h` | GPL-3.0-or-later | PocketPlug glue around vdcore (in place of V.Dream's Qt / SDL front ends) |
+| `app/src/main/cpp/cores/chalgear/msm665xx.*` | BSD-3-Clause | Port of MAME's Oki MSM665xx (nX-8/500S) core (AJR), with fixes and interrupt acceptance added |
+| `app/src/main/cpp/cores/chalgear/chalgear.*` | BSD-3-Clause | Benesse Challenge Gear: MSM66573 peripherals, NT7502 LCD (after MAME's sed1520.cpp, Sandro Ronco), 24C16 EEPROM, from MAME's driver (David Haywood) and Oki's manual |
 | `app/src/main/cpp/cores/archi/arculator/*` | GPL-2.0-or-later | Arculator 2.2 (Sarah Walker and contributors, github.com/sarah-walker-pcem/arculator) - `arculator/COPYING`. Changed for PocketPlug: no wxWidgets / SDL front end; `romload.c` reads one ROM image without `chdir()`; `ddnoise.c` uses silent stand-ins for the drive sounds; `keyboard_sdl.h` gives SDL's scancode numbers without SDL; `main.c` leaves logging to the front end |
 | `app/src/main/cpp/cores/archi/archi_data.c` | GPL-2.0-or-later | Arculator's support ROM (`roms/arcrom_ext`) and default CMOS RAM (`cmos/*/cmos.bin`) as C arrays |
 | `app/src/main/cpp/cores/archi/archi.*`, `arc_glue.*`, `arc_rename.h` | GPL-2.0-or-later | PocketPlug glue around Arculator |

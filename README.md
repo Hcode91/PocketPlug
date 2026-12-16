@@ -71,6 +71,7 @@ later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, a
 | Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Skin after a photo of the real FL tabletop |
 | Donkey Kong (Coleco, 1982) | `cdkong` | Hitachi HD38820 (HMCS45, own HMCS40 core), tall colour VFD from MAME's SVG | Stick and JUMP (also starts a game); the score, and the speaker's volume fading as on MAME. Achievements for the score. Skin after a photo of the real one |
 | Code Lyoko 25-in-1 (Ingo Devices / Senca, 2011) | `cdlyoko` | Sunplus SPG24x (own SPG2xx core), Senca board: scrambled 16 MB ROM with a banked upper window | All five zones and their games; SPU sound. Achievements for Aelita Space War, Benthal Jewel and Brick Blaster |
+| Challenge Gear (Benesse, 2002) | `chalgear` | Oki MSM66573 (nX-8/500S, own port of MAME's CPU core with three of its bugs fixed and interrupts added), NT7502 LCD, 24C16 EEPROM | Both firmwares (5th and 4th grade) play: logo, title, menus, story and name entry, all keys, the buzzer. Progress saves to an EEPROM file. MAME has it as not working |
 | Frogger (Coleco, 1981) | `cfrogger` | Mitsubishi M58846 (MELPS 4, own core), tall colour VFD from MAME's SVG | Stick, START (the reset button) and the SKILL switch; 1-bit sound. Achievements for the score |
 | Galaxian (Coleco, 1981) | `cgalaxn` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG | Stick (left or right at the start picks the classic game or the Attackers game), FIRE, and the 1 / 2 players switch. Achievements for the score |
 | Gunfighter (Bandai, 1980) | `bgunf` | NEC uPD553C (own uCOM-4 core) | VFD, two players (up / down / fire each), Auto 1-3 or Manual |
@@ -253,6 +254,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Zaxxon (Bandai) | `bzaxxon` | `hd38800b19`, `bzaxxon.svg` | 4,352 / 521,091 bytes | `4fecb80d`, `3df4c10b` |
 | Donkey Kong (Coleco) | `cdkong` | `hd38820a45`, `cdkong.svg` | 4,352 / 359,187 bytes | `196b8070`, `cc9f4e32` |
 | Code Lyoko 25-in-1 | `cdlyoko` | `clg001z.u2` | 16 MB (16,777,216 bytes) | `1e73b910` |
+| Challenge Gear | `chalgear` | `ms040501.ic2` (`ms040402.ic2` optional) | 512 KB each (524,288 bytes) | `fe8918ca`, `25aa24b2` |
 | Frogger (Coleco) | `cfrogger` | `m58846-701p`, `cfrogger.svg` | 4,096 / 786,254 bytes | `ba52a242`, `1d63f0ad` |
 | Galaxian (Coleco) | `cgalaxn` | `hd38800a70`, `cgalaxn.svg` | 4,352 / 712,225 bytes | `a4c5ed1d`, `c351da8e` |
 | Gunfighter (Bandai) | `bgunf` | `d553c_084`, `bgunf.svg` | 2,048 / 140,908 bytes | `a924ba9b`, `6bbeb80b` |
