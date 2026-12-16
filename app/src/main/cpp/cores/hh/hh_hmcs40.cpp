@@ -14,7 +14,7 @@ constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN };
 
 }
 
@@ -83,6 +83,9 @@ const Hmcs40Game kGames[] = {
         { { { 0x01, RIGHT } } }, { { { 0x01, UP } } }, { { { 0x01, LEFT } } }, { { { 0x01, DOWN } } },
     } },
     // Coleco Donkey Kong (1982): HD38820A45; JUMP (B1) is INT0, up / right / down / left read on D0 / D1 / D2 / D15
+    // Coleco Galaxian (1981): HD38800A70; FIRE is INT0, left / right are R0x through R10, the players
+    // switch (option 0: 0 = one player) R0x through R11 and a corner segment of the display
+    { "cgalaxn", CGALAXN, HMCS40::HMCS44, false, 400000, "hd38800a70", "cgalaxn.svg", 12, 15, 0, {} },
     { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
 
@@ -159,6 +162,7 @@ void HhHmcs40Core::inputsChanged()
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
     case BULTRMAN: setInterrupt(0, in(B1)); break;
     case CDKONG: setInterrupt(0, in(B1)); break;
+    case CGALAXN: setInterrupt(0, in(B1)); break;
     case BZAXXON: setInterrupt(0, in(B1)); setInterrupt(1, readInputs(4) != 0); break;
     case BFRISKYT: setInterrupt(0, in(B2)); setInterrupt(1, readInputs(5) != 0); break;
     default: break;
@@ -173,6 +177,12 @@ void HhHmcs40Core::updateDisplay()
 uint8_t HhHmcs40Core::readR(int index)
 {
     if (m_g->kind == BMBOXING && index == 0) return uint8_t(readInputs(4));
+    if (m_g->kind == CGALAXN && index == 0) {
+        uint8_t r = 0;
+        if (m_s.inpMux & 1) r |= uint8_t((in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
+        if (m_s.inpMux & 2) r |= uint8_t(m_opt[0] ? 0 : 1);
+        return r;
+    }
     if (m_g->kind == BAMBBALL && index == 0) {
         // R0x: multiplexed inputs; D10 reads skill level (option 0: 0-2) and teams (option 1: 1 = two players)
         uint8_t r = uint8_t(readInputs(3));
@@ -186,6 +196,15 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
 {
     m_s.r[index & 7] = data;
     switch (m_g->kind) {
+    case CGALAXN:
+        // R10, R11: input mux; R1x-R3x: vfd grid
+        if (index >= 1 && index <= 3) {
+            if (index == 1) m_s.inpMux = data & 3;
+            int shift = (index - 1) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+            updateDisplay();
+        }
+        break;
     case ALNATTCK:
         if (index < 4) {
             // R0x-R3x: vfd plate
@@ -289,6 +308,12 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         setInterrupt(1, readInputs(4) != 0);
         m_s.grid = data >> 5 & 0x7ff;               // D5-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0x7) << 16)) | (uint64_t(data & 0x7) << 16);   // D0-D2: plate
+        updateDisplay();
+        break;
+    case CGALAXN:
+        // D0: speaker; D2-D15: vfd plate, with the two-player switch lighting the corner segments
+        speaker(data & 1);
+        m_s.plate = (m_opt[0] ? 0x4000 : 0) | (data >> 2 & 0x3fff);
         updateDisplay();
         break;
     case CDKONG: {

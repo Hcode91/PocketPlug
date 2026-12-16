@@ -1760,6 +1760,48 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "cdlyoko",
+            title = "Virtual World 25-in-1",
+            subtitle = "2011 colour handheld themed on a cartoon about a virtual world: 25 games in five zones (the "
+                + "show's own games, puzzle, sports, action and more). The d-pad moves, A is OK and fires, B goes back "
+                + "(Ingo Devices / Senca Code Lyoko 25-in-1; MAME set: cdlyoko)",
+            chip = "Sunplus SPG24x (u'nSP)",
+            region = "Europe",
+            year = "2011",
+            roms = listOf(RomSpec("clg001z.u2", 0x1000000L, 0x1e73b910L)),
+            skin = Skin.HANDHELD,
+        ),
+        MachineDef(
+            id = "cfrogger",
+            title = "Pond Hopper VFD Game",
+            subtitle = "1981 tall tabletop with a colour VFD: hop the frog across the road and over the logs and "
+                + "turtles to the five homes. The stick hops, START (the reset button) starts a new game and the SKILL "
+                + "switch sets the difficulty (Coleco Frogger, licensed from Sega; MAME set: cfrogger)",
+            chip = "Mitsubishi M58846 (MELPS 4)",
+            region = "USA",
+            year = "1981",
+            roms = listOf(
+                RomSpec("m58846-701p", 0x1000L, 0xba52a242L),
+                RomSpec("cfrogger.svg", 786254L, 0x1d63f0adL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cgalaxn",
+            title = "Swarm Attack VFD Game",
+            subtitle = "1981 tall tabletop with a colour VFD: shoot the diving alien swarm. At the start, LEFT picks the "
+                + "classic game and RIGHT the Attackers game; FIRE starts. The PLAYERS switch is for the head-to-head modes "
+                + "(Coleco Galaxian, licensed from Namco; MAME set: cgalaxn)",
+            chip = "Hitachi HD38800 (HMCS44)",
+            region = "USA",
+            year = "1981",
+            roms = listOf(
+                RomSpec("hd38800a70", 0x1100L, 0xa4c5ed1dL),
+                RomSpec("cgalaxn.svg", 712225L, 0xc351da8eL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "cdkong",
             title = "Girder Climber VFD Game",
             subtitle = "1982 tall tabletop with a colour VFD: climb the girders to the top while the ape rolls barrels "

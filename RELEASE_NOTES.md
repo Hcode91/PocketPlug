@@ -1,12 +1,9 @@
-**New in 1.6.0**
+**New in 1.7.0**
 
-- **TV Learning Console** (VTech V.Smile), **Motion Learning Console** (V.Smile Motion) and **Baby Learning Console** (V.Smile Baby), running on the V.Dream emulator. Import each console's BIOS zip, then add your cartridge dumps.
-  - The V.Smile and Motion get the joystick pad: stick, the four coloured keys, ENTER, HELP, EXIT and ABC.
-  - The Baby gets its big-key pad with the cloud, ball, EXIT and mode switch, and plays its built-in game with no cartridge.
-  - Save states work for all three.
-- **Casio Loopy**: cartridges whose header starts further in now load (Anime Land runs from either dump).
-- **Skins** for Bandai Zaxxon (the FL tabletop) and Coleco Donkey Kong now follow photos of the real machines.
+- **Pond Hopper VFD Game** (Coleco Frogger, 1981): new Mitsubishi MELPS 4 core. Hop across the road and river with the stick, START begins a new game, and the SKILL switch sets the difficulty. Includes achievements for the score.
+- **Swarm Attack VFD Game** (Coleco Galaxian, 1981). Left or right at the start picks the classic game or the Attackers game. There's a 1 / 2 players switch, and achievements for the score.
+- **Virtual World 25-in-1** (Code Lyoko 25-in-1 handheld, 2011): all five game zones on the Sunplus core. Includes achievements for Aelita Space War, Benthal Jewel and Brick Blaster.
 
-**Install:** download `PocketPlug-1.6.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.7.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

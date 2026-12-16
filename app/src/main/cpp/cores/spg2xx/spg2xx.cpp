@@ -27,7 +27,7 @@ uint16_t spg_renderer_device::read_word(uint32_t a) { return m_soc->read_word(a)
 
 void spg2xx_io_device::m_porta_out(int, uint16_t data, uint16_t) { m_soc->porta_w(data); }
 void spg2xx_io_device::m_portb_out(int, uint16_t data, uint16_t) { m_soc->portb_w(data); }
-void spg2xx_io_device::m_portc_out(int, uint16_t, uint16_t) { }
+void spg2xx_io_device::m_portc_out(int, uint16_t data, uint16_t mask) { m_soc->portc_w(data, mask); }
 uint16_t spg2xx_io_device::m_porta_in(int, uint16_t) { return m_soc->porta_r(); }
 uint16_t spg2xx_io_device::m_portb_in(int, uint16_t)
 {
@@ -254,6 +254,26 @@ bool Spg2xxCore::load(const std::vector<RomFile>& roms, std::string& error)
             m_rom[i] = o;
         }
     }
+    if (m_cfg.descrambleLyoko) {
+        // oplayer_100in1_state::init_cdlyoko: word i goes to bitswap<25>(i, 24..21, 19, 8, 18, 17, 20, 16..9, 7..0)
+        if (m_romCopy.empty()) {
+            m_romCopy.assign(m_rom, m_rom + m_romWords);
+            if (m_map) { munmap(m_map, m_mapLen); m_map = nullptr; }
+        }
+        // MAME's bitswap list, result bit 24 first; results land at buffer[bitswap(i)] = rom[i]
+        static const uint8_t from[25] = { 24, 23, 22, 21, 19, 8, 18, 17, 20, 16, 15, 14, 13, 12, 11, 10, 9, 7, 6, 5, 4, 3, 2, 1, 0 };
+        uint32_t lo[0x1000], hi[0x2000];
+        auto swap = [&](uint32_t v) { uint32_t o = 0; for (int b = 0; b < 25; b++) if (v >> from[24 - b] & 1) o |= 1u << b; return o; };
+        for (uint32_t v = 0; v < 0x1000; v++) lo[v] = swap(v);
+        for (uint32_t v = 0; v < 0x2000; v++) hi[v] = swap(v << 12);
+        std::vector<uint16_t> dst(m_romWords, 0);
+        for (size_t i = 0; i < m_romWords; i++) {
+            size_t o = lo[i & 0xfff] | hi[(i >> 12) & 0x1fff];
+            if (o < m_romWords) dst[o] = m_romCopy[i];
+        }
+        m_romCopy.swap(dst);
+        m_rom = m_romCopy.data();
+    }
     for (size_t i = 0; i < m_cfg.romPatches.size(); i++)
         if (m_cfg.romPatches[i] < m_romWords) m_rom[m_cfg.romPatches[i]] = m_cfg.romPatchValues[i];
     startDevices();
@@ -425,6 +445,11 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 
 uint16_t Spg2xxCore::porta_r()
 {
+    if (m_cfg.board == 8) {
+        // oplayer_100in1_state::porta_r: 0x0ff8 and a random bit 0
+        m_rng = m_rng * 1103515245u + 12345u;
+        return uint16_t(0x0ff8 | (m_rng >> 16 & 1));
+    }
     if (m_cfg.board == 6) return 0;     // "P1" unused (active high)
     if (m_cfg.board == 7) {
         // carled99 "P1": steer left 0x08, right 0x10 (active high); the rest DIPs left high
@@ -468,6 +493,7 @@ uint16_t Spg2xxCore::porta_r()
 uint16_t Spg2xxCore::portb_r()
 {
     if (m_cfg.board == 3 || m_cfg.board == 5) return 0xffff;
+    if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
     if (m_cfg.board == 7) {
@@ -557,7 +583,17 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
     if (m_cfg.board == 6) return 0;
-    return 0xffff;
+    return 0xffff;     // board 8: "P3" is all DIPs left high
+}
+
+void Spg2xxCore::portc_w(uint16_t data, uint16_t mask)
+{
+    if (m_cfg.board != 8) return;
+    // zon32bit_state::portc_w: bits 0x1000 and 0x0800 pick the upper ROM window (4 MB and 8 MB)
+    int b = m_current_bank;
+    if (mask & 0x1000) b = (data & 0x1000) ? (b | 1) : (b & ~1);
+    if (mask & 0x0800) b = (data & 0x0800) ? (b | 2) : (b & ~2);
+    m_current_bank = b;
 }
 
 void Spg2xxCore::porta_w(uint16_t data)

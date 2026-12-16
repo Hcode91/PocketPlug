@@ -1,0 +1,5 @@
+# Coleco Frogger (MAME cfrogger). RAM nibbles 60, 61, 62, 63 = the score (thousands, hundreds, tens, units)
+road_hopper | Road Hopper | Score 30 points | 5 | dig[60,61,62,63]>=30 @10
+river_runner | River Runner | Score 100 points | 15 | dig[60,61,62,63]>=100 @10
+pond_keeper | Pond Keeper | Score 250 points | 30 | dig[60,61,62,63]>=250 @10
+frog_legend | Frog Legend | Score 500 points | 50 | dig[60,61,62,63]>=500 @10

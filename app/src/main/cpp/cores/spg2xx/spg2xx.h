@@ -412,9 +412,12 @@ struct Spg2xxConfig {
                                   // 5 = plain P1/P3 pads, active low (ban_krkk: two players' mat buttons)
                                   // 6 = pad on P2, active high, buttons 1-3 (barbpet)
                                   // 7 = Excalibur's wheel (carled99): steering on P1, the rest on P2, active high
+                                  // 8 = Senca "Family Sport" handhelds (oplayer_100in1_state, cdlyoko): 16 MB ROM with an
+                                  //     upper 4 MB window banked by port C bits 11-12, pad on P2 active high
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
     bool decryptAcFf = false;     // init_ablkickb: bitswap + xor 0xfafa on every word
     bool decryptZeus = false;     // init_zeus (spg2xx_lexibook.cpp)
+    bool descrambleLyoko = false; // init_cdlyoko: address lines 8 / 19 / 20 swapped
     std::vector<uint32_t> romPatches;   // word index | (value in a parallel list)
     std::vector<uint16_t> romPatchValues;
 };
@@ -451,6 +454,12 @@ public:
     inline uint16_t rom_word(uint32_t address) const
     {
         if (address >= 0x400000) return 0;
+        if (m_cfg.board == 8) {
+            // zon32bit_state::z32_rom_r: the lower 4 MB fixed, the upper 4 MB from one of four windows
+            // (m_current_bank holds port C's bank bits 0x0800 -> 2, 0x1000 -> 1); the ROM is mirrored
+            uint64_t i8 = address < 0x200000 ? address : ((address & 0x1fffff) | ((uint64_t)m_current_bank << 21));
+            return m_romWords ? m_rom[i8 % m_romWords] : 0;
+        }
         uint64_t idx = (uint64_t)m_current_bank * 0x400000 + address;
         if (idx >= m_romWords) return 0;
         return m_rom[idx];
@@ -500,6 +509,7 @@ public:
     uint8_t m_rxSwing = 0, m_rxMsg = 0, m_rxNext = 0, m_rxCode[8] = {}, m_rxBurst[8] = {};
     void porta_w(uint16_t data);
     void portb_w(uint16_t data);
+    void portc_w(uint16_t data, uint16_t mask);
     void switch_bank(uint32_t bank) { if ((int)bank != m_current_bank) m_current_bank = bank; }
     int m_current_bank = 0;
     uint16_t m_prev_porta = 0, m_prev_portb = 0;

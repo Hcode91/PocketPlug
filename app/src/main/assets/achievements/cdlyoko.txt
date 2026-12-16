@@ -1,0 +1,10 @@
+# Code Lyoko 25-in-1: RAM words (byte address = 2 x word). Each game is told apart by words its screen
+# keeps fixed: Aelita Space War 0x1003 = 5553 and 0x1113 = 14578 (level 0x154e, score 0x1535);
+# Benthal Jewel 0x9 = 7 and 0x19 = 17 (score 0x1c52); Brick Blaster 0x23 = 35 and 0x46 = 46 (score 0x1510)
+aelita_level2 | Into the Desert | Reach level 2 in Aelita Space War | 10 | u16[8198]==5553 && u16[8742]==14578 && u16[10908]==2 @30
+aelita_level4 | Sector Hopper | Reach level 4 in Aelita Space War | 30 | u16[8198]==5553 && u16[8742]==14578 && u16[10908]>=4 && u16[10908]<=20 @30
+aelita_score | XANA's Bane | Score 3,000 points in Aelita Space War | 40 | u16[8198]==5553 && u16[8742]==14578 && u16[10858]>=3000 && u16[10858]<=60000 @30
+benthal_500 | Jewel Diver | Score 500 points in Benthal Jewel | 15 | u16[18]==7 && u16[50]==17 && u16[14500]>=500 && u16[14500]<=60000 @30
+benthal_2000 | Abyssal Collector | Score 2,000 points in Benthal Jewel | 35 | u16[18]==7 && u16[50]==17 && u16[14500]>=2000 && u16[14500]<=60000 @30
+brick_2500 | Wall Breaker | Score 2,500 points in Brick Blaster | 20 | u16[70]==35 && u16[140]==46 && u16[10784]>=2500 && u16[10784]<=60000 @30
+brick_6000 | Demolition Expert | Score 6,000 points in Brick Blaster | 40 | u16[70]==35 && u16[140]==46 && u16[10784]>=6000 && u16[10784]<=60000 @30

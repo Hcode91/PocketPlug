@@ -50,6 +50,7 @@
 #include "cores/hh/hh_sm510.h"
 #include "cores/hh/hh_ht11xx.h"
 #include "cores/hh/hh_cop400.h"
+#include "cores/hh/hh_melps4.h"
 #include "cores/msx/msx.h"
 #include "cores/hh/hh_sm511.h"
 #include "cores/hh/hh_rw5000.h"
@@ -290,6 +291,17 @@ Core* createCore(const std::string& id)
         c.pal = false;
         return new Spg2xxCore(c);
     }
+    if (id == "cdlyoko") {    // Code Lyoko 25-in-1 handheld (Senca "Family Sport" SPG24x board, scrambled ROM)
+        Spg2xxConfig c;
+        c.romName = "clg001z.u2";
+        c.romSize = 0x1000000;
+        c.board = 8;
+        c.pal = false;
+        c.descrambleLyoko = true;
+        c.romPatches = { 0x493ed };      // a startup check, as MAME patches it
+        c.romPatchValues = { 0xf165 };
+        return new Spg2xxCore(c);
+    }
     if (id == "ban_krkk") {   // Bandai Let's! TV Play Zunou Family Mattore (SPG24x, 60 Hz, mat)
         Spg2xxConfig c;
         c.romName = "quiz.bin";
@@ -373,6 +385,8 @@ Core* createCore(const std::string& id)
         return new MsxCore(id);
     if (HhCop400Core::known(id))   // COP400 handhelds (bshipg)
         return new HhCop400Core(id);
+    if (HhMelps4Core::known(id))   // MELPS 4 handhelds (cfrogger)
+        return new HhMelps4Core(id);
     if (HhHt11xxCore::known(id))   // Holtek HT11xx LCD handhelds (brke23p2)
         return new HhHt11xxCore(id);
     if (HhSm510Core::known(id))    // Sharp SM5xx LCD handhelds (atakaast, auslalom)

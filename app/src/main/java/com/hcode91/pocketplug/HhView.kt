@@ -461,6 +461,8 @@ class HhSkin(
             "bultrman" -> monsterBattle()
             "bzaxxon" -> skyFortress()
             "cdkong" -> girderClimber()
+            "cgalaxn" -> swarmAttack()
+            "cfrogger" -> pondHopper()
             "cchime" -> melodyDoorbell()
             "bigtrak" -> bigTrak()
             "bgunf" -> gunDuel()
@@ -1414,6 +1416,79 @@ class HhSkin(
                     // the two bell pushes outside
                     p.color = 0xFF2A1C12.toInt()
                     c.drawRoundRect(190f, 1110f, 410f, 1330f, 24f, 24f, p); c.drawRoundRect(590f, 1110f, 810f, 1330f, 24f, 24f, p)
+                },
+            )
+        }
+
+        /**
+         * Coleco's Frogger tabletop (placeholder until a photo): the tall mini-arcade cabinet in
+         * green with a road-and-river marquee, the VFD under the hood, a 4-way stick, START and the
+         * SKILL 1 / 2 switch.
+         */
+        private fun pondHopper(): HhSkin {
+            val green = 0xFF2E8A3E.toInt()
+            return HhSkin(
+                1000f, 1460f, 0xFF0A140C.toInt(),
+                screen = RectF(290f, 170f, 710f, 918f), bezel = 0xFF050608.toInt(), bezelPad = 10f,
+                menu = PointF(500f, 1425f),
+                controls = listOf(
+                    Control(Kind.STICK, 280f, 1160f, 100f, color = 0xFF202020.toInt(), base = 0xFF2A2A2E.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 760f, 1150f, 60f, color = 0xFFF2C440.toInt(), base = 0xFF8A6A18.toInt(), bit = 1 shl 4,
+                        label = "START", labelAbove = true, labelColor = Color.WHITE, labelSize = 28f),
+                    Control(Kind.SWITCH, 520f, 1060f, 30f, color = 0xFFE8E8E8.toInt(), option = 0, initial = 0,
+                        positions = listOf("1", "2"), label = "SKILL", labelAbove = true, labelColor = Color.WHITE, labelSize = 22f),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(88f, 48f, 928f, 1408f, 36f, 36f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFF4CAE5C.toInt(), green, 0xFF1C5A28.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(80f, 40f, 920f, 1400f, 36f, 36f, p); p.shader = null
+                    // the marquee: road, verge, river
+                    p.color = 0xFF3A3A40.toInt(); c.drawRect(230f, 62f, 770f, 92f, p)
+                    p.color = 0xFFF2C440.toInt(); for (i in 0 until 6) c.drawRect(250f + i * 88f, 75f, 290f + i * 88f, 79f, p)
+                    p.color = 0xFF8ACF5A.toInt(); c.drawRect(230f, 92f, 770f, 108f, p)
+                    p.color = 0xFF2E7CC8.toInt(); c.drawRect(230f, 108f, 770f, 146f, p)
+                    // the hood
+                    p.color = 0xFF0E2A14.toInt(); c.drawRoundRect(240f, 150f, 760f, 960f, 20f, 20f, p)
+                    // the deck
+                    p.color = 0xFF246E32.toInt(); c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, p)
+                    p.color = 0xFFF2C440.toInt(); c.drawRect(120f, 1290f, 880f, 1306f, p)
+                    s.color = 0xFF9AD8A4.toInt(); s.strokeWidth = 3f; c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, s)
+                },
+            )
+        }
+
+        /**
+         * Coleco's Galaxian tabletop (placeholder until a photo): the same tall cabinet as their other
+         * mini-arcades, dark blue with a starfield marquee, the colour VFD under the hood, a left /
+         * right stick, FIRE (which also starts a game) and the one / two players switch.
+         */
+        private fun swarmAttack(): HhSkin {
+            val navy = 0xFF1E2A5A.toInt()
+            return HhSkin(
+                1000f, 1460f, 0xFF0A0C16.toInt(),
+                screen = RectF(290f, 170f, 710f, 918f), bezel = 0xFF050608.toInt(), bezelPad = 10f,
+                menu = PointF(500f, 1425f),
+                controls = listOf(
+                    Control(Kind.STICK, 270f, 1160f, 100f, color = 0xFFE03030.toInt(), base = 0xFF2A2A2E.toInt(), arrows = true, eightWay = false),
+                    Control(Kind.BUTTON, 760f, 1140f, 70f, color = 0xFFE03030.toInt(), base = 0xFF701414.toInt(), bit = 1 shl 4,
+                        label = "FIRE", labelAbove = true, labelColor = Color.WHITE, labelSize = 28f),
+                    Control(Kind.SWITCH, 500f, 1060f, 30f, color = 0xFFD8D8E0.toInt(), option = 0, initial = 0,
+                        positions = listOf("1", "2"), label = "PLAYERS", labelAbove = true, labelColor = Color.WHITE, labelSize = 22f),
+                ),
+                drawBody = { c, p, s ->
+                    p.color = 0x66000000; c.drawRoundRect(88f, 48f, 928f, 1408f, 36f, 36f, p)
+                    p.shader = LinearGradient(0f, 40f, 0f, 1400f, intArrayOf(0xFF34447E.toInt(), navy, 0xFF121A3A.toInt()), null, Shader.TileMode.CLAMP)
+                    c.drawRoundRect(80f, 40f, 920f, 1400f, 36f, 36f, p); p.shader = null
+                    // starfield marquee
+                    p.color = 0xFF05060E.toInt(); c.drawRect(230f, 62f, 770f, 150f, p)
+                    p.color = Color.WHITE
+                    for (i in 0 until 24) c.drawCircle(240f + (i * 97 % 520), 72f + (i * 37 % 70), if (i % 3 == 0) 3f else 2f, p)
+                    // the hood
+                    p.color = 0xFF0C1230.toInt(); c.drawRoundRect(240f, 150f, 760f, 960f, 20f, 20f, p)
+                    // the deck with red stripes
+                    p.color = 0xFF26346A.toInt(); c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, p)
+                    p.color = 0xFFE03030.toInt(); c.drawRect(120f, 1290f, 880f, 1306f, p); c.drawRect(120f, 1320f, 880f, 1332f, p)
+                    s.color = 0xFF8090C0.toInt(); s.strokeWidth = 3f; c.drawRoundRect(120f, 1000f, 880f, 1370f, 24f, 24f, s)
                 },
             )
         }
