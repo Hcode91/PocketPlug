@@ -29,6 +29,7 @@
 #include "cores/electron/electron.h"
 #include "cores/busicom/busicom.h"
 #include "cores/apple2/apple2.h"
+#include "cores/pc98/pc98.h"
 #include "cores/chess/accord.h"
 #include "cores/chess/almeria.h"
 #include "cores/chess/mephmod1.h"
@@ -531,6 +532,8 @@ Core* createCore(const std::string& id)
         return new AcademyCore("academy_engl.16k", "academy_engl.32k");
     // Apple //e (enhanced), on AppleWin
     if (id == "apple2ee") return new Apple2Core();
+    if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);
+    if (id == "pc9821") return new Pc98Core(Pc98Core::PC9821);
     // Busicom 141-PF printing calculator (Intel 4004)
     if (id == "busicom") return new BusicomCore();
     // Acorn Electron with the BT Merlin M2105 expansion

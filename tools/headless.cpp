@@ -174,5 +174,21 @@ int main(int argc, char** argv)
     printf("audio samples: %zu\n", audio.size());
     // AppleWin keeps static state that must be torn down before exit
     if (std::string(argv[1]).rfind("apple2", 0) == 0) delete core;
+    // RELOAD=n: start the machine a second time in the same process and run n more frames
+    // (the app does this each time a machine is opened again), the last frame to <out>/reload.ppm
+    if (const char* rl = getenv("RELOAD")) {
+        if (std::string(argv[1]).rfind("apple2", 0) != 0) delete core;
+        core = createCore(argv[1]);
+        if (!core || !core->load(roms, err)) { fprintf(stderr, "reload failed: %s\n", err.c_str()); return 1; }
+        for (int f = 0; f < atoi(rl); f++) core->runFrame();
+        snprintf(p, sizeof p, "%s/reload.ppm", argv[4]);
+        FILE* o = fopen(p, "wb");
+        int fw = core->frameWidth(), fh = core->frameHeight();
+        fprintf(o, "P6 %d %d 255\n", fw, fh);
+        for (int i = 0; i < fw * fh; i++) { uint32_t c = core->frameBuffer()[i]; fputc(c >> 16, o); fputc(c >> 8, o); fputc(c, o); }
+        fclose(o);
+        printf("reloaded\n");
+        delete core;
+    }
     return 0;
 }

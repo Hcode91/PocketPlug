@@ -1,4 +1,12 @@
-**New in 1.8.0**
+**New in 1.9.0**
+
+- **NEC PC-9801** (1982) and **NEC PC-9821** (1992): Japan's best-selling computer line, on a new core built from NP2kai.
+  - The PC-9801 runs its real BIOS and starts N88-BASIC(86) when there's no disk.
+  - Tap the floppy drives to load disks (a .zip of disks works too) or a hard disk image, or make a blank hard disk.
+  - The screen is the mouse; the keyboard has the PC-98 keys (STOP, COPY, f·1-f·10, GRPH, KANA, XFER, ROLL UP / DOWN).
+  - Save states, CPU speed and sound board in the menu.
+
+**Also in 1.8.0**
 
 - **Benesse Challenge Gear** (2002): a Japanese learning handheld that MAME lists as not working, now playable with a new Oki nX-8 core.
   - Press ON / OFF, then OK.
@@ -13,6 +21,6 @@
 - **Coleco Galaxian** (1981). Left or right at the start picks the classic game or the Attackers game. There's a 1 / 2 players switch, and achievements for the score.
 - **Code Lyoko 25-in-1** (Ingo Devices / Senca, 2011): all five game zones on the Sunplus core. Includes achievements for Aelita Space War, Benthal Jewel and Brick Blaster.
 
-**Install:** download `PocketPlug-1.8.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.9.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

@@ -10,7 +10,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98 }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -141,6 +141,13 @@ private val vc4000Titles: Map<Long, String> = mapOf(
 )
 
 /** Getting-started steps shared by the Archimedes family (Arculator). */
+private val PC98_SETUP = listOf(
+    "Tap the floppy drives for the disk menu: put a game in drive 1 or 2 (it restarts from drive 1 if you ask), or a hard disk image. Most PC-98 games boot straight from their first floppy; ones marked \"Req Install\" need MS-DOS on a hard disk.",
+    "With no disk the PC-9801 starts N88-BASIC(86): answer \"How many files\" with RETURN.",
+    "The screen is the mouse: drag to move the pointer, tap to click. The mouse's two buttons can be held. SHIFT, CTRL and GRPH stay down for the next key when tapped on their own; CAPS and KANA lock.",
+    "Menu: save states, the CPU speed and the sound board.",
+)
+
 private val APPLE2_SETUP = listOf(
     "Tap the disk drive, then \"Load a disk\": it boots straight away. Disks you've loaded stay in that menu; a game that saves to its disk saves to a copy, so the file you loaded stays as it was.",
     "CAPS LOCK starts down, as most software expects capitals. SHIFT and CONTROL stay down for the next key when tapped on their own.",
@@ -2487,6 +2494,56 @@ object Machines {
             ),
             skin = Skin.APPLE2,
             setup = APPLE2_SETUP,
+        ),
+        MachineDef(
+            id = "pc9801",
+            title = "NEC PC-9801",
+            subtitle = "1982: the first of NEC's PC-98 line, the 16-bit computer that led Japan's market for fifteen years, "
+                + "with N88-BASIC(86) built in. Floppies (.d88 .fdi .hdm .fdd .nfd .dup .xdf), hard disks (.hdi .nhd .thd), "
+                + "save states; the PC-9801-26K sound board when its ROM is there. Runs on NP2kai (MAME sets: pc9801, pc9801_26)",
+            chip = "8086 @ 5 MHz, two µPD7220 GDCs, µPD765 floppy controller (NP2kai)",
+            region = "Japan",
+            year = "1982",
+            roms = listOf(
+                RomSpec("ruq1f 06.bin", 0x2000L, 0x12d6ea62L),
+                RomSpec("ruq4h 06.bin", 0x2000L, 0x348992b9L),
+                RomSpec("ruq1g 06.bin", 0x2000L, 0xd4ea8a62L),
+                RomSpec("ruq4g 06.bin", 0x2000L, 0xc1470ae5L),
+                RomSpec("ruq2d 06.bin", 0x2000L, 0x907d0263L),
+                RomSpec("ruq4b 06.bin", 0x2000L, 0xb41d15e7L),
+                RomSpec("ruq2e 06.bin", 0x2000L, 0x16a3eacaL),
+                RomSpec("ruq4d 06.bin", 0x2000L, 0x0ca07388L),
+                RomSpec("ruq2f 06.bin", 0x2000L, 0xbe95afa5L),
+                RomSpec("ruq4e 06.bin", 0x2000L, 0xbc425f21L),
+                RomSpec("ruq2g 06.bin", 0x2000L, 0xee7b336bL),
+                RomSpec("ruq4f 06.bin", 0x2000L, 0x1e5c38c4L),
+                RomSpec("d23128c-17.bin", 0x800L, 0xeea57180L),
+                RomSpec("hn613128pac8.bin", 0x1000L, 0xb5a15b5cL),
+                RomSpec("kanji.bin", 0x100000L, 0x2de4336fL),
+                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true),
+            ),
+            skin = Skin.PC98,
+            badge = "pc9801",
+            setup = PC98_SETUP,
+        ),
+        MachineDef(
+            id = "pc9821",
+            title = "NEC PC-9821",
+            subtitle = "1992: the PC-98 for the Windows age, with 256-colour PEGC graphics, the PC-9801-86 sound board and up to "
+                + "13 MB of memory, for later DOS games and Windows 3.1 / 95. Floppies and hard disks as on the PC-9801, save states. "
+                + "Without the BIOS files NP2kai's own compatible BIOS is used. Runs on NP2kai (MAME sets: pc9821, pc9801_26)",
+            chip = "i486DX / Pentium, µPD7220 GDCs, PEGC, YM2608 (NP2kai)",
+            region = "Japan",
+            year = "1992",
+            roms = listOf(
+                RomSpec("font.rom", 0x46800L, 0xa61c0649L),
+                RomSpec("bios.rom", 0x18000L, 0x34a19a59L, optional = true),
+                RomSpec("itf.rom", 0x8000L, 0xdd4c7bb8L, optional = true),
+                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true),
+            ),
+            skin = Skin.PC98,
+            badge = "pc9821",
+            setup = PC98_SETUP,
         ),
         MachineDef(
             id = "bmjr",

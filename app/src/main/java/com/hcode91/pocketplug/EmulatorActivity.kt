@@ -93,6 +93,7 @@ class EmulatorActivity : Activity() {
     /** the app's settings (several functions also keep a local copy) */
     private val prefs: android.content.SharedPreferences get() = getSharedPreferences("settings", MODE_PRIVATE)
     private var apple2: Apple2View? = null
+    private var pc98: Pc98View? = null
     private var apple2Pad = 0
     private var apple2Ext = 0
     private var bbcPad = 0
@@ -331,6 +332,28 @@ class EmulatorActivity : Activity() {
                     v.padLabels = arrayOf("←", "→", "↑", "↓")
                 }
                 startDisk()?.let { loadBbc(it, true, 0) }
+            }
+            Skin.PC98 -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = Pc98View(this, machine.badge).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                    onDisks = { showPc98Menu() }
+                    onMouseMove = { dx, dy -> synchronized(mouseLock) { mouseDx += dx; mouseDy += dy } }
+                    onMouseButtons = { setTouch(0, it) }
+                }
+                pc98 = v
+                setContentView(v)
+                Native.setOption(handle, 0, prefs.getInt("pc98_speed_${machine.id}", if (machine.id == "pc9801") 0 else 1))
+                Native.setOption(handle, 1, prefs.getInt("pc98_sound_${machine.id}", 0))
+                // the disks left in the drives last time go back in before the machine starts
+                for (d in 0..2) prefs.getString("pc98_disk${d}_${machine.id}", null)?.let { n ->
+                    val f = java.io.File(pc98Dir(), n)
+                    if (f.exists() && Native.mediaInsert(handle, d, f.absolutePath) == null && d == 0) v.diskLabel = f.nameWithoutExtension
+                }
+                startDisk()?.let { f ->
+                    if (Native.mediaInsert(handle, 0, f.absolutePath) == null) v.diskLabel = f.nameWithoutExtension
+                }
             }
             Skin.APPLE2 -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1275,6 +1298,144 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    // ---- PC-98: floppies and hard disks ----
+    private val PC98_SPEEDS_9801 = arrayOf<CharSequence>("5 MHz (as sold)", "10 MHz", "20 MHz", "39 MHz")
+    private val PC98_SPEEDS_9821 = arrayOf<CharSequence>("i486DX 20 MHz", "i486DX 39 MHz", "Pentium 74 MHz", "Pentium 98 MHz")
+    private val PC98_BOARDS_9801 = arrayOf<CharSequence>("PC-9801-26K (FM)", "PC-9801-86 (FM + PCM)", "PC-9801-26K + 86", "None (beeper)")
+    private val PC98_BOARDS_9821 = arrayOf<CharSequence>("PC-9801-86 (FM + PCM)", "PC-9801-26K (FM)", "PC-9801-26K + 86", "None (beeper)")
+    private val PC98_FLOPPY = setOf("d88", "88d", "d98", "98d", "fdi", "hdm", "xdf", "dup", "2hd", "tfd", "nfd", "fdd", "hd4", "hd5", "hd9", "h1", "h2", "h4", "h5", "h9")
+    private val PC98_HDD = setOf("hdi", "nhd", "thd", "vhd", "hdd", "hdn")
+    private val PICK_PC98_D1 = 67
+    private val PICK_PC98_D2 = 68
+    private val PICK_PC98_HDD = 69
+    private fun pc98Dir() = java.io.File(filesDir, "pc98").apply { mkdirs() }
+    private fun pc98Pref(d: Int) = "pc98_disk${d}_${machine.id}"
+
+    private fun showPc98Menu() {
+        paused = true
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val files = pc98Dir().listFiles()?.filter { it.isFile }?.sortedBy { it.name.lowercase() } ?: emptyList()
+        val floppies = files.filter { it.extension.lowercase() in PC98_FLOPPY }
+        val hdds = files.filter { it.extension.lowercase() in PC98_HDD }
+        val hddNow = prefs.getString(pc98Pref(2), null)
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Load a floppy into drive 1 and restart (.d88 .fdi .hdm .fdd .nfd .zip)..." to { pickAtari(PICK_PC98_D1) }
+        for (f in floppies) items += "Boot ${f.nameWithoutExtension}" to { loadPc98(f, 0, restart = true) }
+        items += "Put a floppy in drive 2..." to { pickAtari(PICK_PC98_D2) }
+        if (floppies.isNotEmpty()) items += "Swap: put a listed floppy in drive 1 or 2..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Which floppy?")
+                .setItems(floppies.map { it.nameWithoutExtension }.toTypedArray()) { _, w ->
+                    AlertDialog.Builder(this)
+                        .setTitle(floppies[w].nameWithoutExtension)
+                        .setItems(arrayOf("Drive 1", "Drive 2")) { _, d -> paused = false; loadPc98(floppies[w], d, restart = false) }
+                        .setOnCancelListener { paused = false }
+                        .show()
+                }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        items += "Eject drive 1" to { ejectPc98(0) }
+        items += "Eject drive 2" to { ejectPc98(1) }
+        items += (if (hddNow != null) "Hard disk: ${hddNow.substringBeforeLast('.')} (tap to change)..." else "Hard disk: none (tap to add)...") to {
+            paused = true
+            val opts = ArrayList<Pair<String, () -> Unit>>()
+            for (h in hdds) opts += "Use ${h.name} (restarts)" to { loadPc98(h, 2, restart = true) }
+            opts += "Load a hard disk image (.hdi .nhd .thd)..." to { pickAtari(PICK_PC98_HDD) }
+            opts += "Make a blank 40 MB hard disk (restarts)" to { newPc98Hdd() }
+            if (hddNow != null) opts += "Remove the hard disk (restarts)" to { ejectPc98(2) }
+            AlertDialog.Builder(this)
+                .setTitle("Hard disk")
+                .setItems(opts.map { it.first }.toTypedArray()) { _, w -> paused = false; opts[w].second() }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        if (files.isNotEmpty()) items += "Delete a file from the list..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Delete which file?")
+                .setItems(files.map { it.name }.toTypedArray()) { _, w ->
+                    for (d in 0..2) if (prefs.getString(pc98Pref(d), null) == files[w].name) ejectPc98(d)
+                    files[w].delete(); paused = false
+                }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Disks")
+            .setItems(items.map { it.first }.toTypedArray()) { _, which -> paused = false; items[which].second() }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
+    /** drive 0 / 1 floppy, 2 hard disk (always restarts) */
+    private fun loadPc98(f: java.io.File, drive: Int, restart: Boolean) {
+        val err = synchronized(coreLock) {
+            val e = Native.mediaInsert(handle, drive, f.absolutePath)
+            if (e == null && restart && drive < 2) Native.reset(handle)
+            e
+        }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putString(pc98Pref(drive), f.name).apply()
+        if (drive == 0) pc98?.diskLabel = f.nameWithoutExtension
+        Toast.makeText(this, if (drive == 2) "Hard disk: ${f.nameWithoutExtension}" else "${f.nameWithoutExtension} in drive ${drive + 1}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun ejectPc98(drive: Int) {
+        synchronized(coreLock) { Native.mediaEject(handle, drive) }
+        getSharedPreferences("settings", MODE_PRIVATE).edit().remove(pc98Pref(drive)).apply()
+        if (drive == 0) pc98?.diskLabel = null
+    }
+
+    private fun newPc98Hdd() {
+        var n = 1
+        while (java.io.File(pc98Dir(), "harddisk$n.hdi").exists()) n++
+        val f = java.io.File(pc98Dir(), "harddisk$n.hdi")
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 4, f.absolutePath) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        loadPc98(f, 2, restart = true)
+        Toast.makeText(this, "${f.name}: a blank hard disk. Boot an MS-DOS floppy and FORMAT it.", Toast.LENGTH_LONG).show()
+    }
+
+    /** A picked file goes into the list; a .zip gives up every disk image inside it (the first is used) */
+    private fun importPc98(uri: android.net.Uri, request: Int) {
+        var name = "disk"
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) name = it.getString(0) ?: name
+        }
+        fun safe(n: String) = n.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._ ()\\[\\],-]"), "_").ifEmpty { "disk" }
+        val want = if (request == PICK_PC98_HDD) PC98_HDD else PC98_FLOPPY
+        val got = ArrayList<java.io.File>()
+        runCatching {
+            if (name.lowercase().endsWith(".zip")) {
+                contentResolver.openInputStream(uri)?.use { ins ->
+                    java.util.zip.ZipInputStream(ins).use { z ->
+                        while (true) {
+                            val e = z.nextEntry ?: break
+                            if (e.isDirectory || e.name.substringAfterLast('.').lowercase() !in want) continue
+                            val dest = java.io.File(pc98Dir(), safe(e.name))
+                            dest.outputStream().use { z.copyTo(it) }
+                            got += dest
+                        }
+                    }
+                }
+            } else {
+                val dest = java.io.File(pc98Dir(), safe(name))
+                contentResolver.openInputStream(uri)?.use { i -> dest.outputStream().use { i.copyTo(it) } }
+                got += dest
+            }
+        }
+        val first = got.minByOrNull { it.name.lowercase() }
+        if (first == null) { Toast.makeText(this, "No PC-98 disk image in $name", Toast.LENGTH_LONG).show(); return }
+        if (got.size > 1) Toast.makeText(this, "${got.size} disks added to the list", Toast.LENGTH_SHORT).show()
+        when (request) {
+            PICK_PC98_D1 -> loadPc98(first, 0, restart = true)
+            PICK_PC98_D2 -> loadPc98(first, 1, restart = false)
+            else -> loadPc98(first, 2, restart = true)
+        }
+    }
+
     // ---- Apple II: disks ----
     private val A2_MONITORS = arrayOf<CharSequence>("Colour", "Colour (RGB card)", "Colour monitor", "Colour TV", "Black & white TV", "Amber", "Green", "White")
     private fun apple2Dir() = java.io.File(filesDir, "apple2").apply { mkdirs() }
@@ -2044,6 +2205,7 @@ class EmulatorActivity : Activity() {
                     loadAdamDisk(disk, restart = true)
                 } else loadAdamCart(dest)
             }
+            PICK_PC98_D1, PICK_PC98_D2, PICK_PC98_HDD -> importPc98(uri, requestCode)
             PICK_A2, PICK_A2_D2 -> {
                 var name = "disk"
                 contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -2232,7 +2394,7 @@ class EmulatorActivity : Activity() {
                     val ev = keyQueue.poll() ?: break
                     Native.keyEvent(handle, ev and 0xff, ev and 0x100 != 0)
                 }
-                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP) {
+                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98) {
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
@@ -2244,6 +2406,7 @@ class EmulatorActivity : Activity() {
                 acorn?.indicators = Native.mediaActivity(handle)
                 bbc?.indicators = Native.mediaActivity(handle)
                 apple2?.indicators = Native.mediaActivity(handle)
+                pc98?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 r
             }
@@ -2254,6 +2417,7 @@ class EmulatorActivity : Activity() {
             else if (acorn != null) acorn?.updateFrame(pixels)
             else if (bbc != null) bbc?.updateFrame(pixels)
             else if (apple2 != null) apple2?.updateFrame(pixels)
+            else if (pc98 != null) pc98?.updateFrame(pixels)
             else if (laptop != null) laptop?.updateFrame(pixels)
             else if (pet != null) pet?.updateFrame(pixels)
             else if (phone != null) phone?.updateFrame(pixels)
@@ -2718,6 +2882,37 @@ class EmulatorActivity : Activity() {
             }
         }
         if (raOn) items += (RetroAch.displayName(this)?.let { "RetroAchievements: $it..." } ?: "RetroAchievements: sign in...") to { showRetroAchMenu() }
+        if (pc98 != null) {
+            items += "Disks..." to { showPc98Menu() }
+            val speedNames = if (machine.id == "pc9801") PC98_SPEEDS_9801 else PC98_SPEEDS_9821
+            val sp = prefs.getInt("pc98_speed_${machine.id}", if (machine.id == "pc9801") 0 else 1)
+            items += "CPU speed: ${speedNames[sp]}... (restarts)" to {
+                paused = true
+                AlertDialog.Builder(this)
+                    .setTitle("CPU speed")
+                    .setSingleChoiceItems(speedNames, sp) { d, w ->
+                        prefs.edit().putInt("pc98_speed_${machine.id}", w).apply()
+                        synchronized(coreLock) { Native.setOption(handle, 0, w) }
+                        d.dismiss(); paused = false
+                    }
+                    .setOnCancelListener { paused = false }
+                    .show()
+            }
+            val sb = prefs.getInt("pc98_sound_${machine.id}", 0)
+            val boards = if (machine.id == "pc9801") PC98_BOARDS_9801 else PC98_BOARDS_9821
+            items += "Sound board: ${boards[sb]}... (restarts)" to {
+                paused = true
+                AlertDialog.Builder(this)
+                    .setTitle("Sound board")
+                    .setSingleChoiceItems(boards, sb) { d, w ->
+                        prefs.edit().putInt("pc98_sound_${machine.id}", w).apply()
+                        synchronized(coreLock) { Native.setOption(handle, 1, w) }
+                        d.dismiss(); paused = false
+                    }
+                    .setOnCancelListener { paused = false }
+                    .show()
+            }
+        }
         if (apple2 != null) {
             items += "Disks..." to { showApple2Menu() }
             val mon = prefs.getInt("a2_monitor", 0)
@@ -3592,6 +3787,12 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        if (pc98 != null) {
+            val k = Pc98View.physicalCode(keyCode)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         if (apple2 != null) {
             val p = apple2PadBit(keyCode)
             if (p != 0) { apple2Ext = apple2Ext or p; applyApple2Pad(); return true }
@@ -3715,6 +3916,12 @@ class EmulatorActivity : Activity() {
         }
         if (adam != null) {
             val k = adamKey(keyCode)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        if (pc98 != null) {
+            val k = Pc98View.physicalCode(keyCode)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)
             return true

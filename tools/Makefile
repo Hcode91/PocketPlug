@@ -57,8 +57,16 @@ RCDEFS = -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC
 AWLIB = obj/applewin/libapplewin.a
 AWSRC = $(shell find $(CPP)/third_party/applewin -name '*.cpp' -o -name '*.c' -o -name '*.h')
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) -lpthread -lz -lm
+# NP2kai (the PC-98 core) likewise
+NPLIB = obj/np2kai/libnp2kai.a
+NPSRC = $(shell find $(CPP)/third_party/np2kai -name '*.cpp' -o -name '*.c' -o -name '*.h')
+
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) -lpthread -lz -lm
+
+$(NPLIB): $(NPSRC) np2kai/CMakeLists.txt
+	cmake -S np2kai -B obj/np2kai -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/np2kai -j8
 
 $(AWLIB): $(AWSRC) applewin/CMakeLists.txt
 	cmake -S applewin -B obj/applewin -DCMAKE_BUILD_TYPE=Release > /dev/null

@@ -85,6 +85,9 @@ set_source_files_properties(${RCHEEVOS_SOURCES} PROPERTIES
 # Apple II family: AppleWin (GPL-2+) as a static library, driven through its libretro frontend
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/applewin/CMakeLists.txt)
 
+# NEC PC-9801 / PC-9821: NP2kai (MIT, with GPL parts) as a static library, driven through its libretro frontend
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/np2kai/CMakeLists.txt)
+
 add_library(pocketplug SHARED
     jni_bridge.cpp
     core_registry.cpp
@@ -103,4 +106,4 @@ add_library(pocketplug SHARED
 
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin log z)
+target_link_libraries(pocketplug applewin np2kai log z)
