@@ -248,7 +248,8 @@ class MainActivity : Activity() {
             .setMessage("Plug & play TV games, handhelds, pets and old computers, each in its own skin.\n\n" +
                 "You need your own ROM and cartridge dumps (MAME sets and software-list zips work, as do .7z and raw .bin files). " +
                 "\"Find my ROMs and games\" sets up every machine it can from one folder, and adds the games it recognises.\n\n" +
-                "Free software under the GNU GPL; see the project's LICENSES folder for the parts it's built from.")
+                "Free software under the GNU GPL; see the project's LICENSES folder for the parts it's built from.\n\n" +
+                "All product names and trademarks belong to their owners. PocketPlug is not affiliated with or endorsed by them.")
             .setPositiveButton("OK", null)
             .show()
     }

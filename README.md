@@ -10,6 +10,8 @@ controller.
 Get the latest signed APK from the [Releases page](https://github.com/Hcode91/PocketPlug/releases) (Android 8 or
 later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, as listed under [Required files](#required-files).
 
+All product names and trademarks belong to their owners. PocketPlug is not affiliated with or endorsed by them.
+
 ## Supported machines
 
 | Machine | Set | Core | Status |
