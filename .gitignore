@@ -5,6 +5,7 @@ local.properties
 *.iml
 .idea/
 tools/headless
+tools/pc98drive
 *.bin
 *.zip
 *.7z

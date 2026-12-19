@@ -114,3 +114,7 @@ obj/%.o: $(CPP)/%.c
 
 clean:
 	rm -rf headless obj
+
+# PC-98 script driver (installs that take many steps, across save states)
+pc98drive: pc98drive.cpp $(CPP)/cores/pc98/pc98.cpp $(NPLIB)
+	$(CXX) -O2 -std=c++17 -o $@ pc98drive.cpp $(CPP)/cores/pc98/pc98.cpp $(NPLIB) -lpthread -lm
