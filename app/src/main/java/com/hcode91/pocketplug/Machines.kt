@@ -2,7 +2,9 @@ package com.hcode91.pocketplug
 
 /** One file of a ROM set, as listed by MAME. */
 /** optional: an extra the machine can do without (another firmware version, ...): not needed to start, used when present. */
-data class RomSpec(val name: String, val size: Long, val crc: Long, val optional: Boolean = false) {
+data class RomSpec(val name: String, val size: Long, val crc: Long, val optional: Boolean = false,
+                   /** Any dump of the right size works (machines with many BIOS versions): no checksum warning */
+                   val anyDump: Boolean = false) {
     companion object {
         /** Size for files whose bytes vary with the tool that made them (CHD images): matched by name, not checked. */
         const val ANY_SIZE = -1L
@@ -2520,7 +2522,7 @@ object Machines {
                 RomSpec("d23128c-17.bin", 0x800L, 0xeea57180L),
                 RomSpec("hn613128pac8.bin", 0x1000L, 0xb5a15b5cL),
                 RomSpec("kanji.bin", 0x100000L, 0x2de4336fL),
-                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true),
+                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true, anyDump = true),
             ),
             skin = Skin.PC98,
             badge = "pc9801",
@@ -2531,15 +2533,16 @@ object Machines {
             title = "NEC PC-9821",
             subtitle = "1992: the PC-98 for the Windows age, with 256-colour PEGC graphics, the PC-9801-86 sound board and up to "
                 + "13 MB of memory, for later DOS games and Windows 3.1 / 95. Floppies and hard disks as on the PC-9801, save states. "
-                + "Without the BIOS files NP2kai's own compatible BIOS is used. Runs on NP2kai (MAME sets: pc9821, pc9801_26)",
+                + "Takes MAME's pc9821 files or any NP2-style BIOS.ROM / ITF.ROM / FONT.ROM / SOUND.ROM dump; without the BIOS files NP2kai's own "
+                + "compatible BIOS is used. Runs on NP2kai (MAME sets: pc9821, pc9801_26)",
             chip = "i486DX / Pentium, µPD7220 GDCs, PEGC, YM2608 (NP2kai)",
             region = "Japan",
             year = "1992",
             roms = listOf(
-                RomSpec("font.rom", 0x46800L, 0xa61c0649L),
-                RomSpec("bios.rom", 0x18000L, 0x34a19a59L, optional = true),
-                RomSpec("itf.rom", 0x8000L, 0xdd4c7bb8L, optional = true),
-                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true),
+                RomSpec("font.rom", 0x46800L, 0xa61c0649L, anyDump = true),
+                RomSpec("bios.rom", 0x18000L, 0x34a19a59L, optional = true, anyDump = true),
+                RomSpec("itf.rom", 0x8000L, 0xdd4c7bb8L, optional = true, anyDump = true),
+                RomSpec("sound.rom", 0x4000L, 0x80eabfdeL, optional = true, anyDump = true),
             ),
             skin = Skin.PC98,
             badge = "pc9821",

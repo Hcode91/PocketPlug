@@ -905,7 +905,7 @@ class MainActivity : Activity() {
                     for (ref in all) Cloud.matchSet(m, Cloud.name(this, ref), Cloud.readAll(this, ref) { msg -> runOnUiThread { status.text = msg } }, have)
                     val bad = have.filter { (name, b) ->
                         val spec = m.roms.first { it.name == name }
-                        spec.size != RomSpec.ANY_SIZE && java.util.zip.CRC32().apply { update(b) }.value != spec.crc
+                        spec.size != RomSpec.ANY_SIZE && !spec.anyDump && java.util.zip.CRC32().apply { update(b) }.value != spec.crc
                     }.keys
                     if (have.isEmpty()) "None of ${m.title}'s files are in ${if (refs.size == 1) "that file" else "those files"}."
                     else {

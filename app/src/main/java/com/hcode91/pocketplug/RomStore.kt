@@ -143,7 +143,7 @@ object RomStore {
             }
 
             progress("Checking…")
-            val bad = m.roms.filter { it.name in found && it.size != RomSpec.ANY_SIZE && crc32(romFile(ctx, m, it)) != it.crc }.map { it.name }
+            val bad = m.roms.filter { it.name in found && it.size != RomSpec.ANY_SIZE && !it.anyDump && crc32(romFile(ctx, m, it)) != it.crc }.map { it.name }
             val missing = m.roms.filter { !it.optional }.map { it.name }.filter { it !in found && !romFile(ctx, m, m.roms.first { r -> r.name == it }).exists() }
             return ImportResult(found.toList(), missing, bad)
         } finally {
