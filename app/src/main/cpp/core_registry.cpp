@@ -317,6 +317,14 @@ Core* createCore(const std::string& id)
         c.romPatchValues = { 0xf165 };
         return new Spg2xxCore(c);
     }
+    if (id == "clikstrt") {   // LeapFrog ClickStart (SPG28x, 60 Hz, keyboard and mouse)
+        Spg2xxConfig c;
+        c.romName = "clickstartbios.bin";
+        c.romSize = 0x800000;
+        c.board = 9;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
     if (id == "ban_krkk") {   // Bandai Let's! TV Play Zunou Family Mattore (SPG24x, 60 Hz, mat)
         Spg2xxConfig c;
         c.romName = "quiz.bin";

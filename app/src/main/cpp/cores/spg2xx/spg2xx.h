@@ -161,6 +161,7 @@ public:
     template <int Which> void tmb_timer_tick(int param);
     void uart_transmit_tick(int param);
     void uart_receive_tick(int param);
+    void uart_rx(uint8_t data);     // a byte arriving on the UART (spg2xx_io_device::uart_rx)
     void system_timer_tick(int param);
     void rng_clock_tick(int param);
     void watchdog_tick(int param);
@@ -414,6 +415,7 @@ struct Spg2xxConfig {
                                   // 7 = Excalibur's wheel (carled99): steering on P1, the rest on P2, active high
                                   // 8 = Senca "Family Sport" handhelds (oplayer_100in1_state, cdlyoko): 16 MB ROM with an
                                   //     upper 4 MB window banked by port C bits 11-12, pad on P2 active high
+                                  // 9 = LeapFrog ClickStart (SPG28x): keyboard and mouse on the UART
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
     bool decryptAcFf = false;     // init_ablkickb: bitswap + xor 0xfafa on every word
     bool decryptZeus = false;     // init_zeus (spg2xx_lexibook.cpp)
@@ -451,9 +453,25 @@ public:
     // bus
     uint16_t read_word(uint32_t address) override;
     void write_word(uint32_t address, uint16_t data) override;
+    uint16_t m_portcToggle = 0;
+    std::vector<uint16_t> m_cart;
+    // ClickStart (board 9): the keyboard and mouse send 7-byte packets to the UART at 320 bytes/s
+    void keyEvent(int code, bool down) override;
+    void setAnalog(int stick, float x, float y) override;
+    void csPush(uint8_t b);
+    void csPacket(const uint8_t* buf);
+    void csTick(int param);
+    void csMouseFrame();
+    emu_timer* m_csTimer = nullptr;
+    uint8_t m_csFifo[1024] = {};
+    uint16_t m_csStart = 0, m_csCount = 0;
+    float m_csAccX = 0, m_csAccY = 0;
+    uint8_t m_csButton = 0;
     inline uint16_t rom_word(uint32_t address) const
     {
         if (address >= 0x400000) return 0;
+        if (m_cfg.board == 9 && address < 0x200000 && !m_cart.empty())
+            return m_cart[address % m_cart.size()];     // clickstart_state::rom_r: a cartridge covers the low 4 MB
         if (m_cfg.board == 8) {
             // zon32bit_state::z32_rom_r: the lower 4 MB fixed, the upper 4 MB from one of four windows
             // (m_current_bank holds port C's bank bits 0x0800 -> 2, 0x1000 -> 1); the ROM is mirrored

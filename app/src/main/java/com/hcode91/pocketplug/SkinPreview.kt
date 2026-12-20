@@ -67,6 +67,7 @@ object SkinPreview {
         Skin.LETS_TV -> stack(ctx, tv(ctx) to 0.92f, LetsTvView(ctx, m.badge) to 0.8f)
         Skin.JOYSTICK_TV -> stack(ctx, tv(ctx) to 0.92f, JoystickPadView(ctx) to 0.8f)
         Skin.C64DTV -> stack(ctx, tv(ctx) to 0.92f, DtvJoystickView(ctx) to 0.8f)
+        Skin.CLICKSTART -> stack(ctx, tv(ctx) to 0.75f, ClickStartView(ctx) to 0.9f)
         Skin.KEYCHAIN -> KeychainGameView(ctx)
         Skin.HH -> HhView(ctx, HhSkin.forMachine(m.id)!!, 960, 350)
         Skin.FLIGHT_STICK -> stack(ctx, tv(ctx) to 0.875f, FlightStickView(ctx) to 1.1f)

@@ -99,6 +99,7 @@ class EmulatorActivity : Activity() {
     private var apple2Ext = 0
     private var bbcPad = 0
     private var laptop: KidsLaptopView? = null
+    private var cstart: ClickStartView? = null
     private var atariStick = 0
     /** Atari models without BASIC inside: the menu plugs a BASIC cartridge in */
     private val atariNoBasic = setOf("1200xl", "400", "800")
@@ -272,6 +273,21 @@ class EmulatorActivity : Activity() {
                 // the core starts with 4 MB; "as sold" goes back to the original memory
                 if (machine.id in archiAsSold && !prefs.getBoolean("mem4_${machine.id}", true))
                     Native.setOption(handle, 2, 0)
+            }
+            Skin.CLICKSTART -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = ClickStartView(this).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onMenu = { showMenu() }
+                    onMouseMove = { dx, dy -> synchronized(mouseLock) { mouseDx += dx; mouseDy += dy } }
+                    onMouseButtons = { setTouch(0, it) }
+                }
+                cstart = v
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0E1530.toInt())
+                    add(tv, 0.75f)
+                    add(v, 0.9f)
+                })
             }
             Skin.KIDS_LAPTOP -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -2415,7 +2431,16 @@ class EmulatorActivity : Activity() {
                     val ev = keyQueue.poll() ?: break
                     Native.keyEvent(handle, ev and 0xff, ev and 0x100 != 0)
                 }
-                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98) {
+                if (machine.skin == Skin.CLICKSTART) {
+                    // a gamepad's D-pad or stick moves the pointer
+                    val held = keyInputs or stickMask
+                    val sp = 3f
+                    if (held and 0x100 != 0) synchronized(mouseLock) { mouseDy -= sp }
+                    if (held and 0x200 != 0) synchronized(mouseLock) { mouseDy += sp }
+                    if (held and 0x400 != 0) synchronized(mouseLock) { mouseDx -= sp }
+                    if (held and 0x800 != 0) synchronized(mouseLock) { mouseDx += sp }
+                }
+                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98 || machine.skin == Skin.CLICKSTART) {
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
@@ -3156,6 +3181,7 @@ class EmulatorActivity : Activity() {
         Skin.ARCADE_GENIUS -> GeniusBits.keyBit(code)
         Skin.GIZMONDO -> GizBits.keyBit(code)
         Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
+        Skin.CLICKSTART -> ClickStartView.keyBit(code)
         Skin.ZODIAC -> ZodBits.keyBit(code)
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)
@@ -3378,6 +3404,18 @@ class EmulatorActivity : Activity() {
             var y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
             x = x.coerceIn(-1f, 1f); y = y.coerceIn(-1f, 1f)
             synchronized(coreLock) { Native.setAnalog(handle, 0, x, y) }
+            return true
+        }
+        if (machine.skin == Skin.CLICKSTART && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            var m = 0
+            if (y < -0.5f) m = m or 0x100
+            if (y > 0.5f) m = m or 0x200
+            if (x < -0.5f) m = m or 0x400
+            if (x > 0.5f) m = m or 0x800
+            stickMask = m
             return true
         }
         if (machine.skin == Skin.CLASSIC_MAX && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -3784,6 +3822,10 @@ class EmulatorActivity : Activity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // a gamepad's right trigger fast-forwards while held
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = true; runOnUiThread { updateFfButton() }; return true }
+        if (cstart != null) {
+            val k = ClickStartView.physicalCode(keyCode)
+            if (k >= 0) { if (event.repeatCount == 0) keyQueue.add(k or 0x100); return true }
+        }
         baffler?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -3921,6 +3963,10 @@ class EmulatorActivity : Activity() {
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = false; runOnUiThread { updateFfButton() }; return true }
+        if (cstart != null) {
+            val k = ClickStartView.physicalCode(keyCode)
+            if (k >= 0) { keyQueue.add(k); return true }
+        }
         baffler?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)

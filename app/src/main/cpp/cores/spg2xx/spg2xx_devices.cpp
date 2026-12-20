@@ -2021,6 +2021,12 @@ void spg2xx_io_device::io_extended_w(offs_t offset, uint16_t data)
 	case REG_UART_BAUD2: // (high byte)
 	{
 		m_io_regs[offset] = data;
+		if (offset == REG_UART_BAUD1 && m_soc->board() == 9)
+		{
+			// spg28x_io_device::io_extended_w: the SPG28x takes the low register as the whole divisor
+			m_uart_baud_rate = 27000000 / (0x10000 - m_io_regs[REG_UART_BAUD1]);
+			break;
+		}
 		const uint32_t divisor = 16 * (0x10000 - ((m_io_regs[REG_UART_BAUD2] << 8) | m_io_regs[REG_UART_BAUD1]));
 		/* log */
 		m_uart_baud_rate = 27000000 / divisor;
@@ -2290,6 +2296,18 @@ void spg2xx_io_device::uart_transmit_tick(int param)
 			/* log */
 			check_data_irq();
 		}
+	}
+}
+
+void spg2xx_io_device::uart_rx(uint8_t data)
+{
+	if (BIT(m_io_regs[REG_UART_CTRL], 6))
+	{
+		m_uart_rx_fifo[m_uart_rx_fifo_end] = data;
+		m_uart_rx_fifo_end = (m_uart_rx_fifo_end + 1) % std::size(m_uart_rx_fifo);
+		m_uart_rx_fifo_count++;
+		if (m_uart_rx_timer->remaining() == attotime::never())
+			m_uart_rx_timer->adjust(attotime::from_ticks(BIT(m_io_regs[REG_UART_CTRL], 5) ? 11 : 10, m_uart_baud_rate));
 	}
 }
 

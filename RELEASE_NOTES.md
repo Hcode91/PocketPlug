@@ -1,4 +1,12 @@
-**New in 1.11.0**
+**New in 1.12.0**
+
+- **LeapFrog ClickStart** (2007): the "My First Computer" for the TV, on the Sunplus core.
+  - Import the BIOS, then add your cartridges as games (the 15 in MAME's list are recognised by name).
+  - The keyboard is drawn with the keys in ABC order, and a touch pad stands in for the mouse: drag to point, tap to click, or hold the click button to drag. A real keyboard types too, and a gamepad moves the pointer and clicks.
+  - Make a player profile and log in with no cartridge in. No cartridges have been tested yet.
+  - Save states.
+
+**Also in 1.11.0**
 
 - **Classic Max Pocket Mx-10** and **PCMX11** (Jungle Soft, 2007): two 12-in-1 colour handhelds on the VT1682 core (the same chip as the Retro Dance Mat).
   - The Mx-10 is held upright: Space Craft, Dingle Hunt, Ocean Fantasy, Gem World, Zodiac Dreamers, Ocean Quest, Code Eagle, Double Punch, Pop Ball, Go Go Go, Save A Queen and Go Soccer.
@@ -37,6 +45,6 @@
 - **Coleco Galaxian** (1981). Left or right at the start picks the classic game or the Attackers game. There's a 1 / 2 players switch, and achievements for the score.
 - **Code Lyoko 25-in-1** (Ingo Devices / Senca, 2011): all five game zones on the Sunplus core. Includes achievements for Aelita Space War, Benthal Jewel and Brick Blaster.
 
-**Install:** download `PocketPlug-1.11.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.12.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

@@ -103,7 +103,7 @@ void spg2xx_video_device::screen_update(int min_y, int max_y, uint32_t* bitmap)
         {
             m_renderer->draw_page(scanline, i, page1_addr, page1_scroll, page1_regs, m_paletteram, m_scrollram, 0);
             m_renderer->draw_page(scanline, i, page2_addr, page2_scroll, page2_regs, m_paletteram, m_scrollram, 1);
-            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, 256);
+            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() == 9 ? 64 : 256);   // the SPG28x draws 64 sprites
         }
         m_renderer->apply_saturation_and_fade(bitmap + scanline * 320);
     }
@@ -212,6 +212,23 @@ bool Spg2xxCore::load(const std::vector<RomFile>& roms, std::string& error)
     for (auto& f : roms) if (f.name == m_cfg.romName) r = &f;
     if (!r && roms.size() == 1) r = &roms[0];
     if (!r) { error = "Missing " + m_cfg.romName; return false; }
+    if (m_cfg.board == 9) {
+        // ClickStart: any other file is the cartridge (16-bit, little-endian like the BIOS)
+        for (auto& f : roms) {
+            if (&f == r) continue;
+            std::vector<uint8_t> bytes = f.data;
+            if (bytes.empty() && !f.path.empty()) {
+                if (FILE* fp = fopen(f.path.c_str(), "rb")) {
+                    fseek(fp, 0, SEEK_END); long n = ftell(fp); fseek(fp, 0, SEEK_SET);
+                    if (n > 0 && n <= 0x400000) { bytes.resize(size_t(n)); if (fread(bytes.data(), 1, bytes.size(), fp) != bytes.size()) bytes.clear(); }
+                    fclose(fp);
+                }
+            }
+            if (bytes.empty()) { error = "Couldn't read the cartridge " + f.name; return false; }
+            m_cart.assign((bytes.size() + 1) / 2, 0);
+            memcpy(m_cart.data(), bytes.data(), bytes.size());
+        }
+    }
     if (!r->path.empty()) {
         // map the (huge) ROM privately: the IRQ patches below are copy-on-write
         int fd = open(r->path.c_str(), O_RDONLY);
@@ -311,6 +328,12 @@ void Spg2xxCore::startDevices()
 
 void Spg2xxCore::reset()
 {
+    if (m_cfg.board == 9) {
+        // clickstart_state::machine_reset: the keyboard / mouse link sends a byte every 1/320 s
+        if (!m_csTimer) m_csTimer = m_machine.timer_alloc(TIMER(Spg2xxCore, csTick), this);
+        m_csTimer->adjust(attotime::from_hz(320), 0, attotime::from_hz(320));
+        m_csStart = m_csCount = 0; m_csAccX = m_csAccY = 0; m_csButton = 0;
+    }
     // running_machine::soft_reset: device_reset of every device in tree order,
     // then the driver's machine_reset
     memset(m_ram, 0, sizeof(m_ram));
@@ -445,6 +468,7 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 
 uint16_t Spg2xxCore::porta_r()
 {
+    if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
     if (m_cfg.board == 8) {
         // oplayer_100in1_state::porta_r: 0x0ff8 and a random bit 0
         m_rng = m_rng * 1103515245u + 12345u;
@@ -492,6 +516,7 @@ uint16_t Spg2xxCore::porta_r()
 
 uint16_t Spg2xxCore::portb_r()
 {
+    if (m_cfg.board == 9) return 0;
     if (m_cfg.board == 3 || m_cfg.board == 5) return 0xffff;
     if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
@@ -578,6 +603,10 @@ void Spg2xxCore::rxNext()
 
 uint16_t Spg2xxCore::portc_r()
 {
+    if (m_cfg.board == 9) {
+        // clickstart_state::portc_r: bit 10 flips on every read
+        uint16_t v = m_portcToggle; m_portcToggle ^= 0x0400; return v;
+    }
     // lexiseal "P3", active low: button 4 0x01, button 5 0x02
     if (m_cfg.board == 3) return uint16_t(0xffff & ~((m_inputs >> 7) & 3));
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
@@ -677,9 +706,66 @@ void Spg2xxCore::vblank_end()
 // ---------------------------------------------------------------------------
 // frame loop and audio
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// LeapFrog ClickStart: keyboard and mouse (clickstart_state)
+// ---------------------------------------------------------------------------
+void Spg2xxCore::csPush(uint8_t b)
+{
+    if (m_csCount >= sizeof(m_csFifo)) return;
+    m_csFifo[(m_csStart + m_csCount) % sizeof(m_csFifo)] = b;
+    m_csCount++;
+}
+
+void Spg2xxCore::csPacket(const uint8_t* buf)
+{
+    // six bytes inverted, then the inverted sum
+    unsigned sum = 0;
+    for (int i = 0; i < 6; i++) { csPush(uint8_t(buf[i] ^ 0xff)); sum += buf[i]; }
+    csPush(uint8_t((sum & 0xff) ^ 0xff));
+}
+
+void Spg2xxCore::csTick(int)
+{
+    if (!m_csCount) return;
+    m_spg_io.uart_rx(m_csFifo[m_csStart]);
+    m_csStart = uint16_t((m_csStart + 1) % sizeof(m_csFifo));
+    m_csCount--;
+}
+
+void Spg2xxCore::keyEvent(int code, bool down)
+{
+    if (m_cfg.board != 9) return;
+    // key_update: code is the ClickStart key code (letters 0x01-0x1a, digits, space 0x27, ...)
+    const uint8_t buf[6] = { 0x00, 0x01, uint8_t(down ? code : 0x3f), 0x2f, 0x01, 0x01 };
+    csPacket(buf);
+}
+
+void Spg2xxCore::setAnalog(int stick, float x, float y)
+{
+    // stick 9: the mouse moved by (x, y) screen pixels; the BIOS moves its pointer about
+    // 0.37 pixels per mouse count
+    if (stick == 9) { m_csAccX += x * 2.7f; m_csAccY += y * 2.7f; }
+}
+
+void Spg2xxCore::csMouseFrame()
+{
+    // update_mouse_buffer: one packet when the mouse moved or its button changed
+    uint8_t button = (m_inputs & 1) ? 0x10 : 0;
+    int dx = int(m_csAccX), dy = int(m_csAccY);
+    if (!dx && !dy && button == m_csButton) return;
+    m_csAccX -= float(dx); m_csAccY -= float(dy);
+    dx = std::max(-255, std::min(255, dx));
+    dy = std::max(-255, std::min(255, -dy));     // the mouse counts up as it moves away
+    m_csButton = button;
+    const uint8_t buf[6] = { 0x00, uint8_t(0x01 | button), uint8_t(0x3e | ((dx >> 1) & 0x80)), uint8_t(0x3f | ((dy >> 1) & 0x80)),
+                             uint8_t((dx & 0xfe) + 1), uint8_t((dy & 0xfe) + 1) };
+    csPacket(buf);
+}
+
 void Spg2xxCore::runFrame()
 {
     m_frameDone = false;
+    if (m_cfg.board == 9) csMouseFrame();
     if (m_cfg.board == 1 || m_cfg.board == 2) sensorsFrame();
     while (!m_frameDone) {
         m_machine.timeslice(attotime::never());
@@ -733,6 +819,7 @@ struct Reader {
 #define SPG_STATE(X) \
     X(m_ram) X(m_scrollram) X(m_hcompram) X(m_paletteram) X(m_spriteram) X(m_fiq_vector) \
     X(m_current_bank) X(m_rng) X(m_rxPrev) X(m_rxStrobe) X(m_rxAcked) X(m_rxDrop) X(m_rxReady) X(m_rxMsg) X(m_rxNext) X(m_rxCode) X(m_rxBurst) X(m_rxSwing) X(m_prev_porta) X(m_prev_portb) X(m_toggle) X(m_toggle2) X(m_eeprom) \
+    X(m_portcToggle) X(m_csFifo) X(m_csStart) X(m_csCount) X(m_csAccX) X(m_csAccY) X(m_csButton) \
     X(m_cpu.m_local_core) \
     X(m_machine.m_basetime) X(m_machine.m_cpu_localtime) X(m_machine.m_seq_counter) \
     X(m_screen.m_vblank_start_time) X(m_screen.m_vblank_end_time) X(m_screen.m_last_partial_scan) X(m_screen.m_last_partial_reset) X(m_screen.m_frame_number) \

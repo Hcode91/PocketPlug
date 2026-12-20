@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, C64DTV, CLASSIC_MAX }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, C64DTV, CLASSIC_MAX, CLICKSTART }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -53,13 +53,32 @@ data class MachineDef(
     val incomplete: String? = null,
 )
 
+/** LeapFrog ClickStart cartridges (MAME software list clickstart_cart): CRC-32 -> title */
+val clickStartTitles: Map<Long, String> = mapOf(
+    0xf1390feaL to "Animal Art Studio (UK)",
+    0x11920f3aL to "Estudio de Arte Animal (Spain)",
+    0xd33777fdL to "Nick Jr. The Backyardigans (UK)",
+    0xb021c6a7L to "Disney/Pixar The World of Cars - The Road to Learning! (UK)",
+    0xfe96e198L to "Disney Princess - The Love of Letters (UK)",
+    0x5e5d0617L to "Nickelodeon Go Diego Go! - Learning Expeditions (UK)",
+    0x31633d96L to "Learning Carnival (UK)",
+    0x33e02256L to "Disney/Pixar Finding Nemo - Sea of Keys (UK)",
+    0xb9d6a774L to "Nickelodeon Ni Hao, Kai-Lan (UK)",
+    0xf9cf74c7L to "Scout's Puppy Pals (UK)",
+    0x9021fa2eL to "Disney/Pixar Toy Story - To 100 and Beyond! (UK)",
+    0x91a748f6L to "Disney/Pixar Toy Story - ¡Al 100 y más allá! (Spain)",
+    0x387920dfL to "Bob the Builder - Project: Learn It! (UK)",
+    0x8485c99aL to "Thomas & Friends - Learning Destinations (UK)",
+    0xe93bd91aL to "Nick Jr. Dora the Explorer - Friends! ¡Amigos! (UK)",
+)
+
 /** Which shelf of the machine list a machine sits on. */
 val MachineDef.category: String
     get() = when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -2531,6 +2550,21 @@ object Machines {
             year = "2007",
             roms = listOf(RomSpec("cmpmx11.bin", 0x800000L, 0xe1f3590bL)),
             skin = Skin.CLASSIC_MAX,
+        ),
+        MachineDef(
+            id = "clikstrt",
+            title = "LeapFrog ClickStart",
+            subtitle = "2007 \"My First Computer\" for the TV: a keyboard with the letters in ABC order and a mouse, playing "
+                + "learning cartridges. Import the console's BIOS, then add your cartridge dumps. With no cartridge it makes "
+                + "player profiles and waits for one. Drag on the pad to move the pointer and tap it to click (MAME set: clikstrt)",
+            chip = "Sunplus SPG28x (u'nSP) @ 27 MHz",
+            region = "Worldwide",
+            year = "2007",
+            roms = listOf(RomSpec("clickstartbios.bin", 0x800000L, 0x7c833bd0L)),
+            skin = Skin.CLICKSTART,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x400000,
+            knownCarts = clickStartTitles,
         ),
         MachineDef(
             id = "pc9801",
