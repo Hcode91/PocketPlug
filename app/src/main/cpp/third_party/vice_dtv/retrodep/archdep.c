@@ -708,7 +708,8 @@ char *archdep_default_sysfile_pathlist(const char *emu_id)
     return lib_strdup(boot_path);
 }
 
-#if !defined(realpath) && !defined(VITA)
+/* PocketPlug: always VICE's own (renamed vdtv_realpath), as upstream's builds get where realpath isn't a macro */
+#if !defined(VITA)
 char *realpath(const char *restrict path, char *restrict resolved_path) { return NULL; }
 #endif
 
