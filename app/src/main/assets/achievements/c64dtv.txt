@@ -1,0 +1,15 @@
+# Commodore 64 DTV (MAME c64dtv, on VICE). All 30 games share one RAM ("ram" = the C64's 64 KB as the
+# game sees it), so each rule first checks a few bytes of that game's own code to know it's running.
+#
+# Zynaps: score is 3 packed-BCD bytes, most significant first, at 0xb916 (player 1); code at 0xaa7a.
+zyn_1k | Hewson Hero | Zynaps: score 1,000 points | 10 | u32[0xaa7a]==0x18b918bd && bcd16be[0xb917]>=1000 || u32[0xaa7a]==0x18b918bd && bcd[0xb916]>=1
+zyn_5k | Scorpion Squadron | Zynaps: score 5,000 points | 25 | u32[0xaa7a]==0x18b918bd && bcd16be[0xb917]>=5000 || u32[0xaa7a]==0x18b918bd && bcd[0xb916]>=1
+zyn_20k | Fuel for the Fire | Zynaps: score 20,000 points | 50 | u32[0xaa7a]==0x18b918bd && bcd[0xb916]>=2
+# Uridium: score is 3 packed-BCD bytes, most significant first, at 0x21; code at 0x900 and 0x4007.
+uri_5k | Dreadnought Raider | Uridium: score 5,000 points | 10 | u32[0x900]==0x8d0ba978 && u32[0x4007]==0xa9aa64ff && bcd16be[0x22]>=5000 || u32[0x900]==0x8d0ba978 && u32[0x4007]==0xa9aa64ff && bcd[0x21]>=1
+uri_20k | Land Now! | Uridium: score 20,000 points | 25 | u32[0x900]==0x8d0ba978 && u32[0x4007]==0xa9aa64ff && bcd[0x21]>=2
+uri_50k | Manta Ace | Uridium: score 50,000 points | 50 | u32[0x900]==0x8d0ba978 && u32[0x4007]==0xa9aa64ff && bcd[0x21]>=5
+# Cybernoid: score is six digit bytes (0-9), most significant first, at 0x588f; code at 0x80c and 0x4000.
+cyb_1k | Cargo Recovered | Cybernoid: score 1,000 points | 10 | u32[0x80c]==0x2cf34cb4 && u32[0x4000]==0x8d2a00a9 && dig[0x588f,0x5890,0x5891,0x5892,0x5893,0x5894]>=1000
+cyb_5k | Pirate Hunter | Cybernoid: score 5,000 points | 25 | u32[0x80c]==0x2cf34cb4 && u32[0x4000]==0x8d2a00a9 && dig[0x588f,0x5890,0x5891,0x5892,0x5893,0x5894]>=5000
+cyb_15k | Cybernoid Commander | Cybernoid: score 15,000 points | 50 | u32[0x80c]==0x2cf34cb4 && u32[0x4000]==0x8d2a00a9 && dig[0x588f,0x5890,0x5891,0x5892,0x5893,0x5894]>=15000

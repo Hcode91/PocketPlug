@@ -1,4 +1,10 @@
-**New in 1.9.0**
+**New in 1.10.0**
+
+- **Commodore 64 Direct-to-TV** (2005): the joystick with a whole C64 and 30 games inside (Uridium, Paradroid, Impossible Mission, Nebulus, Summer and Winter Games and more), on a new core built from VICE.
+  - Stick and fire on a joystick drawn after the real one, save states.
+  - Achievements for Zynaps, Uridium and Cybernoid.
+
+**Also in 1.9.0**
 
 - **NEC PC-9801** (1982) and **NEC PC-9821** (1992): Japan's best-selling computer line, on a new core built from NP2kai.
   - The PC-9801 runs its real BIOS and starts N88-BASIC(86) when there's no disk.
@@ -21,6 +27,6 @@
 - **Coleco Galaxian** (1981). Left or right at the start picks the classic game or the Attackers game. There's a 1 / 2 players switch, and achievements for the score.
 - **Code Lyoko 25-in-1** (Ingo Devices / Senca, 2011): all five game zones on the Sunplus core. Includes achievements for Aelita Space War, Benthal Jewel and Brick Blaster.
 
-**Install:** download `PocketPlug-1.9.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.10.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

@@ -59,10 +59,17 @@ AWSRC = $(shell find $(CPP)/third_party/applewin -name '*.cpp' -o -name '*.c' -o
 
 # NP2kai (the PC-98 core) likewise
 NPLIB = obj/np2kai/libnp2kai.a
+# VICE (the C64 DTV core) likewise
+VCLIB = obj/vice_dtv/libvice_dtv.a
+VCSRC = $(shell find $(CPP)/third_party/vice_dtv -name '*.c' -o -name '*.cc' -o -name '*.h')
 NPSRC = $(shell find $(CPP)/third_party/np2kai -name '*.cpp' -o -name '*.c' -o -name '*.h')
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) -lpthread -lz -lm
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) -lpthread -lz -lm
+
+$(VCLIB): $(VCSRC) vice_dtv/CMakeLists.txt
+	cmake -S vice_dtv -B obj/vice_dtv -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/vice_dtv -j8
 
 $(NPLIB): $(NPSRC) np2kai/CMakeLists.txt
 	cmake -S np2kai -B obj/np2kai -DCMAKE_BUILD_TYPE=Release > /dev/null

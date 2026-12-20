@@ -396,6 +396,15 @@ class EmulatorActivity : Activity() {
                 val live = liveFile()
                 if (live.exists()) Native.loadState(handle, live.absolutePath)
             }
+            Skin.C64DTV -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val m = DtvJoystickView(this).apply { onInput = { setTouch(0, it) } }
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.92f)
+                    add(m, 0.8f)
+                })
+            }
             Skin.JOYSTICK_TV -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val m = JoystickPadView(this).apply { onInput = { setTouch(0, it) } }
@@ -3103,6 +3112,15 @@ class EmulatorActivity : Activity() {
         Skin.PHONE_CASE, Skin.ARCADE_CABINET, Skin.BASIC_FUN -> caseKeyBit(code)
         Skin.HANDHELD, Skin.KARAOKE -> handheldKeyBit(code)
         Skin.JOYSTICK_TV, Skin.WIDE_HANDHELD, Skin.MINI_FC -> caseKeyBit(code)
+        Skin.C64DTV -> when (code) {
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y,
+            KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X -> DtvJoystickView.FIRE
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> DtvJoystickView.UP
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> DtvJoystickView.DOWN
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> DtvJoystickView.LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> DtvJoystickView.RIGHT
+            else -> 0
+        }
         Skin.BIT90 -> when (code) {
             KeyEvent.KEYCODE_DPAD_UP -> 0x01; KeyEvent.KEYCODE_DPAD_DOWN -> 0x02
             KeyEvent.KEYCODE_DPAD_LEFT -> 0x04; KeyEvent.KEYCODE_DPAD_RIGHT -> 0x08
