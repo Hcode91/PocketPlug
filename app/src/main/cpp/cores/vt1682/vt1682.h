@@ -17,6 +17,12 @@ struct Vt1682Config {
     std::string romName;             // file inside the set
     uint32_t romSize = 0;
     uint32_t romCrc = 0;
+    // Jungle Soft Classic Max Pocket (cmpmx10 / cmpmx11): NTSC, ROM tile data bit-swapped (D2 / D13),
+    // two 32 MB banks picked by UIO B bit 4, the pad on UIO B, no BK palette-depth mode, and the sound
+    // CPU's stack set on reset (its code never does)
+    bool mx10 = false;
+    bool mx10Split = false;          // cmpmx10: the dump's 2nd half is the 2nd bank (at 0x2000000)
+    bool rotate270 = false;          // cmpmx10's screen is upright: the picture turned a quarter left
 };
 
 class Vt1682Core : public Core {
@@ -27,14 +33,22 @@ public:
     void reset() override;
     void runFrame() override;
 
-    const uint32_t* frameBuffer() const override { return m_frame; }
-    int frameWidth() const override { return 256; }
-    int frameHeight() const override { return 240; }
+    const uint32_t* frameBuffer() const override { return m_cfg.rotate270 ? m_rotFrame : m_frame; }
+    int frameWidth() const override { return m_cfg.rotate270 ? 240 : 256; }
+    int frameHeight() const override { return m_cfg.rotate270 ? 256 : 240; }
     double refreshRate() const override { return m_refresh; }
 
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    // "ram": the main CPU's 4 KB; "bank": which game the multi-cart menu started, for achievements:
+    // 0 2100, 1 2118, 2 210c, 3 the Classic Max Pocket's external bank, 4-5 PRG bank 1 r0-r1,
+    // 6-11 PRG bank 0 r0-r5 (2107-210a and r4/r5), 12 210b
+    void memory(std::vector<MemRegion>& out) override {
+        out.push_back({"ram", m_mainram, sizeof(m_mainram)});
+        out.push_back({"bank", m_bankRegs, sizeof(m_bankRegs)});
+        out.push_back({"share", m_soundShare, sizeof(m_soundShare)});   // 1000-1fff: the RAM shared with the sound CPU
+    }
 
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
@@ -135,6 +149,9 @@ private:
     // ---- render buffers ----
     uint8_t m_pal2_pri[256], m_pal1_pri[256], m_pal2_pix[256], m_pal1_pix[256];
     uint32_t m_frame[256 * 240];
+    uint32_t m_rotFrame[240 * 256];
+    uint8_t m_mxBank = 0;            // Classic Max Pocket external bank
+    uint8_t m_bankRegs[16] = {};     // copied out each frame for memory()
 
     // helpers
     void resetState();
@@ -149,7 +166,7 @@ private:
     void clear_sound_reset_line();
     uint8_t rand8();
 
-    uint8_t romRead(uint32_t a) const { return m_rom[a & m_romMask]; }
+    uint8_t romRead(uint32_t a) const { return m_rom[(a & m_romMask) | (uint32_t(m_mxBank) << 25)]; }
 
     uint16_t get_spriteram_addr() { return (m_2002_sprramaddr_2_0 & 0x07) | (m_2003_sprramaddr_10_3 << 3); }
     void set_spriteram_addr(uint16_t addr) { m_2002_sprramaddr_2_0 = addr & 0x07; m_2003_sprramaddr_10_3 = addr >> 3; }

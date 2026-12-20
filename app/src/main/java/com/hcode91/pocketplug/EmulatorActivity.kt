@@ -77,6 +77,7 @@ class EmulatorActivity : Activity() {
     private var beijue: BeijueView? = null
     private var genius: ArcadeGeniusView? = null
     private var giz: GizmondoView? = null
+    private var cmp: ClassicMaxView? = null
     private var zod: ZodiacView? = null
     private var hsPad: HyperScanPadView? = null
     private var pdPad: PlaydiaPadView? = null
@@ -680,6 +681,17 @@ class EmulatorActivity : Activity() {
                     onMenu = { showMenu() }
                 }
                 genius = v
+                setContentView(v)
+            }
+            Skin.CLASSIC_MAX -> {
+                // the skin lays itself out for whichever way the screen is held
+                requestedOrientation = if (machine.badge == "vertical") ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                    else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                val v = ClassicMaxView(this, width, height, machine.badge == "vertical").apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                }
+                cmp = v
                 setContentView(v)
             }
             Skin.GIZMONDO -> {
@@ -2457,6 +2469,7 @@ class EmulatorActivity : Activity() {
             else if (beijue != null) beijue?.updateFrame(pixels)
             else if (genius != null) genius?.updateFrame(pixels)
             else if (giz != null) giz?.updateFrame(pixels)
+            else if (cmp != null) cmp?.updateFrame(pixels)
             else if (zod != null) zod?.updateFrame(pixels)
             else if (backgammon != null) backgammon?.updateFrame(pixels)
             else if (uboard != null) uboard?.updateFrame(pixels)
@@ -3142,6 +3155,7 @@ class EmulatorActivity : Activity() {
         Skin.BEIJUE -> BeijueView.keyBit(code)
         Skin.ARCADE_GENIUS -> GeniusBits.keyBit(code)
         Skin.GIZMONDO -> GizBits.keyBit(code)
+        Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
         Skin.ZODIAC -> ZodBits.keyBit(code)
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)
@@ -3364,6 +3378,19 @@ class EmulatorActivity : Activity() {
             var y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
             x = x.coerceIn(-1f, 1f); y = y.coerceIn(-1f, 1f)
             synchronized(coreLock) { Native.setAnalog(handle, 0, x, y) }
+            return true
+        }
+        if (machine.skin == Skin.CLASSIC_MAX && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // left stick or hat: the D-pad
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            var m = 0
+            if (y < -0.5f) m = m or CmpBits.UP
+            if (y > 0.5f) m = m or CmpBits.DOWN
+            if (x < -0.5f) m = m or CmpBits.LEFT
+            if (x > 0.5f) m = m or CmpBits.RIGHT
+            if (m != stickMask) { stickMask = m; setTouch(3, m); cmp?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.GIZMONDO && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -3872,6 +3899,7 @@ class EmulatorActivity : Activity() {
         beijue?.externalMask = keyInputs or stickMask
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
+        cmp?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
@@ -4003,6 +4031,7 @@ class EmulatorActivity : Activity() {
         beijue?.externalMask = keyInputs or stickMask
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
+        cmp?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask

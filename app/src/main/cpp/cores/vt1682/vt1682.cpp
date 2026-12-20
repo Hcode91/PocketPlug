@@ -51,6 +51,26 @@ bool Vt1682Core::load(const std::vector<RomFile>& roms, std::string& error)
     if (!rf) { error = "Missing " + m_cfg.romName; return false; }
     if (rf->data.empty()) { error = "ROM is empty"; return false; }
 
+    if (m_cfg.mx10) {
+        // two 32 MB banks, unused space empty (MAME: ROMREGION_ERASE00)
+        m_rom.assign(0x4000000, 0);
+        size_t n = rf->data.size();
+        if (m_cfg.mx10Split) {
+            memcpy(&m_rom[0], rf->data.data(), std::min(n, (size_t)0x400000));
+            if (n > 0x400000) memcpy(&m_rom[0x2000000], rf->data.data() + 0x400000, std::min(n - 0x400000, (size_t)0x400000));
+        } else {
+            memcpy(&m_rom[0], rf->data.data(), std::min(n, (size_t)0x2000000));
+        }
+        // the tile data's address lines: swap bits 2 and 13 of every 16-bit word
+        for (size_t i = 0; i + 1 < m_rom.size(); i += 2) {
+            uint16_t w = uint16_t(m_rom[i] | (m_rom[i + 1] << 8));
+            uint16_t o = uint16_t((w & ~0x2004) | ((w >> 11) & 0x0004) | ((w << 11) & 0x2000));
+            m_rom[i] = uint8_t(o); m_rom[i + 1] = uint8_t(o >> 8);
+        }
+        m_romMask = 0x1ffffff;
+        reset();
+        return true;
+    }
     // ROM region is 0x2000000 bytes; mirror smaller dumps across it
     m_rom.assign(0x2000000, 0);
     size_t n = rf->data.size();
@@ -73,6 +93,7 @@ uint8_t Vt1682Core::rand8()
 
 void Vt1682Core::resetState()
 {
+    m_mxBank = 0;
     memset(m_mainram, 0, sizeof(m_mainram));
     memset(m_soundShare, 0, sizeof(m_soundShare));
     memset(m_spriteram, 0, sizeof(m_spriteram));
@@ -311,6 +332,11 @@ void Vt1682Core::clear_sound_reset_line()
 {
     soundcpuSetReset(false);
     m_scpu_is_in_reset = 0;
+    if (m_cfg.mx10) {
+        // the Classic Max Pocket's sound code never sets its stack (MAME: a block of 0xff bytes there)
+        m_soundcpu.s = 0xe7;
+        m_soundcpu.p = 0x06;
+    }
 }
 
 void Vt1682Core::set_2106(uint8_t data)
@@ -552,13 +578,15 @@ uint8_t Vt1682Core::mainRead(uint16_t a)
     case 0x2126: return m_2126_dma_sr_bank_addr_22_15;
     case 0x2127: return 0x00; // DMA never busy
     case 0x2128: return m_2128_dma_sr_bank_addr_24_23;
-    case 0x2129: return (uint8_t)~m_inputs;  // UIO port A: dance mat (active low)
+    case 0x2129: return m_cfg.mx10 ? 0xff : (uint8_t)~m_inputs;  // UIO port A: dance mat (active low)
     case 0x212a: return m_212a_uio_a_direction;
     case 0x212b: return m_212b_uio_a_attribute;
     case 0x212c: return rand8();
     case 0x2130: case 0x2131: case 0x2132: case 0x2133: case 0x2134: case 0x2135:
         return alu_read(0, a - 0x2130);
-    case 0x2149: return 0x00; // UIO port B (unused here)
+    case 0x2149:
+        // UIO port B: the Classic Max Pocket's pad (active low; bit 4 the power switch, on)
+        return m_cfg.mx10 ? uint8_t(~(m_inputs & 0xef)) : 0x00;
     case 0x214a: return m_214a_uio_b_direction;
     case 0x214b: return m_214b_uio_b_attribute;
     case 0x210d: case 0x210e: case 0x210f: case 0x211e: case 0x214c: case 0x214d:
@@ -674,7 +702,10 @@ void Vt1682Core::mainWrite(uint16_t a, uint8_t d)
     case 0x212e: m_scu_to_main_irq_active = 0; update_main_interrupts(); break;
     case 0x2130: case 0x2131: case 0x2132: case 0x2133: case 0x2134: case 0x2135: case 0x2136: case 0x2137:
         alu_write(0, a - 0x2130, d); break;
-    case 0x2149: m_2149_uio_b_data = d; break;
+    case 0x2149:
+        m_2149_uio_b_data = d;
+        if (m_cfg.mx10 && (m_214a_uio_b_direction & 0x10)) m_mxBank = (d & 0x10) ? 1 : 0;
+        break;
     case 0x214a: m_214a_uio_b_direction = d; break;
     case 0x214b: m_214b_uio_b_attribute = d; break;
     case 0x210d: case 0x210e: case 0x210f: case 0x211e: case 0x214c: case 0x214d:
@@ -913,6 +944,19 @@ void Vt1682Core::runFrame()
     m_mainTime -= base; m_soundTime -= base; m_nextSample -= base; m_now -= base;
     for (int i = 0; i < 3; i++) if (m_timer[i].period > 0) m_timer[i].next -= base;
     m_lineStart = 0;
+    m_bankRegs[0] = m_2100_prgbank1_r3; m_bankRegs[1] = m_2118_prgbank1_r4_r5;
+    m_bankRegs[2] = m_210c_prgbank1_r2; m_bankRegs[3] = m_mxBank;
+    m_bankRegs[4] = m_prgbank1_r0; m_bankRegs[5] = m_prgbank1_r1;
+    m_bankRegs[6] = m_2107_prgbank0_r0; m_bankRegs[7] = m_2108_prgbank0_r1; m_bankRegs[8] = m_2109_prgbank0_r2;
+    m_bankRegs[9] = m_210a_prgbank0_r3; m_bankRegs[10] = m_prgbank0_r4; m_bankRegs[11] = m_prgbank0_r5;
+    m_bankRegs[12] = m_210b_misc_cs_prg0_bank_sel;
+
+    if (m_cfg.rotate270) {
+        // the picture turned a quarter left: the screen's right edge becomes its top
+        for (int y = 0; y < 256; y++)
+            for (int x = 0; x < 240; x++)
+                m_rotFrame[y * 240 + x] = m_frame[x * 256 + (255 - y)];
+    }
 }
 
 size_t Vt1682Core::readAudio(int16_t* out, size_t maxSamples)
@@ -1061,7 +1105,7 @@ void Vt1682Core::draw_layer(int which, int opaque, int y)
     int bk_line = (m_main_control_bk[which] & 0x02) >> 1;
     int bk_tilebpp = (m_main_control_bk[which] & 0x0c) >> 2;
     int bk_depth = (m_main_control_bk[which] & 0x30) >> 4;
-    int bk_paldepth_mode = (m_main_control_bk[which] & 0x40) >> 6;
+    int bk_paldepth_mode = m_cfg.mx10 ? 0 : (m_main_control_bk[which] & 0x40) >> 6;
     int bk_enable = (m_main_control_bk[which] & 0x80) >> 7;
 
     if (!bk_enable || bk_line) return; // line modes are unimplemented (as in MAME)
@@ -1223,7 +1267,7 @@ struct Reader {
     X(m_soundcpu_2118_dacleft_7_0) X(m_soundcpu_2119_dacleft_15_8) X(m_soundcpu_211a_dacright_7_0) X(m_soundcpu_211b_dacright_15_8) \
     X(m_dacLeft) X(m_dacRight) X(m_alu) X(m_timer) \
     X(m_210d_ioconfig) X(m_211e_adconfig) X(m_214c_ioefconfig) X(m_io_ab_o) X(m_io_cd_o) X(m_io_ef_o) \
-    X(m_2129_uio_a_data) X(m_212a_uio_a_direction) X(m_212b_uio_a_attribute) X(m_2149_uio_b_data) X(m_214a_uio_b_direction) X(m_214b_uio_b_attribute) \
+    X(m_2129_uio_a_data) X(m_212a_uio_a_direction) X(m_212b_uio_a_attribute) X(m_2149_uio_b_data) X(m_214a_uio_b_direction) X(m_214b_uio_b_attribute) X(m_mxBank) \
     X(m_mainTime) X(m_soundTime) X(m_now) X(m_nextSample) X(m_lineStart) X(m_rng)
 
 static void putCpu(Writer& w, const M6502& c) { w.put(c.pc); w.put(c.a); w.put(c.x); w.put(c.y); w.put(c.s); w.put(c.p); w.put(c.m_irqLine); w.put(c.m_nmiPending); }

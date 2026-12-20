@@ -100,6 +100,18 @@ Core* createCore(const std::string& id)
         c.romCrc = 0xcd668e41;
         return new Vt1682Core(c);
     }
+    // Jungle Soft Classic Max Pocket 12-in-1 handhelds (VT1682)
+    if (id == "cmpmx10" || id == "cmpmx11") {
+        Vt1682Config c;
+        c.pal = false;
+        c.mx10 = true;
+        c.mx10Split = id == "cmpmx10";
+        c.rotate270 = id == "cmpmx10";
+        c.romName = id == "cmpmx10" ? "classicmaxpocket_vertical.u3" : "cmpmx11.bin";
+        c.romSize = 0x800000;
+        c.romCrc = id == "cmpmx10" ? 0x9d3614f9 : 0xe1f3590b;
+        return new Vt1682Core(c);
+    }
     // Radofin 1292 / 1392 Advanced Programmable Video System (VC 4000 family, cartridges)
     if (id == "1292apvs" || id == "1392apvs" || id == "vc4000" || id == "spc4000" || id == "cx3000tc" || id == "tvc4000" || id == "mpu1000" || id == "mpu2000" || id == "pp1292" || id == "pp1392" || id == "f1392" || id == "fforce2" || id == "hmg1292" || id == "hmg1392" || id == "lnsy1392" || id == "vc6000" || id == "database" || id == "vmdtbase" || id == "rwtrntcs" || id == "telngtcs" || id == "krvnjvtv" || id == "oc2000" || id == "mpt05" || id == "h21")   // the VC 4000 family: same hardware   // 1392: same hardware, internal power supply
         return new Vc4000Core();

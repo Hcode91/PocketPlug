@@ -1,0 +1,12 @@
+# Jungle Soft Classic Max Pocket Mx-10 (MAME cmpmx10, VT1682). One 4 KB RAM ("ram") is shared by all twelve
+# games, so each rule first checks which game the menu started: the program bank registers ("bank": bytes 0-3
+# are 2100 / 2118 / 210c / the external bank, bytes 8-9 the 2109 / 210a banks), which stay fixed while it runs.
+#
+# Space Craft: banks 01 11 00 01 / 82 83; the score's tens as five digits (0-9), most significant first, at 0x349.
+sc_20k | Escort Duty | Space Craft: score 20,000 points | 10 | u32:bank[0]==0x01001101 && u16:bank[8]==0x8382 && dig[0x349,0x34a,0x34b,0x34c,0x34d]>=2000
+sc_50k | Galactic Record | Space Craft: beat the 50,000 high score | 25 | u32:bank[0]==0x01001101 && u16:bank[8]==0x8382 && dig[0x349,0x34a,0x34b,0x34c,0x34d]>5000
+sc_100k | Six Figures in Space | Space Craft: score 100,000 points | 50 | u32:bank[0]==0x01001101 && u16:bank[8]==0x8382 && dig[0x349,0x34a,0x34b,0x34c,0x34d]>=10000
+# Zodiac Dreamers: banks 00 00 00 01 / c2 c3; the score as six digits, most significant first, at 0x4c2.
+zd_10k | Starry Wall | Zodiac Dreamers: score 10,000 points | 10 | u32:bank[0]==0x01000000 && u16:bank[8]==0xc3c2 && dig[0x4c2,0x4c3,0x4c4,0x4c5,0x4c6,0x4c7]>=10000
+zd_30k | Constellation Breaker | Zodiac Dreamers: score 30,000 points | 25 | u32:bank[0]==0x01000000 && u16:bank[8]==0xc3c2 && dig[0x4c2,0x4c3,0x4c4,0x4c5,0x4c6,0x4c7]>=30000
+zd_70k | Written in the Stars | Zodiac Dreamers: beat the 70,000 high score | 50 | u32:bank[0]==0x01000000 && u16:bank[8]==0xc3c2 && dig[0x4c2,0x4c3,0x4c4,0x4c5,0x4c6,0x4c7]>70000

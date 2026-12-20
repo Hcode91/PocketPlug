@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 object SkinPreview {
     private const val MAX_SIDE = 420
 
-    private fun landscape(s: Skin) = s == Skin.ALTAIR || s == Skin.AIM65 || s == Skin.KIT || s == Skin.WIDE_HANDHELD || s == Skin.BEIJUE || s == Skin.ARCADE_GENIUS || s == Skin.GIZMONDO || s == Skin.ZODIAC || s == Skin.BACKGAMMON
+    private fun landscape(s: Skin) = s == Skin.ALTAIR || s == Skin.AIM65 || s == Skin.KIT || s == Skin.WIDE_HANDHELD || s == Skin.BEIJUE || s == Skin.ARCADE_GENIUS || s == Skin.GIZMONDO || s == Skin.CLASSIC_MAX || s == Skin.ZODIAC || s == Skin.BACKGAMMON
 
     private fun version(ctx: Context): Long =
         runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0).longVersionCode }.getOrDefault(0L)
@@ -109,6 +109,7 @@ object SkinPreview {
         Skin.BEIJUE -> BeijueView(ctx, m.id == "bkid218", m.id == "bornkidh")
         Skin.ARCADE_GENIUS -> ArcadeGeniusView(ctx)
         Skin.GIZMONDO -> GizmondoView(ctx)
+        Skin.CLASSIC_MAX -> if (m.badge == "vertical") ClassicMaxView(ctx, 240, 256, true) else ClassicMaxView(ctx, 256, 240, false)
         Skin.ZODIAC -> ZodiacView(ctx)
         Skin.GAME_WAVE -> stack(ctx, tv(ctx) to 0.75f, GameWaveConsoleView(ctx) to 0.22f, GameWaveRemoteView(ctx) to 1.0f)
         Skin.PLAYDIA -> stack(ctx, tv(ctx) to 0.85f, PlaydiaConsoleView(ctx) to 0.3f, PlaydiaPadView(ctx) to 0.65f)
@@ -157,8 +158,9 @@ object SkinPreview {
     /** Draws, crops and caches the picture. Call on the main thread; null if the skin can't be drawn. */
     fun render(ctx: Context, m: MachineDef): Bitmap? = runCatching {
         val short = 720; val long = 1560
-        val w = if (landscape(m.skin)) long else short
-        val h = if (landscape(m.skin)) short else long
+        val wideSkin = landscape(m.skin) && m.badge != "vertical"
+        val w = if (wideSkin) long else short
+        val h = if (wideSkin) short else long
         val v = build(ctx, m)
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)
