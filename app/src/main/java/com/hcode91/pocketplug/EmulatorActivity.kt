@@ -101,6 +101,8 @@ class EmulatorActivity : Activity() {
     private var laptop: KidsLaptopView? = null
     private var cstart: ClickStartView? = null
     private var camToy: CameraToyView? = null
+    /** The phone's camera, used as a camera toy's lens while the game is on screen. */
+    private var toyCam: ToyCamera? = null
     private var atariStick = 0
     /** Atari models without BASIC inside: the menu plugs a BASIC cartridge in */
     private val atariNoBasic = setOf("1200xl", "400", "800")
@@ -1213,6 +1215,43 @@ class EmulatorActivity : Activity() {
 
     private fun camToyFlash() = java.io.File(diskDir(), "flash.bin")
 
+    private val CAM_REQUEST = 41
+
+    private fun camAllowed() = checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun camFront() = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("camfront_${machine.id}", false)
+
+    /** Point the phone's camera into the toy (asking for the permission the first time). */
+    private fun startToyCamera() {
+        if (machine.skin != Skin.CAMERA_TOY || handle == 0L || toyCam != null) return
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        if (!camAllowed()) {
+            // ask once by ourselves; after a "no" the menu has an item to ask again
+            if (!prefs.getBoolean("camasked", false)) {
+                prefs.edit().putBoolean("camasked", true).apply()
+                requestPermissions(arrayOf(android.Manifest.permission.CAMERA), CAM_REQUEST)
+            }
+            return
+        }
+        val cam = ToyCamera(this, camFront(), {
+            @Suppress("DEPRECATION")
+            when (windowManager.defaultDisplay.rotation) { android.view.Surface.ROTATION_90 -> 90; android.view.Surface.ROTATION_180 -> 180; android.view.Surface.ROTATION_270 -> 270; else -> 0 }
+        }) { px, w, h ->
+            if (handle != 0L) synchronized(coreLock) { if (handle != 0L) Native.cameraFrame(handle, px, w, h) }
+        }
+        if (cam.start()) toyCam = cam
+    }
+
+    private fun stopToyCamera() { toyCam?.stop(); toyCam = null }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == CAM_REQUEST) {
+            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startToyCamera()
+            else Toast.makeText(this, "Without the camera the toy's lens shows test bars. You can allow it from the ≡ menu.", Toast.LENGTH_LONG).show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (handle != 0L) start()
@@ -1220,6 +1259,7 @@ class EmulatorActivity : Activity() {
             val sm = getSystemService(SENSOR_SERVICE) as SensorManager
             sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(tiltListener, it, SensorManager.SENSOR_DELAY_GAME) }
             if (handle != 0L) synchronized(coreLock) { setZodiacClock() }
+            startToyCamera()
         }
         if (skinRoot != null) updateScreens()
         if (machine.badge == "angel" || machine.badge == "umino") {
@@ -1232,6 +1272,7 @@ class EmulatorActivity : Activity() {
         closeSecondScreen()
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(shakeListener)
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(tiltListener)
+        stopToyCamera()
         stop()
         saveDisks()
         super.onPause()
@@ -2355,6 +2396,7 @@ class EmulatorActivity : Activity() {
     override fun onDestroy() {
         runCatching { (getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager).unregisterDisplayListener(displayListener) }
         closeSecondScreen()
+        stopToyCamera()
         stop()
         if (handle != 0L) { Native.destroy(handle); handle = 0L }
         linkedFds.forEach { runCatching { it.close() } }
@@ -2824,6 +2866,14 @@ class EmulatorActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
         items += "Fast forward: ${if (ffOn) "on" else "off"} (${ffLabel(ffSpeed)})..." to { showFastForwardMenu() }
+        if (machine.skin == Skin.CAMERA_TOY) {
+            if (!camAllowed()) items += "Use the phone's camera as the lens" to {
+                requestPermissions(arrayOf(android.Manifest.permission.CAMERA), CAM_REQUEST)
+            } else items += "Lens: ${if (camFront()) "front (selfie) camera" else "back camera"} (switch)" to {
+                getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("camfront_${machine.id}", !camFront()).apply()
+                stopToyCamera(); startToyCamera()
+            }
+        }
         // a second screen: machines split by DualScreen have their own item (below); the rest use this one
         if (pictureOk && dual == null) {
             if (presentation != null || secondDisplay() != null) {

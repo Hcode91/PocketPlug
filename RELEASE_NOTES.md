@@ -1,11 +1,18 @@
-**New in 1.13.0**
+**New in 1.14.0**
+
+- **Chiikawa Camera de Ya-!!** now has a working camera: your phone's camera is the toy's lens.
+  - The first time you play, PocketPlug asks for the camera. If you say no, the lens shows test bars, and the ≡ menu can ask again.
+  - The live view, taking photos and saving them all work, and saved photos stay on the toy.
+  - Back camera by default. Switch to the selfie camera in the ≡ menu.
+  - The picture stays upright however you hold the phone.
+
+**Also in 1.13.0**
 
 - **Takara Tomy Chiikawa Camera de Ya-!!** (2024): the toy camera, on the GeneralPlus GP327902. MAME only has its CPU; PocketPlug runs the whole toy.
   - Set the date the first time; after that its clock follows the phone, and its settings and progress are kept between sessions.
   - Yellow star: next, purple star: OK (hold to switch off), the small button: back, the top button: shutter. A gamepad works too.
   - Tilt the phone for its tilt sensor.
   - The skin works upright, sideways and on one screen of a dual-screen handheld.
-  - Not yet: the camera itself (its views are black for now).
 
 **Also in 1.12.0**
 

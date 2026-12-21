@@ -62,6 +62,22 @@ int main(int argc, char** argv)
         int drv = atoi(m); const char* p = strchr(m, ':');
         if (p && !core->mediaInsert(drv, p + 1, err)) fprintf(stderr, "media: %s\n", err.c_str());
     }
+    // CAMIMG=file.ppm (binary P6, 255) is what a camera toy's lens sees
+    if (const char* ci = getenv("CAMIMG")) {
+        if (FILE* f = fopen(ci, "rb")) {
+            int w = 0, h = 0, mx = 0;
+            if (fscanf(f, "P6 %d %d %d", &w, &h, &mx) == 3 && w > 0 && h > 0) {
+                fgetc(f);
+                std::vector<uint8_t> rgb(size_t(w) * h * 3);
+                if (fread(rgb.data(), 1, rgb.size(), f) == rgb.size()) {
+                    std::vector<uint32_t> px(size_t(w) * h);
+                    for (size_t i = 0; i < px.size(); i++) px[i] = 0xff000000u | uint32_t(rgb[i * 3]) << 16 | uint32_t(rgb[i * 3 + 1]) << 8 | rgb[i * 3 + 2];
+                    core->cameraFrame(px.data(), w, h);
+                }
+            }
+            fclose(f);
+        }
+    }
     int frames = atoi(argv[3]);
     std::map<int, uint32_t> script, tapScript;
     // "frame:j<stick>:<x>:<y>" moves an analog stick (-1..1)

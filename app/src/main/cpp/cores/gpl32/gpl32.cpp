@@ -315,6 +315,17 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
         setIrq(1, (m_regs[0xc0040054] & m_regs[0xc0040058]) != 0);
         return;
     }
+    if (m_gpnv && pa == 0xd060007c) {                                  // scaler status: write 1 to clear
+        m_regs[pa] &= ~(v & mask);
+        setIrq(22, (m_regs[pa] & 1) != 0);
+        return;
+    }
+    if (m_gpnv && pa == 0xd0600000) {                                  // scaler control: bit 8 starts a job
+        uint32_t& r = m_regs[pa];
+        r = (r & ~mask) | (v & mask);
+        if (r & 0x100) { r &= ~0x100u; scalerRun(); }
+        return;
+    }
     if (pa == 0xd03001fc) {                                             // DMA status: write 1 to clear
         m_regs[pa] &= ~(v & mask);
         setIrq(24, (m_regs[pa] & 0xff) != 0);
@@ -502,6 +513,110 @@ void GplCore::setWallClock(int64_t localSeconds)
     m_rtc[8] = 0x18; m_rtc[10] = 0x20;
 }
 
+// ---- GP327902 camera (GC6133 over SPI0) ----
+void GplCore::cameraFrame(const uint32_t* argb, int w, int h)
+{
+    // fit the picture to the 240 x 240 the firmware asks of the sensor, cropping the longer side
+    m_camImg.resize(size_t(CAM_W) * CAM_H);
+    float sx = float(w) / CAM_W, sy = float(h) / CAM_H, s = std::min(sx, sy);
+    float ox = (float(w) - s * CAM_W) / 2, oy = (float(h) - s * CAM_H) / 2;
+    for (int y = 0; y < CAM_H; y++) {
+        int yy = std::min(h - 1, int(oy + (float(y) + 0.5f) * s));
+        const uint32_t* row = argb + size_t(yy) * size_t(w);
+        for (int x = 0; x < CAM_W; x++) {
+            uint32_t p = row[std::min(w - 1, int(ox + (float(x) + 0.5f) * s))];
+            m_camImg[size_t(y) * CAM_W + size_t(x)] = uint16_t(((p >> 8) & 0xf800) | ((p >> 5) & 0x07e0) | ((p >> 3) & 0x001f));
+        }
+    }
+}
+
+void GplCore::camBuild()
+{
+    m_camStream.clear();
+    m_camStream.reserve(size_t(CAM_W) * CAM_H * 2 + CAM_H * 6 + 16);
+    const uint8_t start[8] = { 0xff, 0xff, 0xff, 0x01, 0, 0, 0, 0 };
+    m_camStream.insert(m_camStream.end(), start, start + 8);
+    for (int y = 0; y < CAM_H; y++) {
+        const uint8_t line[6] = { 0xff, 0xff, 0xff, 0x40, uint8_t(y), uint8_t(y >> 8) };
+        m_camStream.insert(m_camStream.end(), line, line + 6);
+        for (int x = 0; x < CAM_W; x++) {
+            uint16_t p;
+            if (!m_camImg.empty()) p = m_camImg[size_t(y) * CAM_W + size_t(x)];
+            else {
+                // no camera: colour bars with a bar of white sweeping down
+                static const uint16_t bars[8] = { 0xffff, 0xffe0, 0x07ff, 0x07e0, 0xf81f, 0xf800, 0x001f, 0x0000 };
+                p = bars[x * 8 / CAM_W];
+                if (std::abs(y - int(m_camFrames * 6 % CAM_H)) < 6) p = 0xffff;
+            }
+            // the firmware's pictures are BGR565 (the panel runs with MADCTL BGR), sent low byte first
+            // (it stores them as little-endian halfwords); never FF FF FF in a row
+            p = uint16_t((p >> 11) | (p & 0x07e0) | (p << 11));
+            uint8_t hi = uint8_t(p >> 8), lo = uint8_t(p);
+            if (hi == 0xff && lo == 0xff) lo = 0xdf;
+            m_camStream.push_back(lo); m_camStream.push_back(hi);
+        }
+    }
+    const uint8_t end[4] = { 0xff, 0xff, 0xff, 0x00 };
+    m_camStream.insert(m_camStream.end(), end, end + 4);
+    // the gap before the next frame
+    m_camStream.insert(m_camStream.end(), 64, 0x00);
+    m_camPos = 0;
+    m_camFrames++;
+}
+
+uint8_t GplCore::camByte()
+{
+    if (m_camPos >= m_camStream.size()) camBuild();
+    return m_camStream[m_camPos++];
+}
+
+// The image scaler (d0600000): reads a packed RGB565 picture at 0x28, resamples it to (0x08+1)x(0x0c+1)
+// with 16.16 steps in 0x10/0x14 starting at 0x18/0x1c, and writes it to 0x34. Done sets 0x7c bits 0-1 (bit 0 alone means
+// "strip done, continue") and,
+// with control bit 11, vector 22. The camera uses it to shrink each 240-wide frame for the 128x128 screen.
+void GplCore::scalerRun()
+{
+    auto R = [&](uint32_t o) { return m_regs.count(0xd0600000u + o) ? m_regs[0xd0600000u + o] : 0u; };
+    uint32_t inW = (R(0x20) & 0x1fff) + 1, inH = (R(0x24) & 0x1fff) + 1;
+    uint32_t outW = (R(0x08) & 0x1fff) + 1, outH = (R(0x0c) & 0x1fff) + 1;
+    uint32_t sx = R(0x10), sy = R(0x14), ox = R(0x18), oy = R(0x1c);
+    uint32_t src = R(0x28), dst = R(0x34);
+    uint32_t stride = R(0x70) ? R(0x70) : inW * 2;
+    if (getenv("GPLSCL")) fprintf(stderr, "SCALER pc %08x lr %08x f%llu %ux%u -> %ux%u step %x/%x src %x dst %x ctrl %x\n", m_cpu->r[15], m_cpu->r[14], (unsigned long long)m_frame, inW, inH, outW, outH, sx, sy, src, dst, R(0));
+    if (src && dst && outW <= 2048 && outH <= 2048) {
+        for (uint32_t y = 0; y < outH; y++) {
+            uint32_t iy = std::min(inH - 1, uint32_t((uint64_t(y) * sy + oy) >> 16));
+            for (uint32_t x = 0; x < outW; x++) {
+                uint32_t ix = std::min(inW - 1, uint32_t((uint64_t(x) * sx + ox) >> 16));
+                write16(dst + (y * outW + x) * 2, read16(src + iy * stride + ix * 2));
+            }
+        }
+    }
+    m_regs[0xd060007c] |= 3;                                           // bit 0 interrupt, bit 1 whole picture done
+    if (m_regs[0xd0600000] & 0x800) setIrq(22, true);
+}
+
+void GplCore::camDmaDone()
+{
+    int ch = m_camDma;
+    m_camDma = -1;
+    uint32_t base = 0xd0300000u + uint32_t(ch) * 0x40;
+    uint32_t ctrl = m_regs[base], dst = m_regs[base + 8], cnt = m_regs[base + 0xc];
+    if (getenv("GPLCAM")) fprintf(stderr, "CAM dma%d done ctrl %08x f%llu\n", ch, ctrl, (unsigned long long)m_frame);
+    if (!(ctrl & 1)) return;   // cancelled
+    for (uint32_t i = 0; i < cnt; i++) { write8(dst, camByte()); if (!(ctrl & 0x40)) dst++; }
+    m_regs[0xd03001fc] |= 1u << ch;
+    setIrq(24, true);
+    // double-buffered: the channel carries on into whichever buffer the firmware programs next (it
+    // writes the new destination as it takes this one); it stops when the firmware clears bit 0
+    if (m_regs[0xc0080000] & 0x100) {
+        m_camDma = ch;
+        m_camDmaLeft = int64_t(uint64_t(cnt) * m_cpuHz / camRate());
+    } else {
+        m_regs[base] &= ~1u;
+    }
+}
+
 // GP327902: chip select went high, so an erase command finishes (program and the latches act as they go)
 void GplCore::spiEnd()
 {
@@ -636,7 +751,7 @@ void GplCore::lcdByte(uint8_t b, bool data)
     auto& l = m_lcd;
     if (!data) {
         l.cmd = b; l.nargs = 0; l.half = 0;
-        if (b == 0x2c) { l.x = l.xs; l.y = l.ys; static const bool cnt = getenv("GPLLCDCNT") != nullptr; if (cnt) fprintf(stderr, "RAMWR f%llu\n", (unsigned long long)m_frame); }
+        if (b == 0x2c) { l.x = l.xs; l.y = l.ys; static const bool cnt = getenv("GPLLCDCNT") != nullptr; if (cnt) fprintf(stderr, "RAMWR f%llu win %d-%d x %d-%d px %u\n", (unsigned long long)m_frame, l.xs, l.xe, l.ys, l.ye, l.npx); l.npx = 0; }
         return;
     }
     switch (l.cmd) {
@@ -652,6 +767,7 @@ void GplCore::lcdByte(uint8_t b, bool data)
     case 0x2c: case 0x3c:                       // memory write (continue): RGB565, high byte first
         if (!l.half) { l.hi = b; l.half = 1; break; }
         l.half = 0;
+        l.npx++;
         if (l.x < 132 && l.y < 162) l.ram[l.y * 132 + l.x] = uint16_t(l.hi << 8 | b);
         if (++l.x > l.xe) { l.x = l.xs; if (++l.y > l.ye) l.y = l.ys; }
         break;
@@ -828,6 +944,13 @@ void GplCore::dmaRun(int ch)
     int unit = (ctrl & 0x100) ? 4 : (ctrl & 0x200) ? 2 : 1;
     bool srcFixed = ctrl & 0x80, dstFixed = ctrl & 0x40;
     if (getenv("GPLDBG")) { fprintf(stderr, "DMA%d ctrl %08x %08x -> %08x x%u:", ch, ctrl, src, dst, cnt); for (int i = 0; i < 12 && src < RAM_SIZE; i++) fprintf(stderr, " %08x", read32(src + uint32_t(i) * 4)); fprintf(stderr, "\n"); }
+    if (m_gpnv && src == 0xc0080010u && srcFixed && (m_regs[0xc0080000] & 0x100)) {
+        // the camera sensor clocks its bytes in: about 15 frames a second
+        m_camDma = ch;
+        m_camDmaLeft = int64_t(uint64_t(cnt) * m_cpuHz / camRate());
+        if (getenv("GPLCAM")) fprintf(stderr, "CAM dma%d start %08x x%u ctrl %08x f%llu\n", ch, dst, cnt, ctrl, (unsigned long long)m_frame);
+        return;
+    }
     if (!m_spi.empty() && src == 0xc0080010u && srcFixed) {   // SPI receive: runs alongside the transmit
         m_spiRxDma = ch;
         return;
@@ -930,6 +1053,7 @@ void GplCore::tickPeripherals(uint64_t cycles)
 {
     static constexpr uint64_t TIMER = 375000, TB = 100;
     const uint64_t CPU = m_cpuHz;
+    if (m_camDma >= 0) { m_camDmaLeft -= int64_t(cycles); if (m_camDmaLeft <= 0) camDmaDone(); }
     if (!m_spi.empty()) {
         static const uint64_t rate = getenv("GPLDACHZ") ? uint64_t(atoi(getenv("GPLDACHZ"))) : 16000;
         m_dacAcc += cycles * rate;

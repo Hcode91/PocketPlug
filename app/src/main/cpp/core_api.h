@@ -63,6 +63,8 @@ public:
     // Machines with a built-in real-time clock that follows the phone:
     // local time as seconds since 1970-01-01 00:00 (time zone applied).
     virtual void setWallClock(int64_t localSeconds) { (void)localSeconds; }
+    // A picture from the phone's camera for machines with one (0xAARRGGBB, w x h, upright)
+    virtual void cameraFrame(const uint32_t* argb, int w, int h) { (void)argb; (void)w; (void)h; }
     // Machine-specific settings (e.g. 1 = gentle mode for the ocean pet).
     virtual void setOption(int id, int value) { (void)id; (void)value; }
 

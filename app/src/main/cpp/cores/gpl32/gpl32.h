@@ -150,7 +150,7 @@ private:
     // GP327902 camera: a Sitronix ST7735S 128x128 panel on the 8080 bus (D050016C byte, D0500140 strobe)
     struct St7735 {
         uint8_t data = 0, cmd = 0, nargs = 0, args[16] = {}, madctl = 0, hi = 0, half = 0;
-        uint16_t xs = 0, xe = 127, ys = 0, ye = 127, x = 0, y = 0;
+        uint16_t xs = 0, xe = 127, ys = 0, ye = 127, x = 0, y = 0; uint32_t npx = 0;
         uint16_t ram[162 * 132] = {};
     } m_lcd;
     void lcdByte(uint8_t b, bool data);
@@ -161,6 +161,22 @@ private:
     // (write 1 to clear), 10 interrupt enable; vector 3
     uint8_t m_rtc[16] = {};
     uint64_t m_rtcSecAcc = 0;
+    // GP327902 camera: the GalaxyCore GC6133 streams frames into SPI0 (slave mode, control bit 8) as
+    // FF FF FF 01 +4 (frame start), per line FF FF FF 40 +2 then width x 2 bytes, FF FF FF 00 (frame end);
+    // 240 x 320, two bytes a pixel
+    static constexpr int CAM_W = 240, CAM_H = 240;
+    std::vector<uint16_t> m_camImg;      // the latest picture (RGB565), empty: colour bars
+    std::vector<uint8_t> m_camStream;    // the frame being sent
+    size_t m_camPos = 0;
+    uint32_t m_camFrames = 0;
+    int m_camDma = -1;                   // a receive DMA waiting for the sensor's bytes
+    int64_t m_camDmaLeft = 0;
+    void camBuild();
+    uint8_t camByte();
+    void camDmaDone();
+    void scalerRun();
+    static uint32_t camRate() { static uint32_t r = getenv("GPLCAMRATE") ? uint32_t(atoi(getenv("GPLCAMRATE"))) : 2400000u; return r; }
+    void cameraFrame(const uint32_t* argb, int w, int h) override;
     int64_t m_pendingWall = 0;
     void rtcMacro();
     void rtcSecond();

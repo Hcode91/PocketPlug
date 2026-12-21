@@ -179,6 +179,16 @@ Java_com_hcode91_pocketplug_Native_setWallClock(JNIEnv*, jclass, jlong h, jlong 
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_cameraFrame(JNIEnv* env, jclass, jlong h, jintArray px, jint w, jint hgt)
+{
+    if (!h || !px || w <= 0 || hgt <= 0 || env->GetArrayLength(px) < w * hgt) return;
+    jint* p = env->GetIntArrayElements(px, nullptr);
+    if (!p) return;
+    ((Core*)(intptr_t)h)->cameraFrame((const uint32_t*)p, w, hgt);
+    env->ReleaseIntArrayElements(px, p, JNI_ABORT);
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_com_hcode91_pocketplug_Native_setOption(JNIEnv*, jclass, jlong h, jint id, jint value)
 {
     if (h) ((Core*)(intptr_t)h)->setOption(id, value);

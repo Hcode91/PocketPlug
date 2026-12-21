@@ -24,6 +24,8 @@ object Native {
     @JvmStatic external fun keyEvent(handle: Long, code: Int, down: Boolean)
     /** Load a disk image into a drive; null on success, else an error. */
     @JvmStatic external fun mediaInsert(handle: Long, drive: Int, path: String): String?
+    /** A picture for a toy's camera sensor (ARGB, w x h, upright). */
+    @JvmStatic external fun cameraFrame(handle: Long, px: IntArray, w: Int, h: Int)
     /** Write a drive's image back if it changed. */
     @JvmStatic external fun mediaSave(handle: Long, drive: Int, path: String): Boolean
     @JvmStatic external fun mediaEject(handle: Long, drive: Int)

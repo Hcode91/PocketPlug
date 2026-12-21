@@ -5,6 +5,9 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <!-- RetroAchievements (sign-in, game lookup, unlocks) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the phone's camera stands in for the lens of camera toys (asked for only when one is played) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:label="PocketPlug"
