@@ -1207,7 +1207,19 @@ class EmulatorActivity : Activity() {
         override fun onSensorChanged(e: SensorEvent) {
             if (handle == 0L) return
             val g = SensorManager.GRAVITY_EARTH
-            Native.setAnalog(handle, 7, e.values[0] / g, e.values[1] / g)
+            // the phone's axes turned to match the screen, so "up" is up on the toy however it's held
+            val px = e.values[0] / g; val py = e.values[1] / g
+            @Suppress("DEPRECATION")
+            val rot = windowManager.defaultDisplay.rotation
+            val (sx, sy) = when (rot) {
+                android.view.Surface.ROTATION_90 -> -py to px
+                android.view.Surface.ROTATION_180 -> -px to -py
+                android.view.Surface.ROTATION_270 -> py to -px
+                else -> px to py
+            }
+            // the toy's accelerometer: X runs up the toy (+1 held upright), Y across it (+ = tipped right;
+            // the phone reports a right tip as a negative X)
+            Native.setAnalog(handle, 7, sy, -sx)
             Native.setAnalog(handle, 6, e.values[2] / g, 0f)
         }
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}

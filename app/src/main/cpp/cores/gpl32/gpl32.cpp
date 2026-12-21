@@ -87,6 +87,7 @@ void GplCore::reset()
     std::fill(m_ram.begin(), m_ram.end(), 0);
     std::memcpy(m_ram.data(), m_app.data(), std::min(m_app.size(), m_ram.size()));
     m_regs.clear();
+    m_camDma = -1; m_dacDma[0] = DacDma(); m_dacDma[1] = DacDma();
     std::fill(m_ppuRam.begin(), m_ppuRam.end(), 0u);
     m_spu.reset();
     m_spu.mainVolumeScale = m_spi.empty() ? 1 : 8;
@@ -219,6 +220,12 @@ uint32_t GplCore::ioRead(uint32_t pa)
     }
     s_lastTraceR = pa;
     if ((pa & 0xffffff1fu) == 0xc0020010u && pa < 0xc00200e0u) syncPeripherals();   // timer counters
+    if (m_gpnv && (pa & 0xffffff3fu) == 0xd0300000u) {
+        // DMA control: bit 1 reads as "busy" while a paced transfer (sound DAC, camera) is still running
+        int ch = int((pa >> 6) & 3);
+        bool busy = m_camDma == ch || m_dacDma[0].ch == ch || m_dacDma[1].ch == ch;
+        return ((m_regs.count(pa) ? m_regs[pa] : 0) & ~2u) | (busy ? 2u : 0u);
+    }
     switch (pa) {
     case 0xd000003c: return 1;          // PLL / clock change done (polled after setting the clock)
     case 0xd0900140: return (m_regs.count(pa) ? m_regs[pa] : 0) | 0x8000;    // controller ready
@@ -281,6 +288,7 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
         if (v & mask & 0x80) lcdByte(m_lcd.data, (v & 0x20) != 0);
         return;
     }
+    if (m_gpnv && (pa & 0xffffff00u) == 0xd0300000u && getenv("GPLDACDMA") && ((pa >> 6) & 3) == 2) fprintf(stderr, "DW %02x = %08x f%llu dac%d left %u pc %08x lr %08x st %x\n", pa & 0xff, v & mask, (unsigned long long)m_frame, m_dacDma[0].ch, m_dacDma[0].left, m_cpu->r[15] - 8, m_cpu->r[14], m_regs[0xd03001fc]);
     if (pa >= 0xd0400000u && pa < 0xd0402000u) {
         uint32_t off = pa - 0xd0400000u;
         uint32_t old = m_spu.read(off);
@@ -325,6 +333,11 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
         r = (r & ~mask) | (v & mask);
         if (r & 0x100) { r &= ~0x100u; scalerRun(); }
         return;
+    }
+    if (m_gpnv && (pa & 0xffffff3fu) == 0xd0300004u) {
+        // a new source written while a sound transfer runs is the next block: the channel moves on to it
+        int ch = int((pa >> 6) & 3);
+        for (auto& d : m_dacDma) if (d.ch == ch) d.next = true;
     }
     if (pa == 0xd03001fc) {                                             // DMA status: write 1 to clear
         m_regs[pa] &= ~(v & mask);
@@ -604,13 +617,16 @@ void GplCore::camDmaDone()
     uint32_t ctrl = m_regs[base], dst = m_regs[base + 8], cnt = m_regs[base + 0xc];
     if (getenv("GPLCAM")) fprintf(stderr, "CAM dma%d done ctrl %08x f%llu\n", ch, ctrl, (unsigned long long)m_frame);
     if (!(ctrl & 1)) return;   // cancelled
-    for (uint32_t i = 0; i < cnt; i++) { write8(dst, camByte()); if (!(ctrl & 0x40)) dst++; }
+    // this chunk goes where the destination pointed when it started; while it ran the firmware already
+    // wrote the next buffer's address, which the channel carries on into (double buffering)
+    uint32_t d = m_camDst;
+    for (uint32_t i = 0; i < cnt; i++) { write8(d, camByte()); if (!(ctrl & 0x40)) d++; }
     m_regs[0xd03001fc] |= 1u << ch;
     setIrq(24, true);
-    // double-buffered: the channel carries on into whichever buffer the firmware programs next (it
-    // writes the new destination as it takes this one); it stops when the firmware clears bit 0
+    // it stops when the firmware clears bit 0 or takes the SPI port out of camera mode
     if (m_regs[0xc0080000] & 0x100) {
         m_camDma = ch;
+        m_camDst = dst;
         m_camDmaLeft = int64_t(uint64_t(cnt) * m_cpuHz / camRate());
     } else {
         m_regs[base] &= ~1u;
@@ -838,6 +854,7 @@ void GplCore::i2cWrite(I2cDev& c, uint8_t v)
         c.regs[c.reg & 0x7f] = v;
         if (c.reg & 0x80) c.reg = uint8_t(0x80 | ((c.reg + 1) & 0x7f));
     } else {
+        if (getenv("GPLSCCB")) fprintf(stderr, "SCCB %02x = %02x f%llu\n", c.reg, v, (unsigned long long)m_frame);
         c.regs[c.reg] = v;
         c.reg++;
     }
@@ -947,8 +964,17 @@ void GplCore::dmaRun(int ch)
     if (m_gpnv && src == 0xc0080010u && srcFixed && (m_regs[0xc0080000] & 0x100)) {
         // the camera sensor clocks its bytes in: about 15 frames a second
         m_camDma = ch;
+        m_camDst = dst;
         m_camDmaLeft = int64_t(uint64_t(cnt) * m_cpuHz / camRate());
         if (getenv("GPLCAM")) fprintf(stderr, "CAM dma%d start %08x x%u ctrl %08x f%llu\n", ch, dst, cnt, ctrl, (unsigned long long)m_frame);
+        return;
+    }
+    if (m_gpnv && dstFixed && (dst == 0xc00d0004u || dst == 0xc00d0024u)) {
+        // the sound DAC takes its samples at its own rate (16 kHz), so the transfer lasts as long as the
+        // sound does: the firmware's decoder is timed by its end
+        int k = dst == 0xc00d0024u;
+        m_dacDma[k] = { ch, src, cnt, unit, srcFixed, false };
+        dacDmaFill(k);
         return;
     }
     if (!m_spi.empty() && src == 0xc0080010u && srcFixed) {   // SPI receive: runs alongside the transmit
@@ -1200,8 +1226,36 @@ void GplCore::dacTick()
         auto& f = m_dacFifo[ch];
         if (!f.empty()) { m_dacCur[ch] = f.front(); f.erase(f.begin()); }
         else m_dacCur[ch] = 0;
+        if (m_dacDma[ch].ch >= 0) dacDmaFill(ch);
     }
     dacIrq();
+}
+
+// top the DAC FIFO up from its DMA channel; the channel finishes once its last sample is in
+void GplCore::dacDmaFill(int k)
+{
+    DacDma& d = m_dacDma[k];
+    auto& f = m_dacFifo[k];
+    if (!(m_regs[0xd0300000u + uint32_t(d.ch) * 0x40] & 1)) { d.ch = -1; return; }   // stopped by the firmware
+    while (d.left && f.size() < 16) {
+        uint32_t v = d.unit == 4 ? read32(d.src) : d.unit == 2 ? read16(d.src) : read8(d.src);
+        f.push_back(int16_t(v & 0xffff));
+        if (!d.srcFixed) d.src += uint32_t(d.unit);
+        d.left--;
+    }
+    if (!d.left) {
+        uint32_t base = 0xd0300000u + uint32_t(d.ch) * 0x40;
+        m_regs[0xd03001fc] |= 1u << d.ch;
+        setIrq(24, true);
+        if (d.next) {   // double buffering: carry straight on into the block queued meanwhile
+            d.next = false;
+            d.src = m_regs[base + 4];
+            d.left = m_regs[base + 0xc];
+        } else {
+            m_regs[base] &= ~1u;
+            d.ch = -1;
+        }
+    }
 }
 
 void GplCore::syncPeripherals()

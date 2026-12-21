@@ -127,6 +127,9 @@ private:
     int16_t m_dacCur[2] = {};
     uint64_t m_dacAcc = 0, m_dacOutAcc = 0;
     std::vector<int16_t> m_dacOut;
+    // GP327902: a DMA channel feeding a DAC FIFO moves one sample whenever the FIFO has room
+    struct DacDma { int ch = -1; uint32_t src = 0, left = 0; int unit = 2; bool srcFixed = false, next = false; } m_dacDma[2];
+    void dacDmaFill(int k);
     void dacTick();
     void dacIrq();
     // the laptops' optical mouse sensor (PixArt PAN3101-style): SCLK on pin 0x59, SDIO on pin 0x58
@@ -146,7 +149,9 @@ private:
         uint8_t shift = 0, nbits = 0, reg = 0, out = 1, ack = 0, rd = 0, sending = 0;
         uint8_t regs[256] = {};
     } m_i2c, m_sccb;
-    float m_tiltX = 0, m_tiltY = -1, m_tiltZ = 0;   // gravity on the accelerometer's axes, in g
+    // gravity on the accelerometer's axes, in g. On the Chiikawa camera the chip's X runs up the toy and
+    // its Y across it (+Y = tipped to the right, as the tilt games read it); it rests held upright
+    float m_tiltX = 1, m_tiltY = 0, m_tiltZ = 0;
     // GP327902 camera: a Sitronix ST7735S 128x128 panel on the 8080 bus (D050016C byte, D0500140 strobe)
     struct St7735 {
         uint8_t data = 0, cmd = 0, nargs = 0, args[16] = {}, madctl = 0, hi = 0, half = 0;
@@ -171,6 +176,7 @@ private:
     uint32_t m_camFrames = 0;
     int m_camDma = -1;                   // a receive DMA waiting for the sensor's bytes
     int64_t m_camDmaLeft = 0;
+    uint32_t m_camDst = 0;        // where the chunk being received goes (latched when it starts)
     void camBuild();
     uint8_t camByte();
     void camDmaDone();
