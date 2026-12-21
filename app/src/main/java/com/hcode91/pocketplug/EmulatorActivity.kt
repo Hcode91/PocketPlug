@@ -100,6 +100,7 @@ class EmulatorActivity : Activity() {
     private var bbcPad = 0
     private var laptop: KidsLaptopView? = null
     private var cstart: ClickStartView? = null
+    private var camToy: CameraToyView? = null
     private var atariStick = 0
     /** Atari models without BASIC inside: the menu plugs a BASIC cartridge in */
     private val atariNoBasic = setOf("1200xl", "400", "800")
@@ -273,6 +274,21 @@ class EmulatorActivity : Activity() {
                 // the core starts with 4 MB; "as sold" goes back to the original memory
                 if (machine.id in archiAsSold && !prefs.getBoolean("mem4_${machine.id}", true))
                     Native.setOption(handle, 2, 0)
+            }
+            Skin.CAMERA_TOY -> {
+                // the skin lays itself out for whichever way the phone is held
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = CameraToyView(this).apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                }
+                camToy = v
+                setContentView(v)
+                // the toy's flash as it was left (settings, progress, photos) and the phone's time for its clock
+                synchronized(coreLock) {
+                    Native.mediaInsert(handle, 0, camToyFlash().absolutePath)
+                    setZodiacClock()
+                }
             }
             Skin.CLICKSTART -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1184,9 +1200,27 @@ class EmulatorActivity : Activity() {
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
     }
 
+    /** The camera toys' tilt sensor follows the phone's (gravity in g along the screen's axes). */
+    private val tiltListener = object : SensorEventListener {
+        override fun onSensorChanged(e: SensorEvent) {
+            if (handle == 0L) return
+            val g = SensorManager.GRAVITY_EARTH
+            Native.setAnalog(handle, 7, e.values[0] / g, e.values[1] / g)
+            Native.setAnalog(handle, 6, e.values[2] / g, 0f)
+        }
+        override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+    }
+
+    private fun camToyFlash() = java.io.File(diskDir(), "flash.bin")
+
     override fun onResume() {
         super.onResume()
         if (handle != 0L) start()
+        if (machine.skin == Skin.CAMERA_TOY) {
+            val sm = getSystemService(SENSOR_SERVICE) as SensorManager
+            sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(tiltListener, it, SensorManager.SENSOR_DELAY_GAME) }
+            if (handle != 0L) synchronized(coreLock) { setZodiacClock() }
+        }
         if (skinRoot != null) updateScreens()
         if (machine.badge == "angel" || machine.badge == "umino") {
             val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -1197,6 +1231,7 @@ class EmulatorActivity : Activity() {
     override fun onPause() {
         closeSecondScreen()
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(shakeListener)
+        (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(tiltListener)
         stop()
         saveDisks()
         super.onPause()
@@ -1263,6 +1298,10 @@ class EmulatorActivity : Activity() {
 
     /** Changed disks are written back (floppies as .imd copies in the app's storage). */
     private fun saveDisks() {
+        if (camToy != null && handle != 0L) {
+            synchronized(coreLock) { Native.mediaSave(handle, 0, camToyFlash().absolutePath) }
+            return
+        }
         if (altair != null && handle != 0L) {
             synchronized(coreLock) { for (d in 0 until 2) altairDisk[d]?.let { Native.mediaSave(handle, d, it.absolutePath) } }
             return
@@ -2495,6 +2534,7 @@ class EmulatorActivity : Activity() {
             else if (genius != null) genius?.updateFrame(pixels)
             else if (giz != null) giz?.updateFrame(pixels)
             else if (cmp != null) cmp?.updateFrame(pixels)
+            else if (camToy != null) camToy?.updateFrame(pixels)
             else if (zod != null) zod?.updateFrame(pixels)
             else if (backgammon != null) backgammon?.updateFrame(pixels)
             else if (uboard != null) uboard?.updateFrame(pixels)
@@ -3182,6 +3222,7 @@ class EmulatorActivity : Activity() {
         Skin.GIZMONDO -> GizBits.keyBit(code)
         Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
         Skin.CLICKSTART -> ClickStartView.keyBit(code)
+        Skin.CAMERA_TOY -> CamToyBits.keyBit(code)
         Skin.ZODIAC -> ZodBits.keyBit(code)
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)
@@ -3942,6 +3983,7 @@ class EmulatorActivity : Activity() {
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
+        camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask
@@ -4078,6 +4120,7 @@ class EmulatorActivity : Activity() {
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
+        camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask
         pdPad?.externalMask = keyInputs or stickMask

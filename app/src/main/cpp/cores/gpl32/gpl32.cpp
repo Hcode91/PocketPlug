@@ -21,6 +21,22 @@ GplCore::~GplCore()
 
 bool GplCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
+    for (auto& r : roms) if (r.data.size() >= 0x100 && !std::memcmp(r.data.data(), "GPNV", 4)) { m_spi = r.data; m_gpnv = true; }
+    if (m_gpnv) {
+        // the boot ROM copies the boot loader (flash 0x800, 0x2800 bytes) to 0x1f8000 and jumps there
+        m_app.clear();
+        m_lcdLog = getenv("GPLLCD") != nullptr;
+        // 100 MHz rather than 200: the firmware redraws the panel as often as the CPU allows, so this is
+        // the same picture for less work
+        if (const char* w = getenv("GPLWALL")) { m_pendingWall = atoll(w); }   // testing: the phone's local time
+        m_cpuHz = getenv("GPLMHZ") ? uint64_t(atoi(getenv("GPLMHZ"))) * 1000000u : 100000000u;
+        W = 128; H = 128;
+        m_fb.assign(size_t(W) * H, 0xff000000u);
+        delete m_cpu;
+        m_cpu = new didj::ARM926(this);
+        reset();
+        return true;
+    }
     for (auto& r : roms) if (r.data.size() >= 0x100 && !std::memcmp(r.data.data(), "PGpssiipps", 10)) m_spi = r.data;
     if (!m_spi.empty()) {
         // SPI boot: the boot ROM copies (header +0x10) 512-byte sectors from flash offset 0x80 to SDRAM 0
@@ -118,6 +134,18 @@ void GplCore::reset()
     }
     m_lastSync = m_cpu->insn_count;
     m_cpu->r[15] = 0;
+    if (m_gpnv && m_pendingWall) setWallClock(m_pendingWall);
+    if (m_gpnv && m_spi.size() >= 0x3000) {
+        // the buttons on GPIO 0x38 / 0x39 / 0x3a / 0x3c read high until pressed; none of the
+        // learning laptops' other lines are wired here
+        for (int i = 0; i < 8; i++) { m_gpioLow[i] = 0; m_gpioPull[i] = 0; }
+        m_gpioPull[3] = 0x1700u;
+        m_i2c = I2cDev(); m_i2c.addr = 0x32;
+        m_sccb = I2cDev(); m_sccb.addr = 0x80;
+        m_adc[1] = 0x9000;      // battery (averaged *100/108: above 33000 is "full", below 32000 "low")
+        std::memcpy(&m_ram[0x1f8000], &m_spi[0x800], 0x2800);
+        m_cpu->r[15] = 0x1f8000;
+    }
 }
 
 static uint32_t watchAddr()
@@ -182,6 +210,7 @@ static uint32_t s_lastTraceR = 0;
 
 uint32_t GplCore::ioRead(uint32_t pa)
 {
+    if (m_gpnv && pa == 0xd0500140 && !m_lcdLog) return m_lcdCtrl;
     if (pa >= 0xd0400000u && pa < 0xd0402000u) return m_spu.read(pa - 0xd0400000u);
     if (pa >= 0xd0501000u && pa < 0xd0510000u) return m_ppuRam[(pa & 0xffff) >> 2];
     if (ioReads.size() < 20000) ioReads[pa]++;
@@ -231,6 +260,10 @@ uint32_t GplCore::ioRead(uint32_t pa)
     case 0xc008000c: if (!m_spi.empty()) return ((m_regs.count(pa) ? m_regs[pa] : 0) & ~7u) | uint32_t(std::min<size_t>(m_spiRx.size(), 7)); break;
     case 0xc0080010: if (!m_spi.empty()) { if (m_spiRx.empty()) return 0xff; uint8_t b = m_spiRx.front(); m_spiRx.erase(m_spiRx.begin()); return b; } break;
     case 0xd010002c: return 0;          // no FIQ
+    case 0xc0080000:
+        // GP327902: bit 15 tells the boot loader to load from the SPI flash rather than an SD card
+        if (m_gpnv) return (m_regs.count(pa) ? m_regs[pa] : 0) | 0x8000;
+        break;
     default: break;
     }
     auto it = m_regs.find(pa);
@@ -240,6 +273,14 @@ uint32_t GplCore::ioRead(uint32_t pa)
 
 void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
 {
+    if (m_gpnv && (pa == 0xd050016c || pa == 0xd0500140) && !m_lcdLog) {
+        // the panel's byte port and strobe: the firmware pushes every pixel through these, so skip the
+        // general register bookkeeping
+        if (pa == 0xd050016c) { m_lcd.data = uint8_t(v & mask); return; }
+        m_lcdCtrl = (m_lcdCtrl & ~mask) | (v & mask);
+        if (v & mask & 0x80) lcdByte(m_lcd.data, (v & 0x20) != 0);
+        return;
+    }
     if (pa >= 0xd0400000u && pa < 0xd0402000u) {
         uint32_t off = pa - 0xd0400000u;
         uint32_t old = m_spu.read(off);
@@ -249,6 +290,14 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
     if (pa >= 0xd0501000u && pa < 0xd0510000u) { uint32_t& r = m_ppuRam[(pa & 0xffff) >> 2]; r = (r & ~mask) | (v & mask); return; }
     if (ioWrites.size() < 20000) ioWrites[pa]++;
     s_lastTraceR = 0;
+    if (m_gpnv && (pa == 0xd0500140 || pa == 0xd050016c || pa == 0xd05001e0 || pa == 0xd05001f0) && getenv("GPLLCD"))
+        fprintf(stderr, "LCD %08x = %08x/%08x pc %08x f%llu\n", pa, v, mask, m_cpu->r[15] - 8, (unsigned long long)m_frame);
+    if (m_gpnv && pa == 0xd050016c) m_lcd.data = uint8_t(v & mask);
+    if (m_gpnv && pa == 0xd0500140 && (v & mask & 0x80)) lcdByte(m_lcd.data, (v & 0x20) != 0);   // bit 7 sends the byte, bit 5: data (else command)
+    if (pa == 0xc0060000 && (mask & 0xff)) {                           // debug UART
+        static const bool show = getenv("GPLUART") != nullptr;
+        if (show) fputc(int(v & 0xff), stderr);
+    }
     if (traceLeft()) fprintf(stderr, "T W %08x @%08x = %08x/%08x\n", pa, m_cpu->r[15] - 8, v, mask);
     if ((pa & 0xffffff00u) == 0xc0030000u && pa < 0xc003000cu) {     // time bases: bit 15 is write-1-to-clear
         uint32_t& r = m_regs[pa];
@@ -360,10 +409,15 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
     if (!m_spi.empty() && pa == 0xc0080008) { m_spiRx.push_back(spiXfer(uint8_t(v & mask))); if (m_spiRx.size() > 64) m_spiRx.erase(m_spiRx.begin()); return; }
     uint32_t& r = m_regs[pa];
     r = (r & ~mask) | (v & mask);
-    if (!m_spi.empty() && (pa == 0xc00000a4 || pa == 0xc00000a8)) mouseGpio(m_regs[0xc00000a4], m_regs[0xc00000a8]);
+    if (m_gpnv && (pa == 0xc0000044 || pa == 0xc0000048 || pa == 0xc00000c4 || pa == 0xc00000c8)) i2cLines();
+    if (m_gpnv && pa == 0xc0090000 && (v & mask & 1)) rtcMacro();
+    if (!m_spi.empty() && !m_gpnv && (pa == 0xc00000a4 || pa == 0xc00000a8)) mouseGpio(m_regs[0xc00000a4], m_regs[0xc00000a8]);
     if (!m_spi.empty() && pa == 0xc00000a4) {        // flash chip select
         bool cs = !(r & 2);
-        if (cs != m_spiCs) { m_spiCs = cs; m_spiCmd.clear(); }
+        if (cs != m_spiCs) {
+            if (!cs && m_gpnv) spiEnd();
+            m_spiCs = cs; m_spiCmd.clear();
+        }
     }
     if (pa == 0xd0100030 || pa == 0xd0100038) updateIrq();
     switch (pa) {
@@ -385,7 +439,17 @@ uint8_t GplCore::spiXfer(uint8_t tx)
     uint8_t rx = 0xff;
     switch (cmd) {
     case 0x9f: { static const uint8_t id[3] = { 0xc2, 0x20, 0x17 }; rx = n >= 2 && n <= 4 ? id[n - 2] : 0xff; break; }
-    case 0x05: rx = 0x00; break;
+    case 0x05: rx = m_spiWel ? 0x02 : 0x00; break;      // status: never busy; write enable latch
+    case 0x06: m_spiWel = true; break;
+    case 0x04: m_spiWel = false; break;
+    case 0x02:                                           // page program (bits can only go 1 -> 0)
+        if (!m_gpnv) break;
+        if (n == 4) m_spiAddr = uint32_t(m_spiCmd[1]) << 16 | uint32_t(m_spiCmd[2]) << 8 | m_spiCmd[3];
+        else if (n >= 5 && m_spiWel) {
+            if (m_spiAddr < m_spi.size()) { m_spi[m_spiAddr] &= tx; m_flashDirty = true; }
+            m_spiAddr = (m_spiAddr & ~0xffu) | ((m_spiAddr + 1) & 0xffu);
+        }
+        break;
     case 0x03: case 0x0b: {
         const size_t hdr = cmd == 0x03 ? 4 : 5;
         if (n == 4) { m_spiAddr = uint32_t(m_spiCmd[1]) << 16 | uint32_t(m_spiCmd[2]) << 8 | m_spiCmd[3]; if (log) fprintf(stderr, "SPI read %06x f%llu lr %08x\n", m_spiAddr, (unsigned long long)m_frame, m_cpu->r[14]); }
@@ -396,6 +460,89 @@ uint8_t GplCore::spiXfer(uint8_t tx)
     }
     if (log && n == 1) fprintf(stderr, "SPI cmd %02x pc %08x\n", tx, m_cpu->r[15] - 8);
     return rx;
+}
+
+void GplCore::rtcMacro()
+{
+    uint32_t a = m_regs[0xc0090008];
+    unsigned r = (a >> 3) & 15;
+    if (a & 1) {
+        uint8_t v = uint8_t(m_regs[0xc009000c]);
+        if (r == 9) m_rtc[9] &= uint8_t(~v);       // acknowledge
+        else m_rtc[r] = v;
+        if (getenv("GPLRTC")) fprintf(stderr, "RTC w%u = %02x f%llu\n", r, v, (unsigned long long)m_frame);
+    } else {
+        m_regs[0xc0090010] = m_rtc[r];
+    }
+    setIrq(3, (m_rtc[9] & m_rtc[10]) != 0);
+}
+
+void GplCore::rtcSecond()
+{
+    // status: bit 0 a second, 1 a minute, 2 an hour, 5 a new day (the one the firmware enables, to turn
+    // its calendar over)
+    uint8_t* t = m_rtc;
+    t[9] |= 0x01;
+    if (++t[0] >= 60) { t[0] = 0; t[9] |= 0x02; if (++t[1] >= 60) { t[1] = 0; t[9] |= 0x04; if (++t[2] >= 24) { t[2] = 0;
+        unsigned d = (t[3] | (t[4] & 15) << 8) + 1; t[3] = uint8_t(d); t[4] = uint8_t((d >> 8) & 15); t[9] |= 0x20; } } }
+    setIrq(3, (t[9] & t[10]) != 0);
+}
+
+void GplCore::setWallClock(int64_t localSeconds)
+{
+    if (!m_gpnv) return;
+    int64_t days = localSeconds / 86400, secs = localSeconds % 86400;
+    // the day count: 366 is 2024-01-01, so day 0 is 2022-12-31 (19357 days after 1970-01-01)
+    int64_t d = days - 19357;
+    if (d < 0) d = 0;
+    m_rtc[0] = uint8_t(secs % 60); m_rtc[1] = uint8_t(secs / 60 % 60); m_rtc[2] = uint8_t(secs / 3600);
+    m_rtc[3] = uint8_t(d); m_rtc[4] = uint8_t((d >> 8) & 15);
+    // a clock that kept running on its battery: set (control 0x18) with the new-day interrupt on, as the
+    // firmware leaves it once the date has been entered
+    m_rtc[8] = 0x18; m_rtc[10] = 0x20;
+}
+
+// GP327902: chip select went high, so an erase command finishes (program and the latches act as they go)
+void GplCore::spiEnd()
+{
+    if (m_spiCmd.empty()) return;
+    uint8_t cmd = m_spiCmd[0];
+    uint32_t size = cmd == 0x20 ? 0x1000u : cmd == 0x52 ? 0x8000u : cmd == 0xd8 ? 0x10000u : 0;
+    if (size && m_spiCmd.size() >= 4 && m_spiWel) {
+        uint32_t a = (uint32_t(m_spiCmd[1]) << 16 | uint32_t(m_spiCmd[2]) << 8 | m_spiCmd[3]) & ~(size - 1);
+        if (a + size <= m_spi.size() && a >= 0x3000u) { std::fill(m_spi.begin() + long(a), m_spi.begin() + long(a + size), 0xff); m_flashDirty = true; }
+    }
+    if ((cmd == 0x60 || cmd == 0xc7) && m_spiWel) {
+        // chip erase: keep the boot loader and the program, the firmware can't mean those
+        if (getenv("GPLSPI")) fprintf(stderr, "SPI chip erase ignored\n");
+    }
+    if (cmd == 0x02 || size || cmd == 0x60 || cmd == 0xc7) m_spiWel = false;
+}
+
+bool GplCore::mediaInsert(int drive, const std::string& path, std::string& error)
+{
+    if (!m_gpnv || drive != 0) { error = "No drives"; return false; }
+    // the toy's own flash as it was last saved (settings, progress, photos); none yet = factory state
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) return true;
+    std::vector<uint8_t> d(m_spi.size());
+    size_t got = fread(d.data(), 1, d.size(), f);
+    fclose(f);
+    if (got == d.size() && !std::memcmp(d.data(), "GPNV", 4)) { m_spi.swap(d); m_flashDirty = false; }
+    return true;
+}
+
+bool GplCore::mediaSave(int drive, const std::string& path)
+{
+    if (!m_gpnv || drive != 0 || !m_flashDirty) return false;
+    std::string tmp = path + ".tmp";
+    FILE* f = fopen(tmp.c_str(), "wb");
+    if (!f) return false;
+    bool ok = fwrite(m_spi.data(), 1, m_spi.size(), f) == m_spi.size();
+    ok = fclose(f) == 0 && ok;
+    if (ok) ok = rename(tmp.c_str(), path.c_str()) == 0;
+    if (ok) m_flashDirty = false;
+    return ok;
 }
 
 // The controller has a command latch (0x144), column/row address latches (0x148/0x14c),
@@ -484,6 +631,150 @@ uint32_t GplCore::keypadLines(int port) const
 
 // GPIO ports at 0xc0000000 + n*0x20: +0 input, +4 output data, +8 direction (1 = output).
 // Input pins idle high (pull-ups); m_gpioLow[n] holds pins pulled low from outside.
+void GplCore::lcdByte(uint8_t b, bool data)
+{
+    auto& l = m_lcd;
+    if (!data) {
+        l.cmd = b; l.nargs = 0; l.half = 0;
+        if (b == 0x2c) { l.x = l.xs; l.y = l.ys; static const bool cnt = getenv("GPLLCDCNT") != nullptr; if (cnt) fprintf(stderr, "RAMWR f%llu\n", (unsigned long long)m_frame); }
+        return;
+    }
+    switch (l.cmd) {
+    case 0x2a: case 0x2b:                       // column / row address set: start, end (16-bit, high first)
+        if (l.nargs < 4) l.args[l.nargs++] = b;
+        if (l.nargs == 4) {
+            uint16_t s0 = uint16_t(l.args[0] << 8 | l.args[1]), e0 = uint16_t(l.args[2] << 8 | l.args[3]);
+            if (l.cmd == 0x2a) { l.xs = std::min<uint16_t>(s0, 131); l.xe = std::min<uint16_t>(e0, 131); }
+            else { l.ys = std::min<uint16_t>(s0, 161); l.ye = std::min<uint16_t>(e0, 161); }
+        }
+        break;
+    case 0x36: l.madctl = b; break;
+    case 0x2c: case 0x3c:                       // memory write (continue): RGB565, high byte first
+        if (!l.half) { l.hi = b; l.half = 1; break; }
+        l.half = 0;
+        if (l.x < 132 && l.y < 162) l.ram[l.y * 132 + l.x] = uint16_t(l.hi << 8 | b);
+        if (++l.x > l.xe) { l.x = l.xs; if (++l.y > l.ye) l.y = l.ys; }
+        break;
+    default: break;
+    }
+}
+
+// The panel shows columns 2-129 and rows 3-130 of its memory (the firmware's window); with MADCTL's BGR bit
+// the 565 word is blue-green-red.
+void GplCore::lcdShow()
+{
+    bool bgr = (m_lcd.madctl & 8) != 0;
+    for (int y = 0; y < 128; y++)
+        for (int x = 0; x < 128; x++) {
+            uint16_t p = m_lcd.ram[(y + 3) * 132 + x + 2];
+            uint32_t a = (p >> 11) & 31, g = (p >> 5) & 63, c = p & 31;
+            uint32_t r = bgr ? c : a, bl = bgr ? a : c;
+            m_fb[size_t(y) * 128 + size_t(x)] = 0xff000000u | (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((bl << 3) | (bl >> 2));
+        }
+}
+
+uint8_t GplCore::i2cReadReg(uint8_t r)
+{
+    r &= 0x7f;
+    if (r == 0x0f) return 0x11;                     // WHO_AM_I: SC7A20
+    if (r == 0x27) return 0x0f;                     // STATUS: new X / Y / Z data
+    if (r >= 0x28 && r <= 0x2d) {
+        // 12-bit left-justified, +-2 g: 1 g = 0x4000
+        float g = r < 0x2a ? m_tiltX : r < 0x2c ? m_tiltY : m_tiltZ;
+        int v = int(g * 16384.0f);
+        v = std::max(-32768, std::min(32767, v)) & 0xfff0;
+        return uint8_t((r & 1) ? (v >> 8) : v);
+    }
+    return m_i2c.regs[r];
+}
+
+// The master's lines: an output pin drives its data bit, an input pin floats high (pulled up) unless the
+// device holds SDA low.
+void GplCore::i2cLines()
+{
+    {
+        uint32_t dir = m_regs[0xc0000048], out = m_regs[0xc0000044];
+        i2cBus(m_i2c, (dir & 0x40) ? uint8_t((out >> 6) & 1) : 1, (dir & 0x80) ? uint8_t((out >> 7) & 1) : 1);
+    }
+    {
+        uint32_t dir = m_regs[0xc00000c8], out = m_regs[0xc00000c4];
+        i2cBus(m_sccb, (dir & 0x100) ? uint8_t((out >> 8) & 1) : 1, (dir & 0x80) ? uint8_t((out >> 7) & 1) : 1);
+    }
+}
+
+uint8_t GplCore::i2cRead(I2cDev& c)
+{
+    uint8_t v;
+    if (&c == &m_i2c) {
+        // the accelerometer: register bit 7 asks for auto-increment
+        v = i2cReadReg(c.reg);
+        if (c.reg & 0x80) c.reg = uint8_t(0x80 | ((c.reg + 1) & 0x7f));
+    } else {
+        v = c.reg == 0xf0 ? 0xba : c.reg == 0xf1 ? 0x00 : c.regs[c.reg];
+        c.reg++;
+    }
+    return v;
+}
+
+void GplCore::i2cWrite(I2cDev& c, uint8_t v)
+{
+    if (&c == &m_i2c) {
+        c.regs[c.reg & 0x7f] = v;
+        if (c.reg & 0x80) c.reg = uint8_t(0x80 | ((c.reg + 1) & 0x7f));
+    } else {
+        c.regs[c.reg] = v;
+        c.reg++;
+    }
+}
+
+void GplCore::i2cBus(I2cDev& c, uint8_t mSda, uint8_t scl)
+{
+    uint8_t sda = uint8_t(mSda & c.out);
+    if (scl && c.scl && sda != c.sda) {
+        if (!sda) { c.state = 1; c.nbits = 0; c.shift = 0; c.sending = 0; c.out = 1; }   // start
+        else { c.state = 0; c.out = 1; }                                                     // stop
+        c.sda = sda; c.scl = scl;
+        return;
+    }
+    if (scl && !c.scl && c.state) {
+        // rising edge: the receiver samples
+        if (c.sending) {
+            if (c.nbits == 8) { if (mSda) c.state = 0; }        // master NAK: done
+        } else if (c.nbits < 8) {
+            c.shift = uint8_t(c.shift << 1 | mSda);
+        }
+        c.nbits++;
+    } else if (!scl && c.scl && c.state) {
+        // falling edge: the next bit goes on the line
+        if (!c.sending) {
+            if (c.nbits == 8) {
+                // byte received: acknowledge it
+                bool ack = true;
+                if (c.state == 1) {
+                    ack = (c.shift & 0xfe) == c.addr;
+                    if (ack) { c.rd = c.shift & 1; c.state = c.rd ? 4 : 2; }
+                    else c.state = 0;
+                } else if (c.state == 2) { c.reg = c.shift; c.state = 3; }
+                else if (c.state == 3) i2cWrite(c, c.shift);
+                c.out = ack ? 0 : 1;
+            } else if (c.nbits == 9) {
+                c.out = 1;
+                c.nbits = 0; c.shift = 0;
+                if (c.state == 4) { c.sending = 1; c.shift = i2cRead(c); c.out = uint8_t(c.shift >> 7); }
+            }
+        } else {
+            if (c.nbits < 8) c.out = uint8_t((c.shift >> (7 - c.nbits)) & 1);
+            else if (c.nbits == 8) c.out = 1;                   // let the master acknowledge
+            else if (c.nbits == 9) {
+                c.nbits = 0;
+                c.shift = i2cRead(c);
+                c.out = uint8_t(c.shift >> 7);
+            }
+        }
+    }
+    c.scl = scl; c.sda = uint8_t(mSda & c.out);
+}
+
 uint32_t GplCore::gpioRead(int port)
 {
     uint32_t base = 0xc0000000u + uint32_t(port) * 0x20;
@@ -493,7 +784,7 @@ uint32_t GplCore::gpioRead(int port)
     if (port == 4 && (m_keys & 0x200)) low |= 1u << 2;     // VOL+
     if (port == 4 && (m_keys & 0x400)) low |= 1u << 3;     // VOL-
     uint32_t ext = (~low & m_gpioPull[port]) | keypadLines(port);
-    if (!m_spi.empty() && port == 5) {
+    if (!m_spi.empty() && !m_gpnv && port == 5) {
         ext = (ext & ~0x108u) | (m_mouse.sdo ? 0x100u : 0u);
         if (m_quad) {
             static const uint8_t seq[4] = { 0, 1, 3, 2 };   // bit 0 = B, bit 1 = A; counting up
@@ -506,10 +797,21 @@ uint32_t GplCore::gpioRead(int port)
         static const uint8_t seq[4] = { 0, 1, 3, 2 };
         ext = (ext & ~0x400u) | ((seq[m_quadPhase[0] & 3] & 1) ? 0x400u : 0u);
     }
-    if (!m_spi.empty() && port == 1 && getenv("GPLKLOW")) ext = 0xffff & ~keypadLines(port);
+    if (!m_spi.empty() && !m_gpnv && port == 1 && getenv("GPLKLOW")) ext = 0xffff & ~keypadLines(port);
     if (const char* e = getenv("GPLPOKE")) {   // debugging: "port:mask:from:to" flips those input lines for a while
         unsigned pp, mk, f0, f1;
         if (sscanf(e, "%u:%x:%u:%u", &pp, &mk, &f0, &f1) == 4 && int(pp) == port && m_frame >= f0 && m_frame < f1) ext ^= mk;
+    }
+    if (m_gpnv && port == 2) ext = (ext & ~0x40u) | (m_i2c.out ? 0x40u : 0u);   // the accelerometer's SDA
+    if (m_gpnv && port == 6) ext = (ext & ~0x100u) | (m_sccb.out ? 0x100u : 0u); // the image sensor's SDA
+    if (m_gpnv && port == 3) {
+        // buttons, low while pressed: input bits 0-2 on GPIO 0x38 / 0x39 / 0x3a, bit 3 the power button on
+        // 0x3c (held for the first three seconds, as when switching the toy on)
+        uint32_t k = m_keys | (m_frame < 180 ? 8u : 0u);
+        if (k & 1) ext &= ~0x100u;
+        if (k & 2) ext &= ~0x200u;
+        if (k & 4) ext &= ~0x400u;
+        if (k & 8) ext &= ~0x1000u;
     }
     return (out & dir) | (ext & ~dir);
 }
@@ -626,7 +928,8 @@ void GplCore::updateIrq()
 // timer 3). Time bases tick at 100 Hz and raise vector 2.
 void GplCore::tickPeripherals(uint64_t cycles)
 {
-    static constexpr uint64_t CPU = 200000000, TIMER = 375000, TB = 100;
+    static constexpr uint64_t TIMER = 375000, TB = 100;
+    const uint64_t CPU = m_cpuHz;
     if (!m_spi.empty()) {
         static const uint64_t rate = getenv("GPLDACHZ") ? uint64_t(atoi(getenv("GPLDACHZ"))) : 16000;
         m_dacAcc += cycles * rate;
@@ -680,6 +983,10 @@ void GplCore::tickPeripherals(uint64_t cycles)
                 setIrq(1, (m_regs[0xc0040054] & m_regs[0xc0040058]) != 0);
             }
         }
+    }
+    if (m_gpnv) {
+        m_rtcSecAcc += cycles;
+        while (m_rtcSecAcc >= CPU) { m_rtcSecAcc -= CPU; rtcSecond(); }
     }
     m_tbAcc += cycles * TB;
     if (m_tbAcc >= CPU) {
@@ -862,7 +1169,7 @@ void GplCore::runFrame()
     static const long sampleFrom = getenv("GPLSAMPLE") ? atol(getenv("GPLSAMPLE")) : -1;
     const bool sample = sampleFrom >= 0 && long(m_frame) >= sampleFrom;
     const int SLICES = sample ? 5000 : 100;
-    const int sliceCycles = 200000000 / 60 / SLICES;   // ~200 MHz
+    const int sliceCycles = int(m_cpuHz / 60 / uint64_t(SLICES));
     m_mouseAccX += m_mouseVx * 6.0f; m_mouseAccY += m_mouseVy * 6.0f;   // the stick moves the mouse
     for (int i = 0; i < SLICES; i++) {
         // The RTOS idle task spins on "b ."; while it does and no interrupt is due, skip the
@@ -876,9 +1183,10 @@ void GplCore::runFrame()
         }
         m_cpu->run(sliceCycles);
         syncPeripherals();
-        if (sample && m_cpu->r[15] != 0xd1fd0) fprintf(stderr, "S %llu %08x %08x\n", (unsigned long long)m_frame, m_cpu->r[15], m_cpu->r[14]);
+        if (sample && m_cpu->r[15] != 0xd1fd0) fprintf(stderr, "S %llu %08x %08x %02x\n", (unsigned long long)m_frame, m_cpu->r[15], m_cpu->r[14], m_cpu->cpsr & 0xff);
     }
     m_frame++;
+    if (m_gpnv) lcdShow();
     m_regs[0xd050018c] |= m_spi.empty() ? 0x0801 : 0x2801;   // vertical blank (+ the LCD frame end on the SPI laptops)
     ppuIrq();
     m_audioPending = 735;

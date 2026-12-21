@@ -513,7 +513,7 @@ Core* createCore(const std::string& id)
         return new GizGameCore();
     if (id == "arcadege")     // Millennium Arcade Genius (GeneralPlus GPL32600, work in progress)
         return new GplCore();
-    if (id == "bananlap" || id == "bananlapa" || id == "bandolap" || id == "bandplap" || id == "bandslap" || id == "banpear")
+    if (id == "bananlap" || id == "bananlapa" || id == "bandolap" || id == "bandplap" || id == "bandslap" || id == "banpear" || id == "chikawac")
         return new GplCore();     // Bandai kids' laptops: GeneralPlus GPL32612, booting from SPI flash
     if (id == "atgame40")     // AtGames 40 Bonus Games in 1 (Firecore Mega Drive clone)
         return new FirecoreCore();

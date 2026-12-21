@@ -1,4 +1,13 @@
-**New in 1.12.0**
+**New in 1.13.0**
+
+- **Takara Tomy Chiikawa Camera de Ya-!!** (2024): the toy camera, on the GeneralPlus GP327902. MAME only has its CPU; PocketPlug runs the whole toy.
+  - Set the date the first time; after that its clock follows the phone, and its settings and progress are kept between sessions.
+  - Yellow star: next, purple star: OK (hold to switch off), the small button: back, the top button: shutter. A gamepad works too.
+  - Tilt the phone for its tilt sensor.
+  - The skin works upright, sideways and on one screen of a dual-screen handheld.
+  - Not yet: the camera itself (its views are black for now).
+
+**Also in 1.12.0**
 
 - **LeapFrog ClickStart** (2007): the "My First Computer" for the TV, on the Sunplus core.
   - Import the BIOS, then add your cartridges as games (the 15 in MAME's list are recognised by name).
@@ -45,6 +54,6 @@
 - **Coleco Galaxian** (1981). Left or right at the start picks the classic game or the Attackers game. There's a 1 / 2 players switch, and achievements for the score.
 - **Code Lyoko 25-in-1** (Ingo Devices / Senca, 2011): all five game zones on the Sunplus core. Includes achievements for Aelita Space War, Benthal Jewel and Brick Blaster.
 
-**Install:** download `PocketPlug-1.12.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.13.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL.

@@ -162,6 +162,11 @@ int main(int argc, char** argv)
     }
     if (getenv("DUMP") && std::string(argv[1]) == "110dance") { unsigned a0 = strtoul(getenv("DUMP"), 0, 16); FILE* d = fopen("/home/claude/out/dump.bin", "wb"); for (unsigned a = a0; a < a0 + (getenv("DUMPLEN") ? strtoul(getenv("DUMPLEN"),0,16) : 0x100); a++) { uint8_t b = ((Vt1682Core*)core)->mainRead(a); fwrite(&b, 1, 1, d); } fclose(d); }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    // MEDIASAVE=1 writes drive MEDIA back at the end
+    if (getenv("MEDIASAVE")) if (const char* m = getenv("MEDIA")) {
+        int drv = atoi(m); const char* p = strchr(m, ':');
+        if (p) fprintf(stderr, "media saved: %d\n", core->mediaSave(drv, p + 1) ? 1 : 0);
+    }
     printf("%d frames in %.2fs (%.1f fps)\n", frames, secs, frames / secs);
     // WAV
     char p[512]; snprintf(p, sizeof p, "%s/audio.wav", argv[4]);

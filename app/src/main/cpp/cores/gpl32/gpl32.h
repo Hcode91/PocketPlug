@@ -37,6 +37,9 @@ public:
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_keys = pressed; }
     void setAnalog(int stick, float x, float y) override {
+        // GP327902 camera: the phone's own tilt (accelerometer, in g) for the toy's tilt sensor, X / Y on
+        // stick 7 and Z on stick 6
+        if (m_gpnv) { if (stick == 7) { m_tiltX = x; m_tiltY = y; } else if (stick == 6) m_tiltZ = x; return; }
         if (stick == 0) { m_mouseVx = x; m_mouseVy = y; }
         else if (stick == 9) {
             if (m_quad) { m_mouseAccX += x * 1.0f; m_mouseAccY += y * 1.0f; }   // quadrature counts
@@ -49,6 +52,8 @@ public:
         uint32_t b = 1u << (code & 31);
         m_kbd[code >> 5] = down ? (m_kbd[code >> 5] | b) : (m_kbd[code >> 5] & ~b);
     }
+    // "ram": main memory (the first 2 MB on the GP327902 cameras, 8 MB otherwise), for achievements
+    void memory(std::vector<MemRegion>& out) override { out.push_back({"ram", m_ram.data(), m_gpnv ? 0x200000u : 0x800000u}); }
     bool saveState(std::vector<uint8_t>&) override { return false; }
     bool loadState(const std::vector<uint8_t>&) override { return false; }
 
@@ -106,6 +111,7 @@ private:
     void ppuIndexed(uint32_t& dst, uint32_t index);
     const uint8_t* ramPtr(uint32_t addr, uint32_t len) const;
     std::vector<uint8_t> m_nand;
+    bool m_gpnv = false;           // GP327902 camera toys: "GPNV" SPI flash, boot loader at 0x800 -> 0x1f8000
     std::vector<uint8_t> m_spi;          // GPL32612 SPI-boot units: the serial flash ("GPspispi" header)
     // SPI master at 0xc0080000 (+8 TX, +0x10 RX, +0xc status: RX count in bits 0-2) talking to the
     // flash, whose chip select is GPIO port 5 bit 1 (low = selected)
@@ -129,6 +135,47 @@ private:
     bool m_quad = false;
     int m_quadPhase[2] = { 0, 0 };
     uint64_t m_quadAcc = 0;
+    // GP327902 camera: an SC7A20 accelerometer (LIS3DH-style registers) on bit-banged I2C, SDA = GPIO 0x26,
+    // SCL = GPIO 0x27 (port 2 bits 6 / 7), device address 0x32
+    // ... and the camera's image sensor on a second bit-banged bus: SDA = GPIO 0x68, SCL = 0x67 (port 6
+    // bits 8 / 7), device address 0x80, chip ID 0xba in register 0xf0
+    struct I2cDev {
+        uint8_t addr = 0;                   // 8-bit write address
+        uint8_t scl = 1, sda = 1;           // the lines as last seen
+        uint8_t state = 0;                  // 0 idle, 1 address, 2 register, 3 write data, 4 read data
+        uint8_t shift = 0, nbits = 0, reg = 0, out = 1, ack = 0, rd = 0, sending = 0;
+        uint8_t regs[256] = {};
+    } m_i2c, m_sccb;
+    float m_tiltX = 0, m_tiltY = -1, m_tiltZ = 0;   // gravity on the accelerometer's axes, in g
+    // GP327902 camera: a Sitronix ST7735S 128x128 panel on the 8080 bus (D050016C byte, D0500140 strobe)
+    struct St7735 {
+        uint8_t data = 0, cmd = 0, nargs = 0, args[16] = {}, madctl = 0, hi = 0, half = 0;
+        uint16_t xs = 0, xe = 127, ys = 0, ye = 127, x = 0, y = 0;
+        uint16_t ram[162 * 132] = {};
+    } m_lcd;
+    void lcdByte(uint8_t b, bool data);
+    bool m_lcdLog = false;
+    bool m_spiWel = false, m_flashDirty = false;
+    // GP327902 RTC macro (C0090000: start, +4 busy, +8 (reg << 3) | write, +C write data, +10 read data):
+    // 0-2 seconds / minutes / hours, 3-4 a 12-bit day count, 5-7 the alarm, 8 control, 9 interrupt status
+    // (write 1 to clear), 10 interrupt enable; vector 3
+    uint8_t m_rtc[16] = {};
+    uint64_t m_rtcSecAcc = 0;
+    int64_t m_pendingWall = 0;
+    void rtcMacro();
+    void rtcSecond();
+    void setWallClock(int64_t localSeconds) override;
+    void spiEnd();
+    bool mediaInsert(int drive, const std::string& path, std::string& error) override;
+    bool mediaSave(int drive, const std::string& path) override;
+    uint64_t m_cpuHz = 200000000;
+    uint32_t m_lcdCtrl = 0;
+    void lcdShow();
+    void i2cLines();
+    void i2cBus(I2cDev& c, uint8_t mSda, uint8_t scl);
+    uint8_t i2cRead(I2cDev& c);
+    void i2cWrite(I2cDev& c, uint8_t v);
+    uint8_t i2cReadReg(uint8_t r);
     struct Mouse { uint8_t sclk = 0, shift = 0, nbits = 0, addr = 0, reply = 0, phase = 0, sdo = 1; } m_mouse;
     int8_t m_dx = 0, m_dy = 0;
     float m_mouseVx = 0, m_mouseVy = 0, m_mouseAccX = 0, m_mouseAccY = 0;
