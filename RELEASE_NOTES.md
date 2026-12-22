@@ -1,4 +1,8 @@
-**New in 1.15.1**
+**New in 1.15.2**
+
+- **Conic Electronic Basketball** and **Conic Electronic Football II** are redrawn after photos of their US releases. The basketball is now held upright, with the red SHOOT button in the middle of the arrows.
+
+**Also in 1.15.1**
 
 - Seven machines are redrawn after photos of the real ones: **ColecoVision Flashback**, **Who Wants to Be a Millionaire?**, **Ms. Pac-Man**, **Code Name: Sector**, **Comp IV**, **Conic Electronic Football** and **Conic Electronic Multisport**.
 - **Multisport**: the printed card over the lamps changes with the game switch, as on the real one. The top lamps are now labelled HOME and VISITOR, which show whose turn it is, and the lamp at the hoop or goal is there.
