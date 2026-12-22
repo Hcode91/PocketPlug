@@ -1,0 +1,15 @@
+# Sega Toys Bistro Kids (XaviX). RAM: 33 = scene (21 = the guest tastes the dish), 85 = its step (3 on = the verdict), C5 = dish (0-9 in the
+# menu's order), C0 = 2 delicious / 0 not, 206 = what went wrong (4 too strong, 8 too weak, 80 burnt), 233 = restaurant course 1-3, 234 = 1 when the critic visits
+salad | Garden Fresh | Serve a delicious salad | 5 | u8[0xc5]==0 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+fried_rice | Wok Star | Serve delicious fried rice | 10 | u8[0xc5]==1 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+stew | Cream of the Crop | Serve a delicious cream stew | 10 | u8[0xc5]==2 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+hamburg | Perfectly Seared | Serve a delicious hamburg steak | 15 | u8[0xc5]==3 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+omurice | That's a Wrap | Serve a delicious omelette rice | 15 | u8[0xc5]==4 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+croquette | Golden Crunch | Serve delicious potato croquettes | 15 | u8[0xc5]==5 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+curry | Currying Favour | Serve a delicious curry rice | 15 | u8[0xc5]==6 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+pepper_steak | Pepper Power | Serve delicious pepper steak (chinjao rosu) | 15 | u8[0xc5]==7 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+ramen | Slurp-Worthy | Serve delicious ramen | 10 | u8[0xc5]==8 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+cake | Icing on Top | Serve a delicious cake | 15 | u8[0xc5]==9 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+copper | Copper Pans | Win over the food critic on the easy restaurant course (2 delicious dishes in a row) | 25 | u8[0x233]==1 && u8[0x234]==1 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+silver | Silver Service | Win over the food critic on the normal restaurant course (3 in a row) | 40 | u8[0x233]==2 && u8[0x234]==1 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60
+gold | Golden Kitchen | Win over the food critic on the hard restaurant course (4 in a row) | 60 | u8[0x233]==3 && u8[0x234]==1 && u8[0x33]==21 && u8[0xc0]==2 && u8[0x206]==0 && u8[0x85]>=3 @60

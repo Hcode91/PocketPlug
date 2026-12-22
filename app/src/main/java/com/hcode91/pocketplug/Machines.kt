@@ -1032,6 +1032,7 @@ object Machines {
                 "The chef names a food: tap it on the shelf to put it on the board (tap it again to take it off), then tap the board to chop until all the stars light.",
                 "The yellow lever turns the tap on and off. The yellow and blue hands work the actions he shows in the corner picture.",
                 "Tap the burner for the pot, then the frying pan, then nothing; tap the oven knob for a low flame, a high flame, then off.",
+                "Seasoning: press the BLUE HAND until the outlined stars are filled, then move down. Blue stars mean too much. Turn the flame off as soon as the knob shows in the corner, or it burns.",
             ),
         ),
         MachineDef(

@@ -1,4 +1,9 @@
-**New in 1.15.5**
+**New in 1.15.6**
+
+- **Bistro Kids** has 13 achievements: one for serving each of the ten dishes delicious, and one for winning over the food critic on each restaurant course (copper, silver and gold pans). Over-season or burn a dish and it doesn't count. Each one was earned in a test run.
+- The Bistro Kids help also explains seasoning and the stove.
+
+**Also in 1.15.5**
 
 - **Bistro Kids is playable.** It only had two buttons before. Now the whole toy kitchen is on screen: nine foods to put on the chopping board, the tap, the pot and frying pan, the gas knob, both hand buttons and the four menu keys. The menu lists how each part works.
 - Redrawn after photos: **Bistro Kids**, **Bingo Bear**, **BT Merlin M2105**, **Novag Beluga**, **Busicom 141-PF** and **Apple IIe**.
