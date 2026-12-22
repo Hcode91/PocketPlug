@@ -27,6 +27,8 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "cnsector" -> submarineConsole()
     "comp4" -> codeBreaker()
     "cmspacmn" -> mazeTabletop()
+    "cfrogger" -> pondHopper()
+    "cgalaxn" -> swarmAttack()
     "comil" -> quizPad()
     "colecofl" -> keypadStick()
     else -> null
@@ -490,6 +492,95 @@ private fun keypadStick(): HhSkin {
             p.color = 0xFF101012.toInt(); c.drawRect(436f, 266f, 604f, 894f, p)
             s.color = 0xFF3C3C42.toInt(); s.strokeWidth = 4f; c.drawLine(436f, 266f, 436f, 894f, s); c.drawLine(604f, 266f, 604f, 894f, s)
             p.color = 0xFF3C3C42.toInt(); c.drawRoundRect(626f, 280f, 970f, 880f, 14f, 14f, p)
+        },
+    )
+}
+
+/** The body Coleco's upright tabletops share: a cabinet narrowing to the top with a marquee, the deep hood and the deck. */
+private fun cabinet(c: Canvas, p: Paint, s: Paint, body: Int, edge: Int, inside: Int) {
+    val cab = Path().apply { moveTo(190f, 36f); lineTo(810f, 36f); quadTo(832f, 36f, 836f, 60f); lineTo(920f, 1060f); lineTo(80f, 1060f); lineTo(164f, 60f); quadTo(168f, 36f, 190f, 36f); close() }
+    p.color = body; c.drawPath(cab, p); s.color = edge; s.strokeWidth = 5f; c.drawPath(cab, s)
+    p.color = inside; c.drawPath(Path().apply { moveTo(212f, 182f); lineTo(788f, 182f); lineTo(858f, 1040f); lineTo(142f, 1040f); close() }, p)
+    // the deck, its front corners cut off
+    val deck = Path().apply { moveTo(80f, 1050f); lineTo(920f, 1050f); lineTo(975f, 1110f); lineTo(975f, 1390f); lineTo(860f, 1500f); lineTo(140f, 1500f); lineTo(25f, 1390f); lineTo(25f, 1110f); close() }
+    p.color = body; c.drawPath(deck, p); s.color = edge; c.drawPath(deck, s)
+}
+private fun deckPlate(i: Float) = Path().apply { moveTo(95f + i, 1075f + i); lineTo(905f - i, 1075f + i); lineTo(950f - i, 1122f + i * 0.6f); lineTo(950f - i, 1375f - i * 0.6f); lineTo(848f - i, 1470f - i); lineTo(152f + i, 1470f - i); lineTo(50f + i, 1375f - i * 0.6f); lineTo(50f + i, 1122f + i * 0.6f); close() }
+
+/** Coleco's Frogger tabletop, from a photo: a lime green cabinet, silver plates with a tyre track down the right, the
+ *  white RESET button on the left, the SKILL slide in the middle and a white stick on the right. */
+private fun pondHopper(): HhSkin {
+    val lime = 0xFF6CD02A.toInt(); val ink = 0xFF24262C.toInt()
+    fun track(c: Canvas, p: Paint, x: Float, y0: Float, y1: Float) {
+        p.color = 0xFF2A2A2C.toInt(); var y = y0
+        while (y < y1 - 14f) { for (k in 0 until 4) { val dy = if (k % 2 == 0) 0f else 9f
+            c.drawPath(Path().apply { moveTo(x + k * 27f, y + dy); lineTo(x + k * 27f + 22f, y + 9f - dy); lineTo(x + k * 27f + 22f, y + 16f - dy); lineTo(x + k * 27f, y + 7f + dy); close() }, p) }; y += 20f }
+    }
+    return HhSkin(
+        1000f, 1540f, 0xFF12305E.toInt(),
+        screen = RectF(300f, 232f, 688f, 1000f), bezel = 0xFF050608.toInt(), bezelPad = 8f, menu = PointF(500f, 1425f),
+        controls = listOf(
+            Control(Kind.STICK, 735f, 1255f, 105f, color = 0xFFF4F0EA.toInt(), base = 0xFF3C9A2C.toInt(), arrows = true, eightWay = false),
+            Control(Kind.BUTTON, 235f, 1230f, 66f, color = 0xFFF4F0EA.toInt(), base = 0xFF1C1C20.toInt(), bit = 1 shl 4, label = "RESET", labelColor = ink, labelSize = 36f),
+            Control(Kind.SWITCH, 485f, 1200f, 38f, color = 0xFF3A3A3E.toInt(), option = 0, positions = listOf("1", "2"), label = "SKILL", labelAbove = true, labelColor = ink, labelSize = 30f),
+        ),
+        drawBody = { c, p, s ->
+            cabinet(c, p, s, lime, 0xFF3E8C12.toInt(), 0xFF4FA81C.toInt())
+            // the marquee: water, bank and road, with no title
+            p.color = 0xFFD8D8D4.toInt(); c.drawRoundRect(200f, 58f, 800f, 166f, 8f, 8f, p)
+            p.color = 0xFF2F8FDC.toInt(); c.drawRect(212f, 68f, 640f, 128f, p); p.color = 0xFFF2DC2A.toInt(); c.drawRect(212f, 128f, 640f, 138f, p)
+            c.save(); c.clipRect(652f, 62f, 792f, 162f); track(c, p, 668f, 60f, 176f); c.restore()
+            // the silver plate round the tube
+            p.color = 0xFFA8AAAC.toInt(); c.drawPath(Path().apply { moveTo(236f, 214f); lineTo(764f, 214f); lineTo(826f, 1024f); lineTo(174f, 1024f); close() }, p)
+            c.save(); c.clipPath(Path().apply { moveTo(236f, 214f); lineTo(764f, 214f); lineTo(826f, 1024f); lineTo(174f, 1024f); close() }); track(c, p, 704f, 214f, 1040f); c.restore()
+            p.color = 0xFF3E8C2C.toInt()
+            for ((x, y) in listOf(235f to 420f, 255f to 520f, 225f to 640f, 250f to 760f, 220f to 880f)) c.drawOval(RectF(x - 28f, y - 20f, x + 24f, y + 20f), p)   // lily pads
+            // the deck plate in its yellow and blue borders
+            p.color = 0xFF2F7FC4.toInt(); c.drawPath(deckPlate(0f), p); p.color = 0xFFF2DC2A.toInt(); c.drawPath(deckPlate(12f), p)
+            p.color = 0xFFB4B6B8.toInt(); c.drawPath(deckPlate(22f), p)
+            c.save(); c.clipPath(deckPlate(22f)); track(c, p, 683f, 1090f, 1460f); c.restore()
+        },
+    )
+}
+
+/** Coleco's Galaxian tabletop, from a photo: a slate blue cabinet, planets on the black plate round the tube, and a deck in
+ *  lime with green stripes in the middle: a white-knobbed stick over a white FIRE button for each player. */
+private fun swarmAttack(): HhSkin {
+    val slate = 0xFF4A6B88.toInt(); val red = 0xFFD8342C.toInt(); val ink = 0xFF2A3A30.toInt()
+    fun stick(x: Float, shift: Int) = Control(Kind.STICK, x, 1218f, 74f, color = 0xFFF0E8D8.toInt(), base = 0xFF8C9A40.toInt(), arrows = true, eightWay = false, stickShift = shift)
+    fun fire(x: Float, bit: Int) = Control(Kind.BUTTON, x, 1404f, 46f, color = 0xFFF6F4EC.toInt(), base = 0xFF9AA050.toInt(), bit = 1 shl bit)
+    return HhSkin(
+        1000f, 1540f, 0xFF1C1E24.toInt(),
+        screen = RectF(309f, 214f, 691f, 998f), bezel = 0xFF050608.toInt(), bezelPad = 6f, menu = PointF(500f, 1425f),
+        controls = listOf(
+            stick(225f, 0), fire(225f, 4), stick(775f, 12), fire(775f, 16),
+            Control(Kind.SWITCH, 500f, 1172f, 34f, color = 0xFF3A3A3E.toInt(), option = 0, positions = listOf("1", "2"), label = "PLAYERS", labelAbove = true, labelColor = ink, labelSize = 26f),
+        ),
+        drawBody = { c, p, s ->
+            cabinet(c, p, s, slate, 0xFF2C4256.toInt(), 0xFF16181E.toInt())
+            // the cream marquee with a rainbow streak, no title
+            p.color = 0xFFF0EADA.toInt(); c.drawRoundRect(200f, 58f, 800f, 166f, 8f, 8f, p)
+            for ((i, k) in listOf(0xFFD8342C, 0xFFF29A24, 0xFFF2DC2A, 0xFF3CA84A, 0xFF2F7FC4).withIndex()) { p.color = k.toInt()
+                c.drawPath(Path().apply { moveTo(230f, 128f - i * 10f); quadTo(500f, 160f - i * 12f, 770f, 88f - i * 4f); lineTo(770f, 92f - i * 4f); quadTo(500f, 172f - i * 12f, 230f, 138f - i * 10f); close() }, p) }
+            // planets and stars on the black plate
+            val plate = Path().apply { moveTo(222f, 196f); lineTo(778f, 196f); lineTo(846f, 1028f); lineTo(154f, 1028f); close() }
+            c.save(); c.clipPath(plate); p.color = 0xFF07070A.toInt(); c.drawPath(plate, p)
+            s.color = 0xFFE4E6EA.toInt()
+            for ((x, y, q) in listOf(Triple(250f, 330f, 26f), Triple(220f, 480f, 46f), Triple(258f, 640f, 24f), Triple(210f, 800f, 58f), Triple(250f, 960f, 32f),
+                Triple(748f, 300f, 34f), Triple(766f, 470f, 26f), Triple(790f, 640f, 58f), Triple(744f, 800f, 24f), Triple(790f, 940f, 48f))) {
+                s.strokeWidth = 5f; c.drawCircle(x, y, q, s); s.strokeWidth = 3f; c.drawArc(RectF(x - q * 0.7f, y - q * 0.7f, x + q * 0.7f, y + q * 0.7f), 100f, 150f, false, s) }
+            p.color = Color.WHITE; for (i in 0 until 46) { val left = i % 2 == 0; c.drawCircle((if (left) 165f else 700f) + (i * 61 % 135), 210f + (i * 173 % 800), if (i % 3 == 0) 3.5f else 2f, p) }
+            c.restore()
+            // the deck
+            c.save(); c.clipPath(deckPlate(0f))
+            p.color = 0xFFD6DC48.toInt(); c.drawPath(deckPlate(0f), p)
+            p.color = 0xFF2E9A5A.toInt(); c.drawRect(372f, 1060f, 628f, 1480f, p)
+            p.color = 0xFFD6DC48.toInt(); for (i in 0 until 7) c.drawRect(372f, 1262f + i * 22f, 628f, 1271f + i * 22f, p)
+            p.color = 0xFFD6DC48.toInt(); c.drawRect(405f, 1075f, 595f, 1240f, p)
+            c.restore()
+            s.color = 0xFF2C4256.toInt(); s.strokeWidth = 4f; c.drawPath(deckPlate(0f), s)
+            val t = ink(27f, ink); val f = ink(32f, red)
+            c.drawText("PLAYER 1", 225f, 1108f, t); c.drawText("PLAYER 2", 775f, 1108f, t); c.drawText("FIRE", 225f, 1350f, f); c.drawText("FIRE", 775f, 1350f, f)
         },
     )
 }

@@ -1818,7 +1818,7 @@ object Machines {
             id = "cfrogger",
             title = "Coleco Frogger",
             subtitle = "1981 tall tabletop with a colour VFD: hop the frog across the road and over the logs and "
-                + "turtles to the five homes. The stick hops, START (the reset button) starts a new game and the SKILL "
+                + "turtles to the five homes. The stick hops, RESET starts a new game and the SKILL "
                 + "switch sets the difficulty (MAME set: cfrogger)",
             chip = "Mitsubishi M58846 (MELPS 4)",
             region = "USA",
@@ -1849,9 +1849,9 @@ object Machines {
         MachineDef(
             id = "cgalaxn",
             title = "Coleco Galaxian",
-            subtitle = "1981 tall tabletop with a colour VFD: shoot the diving alien swarm. At the start, LEFT picks the "
-                + "classic game and RIGHT the Attackers game; FIRE starts. The PLAYERS switch is for the head-to-head modes "
-                + "(MAME set: cgalaxn)",
+            subtitle = "1981 tall tabletop with a colour VFD: shoot the diving alien swarm. At the start, player 1's stick picks "
+                + "the classic game (left) or the Attackers game (right). For head-to-head, set PLAYERS to 2 and start with "
+                + "player 2's stick: left for a short game, right for a long one (MAME set: cgalaxn)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "USA",
             year = "1981",

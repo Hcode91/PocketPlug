@@ -1,4 +1,4 @@
-# Coleco Galaxian (MAME cgalaxn). RAM nibbles 32, 33, 34 = player 1's score in tens (thousands, hundreds, tens; the units are always 0)
+# Coleco Galaxian (MAME cgalaxn). RAM nibbles 32, 33, 34 = the BEST score of the one-player games (thousands, hundreds, tens; the units are always 0), updated at game over; head-to-head never changes it
 first_hit | Swarm Breaker | Score your first points | 5 | dig[32,33,34]>=1 @10
 five_hundred | Flagship Hunter | Score 500 points | 15 | dig[32,33,34]>=50 @10
 thousand | Galaxip Ace | Score 1,000 points | 30 | dig[32,33,34]>=100 @10

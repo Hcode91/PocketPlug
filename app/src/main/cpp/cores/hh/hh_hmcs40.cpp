@@ -14,6 +14,7 @@ constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
+enum { P2_LEFT = 14, P2_RIGHT = 15, P2_FIRE = 16 };   // second player's stick (bits 12-15) and button
 enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN };
 
 }
@@ -169,7 +170,7 @@ void HhHmcs40Core::inputsChanged()
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
     case BULTRMAN: setInterrupt(0, in(B1)); break;
     case CDKONG: setInterrupt(0, in(B1)); break;
-    case CGALAXN: setInterrupt(0, in(B1)); break;
+    case CGALAXN: setInterrupt(0, in(B1)); setInterrupt(1, in(P2_FIRE)); break;
     case BZAXXON: setInterrupt(0, in(B1)); setInterrupt(1, readInputs(4) != 0); break;
     case BFRISKYT: setInterrupt(0, in(B2)); setInterrupt(1, readInputs(5) != 0); break;
     default: break;
@@ -187,7 +188,7 @@ uint8_t HhHmcs40Core::readR(int index)
     if (m_g->kind == CMSPACMN && index == 0) return uint8_t(readInputs(3));
     if (m_g->kind == CGALAXN && index == 0) {
         uint8_t r = 0;
-        if (m_s.inpMux & 1) r |= uint8_t((in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
+        if (m_s.inpMux & 1) r |= uint8_t((in(P2_LEFT) ? 1 : 0) | (in(P2_RIGHT) ? 2 : 0) | (in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
         if (m_s.inpMux & 2) r |= uint8_t(m_opt[0] ? 0 : 1);
         return r;
     }

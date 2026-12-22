@@ -1,4 +1,9 @@
-**New in 1.15.2**
+**New in 1.15.3**
+
+- **Coleco Galaxian**: head-to-head works. Player 2 now has a stick and a FIRE button, which were missing. Set PLAYERS to 2, then start with player 2's stick: left for a short game, right for a long one.
+- **Coleco Galaxian** and **Coleco Frogger** are redrawn after photos of the real tabletops.
+
+**Also in 1.15.2**
 
 - **Conic Electronic Basketball** and **Conic Electronic Football II** are redrawn after photos of their US releases. The basketball is now held upright, with the red SHOOT button in the middle of the arrows.
 
