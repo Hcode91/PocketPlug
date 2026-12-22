@@ -1028,7 +1028,8 @@ object Machines {
             skin = Skin.ABL_TV,
             badge = "bistro",
             setup = listOf(
-                "Menus: the four small keys move, the BLUE HAND picks. Good first stop: れんしゅう (practice), then どうぐ (tools): board, tap and stove.",
+                "The game is in Japanese. For English, tap MENU and choose Translate to English (made by AI, so it may contain mistakes).",
+                "Menus: the four small keys move, the BLUE HAND picks. Good first stop: れんしゅう (Practice), then どうぐ (Kitchen tools): board, tap and stove.",
                 "The chef names a food: tap it on the shelf to put it on the board (tap it again to take it off), then tap the board to chop until all the stars light.",
                 "The yellow lever turns the tap on and off. The yellow and blue hands work the actions he shows in the corner picture.",
                 "Tap the burner for the pot, then the frying pan, then nothing; tap the oven knob for a low flame, a high flame, then off.",

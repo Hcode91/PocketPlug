@@ -1,0 +1,415 @@
+# Sega Toys Bistro Kids: English, translated by AI. Format: cpp/common/translate.h
+# the caption table sits at the start of the ROM; $96/$97 point at the line being shown
+pointer 96
+# the blackboard at the top, and the one at the bottom
+board 6 7 197 23 23 38  10,7 100,7 190,7 60,22
+board 6 184 197 200 200 215  10,184 100,184 190,184 60,199
+
+at 06ac 1 Time to season it
+at 06bd 1 Cooked! Turn off the heat
+at 06d2 1 Spread the strawberry cream
+at 06e9 1 Spread the chocolate cream
+at 0700 1 Yuck, not sweet enough
+at 0713 1 Decorate with chocolate cream
+at 072c 1 Add the seasoning
+at 0745 1 Let's make the seasoning
+at 075e 1 Great! Keep it up!
+at 0777 1 Time to eat!
+at 0788 1 Time to eat!
+at 0799 1 Let's eat
+at 07a6 1 Time to eat!
+at 07b5 1 Time to eat!
+at 07c4 1 Decorate with strawberries
+at 07d5 1 Mmm, tasty!
+at 07e2 1 That was delicious
+at 07f1 1 That was delicious!
+at 0802 1 That was delicious!
+at 0813 1 That was delicious!
+at 0824 1 Yuck, it's overcooked
+at 0835 1 That was delicious!
+at 0846 1 Low heat is best
+at 085f 1 Fry the croquettes
+at 0876 1 Add the onion
+at 0889 1 Add the meat
+at 089a 1 Add the oyster sauce
+at 08b5 1 Add the cooking sake
+at 08c6 1 Add the sugar
+at 08d9 1 Add the breadcrumbs
+at 08ea 1 Wash two more
+at 08fb 1 Now let's wash the dishes
+at 0914 1 Don't turn off the heat!
+at 0925 2 Take everything/off the stove
+at 0947 1 Turn off the stove knob
+at 095e 1 Pour in the oil
+at 096d 2 Put the ingredients/into the pot
+at 098b 1 Add the water
+at 099a 2 Take the pot/off the stove
+at 09ba 2 Put the pot/on the stove
+at 09d8 1 Add the meat and vegetables
+at 09f1 1 Let's cook at the restaurant
+at 0a0c 2 How good is the/restaurant's name?
+at 0a2c 1 I'll have the omelette rice
+at 0a43 1 I'd like omelette rice
+at 0a5a 2 Congratulations!/You did really well
+at 0a78 1 Let's boil some water
+at 0a8d 2 Turn it up high. When it's/hottest, turn it off
+at 0abd 1 Stir the noodles
+at 0ad0 1 Let's use the stove
+at 0aeb 1 Add the potato starch
+at 0b00 1 Curry rice, please
+at 0b17 1 I'd like curry rice
+at 0b30 1 Add the curry roux
+at 0b45 1 All done!
+at 0b54 1 Pour in the batter
+at 0b63 1 Decorate with strawberry cream
+at 0b7c 1 You're the king of cooks!
+at 0b97 1 You're a cooking legend!
+at 0bb2 1 Bring it to the boil
+at 0bc3 1 You're a master cook!
+at 0bde 1 Add the chicken
+at 0bf1 1 Quick, turn off the heat!
+at 0c04 1 Back to the mode menu
+at 0c1b 1 Add the milk
+at 0c32 1 Add the stock cube
+at 0c49 2 Let's cut the cucumber./Put it on the board
+at 0c6d 1 Lay out the cucumber
+at 0c82 1 Wash it clean
+at 0c93 2 Here is your gold/cookware set!
+at 0cb5 2 Here is your silver/cookware set!
+at 0cd7 2 I'll have the/cream stew
+at 0cf5 1 Cream stew, please
+at 0d10 1 Spread the whipped cream
+at 0d25 1 Lay out the green peas
+at 0d3e 1 Cake, please
+at 0d4f 1 I'd like some cake
+at 0d62 1 Add the ketchup
+at 0d77 1 Pour on the ketchup
+at 0d8c 2 Turn it up high. When it/smokes, turn it off
+at 0db2 2 From today, you are/the head cook here!
+at 0dde 1 Add the pepper
+at 0df1 1 Thanks for the meal
+at 0dfe 1 Thanks for the meal!
+at 0e0d 1 Thanks for the meal!
+at 0e1c 1 Thanks for the meal!
+at 0e2b 1 Thanks for the meal!
+at 0e3a 2 Keep it up at/the restaurant too!
+at 0e60 1 Add the rice and wrap it up
+at 0e77 1 Add the rice
+at 0e88 1 Add the flour
+at 0e9b 1 Danger! I'm turning it off!
+at 0eb2 2 Congratulations! Now the/food critic will try it
+at 0ee0 1 Hello
+at 0eeb 1 Hello
+at 0ef6 1 Hello
+at 0f01 1 Hello
+at 0f0c 1 Hello
+at 0f17 2 Hello! I'm the head cook/of this restaurant
+at 0f47 2 Turn the stove knob/to put out the flame
+at 0f69 2 Turn the stove knob/to light the flame
+at 0f8d 1 Now make it look lovely
+at 0fa4 1 What shall we decorate with?
+at 0fb9 1 Right! Let's cook
+at 0fd2 2 Put the ingredients/into the pot
+at 0ff0 2 Add the ingredients/and fry them
+at 100e 1 Add the ingredients
+at 1023 1 Mix the ingredients
+at 1038 1 Roll the mixture into balls
+at 104f 1 Now, how does it taste?
+at 1066 1 I'd like a salad
+at 1077 1 I'd like a salad
+at 108a 1 Let's make a salad
+at 109b 1 Add the salt
+at 10aa 1 OK, let's start!
+at 10bd 1 Add the bay leaf
+at 10d0 1 Add the potato
+at 10e5 2 Let's cut the potato./Put it on the board
+at 110b 1 It's finished
+at 1118 2 Now you can cook/even tastier food!
+at 1142 1 Add the soy sauce
+at 1155 2 Press the tap lever/to run the water
+at 1179 2 Press the tap lever/to stop the water
+at 119f 1 Let's use the tap
+at 11b8 2 Choose three ingredients/you like
+at 11d8 1 Not that one
+at 11e7 1 Add the soup stock
+at 11f6 1 Add the egg
+at 1207 1 Beat the eggs
+at 121c 1 Add the ginger
+at 122f 2 Let's cut the onion./Put it on the board
+at 1253 1 Lay out the roast pork
+at 126c 1 Fried rice, please
+at 1281 1 I'd like fried rice
+at 1296 1 Let's make fried rice
+at 12ab 1 It's Chinese dressing
+at 12c4 2 Sprinkle on the/cocoa powder
+at 12e2 1 Yuck, it's burnt
+at 12f7 2 Pepper steak,/please
+at 1315 2 I'd like/pepper steak
+at 1335 1 Let's beat some eggs
+at 134a 1 Yuck, it's too strong
+at 135f 2 Let's crack an egg./Tap it on the board
+at 1383 1 Yuck, it's too weak
+at 139a 2 Turn the stove knob to/light it. Use low heat
+at 13ca 1 Better luck next time
+at 13db 2 What's next?/Choose with the buttons
+at 13ff 1 Pour in the broth
+at 140e 2 Good!/Use high heat
+at 1430 2 Let's practise using/the kitchen tools
+at 1456 2 Here is your bronze/cookware set!
+at 1478 1 Don't take the pan off!
+at 1493 1 Don't take the pot off!
+at 14aa 2 Which one?/Choose with the buttons
+at 14c8 2 Add the ginger/and garlic
+at 14e6 2 Let's cut the tomato./Put it on the board
+at 1508 1 Lay out the tomato
+at 151b 1 Pour on the dressing
+at 1532 2 What kind of dish/will it be?
+at 1550 1 Add the green onion and tofu
+at 156b 1 Add the nutmeg
+at 157e 1 Decorate with whipped cream
+at 1595 1 Put on the fish cake
+at 15a4 2 It looks cooked./Turn off the heat
+at 15be 1 Add the carrot
+at 15d1 2 Let's cut the carrot./Put it on the board
+at 15f5 1 Quick, press the button!
+at 160c 1 Put on the green onion
+at 1619 2 Let's cut the green onion./Put it on the board
+at 1639 1 Put on the seaweed
+at 1646 1 Lay out the parsley
+at 1659 1 Add the vanilla essence
+at 1674 1 Coat it in breadcrumbs
+at 1685 1 I'll have the hamburg steak
+at 169c 2 Put in the/hamburg patty
+at 16b6 1 Hamburg steak, please
+at 16cb 1 Add the green pepper
+at 16de 2 Let's cut the pepper./Put it on the board
+at 1702 2 Bistro Kids:/We're cooks too!
+at 172a 1 Put on the lid and cook
+at 173b 2 Put on the lid./Use low heat
+at 175f 1 On to the next step
+at 176e 1 Turn it down low
+at 177d 1 Turn it up high
+at 178c 2 Make 4 delicious dishes/in a row
+at 17b6 2 When it boils, turn it/down low and simmer
+at 17dc 1 Add the butter
+at 17ed 1 Put oil in the frying pan
+at 1808 2 Take the frying pan/off the stove
+at 182c 2 Put the frying pan/on the stove
+at 184e 1 It's French dressing
+at 1867 2 Press the buttons/in turn
+at 1885 1 I'll have the croquettes
+at 18a0 1 Croquettes, please
+at 18b9 2 Make 3 delicious dishes/in a row
+at 18e3 2 Make 2 delicious dishes/in a row
+at 190d 1 Yuck, it tastes strange!
+at 1922 1 Pour in the oil
+at 1933 2 Turn the stove knob to/light it. Use high heat
+at 1963 1 Simmer on low heat
+at 1976 1 Quick, turn it down low!
+at 198b 1 Congratulations!!
+at 199a 1 Stir as you fry
+at 19b1 1 Yuck, the noodles are soggy
+at 19c6 2 Try pressing the board./The stars light up
+at 19f0 1 Let's use the chopping board
+at 1a09 1 Shape it into a ball
+at 1a24 1 Add the water
+at 1a33 1 Let's make miso soup
+at 1a46 1 Add the miso
+at 1a55 1 Let's make fried eggs
+at 1a6a 2 When the noodles float,/turn off the heat
+at 1a88 1 Add the noodles
+at 1a97 2 Put the lid on and/cook the other side
+at 1ab7 1 Quick, turn it up high!
+at 1acc 1 Time to dish up
+at 1add 2 Cooked! Now let's/brown it nicely
+at 1b05 1 Wash the vegetables
+at 1b16 1 Fry the vegetables
+at 1b29 2 Let's cut the meat./Put it on the board
+at 1b4b 1 Well done
+at 1b58 1 Mix it well
+at 1b65 1 Good! Nicely done
+at 1b72 2 Good! It looks cooked./Turn off the heat
+at 1b92 2 When it steams,/melt the butter
+at 1bb4 1 Good! Now flip it over
+at 1bcb 1 Ramen, please
+at 1bde 1 I'd like ramen
+at 1bf1 2 Press the board until/all the stars light up
+at 1c21 2 Tap the egg until/all the stars light up
+at 1c51 1 Choose a dish
+at 1c64 1 Put on the lettuce
+at 1c73 1 It's Japanese dressing
+at 1c8a 2 Good!/Use low heat
+at 1cac 1 Put on the potato
+at 1cbb 1 Put on the green beans
+at 1ccc 1 Put on the carrot
+at 1cdd 1 Put on the broccoli
+at 1cf2 1 Put on the boiled egg
+at 1d05 1 Put on the pickled shallots
+at 1d18 1 Put on the red pickles
+at 1d2d 2 Let's make/an easy dish
+at ad91 1 Press the right-hand button
+at ada8 2 Not that one./Take it off the board
+at adce 2 Not that one./Take it off the stove
+
+# words drawn as pictures: menus, dish names, seasoning and garnish lists, dish cards, speech bubbles
+slot 133 52 226 66 15
+slot 134 77 222 89 13
+slot 134 96 222 108 13
+slot 134 115 222 127 13
+slot 134 134 222 146 13
+slot 134 82 222 94 13
+slot 134 106 222 118 13
+slot 134 70 222 82 13
+slot 134 86 222 98 13
+slot 134 102 222 114 13
+slot 134 118 222 130 13
+slot 163 16 237 27 12
+slot 163 36 237 47 12
+slot 163 56 237 67 12
+slot 163 76 237 87 12
+slot 163 96 237 107 12
+slot 163 116 237 127 12
+slot 163 136 237 147 12
+slot 163 156 237 167 12
+slot 163 176 237 187 12
+slot 163 196 237 207 12
+slot 166 3 238 14 12
+slot 166 59 238 70 12
+slot 166 114 238 125 12
+slot 166 169 238 180 12
+slot 193 62 245 73 11
+slot 193 78 245 89 11
+slot 193 94 245 105 11
+slot 193 110 245 121 11
+slot 193 126 245 137 11
+slot 193 144 245 155 11
+slot 18 146 51 157 10
+slot 18 162 51 173 10
+slot 18 178 51 189 10
+slot 18 194 51 205 10
+slot 12 85 46 94 11
+slot 2 186 254 222 99
+slot 24 30 118 43 13
+slot 30 26 106 60 13
+slot 156 38 236 56 15
+slot 12 82 46 94 11
+
+word d0eec408 Choose a mode
+word 39232987 Reputation
+word b0ad9dc2 Choose a course
+word 8d14a8cd Easy cooking
+word 69cf2e8b Practice
+word 8cc0b88e Practice
+word 16d4b225 Easy
+word e5e07e2f Easy
+word a6a4d9a5 Chopping board
+word 053e73df Chopping board
+word 1756fcf1 Recipes
+word 371dd325 Recipes
+word d3ba6305 Normal
+word b7b03d11 Normal
+word 68a2cba4 Tap
+word 7e7616af Tap
+word 215807ff Restaurant
+word 12a282d0 Restaurant
+word d103f613 Hard
+word f6d0ea31 Hard
+word 61b8a47e Stove
+word 48269467 Stove
+word 349f80ed Mystery dish
+word 3556e741 Mystery dish
+word eede7873 Go back
+word d47fe42f Go back
+word 549bf05c Kitchen tools
+word 87f74146 Kitchen tools
+word 87900fa4 Fried eggs
+word c9c537de Fried eggs
+word 98276912 Salad
+word a2381252 Salad
+word 8f0ee73d Miso soup
+word cc9e40e9 Miso soup
+word ed61e0b5 Fried rice
+word 315f68ee Fried rice
+word 6575233e Salad
+word 0477fced Salad
+word 980cc95b Salad
+word 449d4dd8 Fried rice
+word 386306c3 Fried rice
+word 9d83276b Fried rice
+word c7e2ca84 Cream stew
+word 15146c46 Cream stew
+word 5f498222 Cream stew
+word 24211fb0 Hamburg steak
+word 2581e52d Hamburg steak
+word 4c933c00 Hamburg steak
+word 1ff01c40 Omelette rice
+word 4c33a00e Omelette rice
+word f61640ef Omelette rice
+word f6dff607 Croquettes
+word babe3f28 Croquettes
+word 9b5ae088 Croquettes
+word 82854571 Curry rice
+word ba74c9ae Curry rice
+word da3ecb42 Curry rice
+word e35f2ee3 Pepper steak
+word a9a30887 Pepper steak
+word 36edbdf4 Pepper steak
+word 9debf3bf Ramen
+word b706247a Ramen
+word 29dfad68 Ramen
+word c880e380 Cake
+word 3ec425bc Cake
+word 2d60c7bb Cake
+word 10e1ed67 Whipped
+word 02600de7 Whipped
+word d4d754f0 Parsley
+word eab28fa3 Roast pork
+word 53ae120f Roast pork
+word 86c7bf69 Potato
+word a593fc57 Tomato
+word 0ed281eb Japanese
+word a3f49556 Broccoli
+word f01813bf Lettuce
+word 7c1875c7 Chocolate
+word 1f502a47 Chocolate
+word 0814f277 Seaweed
+word cc990f7c Carrot
+word e4ccd332 Cucumber
+word ea20cbe3 French
+word 0376459f Green peas
+word db204e4d Strawberry
+word a5f43ecd Strawberry
+word 3d517a0b Boiled egg
+word 7cbcd01e Beans
+word 27c0717d Chinese
+word 71518d7e Shallots
+word 3e859a40 Berries
+word 08f7467d Ketchup
+word 43b5e827 Fish cake
+word 705895ec Pickles
+word aa50b70f Onion
+word 4b2ad533 Finish
+word b9c0749a Finish
+word 6fe63fc5 Finish
+word 9af1363e Finish
+word 5dea03a6 Finish
+word 5915aa5e Finish
+word 246f2451 Finish
+word 8360bbac Next
+word c47d7958 Next
+word 8b04120b Next
+word d2a75bc3 Next
+word 4319baf1 Next
+word 7dc4a9e0 Salt
+word bde4beba Pepper
+word 7e8f1746 Nutmeg
+word 583eaccb Choose a dish
+word 2565df86 Choose/a dish
+word 8fc9edcc Not that one!
+word 7ea16021 Hello!
+word e3099d13 Hello!
+word a0c57ec3 Hello!
+word 33e0c24a Sugar
+word 8a09d7e7 Soy
+word 92fb6fa6 Nutmeg
+word 297ab0b2 Next

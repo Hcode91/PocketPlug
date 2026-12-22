@@ -31,6 +31,8 @@ object Native {
     @JvmStatic external fun mediaEject(handle: Long, drive: Int)
     /** Bit n = drive n busy recently. */
     @JvmStatic external fun mediaActivity(handle: Long): Int
+    /** Draw this translation file over the game's own text (null: the original); null on success, else the error. */
+    @JvmStatic external fun translate(handle: Long, text: String?): String?
     /** Achievements: the rules text and the ids already unlocked; null on success, else the error. */
     @JvmStatic external fun achLoad(handle: Long, rules: String, unlocked: Array<String>): String?
     /** Indices (file order) of the achievements unlocked by the last frame, or null. */

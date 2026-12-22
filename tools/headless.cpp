@@ -4,6 +4,7 @@
 #include "../app/src/main/cpp/common/retroach.h"
 #include "../app/src/main/cpp/core_api.h"
 #include "../app/src/main/cpp/common/achievements.h"
+#include "../app/src/main/cpp/common/translate.h"
 #include "../app/src/main/cpp/cores/vt1682/vt1682.h"
 #include <cstdio>
 #include <cstdlib>
@@ -108,6 +109,13 @@ int main(int argc, char** argv)
         if (!ach.parse(txt, err)) { fprintf(stderr, "achievements: %s\n", err.c_str()); return 1; }
         achOn = true;
     }
+    // TRANS=file: draw a translation over the dumped pictures
+    Translator trans; bool transOn = false;
+    if (const char* tf = getenv("TRANS")) {
+        std::ifstream in(tf); std::string txt((std::istreambuf_iterator<char>(in)), {});
+        if (!trans.parse(txt, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+        transOn = true;
+    }
     // RA="user:token:console:path": log in, identify the game and print what would be sent
     bool raOn = false;
     if (const char* r = getenv("RA")) {
@@ -164,6 +172,11 @@ int main(int argc, char** argv)
         if (getenv("DBG") && std::string(argv[1]) == "110dance" && (f + 1) % atoi(getenv("DBG")) == 0) printf("%d %s\n", f + 1, ((Vt1682Core*)core)->debugInfo().c_str());
         if ((f + 1) % (getenv("EVERY") ? atoi(getenv("EVERY")) : 50) == 0) {
             char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", argv[4], f + 1);
+            if (transOn) {
+                std::vector<uint32_t> fbt(core->frameBuffer(), core->frameBuffer() + core->frameWidth() * core->frameHeight());
+                std::vector<MemRegion> mem; core->memory(mem); trans.apply(fbt.data(), core->frameWidth(), core->frameHeight(), mem);
+                writePPM(p, fbt.data(), core->frameWidth(), core->frameHeight());
+            } else
             writePPM(p, core->frameBuffer(), core->frameWidth(), core->frameHeight());
             if (getenv("MEMHEX")) {   // MEMHEX=n: the first n bytes of the first memory region, as hex
                 std::vector<MemRegion> mem; core->memory(mem);

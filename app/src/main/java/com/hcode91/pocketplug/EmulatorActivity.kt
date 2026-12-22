@@ -190,6 +190,8 @@ class EmulatorActivity : Activity() {
             Native.achLoad(handle, txt, Achievements.unlocked(this, machine.id).keys.toTypedArray())?.let { e -> android.util.Log.e("PocketPlug", "achievements: $e") }
         }
 
+        if (Translations.isOn(this, machine.id)) applyTranslation(true)
+
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // recently played, newest first, for the machine list
         val recent = (prefs.getString("recent", "") ?: "").split(',').filter { it.isNotEmpty() && it != machine.id }
@@ -2884,6 +2886,15 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    /** draws the game's text in English, or leaves it alone; false if the translation couldn't be read */
+    private fun applyTranslation(on: Boolean): Boolean {
+        val text = if (on) Translations.text(this, machine.id) ?: return false else null
+        val err = synchronized(coreLock) { Native.translate(handle, text) } ?: return true
+        android.util.Log.e("PocketPlug", "translation: $err")
+        Toast.makeText(this, "The translation couldn't be loaded", Toast.LENGTH_LONG).show()
+        return false
+    }
+
     private fun showMenu() {
         paused = true
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
@@ -2891,6 +2902,22 @@ class EmulatorActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
         items += "Fast forward: ${if (ffOn) "on" else "off"} (${ffLabel(ffSpeed)})..." to { showFastForwardMenu() }
+        if (Translations.available(this, machine.id)) {
+            val on = Translations.isOn(this, machine.id)
+            items += (if (on) "English translation (by AI): on (turn off)" else "Translate to English (by AI)...") to {
+                if (on) { Translations.set(this, machine.id, false); applyTranslation(false) }
+                else {
+                    paused = true
+                    AlertDialog.Builder(this)
+                        .setTitle("Translate to English?")
+                        .setMessage(Translations.DISCLAIMER)
+                        .setPositiveButton("Turn on") { _, _ -> if (applyTranslation(true)) Translations.set(this, machine.id, true); paused = false }
+                        .setNegativeButton("Cancel") { _, _ -> paused = false }
+                        .setOnCancelListener { paused = false }
+                        .show()
+                }
+            }
+        }
         if (machine.skin == Skin.CAMERA_TOY) {
             if (!camAllowed()) items += "Use the phone's camera as the lens" to {
                 requestPermissions(arrayOf(android.Manifest.permission.CAMERA), CAM_REQUEST)

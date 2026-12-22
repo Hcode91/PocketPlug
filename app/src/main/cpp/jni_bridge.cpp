@@ -9,6 +9,7 @@
 #include <map>
 #include "core_api.h"
 #include "common/achievements.h"
+#include "common/translate.h"
 #include "common/retroach.h"
 
 #define LOG_TAG "PocketPlug"
@@ -47,6 +48,8 @@ static bool writeFile(const std::string& path, const std::vector<uint8_t>& data)
 
 // achievement checkers by core
 static std::map<Core*, Achievements> s_ach;
+// English drawn over a game's own text, by core (only while switched on)
+static std::map<Core*, Translator> s_trans;
 
 extern "C" {
 
@@ -86,6 +89,7 @@ JNIEXPORT void JNICALL
 Java_com_hcode91_pocketplug_Native_destroy(JNIEnv*, jclass, jlong h)
 {
     s_ach.erase((Core*)(intptr_t)h);
+    s_trans.erase((Core*)(intptr_t)h);
     retroach::unloadGame((Core*)(intptr_t)h);
     delete (Core*)(intptr_t)h;
 }
@@ -117,7 +121,19 @@ Java_com_hcode91_pocketplug_Native_runFrame(JNIEnv* env, jclass, jlong h, jint i
     Core* c = (Core*)(intptr_t)h;
     c->setInputs((uint32_t)inputs);
     c->runFrame();
-    env->SetIntArrayRegion(pixels, 0, c->frameWidth() * c->frameHeight(), (const jint*)c->frameBuffer());
+    const uint32_t* fb = c->frameBuffer();
+    static std::vector<uint32_t> english;
+    if (!s_trans.empty()) {
+        auto it = s_trans.find(c);
+        if (it != s_trans.end()) {
+            english.assign(fb, fb + size_t(c->frameWidth()) * size_t(c->frameHeight()));
+            std::vector<MemRegion> mem;
+            c->memory(mem);
+            it->second.apply(english.data(), c->frameWidth(), c->frameHeight(), mem);
+            fb = english.data();
+        }
+    }
+    env->SetIntArrayRegion(pixels, 0, c->frameWidth() * c->frameHeight(), (const jint*)fb);
     jsize cap = env->GetArrayLength(audio);
     jshort* buf = env->GetShortArrayElements(audio, nullptr);
     size_t n = c->readAudio((int16_t*)buf, (size_t)cap);
@@ -246,6 +262,20 @@ Java_com_hcode91_pocketplug_Native_chdDiscHead(JNIEnv* env, jclass, jstring path
 }
 
 extern "C" {
+
+// The translation file to draw with, or null for the original text. Null on success, else the error.
+JNIEXPORT jstring JNICALL
+Java_com_hcode91_pocketplug_Native_translate(JNIEnv* env, jclass, jlong h, jstring text)
+{
+    Core* c = (Core*)(intptr_t)h;
+    s_trans.erase(c);
+    if (!text) return nullptr;
+    Translator t;
+    std::string err;
+    if (!t.parse(jstr(env, text), err)) return env->NewStringUTF(err.c_str());
+    s_trans[c] = std::move(t);
+    return nullptr;
+}
 
 // Achievements: the rules file and the ids already unlocked. Null on success, else the error.
 JNIEXPORT jstring JNICALL

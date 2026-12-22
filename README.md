@@ -163,7 +163,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Daikaijuu Battle (Bandai, 2007) | `ban_um2j` | SuperXaviX with the camera on the extra ports, 24C04 | Hands over Start begin the game; battles follow your hands |
 | Mission Start (Boukenger) (Bandai, 2006) | `ban_bkgj` | SSD 2002 SuperXaviX, 4 MB, 24C04 EEPROM; the toy gun's trigger and the floor mat's two pads | Plays: story missions and free play; step left / right to aim and choose, the trigger shoots and picks (MAME's driver doesn't map the controls) |
 | Keroro Dotabata Daikessen (Bandai, 2006) | `ban_krrj` | SSD XaviX: own 6502 core with code / data banks and far calls, tilemaps, sprites, HSL palette, 16-voice wavetable sound | Same picture as MAME frame for frame from boot through the menus; the mini-games play with sound |
-| Bistro Kids (Sega Toys, 2001) | `bistro` | SSD XaviX (the same core) | The whole toy kitchen: both hand buttons, the four selection keys, the tap, the pot and pan on the burner, the gas knob, and the chopping board telling its nine foods apart (ported from MAME). All ten dishes and the three restaurant courses cooked to the end; the text is Japanese. Achievements for each dish and course |
+| Bistro Kids (Sega Toys, 2001) | `bistro` | SSD XaviX (the same core) | The whole toy kitchen: both hand buttons, the four selection keys, the tap, the pot and pan on the burner, the gas knob, and the chopping board telling its nine foods apart (ported from MAME). All ten dishes and the three restaurant courses cooked to the end. Achievements for each dish and course. The text is Japanese, with an optional English translation (made by AI) |
 | Kick Boxing (Advance Bright) | `ablkickb` | SunPlus SPG24x (encrypted ROM) + the limb sensor receiver | Menus, fighter select and fights; punches, kicks and guard from the on-screen gloves and feet (MAME's driver has no working sensors) |
 | Millennium Arcade 3D 15-in-1 | `arcade3d` | SunPlus SPG24x (JungleTac encrypted ROM) | Title, game menu and games (Deep Storm) run; not in MAME 0.264 to compare against |
 | Mini Arcade Console 10-in-1 (Fizz Creations) | `arcade10` | Sitronix ST2302U (W65C02 core + own SoC port), ST7735 LCD, SPI flash | Boot, menu and games match MAME's current driver frame for frame (built from MAME's source to compare) |
@@ -197,6 +197,11 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | PC 7300 / 3B1 Desktop (AT&T UNIX PC) | `3b1` | Motorola 68010 + MMU, 720x348 bitmap, WD2797 floppy, WD2010 hard disk, keyboard + mouse (FreeBee) | Installs the 3.51 Foundation set from floppies onto the emulated 64 MB hard disk, boots from it to the window manager; mouse and full keyboard |
 | Egg Pet - Ocean (original) | `oceanpet` | Built in (no ROM) | PocketPlug's own sea pet in the spirit of the 1998 ocean egg; real time, classic or gentle mode |
 | Egg Pet - Angel (1997 angel virtual pet) | `tamaang` | Epson E0C6S48 (+1 MHz OSC3) | Matches MAME segment-for-segment over 10 min (intro, clock, hatching); shake sensor; lives in real time |
+
+
+## English translations
+
+Some games in other languages can be played in English: open the menu in the game and choose *Translate to English*. The translations are made by AI and may contain mistakes. They are drawn over the picture while you play, so the ROM isn't changed and voices stay as they are. So far: Bistro Kids. To correct or add one, see `app/src/main/assets/translations/` (one line per caption; the format is described in `app/src/main/cpp/common/translate.h`).
 
 ## Required files
 

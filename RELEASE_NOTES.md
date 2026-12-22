@@ -1,4 +1,9 @@
-**New in 1.15.6**
+**New in 1.16.0**
+
+- **English translations.** Bistro Kids can now be played in English: open the menu in the game and choose *Translate to English*. The chef's instructions, the menus, dish names, seasoning and garnish lists and speech bubbles are all translated.
+- The translation is made by AI and may contain mistakes; the app says so before you turn it on. It is off by default, remembered per game, and your ROM isn't changed. The title logo and the voices stay in Japanese.
+
+**Also in 1.15.6**
 
 - **Bistro Kids** has 13 achievements: one for serving each of the ten dishes delicious, and one for winning over the food critic on each restaurant course (copper, silver and gold pans). Over-season or burn a dish and it doesn't count. Each one was earned in a test run.
 - The Bistro Kids help also explains seasoning and the stove.
