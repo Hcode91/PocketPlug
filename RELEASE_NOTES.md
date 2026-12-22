@@ -1,4 +1,10 @@
-**New in 1.15.0**
+**New in 1.15.1**
+
+- Seven machines are redrawn after photos of the real ones: **ColecoVision Flashback**, **Who Wants to Be a Millionaire?**, **Ms. Pac-Man**, **Code Name: Sector**, **Comp IV**, **Conic Electronic Football** and **Conic Electronic Multisport**.
+- **Multisport**: the printed card over the lamps changes with the game switch, as on the real one. The top lamps are now labelled HOME and VISITOR, which show whose turn it is, and the lamp at the hoop or goal is there.
+- **Ms. Pac-Man**: player 1's stick is now on the right, like the real cabinet.
+
+**Also in 1.15.0**
 
 Nine more machines, all with achievements:
 
@@ -15,7 +21,6 @@ Nine more machines, all with achievements:
 Also:
 
 - L1 and R1 on a gamepad work as extra buttons on the handheld and tabletop games.
-- The cases of the new machines are drawn without photos. The lights, keys and printing follow MAME's layouts where it has them.
 
 **Also in 1.14.2**
 

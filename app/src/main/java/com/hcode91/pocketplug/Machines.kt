@@ -2190,7 +2190,7 @@ object Machines {
         MachineDef(
             id = "cnfball",
             title = "Conic Electronic Football",
-            subtitle = "1979 LED American football: run the bright dash down the field through the tacklers. FORWARD also "
+            subtitle = "1979 LED American football: run the bright dash down the field through the tacklers. The red button runs forward and "
                 + "starts each play; STATUS and SCORE show the numbers, KICK punts or tries a field goal (MAME set: "
                 + "cnfball)",
             chip = "TI TMS1000, DS8874 LED driver",

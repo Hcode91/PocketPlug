@@ -68,12 +68,13 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         postInvalidate()
     }
 
-    private fun lamp(y: Int, x: Int, color: Int): Int = when {
+    /** column -1: a lamp wired to every column of its row */
+    private fun lamp(y: Int, x: Int, color: Int): Int = if (x < 0) (0 until srcW).firstOrNull { on(y, it) }.let { if (it == null) blendDark(color) else lamp(y, it, color) } else when {
         !on(y, x) -> blendDark(color)
         dim[y * srcW + x] -> Color.rgb(Color.red(color) * 6 / 10, Color.green(color) * 6 / 10, Color.blue(color) * 6 / 10)
         else -> color
     }
-    private fun glow(y: Int, x: Int) = on(y, x) && !dim[y * srcW + x]
+    private fun glow(y: Int, x: Int): Boolean = if (x < 0) (0 until srcW).any { glow(y, it) } else on(y, x) && !dim[y * srcW + x]
     private fun on(y: Int, x: Int) = y in 0 until srcH && x in 0 until srcW && lit[y * srcW + x]
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -86,6 +87,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         c.drawColor(skin.backdrop)
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         skin.drawBody(c, paint, stroke)
+        skin.drawSwitched?.invoke(c, paint, stroke, optValue)
         if (skin.leds.isNotEmpty()) {
             for (l in skin.leds) drawLed(c, l)
         } else drawScreen(c)
@@ -191,6 +193,23 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         c.drawRect(s.left, s.top, s.right, s.top + s.height() * 0.4f, paint); paint.shader = null
     }
 
+    private fun buttonShape(c: Canvas, k: HhSkin.Control, dy: Float) {
+        val l = k.x - k.bw / 2; val t = k.y - k.bh / 2 + dy; val r = l + k.bw; val b = t + k.bh
+        val rad = when (k.form) { HhSkin.Form.SQUARE -> k.bh * 0.08f; HhSkin.Form.PILL -> k.bh / 2; else -> k.bh * 0.3f }
+        when (k.form) {
+            HhSkin.Form.ARROW_UP, HhSkin.Form.ARROW_DOWN -> {
+                val up = k.form == HhSkin.Form.ARROW_UP
+                fun y(f: Float) = if (up) t + k.bh * f else b - k.bh * f
+                val inset = k.bw * 0.13f
+                c.drawPath(Path().apply { moveTo(k.x, y(0f)); lineTo(r, y(0.48f)); lineTo(r - inset, y(0.6f)); lineTo(r - inset, y(1f))
+                    lineTo(l + inset, y(1f)); lineTo(l + inset, y(0.6f)); lineTo(l, y(0.48f)); close() }, paint)
+            }
+            HhSkin.Form.TAG -> c.drawPath(Path().apply { val d = k.bh * 0.3f
+                moveTo(l, (t + b) / 2); lineTo(l + d, t); lineTo(r - d * 0.4f, t); lineTo(r, t + d * 0.4f); lineTo(r, b - d * 0.4f); lineTo(r - d * 0.4f, b); lineTo(l + d, b); close() }, paint)
+            else -> c.drawRoundRect(l, t, r, b, rad, rad, paint)
+        }
+    }
+
     private fun drawControl(c: Canvas, k: HhSkin.Control, mask: Int) {
         text.textSize = k.labelSize
         when (k.kind) {
@@ -221,10 +240,10 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             HhSkin.Kind.BUTTON -> if (k.bw > 0f) {
                 val down = mask and k.bit != 0
                 val off = if (down) 5f else 0f
-                paint.color = darker(darker(k.color)); c.drawRoundRect(k.x - k.bw / 2, k.y - k.bh / 2 + 8f, k.x + k.bw / 2, k.y + k.bh / 2 + 8f, k.bh * 0.3f, k.bh * 0.3f, paint)
+                paint.color = darker(darker(k.color)); buttonShape(c, k, 8f)
                 paint.color = if (down) darker(k.color) else k.color
-                c.drawRoundRect(k.x - k.bw / 2, k.y - k.bh / 2 + off, k.x + k.bw / 2, k.y + k.bh / 2 + off, k.bh * 0.3f, k.bh * 0.3f, paint)
-                if (!down && k.shine) { paint.color = 0x30FFFFFF; c.drawRoundRect(k.x - k.bw / 2 + 8f, k.y - k.bh / 2 + 6f, k.x + k.bw / 2 - 8f, k.y - k.bh / 2 + k.bh * 0.3f, 10f, 10f, paint) }
+                buttonShape(c, k, off)
+                if (!down && k.shine && k.form == HhSkin.Form.SOFT) { paint.color = 0x30FFFFFF; c.drawRoundRect(k.x - k.bw / 2 + 8f, k.y - k.bh / 2 + 6f, k.x + k.bw / 2 - 8f, k.y - k.bh / 2 + k.bh * 0.3f, 10f, 10f, paint) }
                 if (k.face.isNotEmpty()) {
                     text.color = k.faceColor; text.textSize = k.faceSize
                     val lines = k.face.split("\n")
@@ -421,9 +440,13 @@ class HhSkin(
     val overlay: ((Canvas, Paint, (Int, Int) -> Boolean) -> Boolean)? = null,
     /** tubes mounted sideways: the picture is turned by this many degrees (90 / -90) in the window */
     val screenRotate: Int = 0,
+    /** drawn over the body, for artwork that changes with the switches (gets each option's position) */
+    val drawSwitched: ((Canvas, Paint, Paint, IntArray) -> Unit)? = null,
 ) {
     class ScreenPart(val srcTop: Float, val srcBottom: Float, val dst: RectF)
     enum class Kind { STICK, BUTTON, SWITCH }
+    /** outlines of rectangular buttons: SQUARE has nearly sharp corners, TAG points to the left */
+    enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, TAG }
     enum class LedKind { ROUND, DIGIT, BAR, HBAR }
     class Led(val kind: LedKind, val row: Int, val col: Int, val x: Float, val y: Float, val r: Float, val color: Int = 0xFFFF2A20.toInt(),
               /** printed over a round lamp (e.g. its number) */
@@ -446,6 +469,7 @@ class HhSkin(
         val stickShift: Int = 0,
         // text printed on the button itself
         val face: String = "", val faceColor: Int = Color.WHITE, val faceSize: Float = 30f, val shine: Boolean = true,
+        val form: Form = Form.SOFT,
     )
 
     companion object {
