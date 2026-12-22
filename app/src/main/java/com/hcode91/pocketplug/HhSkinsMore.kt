@@ -27,6 +27,7 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "cnsector" -> submarineConsole()
     "comp4" -> codeBreaker()
     "cmspacmn" -> mazeTabletop()
+    "bultrman" -> monsterBattle()
     "cfrogger" -> pondHopper()
     "cgalaxn" -> swarmAttack()
     "comil" -> quizPad()
@@ -581,6 +582,56 @@ private fun swarmAttack(): HhSkin {
             s.color = 0xFF2C4256.toInt(); s.strokeWidth = 4f; c.drawPath(deckPlate(0f), s)
             val t = ink(27f, ink); val f = ink(32f, red)
             c.drawText("PLAYER 1", 225f, 1108f, t); c.drawText("PLAYER 2", 775f, 1108f, t); c.drawText("FIRE", 225f, 1350f, f); c.drawText("FIRE", 775f, 1350f, f)
+        },
+    )
+}
+
+/** Bandai's flip-top Push Up console, from a photo of one with its lid open: a cream case with ribbed shoulders, the lid
+ *  standing up behind the dark well of the tube, a red START / ATTACK key and slides on the left, and a red left / right
+ *  stick on the right. The POWER and SOUND slides and the OPEN key are only drawn. */
+private fun monsterBattle(): HhSkin {
+    val cream = 0xFFEFE8D6.toInt(); val shade = 0xFFCDC4AE.toInt(); val red = 0xFFCE2B2B.toInt(); val dark = 0xFF8E1A1C.toInt(); val blue = 0xFF3566A8.toInt()
+    return HhSkin(
+        1300f, 850f, 0xFF20242C.toInt(),
+        screen = RectF(218f, 146f, 1082f, 449f), bezel = 0xFF050506.toInt(), bezelPad = 10f, menu = PointF(760f, 690f), landscape = true,
+        controls = listOf(
+            Control(Kind.BUTTON, 300f, 670f, 70f, color = red, base = dark, bit = 1 shl 4, bw = 150f, bh = 84f),
+            Control(Kind.STICK, 1085f, 660f, 78f, color = red, base = 0xFFD9D0BB.toInt(), eightWay = false),
+        ),
+        drawBody = { c, p, s ->
+            // the lid, standing open behind
+            p.color = shade; c.drawPath(Path().apply { moveTo(150f, 34f); lineTo(1150f, 34f); lineTo(1122f, 92f); lineTo(178f, 92f); close() }, p)
+            p.color = cream; c.drawRoundRect(132f, 22f, 1168f, 50f, 10f, 10f, p)
+            // the case: raised shoulders beside the well, wider at the front
+            val body = Path().apply { moveTo(66f, 118f); lineTo(1234f, 118f); lineTo(1252f, 470f); lineTo(1284f, 770f); quadTo(650f, 806f, 16f, 770f); lineTo(48f, 470f); close() }
+            c.save(); c.translate(0f, 22f); p.color = 0xFF1C2840.toInt(); c.drawPath(body, p); c.restore()
+            p.shader = LinearGradient(0f, 118f, 0f, 800f, intArrayOf(0xFFF8F2E2.toInt(), 0xFFE4DBC6.toInt()), null, Shader.TileMode.CLAMP)
+            c.drawPath(body, p); p.shader = null
+            s.color = shade; s.strokeWidth = 4f; c.drawPath(body, s)
+            for (i in 0 until 9) { val y = 150f + i * 20f; c.drawLine(74f, y, 168f, y, s); c.drawLine(1132f, y, 1226f, y, s) }
+            // the well
+            p.color = 0xFF2A2C36.toInt(); c.drawPath(Path().apply { moveTo(184f, 84f); lineTo(1116f, 84f); lineTo(1116f, 500f); lineTo(184f, 500f); close() }, p)
+            p.color = 0xFF14151B.toInt(); c.drawPath(Path().apply { moveTo(204f, 100f); lineTo(1096f, 100f); lineTo(1096f, 470f); lineTo(204f, 470f); close() }, p)
+            s.color = shade; c.drawLine(184f, 502f, 1116f, 502f, s)
+            // OPEN, the slides and the frames printed round them
+            val t = ink(24f, blue)
+            fun key(l: Float, y: Float, r: Float, b: Float) { p.color = dark; c.drawRoundRect(l, y, r, b, 6f, 6f, p); p.color = red; c.drawRoundRect(l + 5f, y + 4f, r - 5f, b - 8f, 5f, 5f, p) }
+            s.color = blue; s.strokeWidth = 3f
+            c.drawRect(72f, 520f, 156f, 574f, s); key(80f, 528f, 148f, 566f); c.drawText("OPEN", 114f, 602f, t)
+            c.drawRoundRect(200f, 598f, 400f, 742f, 6f, 6f, s)
+            for ((x, name) in listOf(500f to "POWER", 640f to "SOUND")) {
+                c.drawRoundRect(x - 62f, 598f, x + 62f, 742f, 6f, 6f, s); key(x - 6f, 622f, x + 44f, 720f)
+                p.color = dark; c.drawRect(x, 668f, x + 38f, 673f, p)
+                c.drawText("ON", x - 34f, 648f, ink(20f, blue)); c.drawText("OFF", x - 34f, 712f, ink(20f, blue))
+                p.color = 0xFFEAE2CE.toInt(); c.drawRect(x - 48f, 590f, x + 48f, 606f, p); c.drawText(name, x, 607f, t)
+            }
+            p.color = 0xFFEAE2CE.toInt(); c.drawRect(252f, 590f, 348f, 606f, p); c.drawText("START", 300f, 607f, t)
+            p.color = 0xFFE5DCC7.toInt(); c.drawRect(246f, 732f, 354f, 750f, p); c.drawText("ATTACK", 300f, 751f, t)
+            // the stick's frame, with arrows left and right only
+            c.drawRect(975f, 560f, 1195f, 750f, s); p.color = 0xFFEBE3D0.toInt(); c.drawRect(1034f, 550f, 1136f, 570f, p); c.drawText("ACTION", 1085f, 569f, t)
+            p.color = blue
+            c.drawPath(Path().apply { moveTo(948f, 655f); lineTo(976f, 635f); lineTo(976f, 675f); close() }, p)
+            c.drawPath(Path().apply { moveTo(1222f, 655f); lineTo(1194f, 635f); lineTo(1194f, 675f); close() }, p)
         },
     )
 }

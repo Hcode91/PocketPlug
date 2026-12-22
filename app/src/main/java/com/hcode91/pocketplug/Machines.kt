@@ -1746,7 +1746,7 @@ object Machines {
         MachineDef(
             id = "bultrman",
             title = "Bandai Ultraman Monster Battle",
-            subtitle = "1983 wide tabletop with a colour VFD: move left and right along the city and strike the "
+            subtitle = "1983 flip-top tabletop with a wide colour VFD: move left and right along the city and strike the "
                 + "giant monsters before they wreck it (MAME set: bultrman)",
             chip = "Hitachi HD38800 (HMCS44)",
             region = "Japan",

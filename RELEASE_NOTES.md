@@ -1,4 +1,8 @@
-**New in 1.15.3**
+**New in 1.15.4**
+
+- **Bandai Ultraman Monster Battle** is redrawn after a photo of a console from the same flip-top series, with the lid open: cream case, red START / ATTACK button and a left / right stick in place of the two arrow buttons.
+
+**Also in 1.15.3**
 
 - **Coleco Galaxian**: head-to-head works. Player 2 now has a stick and a FIRE button, which were missing. Set PLAYERS to 2, then start with player 2's stick: left for a short game, right for a long one.
 - **Coleco Galaxian** and **Coleco Frogger** are redrawn after photos of the real tabletops.

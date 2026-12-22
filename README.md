@@ -69,7 +69,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Dokodemo Dorayaki Doraemon (Bandai, 1983) | `bdoramon` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, one button |
 | Frisky Tom (Bandai, 1981) | `bfriskyt` | Hitachi HD38800 (own HMCS40 core) | VFD, joystick, START and one button |
 | Galaxian (Bandai, 1981) | `bgalaxn` | NEC uPD553C (own uCOM-4 core) | VFD, left / right and FIRE, 2-level sound |
-| Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Left / right and the attack button; score and 1-bit sound |
+| Ultraman Monster Battle (Bandai, 1983) | `bultrman` | Hitachi HD38800 (HMCS44, own HMCS40 core), wide colour VFD from MAME's SVG | Stick (left / right) and START / ATTACK; score and 1-bit sound |
 | Zaxxon (Bandai, 1982) | `bzaxxon` | Hitachi HD38800 (HMCS44, own HMCS40 core), tall colour VFD from MAME's SVG (shown flat: the real one reflects half the tube in a mirror for depth) | Stick, FIRE (starts a game) and SELECT (game 1 / 2); the score and 1-bit sound. Skin after a photo of the real FL tabletop |
 | Donkey Kong (Coleco, 1982) | `cdkong` | Hitachi HD38820 (HMCS45, own HMCS40 core), tall colour VFD from MAME's SVG | Stick and JUMP (also starts a game); the score, and the speaker's volume fading as on MAME. Achievements for the score. Skin after a photo of the real one |
 | Code Lyoko 25-in-1 (Ingo Devices / Senca, 2011) | `cdlyoko` | Sunplus SPG24x (own SPG2xx core), Senca board: scrambled 16 MB ROM with a banked upper window | All five zones and their games; SPU sound. Achievements for Aelita Space War, Benthal Jewel and Brick Blaster |
