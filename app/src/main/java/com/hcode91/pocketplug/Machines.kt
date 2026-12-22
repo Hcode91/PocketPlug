@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -75,7 +75,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 /** Which shelf of the machine list a machine sits on. */
 val MachineDef.category: String
     get() = when (skin) {
-        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> "TV games"
+        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART -> "Consoles"
@@ -1800,6 +1800,21 @@ object Machines {
             skin = Skin.HANDHELD,
         ),
         MachineDef(
+            id = "cmspacmn",
+            title = "Coleco Ms. Pac-Man",
+            subtitle = "1983 tabletop with a colour VFD: clear the maze of dots and use the energizers to turn on the "
+                + "ghosts. At the start, push the first stick left for one player, down for head-to-head with the "
+                + "second stick, or up for the demo (MAME set: cmspacmn)",
+            chip = "Hitachi HD38820 (HMCS45)",
+            region = "USA",
+            year = "1983",
+            roms = listOf(
+                RomSpec("hd38820a61", 0x1100L, 0x76276318L),
+                RomSpec("cmspacmn.svg", 0xcf583L, 0x73e192cbL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
             id = "cfrogger",
             title = "Coleco Frogger",
             subtitle = "1981 tall tabletop with a colour VFD: hop the frog across the road and over the logs and "
@@ -2140,6 +2155,141 @@ object Machines {
             roms = listOf(RomSpec("tv game baseball.bin", 0x80000L, 0xdec862b2L)),
             skin = Skin.ABL_TV,
             badge = "baseball",
+        ),
+        MachineDef(
+            id = "cmsport",
+            title = "Conic Electronic Multisport",
+            subtitle = "1979 LED sports handheld with three games in one: basketball, soccer and ice hockey. Your player "
+                + "is the bright light; the switches pick the game and the skill, SCORE shows the score (MAME set: "
+                + "cmsport)",
+            chip = "TI TMS1000",
+            region = "Hong Kong",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp0168.u1", 0x400L, 0x0712a268L),
+                RomSpec("tms1000_common2_micro.pla", 0x363L, 0xd33da3cfL),
+                RomSpec("tms1000_cmsport_output.pla", 0x16dL, 0x7defa140L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cnbaskb",
+            title = "Conic Electronic Basketball",
+            subtitle = "1979 LED basketball: dribble the bright light past the defenders and shoot before the time runs "
+                + "out; the switch picks the skill (MAME set: cnbaskb)",
+            chip = "TI TMS1000",
+            region = "Hong Kong",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp0907", 0x400L, 0x35f84f0fL),
+                RomSpec("tms1000_common2_micro.pla", 0x363L, 0xd33da3cfL),
+                RomSpec("tms1000_cnbaskb_output.pla", 0x16dL, 0xb4e28956L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cnfball",
+            title = "Conic Electronic Football",
+            subtitle = "1979 LED American football: run the bright dash down the field through the tacklers. FORWARD also "
+                + "starts each play; STATUS and SCORE show the numbers, KICK punts or tries a field goal (MAME set: "
+                + "cnfball)",
+            chip = "TI TMS1000, DS8874 LED driver",
+            region = "Hong Kong",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp0170", 0x400L, 0x50e8a44fL),
+                RomSpec("tms1000_common2_micro.pla", 0x363L, 0xd33da3cfL),
+                RomSpec("tms1000_cnfball_output.pla", 0x16dL, 0x0af52f64L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cnfball2",
+            title = "Conic Electronic Football II",
+            subtitle = "1979 follow-up with passing: move in four directions, set the play selector to PASS to throw to "
+                + "your receiver, or kick; STATUS and SCORE show the numbers (MAME set: cnfball2)",
+            chip = "TI TMS1100",
+            region = "Hong Kong",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp1181", 0x800L, 0x4553a840L),
+                RomSpec("tms1100_common2_micro.pla", 0x363L, 0x7cc90264L),
+                RomSpec("tms1100_cnfball2_output.bin", 0x20L, 0xc51d7404L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "cnsector",
+            title = "Parker Brothers Code Name: Sector",
+            subtitle = "1977 submarine hunt, one of the first computer board games: steer your ships, take a range on the "
+                + "hidden submarine, aim and fire. It has no sound, and the board game came with a chart and crayons, "
+                + "so keep a pencil handy (MAME set: cnsector)",
+            chip = "TI TMS0970",
+            region = "USA",
+            year = "1977",
+            roms = listOf(
+                RomSpec("mp0905bnl_za0379", 0x400L, 0x201036e9L),
+                RomSpec("tms0970_common2_instr.pla", 0x30eL, 0xe038fc44L),
+                RomSpec("tms0970_common3_micro.pla", 0x35cL, 0x059f5bb4L),
+                RomSpec("tms0980_common2_segment.pla", 0x9dL, 0xc03cccd8L),
+                RomSpec("tms0980_cnsector_output.pla", 0x160L, 0xc8bfb9d2L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "RANGE shows how far the hidden submarine is from your ship. LEFT, RIGHT, FASTER and SLOWER set the course, MOVE SHIP sails and NEXT SHIP goes on to the next of the four ships.",
+                "Two squares away or closer, in line with it: press AIM until the compass points at it, and FIRE while the right depth (1 to 3) flashes. SUB means you sank it, SOS that it hit you.",
+                "SUB FINDER shows where it is (depth, north, east) and which way it's heading.",
+            ),
+        ),
+        MachineDef(
+            id = "comp4",
+            title = "Milton Bradley Comp IV",
+            subtitle = "1977 code-breaking game: press R, wait for the lamp beside it, then enter different digits and E. The left lamps tell how many "
+                + "digits are right, the right lamps how many are in the right place. No sound (MAME set: comp4)",
+            chip = "TI TMC0904 (TMS0970)",
+            region = "USA",
+            year = "1977",
+            roms = listOf(
+                RomSpec("tmc0904nl_cp0904a", 0x400L, 0x6233ee1bL),
+                RomSpec("tms0970_common2_instr.pla", 0x30eL, 0xe038fc44L),
+                RomSpec("tms0970_comp4_micro.pla", 0x35cL, 0xee9d7d9eL),
+                RomSpec("tms0980_comp4_output.pla", 0x160L, 0x144ce2d5L),
+                RomSpec("tms0980_comp4_segment.pla", 0x9dL, 0x73426b07L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Press R for a new secret code and wait until only the lamp beside the R is lit.",
+                "Type three, four or five different digits and press E: your first guess sets how long the code is.",
+                "Left lamps: how many digits are right. Right lamps: how many are in the right place. All lamps flash when you crack it.",
+            ),
+        ),
+        MachineDef(
+            id = "comil",
+            title = "Character Options Who Wants to Be a Millionaire?",
+            subtitle = "2008 UK plug and play of the quiz show: twelve questions to the million with the presenter's "
+                + "voice, the four answer keys, 50:50, Phone a Friend, Ask the Audience and walking away with the "
+                + "money (MAME set: comil)",
+            chip = "Sunplus SPG24x (u'nSP)",
+            region = "UK",
+            year = "2008",
+            roms = listOf(
+                RomSpec("ukmillionaire.bin", 0x400000L, 0xb7e8e126L),
+            ),
+            skin = Skin.PAD_TV,
+        ),
+        MachineDef(
+            id = "colecofl",
+            title = "AtGames ColecoVision Flashback",
+            subtitle = "2014 console with 60 built-in ColecoVision games. PocketPlug runs its own firmware: the start-up "
+                + "shell, the menu and AtGames' ColecoVision emulator, on both of the chip's ARM cores. Stick and a "
+                + "fire button pick a game, MENU goes back to the list (MAME set: colecofl)",
+            chip = "AtGames Titan 1.0C (two ARM cores)",
+            region = "Worldwide",
+            year = "2014",
+            roms = listOf(
+                RomSpec("colecovision_flashback_sst39vf1602c.u4", 0x200000L, 0xf78849a2L),
+            ),
+            skin = Skin.PAD_TV,
         ),
         MachineDef(
             id = "astrocmd",

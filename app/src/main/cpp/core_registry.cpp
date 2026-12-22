@@ -16,6 +16,7 @@
 #include "cores/sms/atgsms.h"
 #include "cores/md/firecore.h"
 #include "cores/gpl32/gpl32.h"
+#include "cores/titan/titan.h"
 #include "cores/gizmondo/gizmondo.h"
 #include "cores/gizmondo/gizgame.h"
 #include "cores/zodiac/zodiac.h"
@@ -323,6 +324,16 @@ Core* createCore(const std::string& id)
         c.romSize = 0x800000;
         c.board = 9;
         c.pal = false;
+        return new Spg2xxCore(c);
+    }
+    if (id == "colecofl")     // AtGames Colecovision Flashback (Titan 1.0C ARM SoC)
+        return new TitanCore();
+    if (id == "comil") {      // Character Options Who Wants to Be a Millionaire? (SPG28x, PAL)
+        Spg2xxConfig c;
+        c.romName = "ukmillionaire.bin";
+        c.romSize = 0x400000;
+        c.board = 10;
+        c.pal = true;
         return new Spg2xxCore(c);
     }
     if (id == "ban_krkk") {   // Bandai Let's! TV Play Zunou Family Mattore (SPG24x, 60 Hz, mat)

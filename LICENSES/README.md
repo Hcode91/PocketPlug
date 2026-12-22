@@ -20,6 +20,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/ymfm/*` | BSD-3-Clause | ymfm (Aaron Giles) - `common/ymfm/LICENSE` |
 | `app/src/main/cpp/common/mdvdp.h`, `app/src/main/cpp/cores/md/*` | BSD-3-Clause / GPL-2.0-or-later | PocketPlug (Mega Drive VDP written from the documented hardware behaviour, the Firecore extensions worked out from the AtGames games; banking after MAME's sega/megadriv_firecore.cpp, David Haywood, BSD-3) |
 | `app/src/main/cpp/cores/gpl32/arm926.*` | GPL-3.0-or-later | ARM926EJ-S interpreter from DidjDroid (same author) |
+| `app/src/main/cpp/cores/titan/*` | GPL-2.0-or-later | AtGames Titan system-on-chip, own work from the console's firmware; uses the ARM interpreter above |
 | `app/src/main/cpp/cores/gpl32/gpl32*` | GPL-3.0-or-later | PocketPlug (the GPL32600's peripherals and PPU worked out from the Arcade Genius application; the GP327902 boot, RTC, ST7735S panel and I2C sensors worked out from the Chiikawa Camera de Ya-!! firmware) |
 | `app/src/main/cpp/cores/gpl32/gpl32_spu.*` | GPL-2.0-or-later | Channel playback, envelopes and ramp-down after MAME's spg2xx_audio.cpp (Ryan Holtz, Jonathan Gevaryahu, BSD-3), as in PocketPlug's SPG2xx core |
 | `app/src/main/cpp/cores/gizmondo/gizmondo.*` | GPL-3.0-or-later | PocketPlug (S3C2440 peripherals after Samsung's manual; board wiring and the GoForce 4500 framebuffer after MAME's gizmondo.cpp / gf4500.cpp, Tim Schuerewegen, BSD-3) |

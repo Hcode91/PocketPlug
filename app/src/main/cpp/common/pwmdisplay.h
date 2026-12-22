@@ -23,6 +23,9 @@ public:
     }
     // the brightness an element must pass to show (MAME's set_bri_levels, default 1%)
     void setLevel(float level) { m_level = level; }
+    // games that light one element brighter than the rest (your own player): the level it passes
+    void setBrightLevel(float level) { m_level2 = level; }
+    bool bright(int y, int x) const { return m_level2 <= 0 || m_bri[y][x] > m_level2; }
     // rowsel: which rows are selected; rowdata: the same data on every selected row
     void matrix(uint64_t now, uint64_t rowsel, uint64_t rowdata) {
         sync(now);
@@ -51,7 +54,7 @@ public:
     // end of a frame of frameCycles host cycles: updates the levels
     void frame(uint64_t now, uint32_t frameCycles) {
         sync(now);
-        double cutoff = 4.0 * m_level;   // 4 x the level, at most 1, as MAME
+        double cutoff = 4.0 * (m_level2 > m_level ? m_level2 : m_level);   // 4 x the level, at most 1, as MAME
         if (cutoff > 1.0) cutoff = 1.0;
         for (int y = 0; y < m_h; y++)
             for (int x = 0; x < m_w; x++) {
@@ -69,6 +72,7 @@ public:
 private:
     int m_h, m_w;
     float m_level;
+    float m_level2;     // sits in what was padding, so older save states still fit
     uint64_t m_last;
     uint64_t m_rowsel;
     uint64_t m_rowdata[MAXH];

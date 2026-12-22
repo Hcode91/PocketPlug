@@ -68,6 +68,7 @@ public:
     void set_fiq(bool level) { fiq_line = level; }
     bool halted() const { return wfi; }
     void halt() { wfi = true; }        // sleep until the next interrupt
+    void wake() { wfi = false; }
 
     // Register access (current mode view). r[15] holds address of next instruction.
     u32 r[16];

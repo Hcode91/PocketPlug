@@ -50,12 +50,17 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         if (k.sets.isNotEmpty()) k.sets[pos] else listOf(k.option to pos)
 
     private val lit = BooleanArray(srcW * srcH)
+    /** lit, but weaker than the others (sports games show your own player brighter) */
+    private val dim = BooleanArray(srcW * srcH)
 
     fun updateFrame(px: IntArray) {
         if (px.size < srcW * srcH) return
         if (skin.leds.isNotEmpty()) {
             var changed = false
-            for (i in 0 until srcW * srcH) { val on = (px[i] and 0xFFFFFF) != 0; if (lit[i] != on) { lit[i] = on; changed = true } }
+            for (i in 0 until srcW * srcH) { 
+                val v = px[i] and 0xFFFFFF; val on = v != 0; val weak = v == 0x808080
+                if (lit[i] != on || dim[i] != weak) { lit[i] = on; dim[i] = weak; changed = true }
+            }
             if (changed) postInvalidate()
             return
         }
@@ -63,6 +68,12 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         postInvalidate()
     }
 
+    private fun lamp(y: Int, x: Int, color: Int): Int = when {
+        !on(y, x) -> blendDark(color)
+        dim[y * srcW + x] -> Color.rgb(Color.red(color) * 6 / 10, Color.green(color) * 6 / 10, Color.blue(color) * 6 / 10)
+        else -> color
+    }
+    private fun glow(y: Int, x: Int) = on(y, x) && !dim[y * srcW + x]
     private fun on(y: Int, x: Int) = y in 0 until srcH && x in 0 until srcW && lit[y * srcW + x]
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
@@ -82,16 +93,18 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         val mask = touchMask or externalMask
         for (ctl in skin.controls) drawControl(c, ctl, mask)
         // menu dot
-        paint.color = 0x55000000; c.drawCircle(skin.menu.x, skin.menu.y, 26f, paint)
-        text.color = 0xCCFFFFFF.toInt(); text.textSize = 24f; c.drawText("≡", skin.menu.x, skin.menu.y + 9f, text)
+        if (skin.menu.x >= 0f) {
+            paint.color = 0x55000000; c.drawCircle(skin.menu.x, skin.menu.y, 26f, paint)
+            text.color = 0xCCFFFFFF.toInt(); text.textSize = 24f; c.drawText("≡", skin.menu.x, skin.menu.y + 9f, text)
+        }
         c.restore()
     }
 
     private fun drawLed(c: Canvas, l: HhSkin.Led) {
         when (l.kind) {
             HhSkin.LedKind.ROUND -> {
-                val o = on(l.row, l.col)
-                paint.color = if (o) l.color else blendDark(l.color)
+                val o = glow(l.row, l.col)
+                paint.color = lamp(l.row, l.col, l.color)
                 c.drawCircle(l.x, l.y, l.r, paint)
                 if (o) { paint.color = (l.color and 0x00FFFFFF) or 0x40000000; c.drawCircle(l.x, l.y, l.r * 1.9f, paint)
                     if (l.text.isEmpty()) { paint.color = 0x88FFFFFF.toInt(); c.drawCircle(l.x - l.r * 0.3f, l.y - l.r * 0.3f, l.r * 0.3f, paint) } }
@@ -102,16 +115,16 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             }
             HhSkin.LedKind.BAR -> {
                 // a thin upright lamp; l.r = half its height
-                val o = on(l.row, l.col)
-                paint.color = if (o) l.color else blendDark(l.color)
+                val o = glow(l.row, l.col)
+                paint.color = lamp(l.row, l.col, l.color)
                 c.drawRoundRect(l.x - l.r * 0.3f, l.y - l.r, l.x + l.r * 0.3f, l.y + l.r, l.r * 0.1f, l.r * 0.1f, paint)
                 if (o) { paint.color = (l.color and 0x00FFFFFF) or 0x30000000; c.drawRoundRect(l.x - l.r * 0.7f, l.y - l.r * 1.3f, l.x + l.r * 0.7f, l.y + l.r * 1.3f, l.r * 0.5f, l.r * 0.5f, paint) }
             }
             HhSkin.LedKind.HBAR -> {
                 // a flat lying lamp; l.r = half its width
-                val o = on(l.row, l.col)
+                val o = glow(l.row, l.col)
                 val hh = l.r * 0.36f
-                paint.color = if (o) l.color else blendDark(l.color)
+                paint.color = lamp(l.row, l.col, l.color)
                 c.drawRoundRect(l.x - l.r, l.y - hh, l.x + l.r, l.y + hh, hh * 0.3f, hh * 0.3f, paint)
                 if (o) { paint.color = (l.color and 0x00FFFFFF) or 0x30000000; c.drawRoundRect(l.x - l.r * 1.25f, l.y - hh * 2.2f, l.x + l.r * 1.25f, l.y + hh * 2.2f, hh, hh, paint) }
             }
@@ -125,7 +138,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     floatArrayOf(x0, y0 + h / 2 + t / 2, x0 + t, y0 + h - t), floatArrayOf(x0, y0 + t, x0 + t, y0 + h / 2 - t / 2),
                     floatArrayOf(x0 + t, y0 + h / 2 - t / 2, x0 + w - t, y0 + h / 2 + t / 2))
                 for (i in 0 until 7) {
-                    paint.color = if (on(l.row, i)) l.color else blendDark(l.color)
+                    paint.color = lamp(l.row, i, l.color)
                     val sg = segs[i]; c.drawRoundRect(sg[0], sg[1], sg[2], sg[3], t / 2, t / 2, paint)
                 }
             }
@@ -153,8 +166,9 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             }
             return
         }
-        // screen bezel and picture
         val s = skin.screen
+        if (s.isEmpty) return                    // a controller for a TV game: no screen of its own
+        // screen bezel and picture
         paint.color = skin.bezel
         c.drawRoundRect(RectF(s.left - skin.bezelPad, s.top - skin.bezelPad, s.right + skin.bezelPad, s.bottom + skin.bezelPad), skin.bezelPad, skin.bezelPad, paint)
         paint.color = Color.BLACK; c.drawRect(s, paint)
@@ -277,7 +291,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 if (abs(x - k.x) < k.bw / 2 + 20f && abs(y - k.y) < k.bh / 2 + 20f) return i
             } else if (hypot(x - k.x, y - k.y) < reach) return i
         }
-        if (hypot(x - skin.menu.x, y - skin.menu.y) < 60f) return -2
+        if (skin.menu.x >= 0f && hypot(x - skin.menu.x, y - skin.menu.y) < 60f) return -2
         return -1
     }
 
@@ -378,6 +392,8 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_V -> 0x80
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x100
             KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x200
+            KeyEvent.KEYCODE_BUTTON_L1 -> 0x400
+            KeyEvent.KEYCODE_BUTTON_R1 -> 0x800
             else -> 0
         }
     }
@@ -469,7 +485,7 @@ class HhSkin(
             "bgalaxn" -> beamGalaxy()
             "brke23p2" -> brickGame()
             "bship", "bshipb", "bshipg" -> battleship()
-            else -> null
+            else -> hhSkinMore(id)
         }
 
         /** Tandy (A-One LSI) Arrange Ball (1980), from a photo: the black case with a blank badge,

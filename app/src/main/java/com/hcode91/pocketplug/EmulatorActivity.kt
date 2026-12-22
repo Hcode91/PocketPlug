@@ -57,6 +57,7 @@ class EmulatorActivity : Activity() {
     private var flightStick: FlightStickView? = null
     private var keychain: KeychainGameView? = null
     private var hh: HhView? = null
+    private var padTv: HhView? = null
     private val linkedFds = ArrayList<android.os.ParcelFileDescriptor>()
     private var chess: ChessComputerView? = null
     private var kit: KitBoardView? = null
@@ -448,6 +449,18 @@ class EmulatorActivity : Activity() {
                     setBackgroundColor(0xFF0B0814.toInt())
                     add(tv, 0.92f)
                     add(m, 0.8f)
+                })
+            }
+            Skin.PAD_TV -> {
+                // a TV over a controller described by an HhSkin (no screen of its own)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val sk = HhSkin.forMachine(machine.id)!!
+                val m = HhView(this, sk, 8, 8).apply { onInput = { setTouch(0, it) } }
+                padTv = m
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.92f)
+                    add(m, sk.h / sk.w)
                 })
             }
             Skin.CHESS -> {
@@ -3272,7 +3285,7 @@ class EmulatorActivity : Activity() {
         Skin.LETS_TV -> LetsTvView.keyBit(machine.badge, code)
         Skin.FLIGHT_STICK -> FlightStickView.keyBit(code)
         Skin.KEYCHAIN -> KeychainGameView.keyBit(code)
-        Skin.HH -> HhView.keyBit(code)
+        Skin.HH, Skin.PAD_TV -> HhView.keyBit(code)
         Skin.APF -> ApfBits.keyBit(code)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
         Skin.MINI_ARCADE -> MiniArcadeView.keyBit(code)
@@ -3570,17 +3583,17 @@ class EmulatorActivity : Activity() {
             if (m != stickMask) { stickMask = m; setTouch(3, m); flightStick?.externalMask = keyInputs or m }
             return true
         }
-        if (machine.skin == Skin.ABL_TV && event.action == android.view.MotionEvent.ACTION_MOVE &&
+        if ((machine.skin == Skin.ABL_TV || machine.skin == Skin.PAD_TV || machine.skin == Skin.HH) && event.action == android.view.MotionEvent.ACTION_MOVE &&
             (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
             val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
-            fun bit(code: Int) = AblPadView.keyBit(machine.badge, code)
+            fun bit(code: Int) = keyBit(code)
             var m = 0
             if (y < -0.5f) m = m or bit(KeyEvent.KEYCODE_DPAD_UP)
             if (y > 0.5f) m = m or bit(KeyEvent.KEYCODE_DPAD_DOWN)
             if (x < -0.5f) m = m or bit(KeyEvent.KEYCODE_DPAD_LEFT)
             if (x > 0.5f) m = m or bit(KeyEvent.KEYCODE_DPAD_RIGHT)
-            if (m != stickMask) { stickMask = m; setTouch(3, m); ablPad?.externalMask = keyInputs or m }
+            if (m != stickMask) { stickMask = m; setTouch(3, m); ablPad?.externalMask = keyInputs or m; padTv?.externalMask = keyInputs or m; hh?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.APVS_1292 && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -4037,7 +4050,8 @@ class EmulatorActivity : Activity() {
         letsTv?.externalMask = keyInputs
         flightStick?.externalMask = keyInputs or stickMask
         keychain?.externalMask = keyInputs
-        hh?.externalMask = keyInputs
+        hh?.externalMask = keyInputs or stickMask
+        padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask
@@ -4174,7 +4188,8 @@ class EmulatorActivity : Activity() {
         letsTv?.externalMask = keyInputs
         flightStick?.externalMask = keyInputs or stickMask
         keychain?.externalMask = keyInputs
-        hh?.externalMask = keyInputs
+        hh?.externalMask = keyInputs or stickMask
+        padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask

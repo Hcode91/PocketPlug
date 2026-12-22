@@ -1,0 +1,4 @@
+# Conic Football II (TMS1100): the home score is RAM nibbles 0x28 (tens) and 0x29; 0x2d is always 15
+touchdown | Touchdown! | Score a touchdown with the home team | 15 | nib[0x2d]==15 && dig[0x28,0x29]>=6 && dig[0x28,0x29]<=99 @20
+fourteen | Two scores | Take the home team to 14 | 30 | nib[0x2d]==15 && dig[0x28,0x29]>=14 && dig[0x28,0x29]<=99 @20
+blowout | Blowout | Take the home team to 35 in a game | 60 | nib[0x2d]==15 && dig[0x28,0x29]>=35 && dig[0x28,0x29]<=99 @20

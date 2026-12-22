@@ -1,0 +1,3 @@
+# Code Name: Sector (TMS0970): nibbles 0-3 hold the display's right-hand digits; "SUb" (5, 10, 8) means the submarine is sunk
+sunk | Sub sunk | Sink the hidden submarine | 30 | nib[0]==12 && nib[1]==8 && nib[2]==10 && nib[3]==5 @3
+fast | Hunter-killer | Sink the submarine within five minutes of switching on | 50 | frames<=18000 && nib[0]==12 && nib[1]==8 && nib[2]==10 && nib[3]==5 @3

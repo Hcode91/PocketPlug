@@ -1,0 +1,5 @@
+# Conic Basketball (TMS1000): while the clock is on the display (nibbles 4 and 5 rest at 15) the score waits in
+# 0x22 (tens) and 0x20; at the end of the game the clock's 90 is there instead
+basket | Swish | Score your first basket | 10 | nib[4]==15 && nib[5]==15 && dig[0x22,0x20]>=2 && dig[0x22,0x20]<=89 @30
+twenty | Hot hand | Score 20 points in a game | 25 | nib[4]==15 && nib[5]==15 && dig[0x22,0x20]>=20 && dig[0x22,0x20]<=89 @30
+forty | Unstoppable | Score 40 points in a game | 50 | nib[4]==15 && nib[5]==15 && dig[0x22,0x20]>=40 && dig[0x22,0x20]<=89 @30

@@ -1,0 +1,4 @@
+# Who Wants to Be a Millionaire? (SPG24x): word 0x1244 is the prize level in the bank (2 = 1,000, 7 = 50,000, 12 = 1,000,000)
+thousand | A cheque for £1,000 | Bank £1,000 | 10 | u16[0x2488]>=2 && u16[0x2488]<=12 @10
+fifty | Safe haven | Bank £50,000 | 25 | u16[0x2488]>=7 && u16[0x2488]<=12 @10
+million | Millionaire! | Answer all twelve questions and win the million | 50 | u16[0x2488]==12 @10

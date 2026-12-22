@@ -416,6 +416,7 @@ struct Spg2xxConfig {
                                   // 8 = Senca "Family Sport" handhelds (oplayer_100in1_state, cdlyoko): 16 MB ROM with an
                                   //     upper 4 MB window banked by port C bits 11-12, pad on P2 active high
                                   // 9 = LeapFrog ClickStart (SPG28x): keyboard and mouse on the UART
+                                  // 10 = Who Wants to Be a Millionaire? (comil): 8 rows picked by port A, read on port B, active low
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
     bool decryptAcFf = false;     // init_ablkickb: bitswap + xor 0xfafa on every word
     bool decryptZeus = false;     // init_zeus (spg2xx_lexibook.cpp)

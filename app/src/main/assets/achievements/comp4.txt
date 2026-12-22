@@ -1,0 +1,4 @@
+# Comp IV (TMS0970): when the code is cracked nibbles 11-15 read 7 4 0 1 2 and nibbles 8 / 9 (right place / right digits) both equal the code's length
+three | Warm-up | Crack a three digit code | 10 | nib[8]==3 && nib[9]==3 && nib[11]==7 && nib[12]==4 && nib[13]==0 && nib[14]==1 && nib[15]==2 @5
+four | Code breaker | Crack a four digit code | 25 | nib[8]==4 && nib[9]==4 && nib[11]==7 && nib[12]==4 && nib[13]==0 && nib[14]==1 && nib[15]==2 @5
+five | Master of logic | Crack a five digit code | 50 | nib[8]==5 && nib[9]==5 && nib[11]==7 && nib[12]==4 && nib[13]==0 && nib[14]==1 && nib[15]==2 @5

@@ -103,7 +103,7 @@ void spg2xx_video_device::screen_update(int min_y, int max_y, uint32_t* bitmap)
         {
             m_renderer->draw_page(scanline, i, page1_addr, page1_scroll, page1_regs, m_paletteram, m_scrollram, 0);
             m_renderer->draw_page(scanline, i, page2_addr, page2_scroll, page2_regs, m_paletteram, m_scrollram, 1);
-            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() == 9 ? 64 : 256);   // the SPG28x draws 64 sprites
+            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() >= 9 ? 64 : 256);   // the SPG28x draws 64 sprites
         }
         m_renderer->apply_saturation_and_fade(bitmap + scanline * 320);
     }
@@ -469,6 +469,7 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 uint16_t Spg2xxCore::porta_r()
 {
     if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
+    if (m_cfg.board == 10) return m_prev_porta;   // reads back what was written
     if (m_cfg.board == 8) {
         // oplayer_100in1_state::porta_r: 0x0ff8 and a random bit 0
         m_rng = m_rng * 1103515245u + 12345u;
@@ -517,6 +518,17 @@ uint16_t Spg2xxCore::porta_r()
 uint16_t Spg2xxCore::portb_r()
 {
     if (m_cfg.board == 9) return 0;
+    if (m_cfg.board == 10) {
+        // spg2xx_game_comil_state::portb_r: port A bits 0-7 low select a row (OR of the selected ones).
+        // Inputs: A-D bits 4-7, 50:50, phone a friend, ask the audience, walk away bits 8-11
+        uint16_t v = 0xfff0;
+        for (int i = 0; i < 8; i++) {
+            if (m_prev_porta >> i & 1) continue;
+            uint32_t row = i == 0 ? (m_inputs >> 8 & 0xf) : i == 1 ? (m_inputs >> 4 & 0xf) : 0;
+            v |= uint16_t(~row & 0xf);
+        }
+        return v;
+    }
     if (m_cfg.board == 3 || m_cfg.board == 5) return 0xffff;
     if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
@@ -633,6 +645,7 @@ void Spg2xxCore::porta_w(uint16_t data)
         m_eeprom.clkWrite(data >> 1 & 1);
         return;
     }
+    if (m_cfg.board == 10) m_prev_porta = data;
     if (m_cfg.board != 0) return;
     if ((data & 0x1000) != (m_prev_porta & 0x1000))
     {

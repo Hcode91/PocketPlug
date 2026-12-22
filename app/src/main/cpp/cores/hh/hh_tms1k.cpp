@@ -9,7 +9,8 @@
 #include <cstdlib>
 
 namespace {
-enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME };
+enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
+    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4 };
 // the guessed output PLA (O0 = bit 0 of the index)
 const uint16_t kAlphieOpla[0x20] = { 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1, 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1 };
 }
@@ -55,6 +56,19 @@ const Tms1kGame kGames[] = {
     // the sound (discrete circuit / SN76477) isn't emulated
     { "bship", BSHIP, TMS1K::TMS1000, 200000, "mp3201", "tms1000_common1_micro.pla", "tms1000_bship_output.pla", nullptr, "", 1, 1 },
     { "bshipb", BSHIPB, TMS1K::TMS1000, 200000, "mp3208", "tms1000_common1_micro.pla", "tms1000_bshipb_output.pla", nullptr, "", 1, 1 },
+    // Conic Electronic Multisport (1979): TMS1000, 33 LEDs (one brighter: your player) and 2 digits
+    { "cmsport", CMSPORT, TMS1K::TMS1000, 350000, "mp0168.u1", "tms1000_common2_micro.pla", "tms1000_cmsport_output.pla", nullptr, "", 9, 8 },
+    // Conic Electronic Basketball (1979): TMS1000, 30 LEDs and 2 digits
+    { "cnbaskb", CNBASKB, TMS1K::TMS1000, 375000, "mp0907", "tms1000_common2_micro.pla", "tms1000_cnbaskb_output.pla", nullptr, "", 9, 7 },
+    // Conic Electronic Football (1979): TMS1000 + DS8874, 27 LEDs and 7 digits
+    { "cnfball", CNFBALL, TMS1K::TMS1000, 350000, "mp0170", "tms1000_common2_micro.pla", "tms1000_cnfball_output.pla", nullptr, "", 9, 11 },
+    // Conic Electronic Football II (1979): TMS1100, 9 digits that double as the field, 18 more LEDs;
+    // its output PLA is dumped as a table
+    { "cnfball2", CNFBALL2, TMS1K::TMS1100, 325000, "mp1181", "tms1100_common2_micro.pla", "tms1100_cnfball2_output.bin", nullptr, "", 9, 11 },
+    // Parker Brothers Code Name: Sector (1977): TMS0970, 6 digits and 4 compass LEDs, no sound
+    { "cnsector", CNSECTOR, TMS1K::TMS0970, 250000, "mp0905bnl_za0379", "tms0970_common3_micro.pla", "tms0980_cnsector_output.pla", nullptr, "", 10, 8 },
+    // Milton Bradley Comp IV (1977): TMS0970, 10 lamps, no sound
+    { "comp4", COMP4, TMS1K::TMS0970, 250000, "tmc0904nl_cp0904a", "tms0970_comp4_micro.pla", "tms0980_comp4_output.pla", nullptr, "", 1, 11 },
     { "arcmania", ARCMANIA, TMS1K::TMS1100, 250000, "m34078a", "tms1100_common1_micro.pla", "tms1100_arcmania_output.pla", nullptr, "", 1, 9 },
 };
 const Tms1kGame* find(const std::string& id)
@@ -97,6 +111,20 @@ bool HhTms1kCore::load(const std::vector<RomFile>& roms, std::string& error)
     }
     m_cpu.configure(m_g->type, this);
     if (m_g->otable) m_cpu.setOutputTable(m_g->otable);
+    if (m_g->kind == CNFBALL2) {
+        m_otab.assign(32, 0);
+        for (size_t i = 0; i < 32 && i < op->data.size(); i++) m_otab[i] = op->data[i];
+        m_cpu.setOutputTable(m_otab.data());
+    }
+    if (m_g->type == TMS1K::TMS0970) {
+        const char* seg = m_g->kind == COMP4 ? "tms0980_comp4_segment.pla" : "tms0980_common2_segment.pla";
+        const RomFile* ip = file(roms, "tms0970_common2_instr.pla");
+        const RomFile* sp = file(roms, seg);
+        if (!ip) { error = "Missing tms0970_common2_instr.pla"; return false; }
+        if (!sp) { error = std::string("Missing ") + seg; return false; }
+        if (!m_cpu.setPlas0970(std::string(ip->data.begin(), ip->data.end()), std::string(sp->data.begin(), sp->data.end()), error)) return false;
+    }
+    if (m_g->kind == CMSPORT || m_g->kind == CNBASKB || m_g->kind == CNFBALL) m_disp.setBrightLevel(0.1f);
     std::string mtext(mp->data.begin(), mp->data.end());
     std::string otext = op ? std::string(op->data.begin(), op->data.end()) : std::string();
     if (!m_cpu.setRom(rom->data, mtext, otext, error)) return false;
@@ -110,6 +138,7 @@ void HhTms1kCore::reset()
     uint64_t idle = m_s.idle;
     std::memset(&m_s, 0, sizeof(m_s));
     m_s.idle = idle;
+    m_ds.shift = 0xff; m_ds.data = m_ds.cp = 0;
     m_cpu.reset();
     m_s.power = 1;        // as MAME's machine_reset: on, whatever the reset wrote
     m_s.prevIn = m_in;
@@ -263,6 +292,59 @@ uint8_t HhTms1kCore::readK()
         if (now() < m_tempoEnd) k |= 8;
         return k;
     }
+    case CMSPORT: {
+        // R0: game (option 0: 0 basketball, 1 soccer, 2 ice hockey); R9: left, right, up, down;
+        // R10: shoot, score, -, difficulty (option 1: 1 = professional)
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(m_opt[0] == 0 ? 1 : m_opt[0] == 2 ? 4 : 0);
+        if (m_s.inpMux & 2) k |= uint8_t(in(2) | in(3) << 1 | in(0) << 2 | in(1) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(4) | in(5) << 1 | (m_opt[1] ? 8 : 0));
+        return k;
+    }
+    case CNBASKB: {
+        // R0: difficulty (option 0: 1 = professional), shoot; R1: right, up, down, left; R10 is tied to K1
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t((m_opt[0] ? 1 : 0) | in(4) << 1);
+        if (m_s.inpMux & 2) k |= uint8_t(in(3) | in(0) << 1 | in(1) << 2 | in(2) << 3);
+        if (m_s.inpMux & 4) k |= 1;
+        return k;
+    }
+    case CNFBALL: {
+        // R9: up, down, forward; R10: kick, score, status, difficulty (option 0: 1 = professional);
+        // K8 is also the DS8874's clock (R0), which the game relies on
+        uint8_t k = uint8_t((m_s.r & 1) << 3);
+        if (m_s.inpMux & 1) k |= uint8_t(in(0) | in(1) << 1 | in(4) << 2);
+        if (m_s.inpMux & 2) k |= uint8_t(in(5) | in(6) << 1 | in(7) << 2 | (m_opt[0] ? 0 : 8));
+        return k;
+    }
+    case CNFBALL2: {
+        // R8: -, factory test, play selector (option 0: 1 = pass), difficulty (option 1: 1 = professional);
+        // R9: down, up, right, left; R10: kick / pass, score, status
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t((m_opt[0] ? 4 : 0) | (m_opt[1] ? 8 : 0));
+        if (m_s.inpMux & 2) k |= uint8_t(in(1) | in(0) << 1 | in(3) << 2 | in(2) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(4) | in(6) << 1 | in(7) << 2);
+        return k;
+    }
+    case CNSECTOR: {
+        // O0-O4 select. Bits: 0 faster, 1 slower, 2 left, 3 right, 4 fire, 5 aim, 6 range, 7 move ship,
+        // 8 next ship, 9 recall, 10 sub finder, 11 evasive sub, 12 teach mode
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(8) | in(2) << 1 | in(6) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(3) << 1 | in(5) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(9) | in(11) << 1 | in(4) << 3);
+        if (m_s.inpMux & 8) k |= uint8_t(in(1) << 1 | in(10) << 3);
+        if (m_s.inpMux & 16) k |= uint8_t(in(7) | in(0) << 1 | in(12) << 3);
+        return k;
+    }
+    case COMP4: {
+        // O1-O3 select. Bits 0-9: the digits 0-9, 10 R (reset), 11 E (enter)
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(10) | in(1) << 1 | in(4) << 2 | in(7) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(0) | in(2) << 1 | in(5) << 2 | in(8) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(11) | in(3) << 1 | in(6) << 2 | in(9) << 3);
+        return k;
+    }
     case ARCMANIA: {
         // O3: Alien Raiders (6), yellow 2 (7), Rattler (8); O4: Run Amuk (3), yellow 1 (4), Sneak Attack (5);
         // O6: orange 1-3 (0-2)
@@ -281,6 +363,9 @@ void HhTms1kCore::writeO(uint16_t o)
     m_s.o = o;
     switch (m_g->kind) {
     case ALPHIE: speaker(o & 1); break;
+    case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: ledOut(); break;
+    case CNSECTOR: m_s.inpMux = uint16_t(o & 0x1f); break;      // the digits follow with the R outputs
+    case COMP4: m_s.inpMux = uint16_t(o >> 1 & 7); break;
     case BBEAR: m_s.inpMux = uint16_t((m_s.inpMux & ~1) | (o & 1)); break;   // O0: input mux low
     case BCHEETAH: m_disp.matrix(now(), 1, o & 7); break;                       // the motors
     case BIGTRAK: gearTo(now()); m_s.o = o; bigtrakOut(); break;
@@ -309,9 +394,58 @@ void HhTms1kCore::writeO(uint16_t o)
     }
 }
 
+// the Conic sports games: digits and field lamps from the R and O outputs
+void HhTms1kCore::ledOut()
+{
+    uint32_t r = m_s.r;
+    switch (m_g->kind) {
+    case CMSPORT: m_disp.matrix(now(), r & ~0x80u, m_s.o); break;
+    case CNBASKB: m_disp.matrix(now(), r & 0x1fc, m_s.o); break;
+    case CNFBALL: m_disp.matrix(now(), ~m_ds.shift & 0x1ff, m_s.o | (r << 6 & 0x700)); break;
+    case CNFBALL2: {
+        // R1 picks segments B / C or the two extra lamps under the digit
+        uint32_t seg = m_s.o;
+        if (~r & 2) seg = (seg << 7 & 0x300) | (seg & 0xf9);
+        m_disp.matrix(now(), r >> 2 & 0x1ff, seg);
+        break;
+    }
+    default: break;
+    }
+}
+
 void HhTms1kCore::writeR(uint32_t r)
 {
     switch (m_g->kind) {
+    case CMSPORT:
+        speaker(r >> 7 & 1);
+        m_s.inpMux = uint16_t((r & 1) | (r >> 8 & 6));
+        m_s.r = r; ledOut();
+        break;
+    case CNBASKB:
+        speaker(r >> 9 & 1);
+        m_s.inpMux = uint16_t((r & 3) | (r >> 8 & 4));
+        m_s.r = r; ledOut();
+        break;
+    case CNFBALL: {
+        int lv = int(r >> 6 & 3);                     // levels 0, 1, -1, 0
+        speakerLevel(lv == 1 ? 1.0 : lv == 2 ? 0.0 : 0.5);
+        m_s.inpMux = uint16_t(r >> 9 & 3);
+        // DS8874: shifts at any edge of R0, starts over when R1 falls
+        uint8_t cp = r & 1, data = r >> 1 & 1;
+        if (cp != m_ds.cp && m_ds.shift != 0xff) m_ds.shift = uint16_t((m_ds.shift << 1 & 0x1ff) | 1);
+        m_ds.cp = cp;
+        if (!data && m_ds.data) m_ds.shift = 0x1fe;
+        m_ds.data = data;
+        m_s.r = r; ledOut();
+        break;
+    }
+    case CNFBALL2:
+        speaker(r & 1);
+        m_s.inpMux = uint16_t(r >> 8 & 7);
+        m_s.r = r; ledOut();
+        break;
+    case CNSECTOR: m_s.r = r; m_disp.matrix(now(), r, m_s.o); break;
+    case COMP4: m_s.r = r; m_disp.matrix(now(), m_s.o & 1, r); break;
     case ALPHIE:
         m_s.inpMux = uint16_t((r >> 1 & 0x1f) | 0x20);
         m_disp.matrix(now(), 1, r >> 6);

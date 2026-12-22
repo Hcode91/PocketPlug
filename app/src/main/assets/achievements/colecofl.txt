@@ -1,0 +1,10 @@
+# ColecoVision Flashback: the console keeps the running game's address space at 0x168320 in its memory (RAM at +0x7000,
+# cartridge at +0x8000); a word of the cartridge tells which game it is
+frenzy1k | Robot attack | Frenzy: score 1,000 points | 10 | u32[0x170344]==0x38393120 && dig[0x16f39d,0x16f39e,0x16f39f,0x16f3a0,0x16f3a1,0x16f3a2]>=1000 @5
+frenzy3k | Maze runner | Frenzy: score 3,000 points | 25 | u32[0x170344]==0x38393120 && dig[0x16f39d,0x16f39e,0x16f39f,0x16f3a0,0x16f3a1,0x16f3a2]>=3000 @5
+frenzy8k | Evil who? | Frenzy: score 8,000 points | 50 | u32[0x170344]==0x38393120 && dig[0x16f39d,0x16f39e,0x16f39f,0x16f3a0,0x16f3a1,0x16f3a2]>=8000 @5
+thresh2k | Cool guns | Threshold: score 2,000 points | 10 | u32[0x170344]==0xcd000201 && dig[0x16f3e6,0x16f3e5,0x16f3e4,0x16f3e3,0x16f3e2]>=2000 && dig[0x16f3e6,0x16f3e5,0x16f3e4,0x16f3e3,0x16f3e2]<=99999 @5
+thresh10k | Over the threshold | Threshold: score 10,000 points | 35 | u32[0x170344]==0xcd000201 && dig[0x16f3e6,0x16f3e5,0x16f3e4,0x16f3e3,0x16f3e2]>=10000 && dig[0x16f3e6,0x16f3e5,0x16f3e4,0x16f3e3,0x16f3e2]<=99999 @5
+cosmic500 | City raider | Cosmic Avenger: score 500 points | 10 | u32[0x170344]==0x4d534f43 && bcd16be[0x16f362]>=500 @5
+cosmic2k | Down to the sea | Cosmic Avenger: score 2,000 points | 25 | u32[0x170344]==0x4d534f43 && bcd16be[0x16f362]>=2000 @5
+cosmic6k | Avenger | Cosmic Avenger: score 6,000 points | 50 | u32[0x170344]==0x4d534f43 && bcd16be[0x16f362]>=6000 @5

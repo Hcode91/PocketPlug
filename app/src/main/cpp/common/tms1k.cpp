@@ -54,6 +54,7 @@ void TMS1K::configure(Type t, Io* io)
     m_type = t;
     m_io = io ? io : &m_null;
     m_1400 = t == TMS1400;
+    m_0970 = t == TMS0970;
     m_1100 = (t == TMS1100 || t == TMS1300 || t == TMS1170 || t == TMS1370 || m_1400);
     m_oPins = (t == TMS1070 || t == TMS1270) ? (t == TMS1270 ? 10 : 8) : 8;
     m_rPins = (t == TMS1200 || t == TMS1270) ? 13 : (t == TMS1300 || t == TMS1370) ? 16 : 11;
@@ -68,10 +69,38 @@ void TMS1K::configure(Type t, Io* io)
     std::memset(&s, 0, sizeof(s));
 }
 
+bool TMS1K::setPlas0970(const std::string& instrPla, const std::string& segmentPla, std::string& error)
+{
+    if (!m_ipla.parse(instrPla, 8, 15)) { error = "The instructions PLA could not be read"; return false; }
+    if (!m_spla.parse(segmentPla, 3, 8)) { error = "The segment PLA could not be read"; return false; }
+    return true;
+}
+
 bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla, const std::string& outputPla, std::string& error)
 {
     m_rom.assign(size_t(m_romMask) + 1, 0);
     for (size_t i = 0; i < rom.size() && i < m_rom.size(); i++) m_rom[i] = rom[i];
+    if (m_0970) {
+        // MAME tms0970_cpu_device::device_reset
+        if (!m_mpla.parse(microPla, 5, 15)) { error = "The microinstructions PLA could not be read"; return false; }
+        if (!m_opla.parse(outputPla, 4, 8)) { error = "The output PLA could not be read"; return false; }
+        const uint32_t md[15] = { M_CKM, M_CKP, M_YTP, M_MTP, M_ATN, M_NATN, M_MTN, M_15TN, M_CKN, M_NE, M_C8, M_CIN, M_AUTA, M_AUTY, M_STO };
+        const uint64_t id[8] = { F_LDP, F_TDO, F_COMX, F_LDX, F_SBIT, F_RBIT, F_SETR, F_RETN };
+        for (uint32_t op = 0; op < 256; op++) {
+            m_fixedDecode[op] = (op & 0x80) ? ((op & 0x40) ? F_CALL : F_BR) : 0;
+            uint32_t imask = m_ipla.read(op);
+            uint32_t msel = imask & 0x1f;
+            // term 1 active and output bit 5 clear: the opcode picks the microinstruction itself
+            if ((imask & 0x40) && !(imask & 0x20)) msel = (op & 0xf) | (op >> 1 & 0x10);
+            msel = (msel & 1) << 4 | (msel & 2) << 2 | (msel & 4) | (msel & 8) >> 2 | (msel & 16) >> 4;
+            uint32_t mmask = m_mpla.read(msel) ^ 0x09fe;
+            uint32_t d = 0;
+            for (int b = 0; b < 15; b++) if (mmask >> b & 1) d |= md[b];
+            m_microDecode[op] = d;
+            for (int b = 0; b < 8; b++) if (imask & (0x80u << b)) m_fixedDecode[op] |= id[b];
+        }
+        return true;
+    }
     if (!m_mpla.parse(microPla, 8, 16)) { error = "The microinstructions PLA could not be read"; return false; }
     int oouts = (m_type == TMS1070 || m_type == TMS1270) ? 10 : 8;
     if (!m_otable && !m_opla.parse(outputPla, 5, oouts)) { error = "The output PLA could not be read"; return false; }
@@ -141,6 +170,7 @@ void TMS1K::readOpcode()
 void TMS1K::writeOReg(uint8_t index)
 {
     s.oIndex = index;
+    if (m_0970) { s.o = uint16_t(m_spla.read(index & 7)); m_io->writeO(uint16_t(s.o & m_oMask)); return; }
     s.o = uint16_t(m_otable ? m_otable[index & 0x1f] : m_opla.read(index & 0x1f));
     m_io->writeO(uint16_t(s.o & m_oMask));
 }
@@ -242,12 +272,17 @@ void TMS1K::execOne(int sub)
         uint64_t f = s.fixed;
         if (f & F_SBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut | (s.cki ^ 0xf)); }
         if (f & F_RBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut & s.cki); }
-        if (f & (F_SETR | F_RSTR)) {
+        if (m_0970 && (f & F_SETR)) {
+            // the digit line is a coincidence between the output PLA and segment PLA rows; it goes out with TDO
+            uint32_t ddig = (~m_opla.read(s.a) & s.o & 0xff) ? 0 : 1;
+            s.r = (s.r & ~(1u << s.y)) | (ddig << s.y);
+        } else if (f & (F_SETR | F_RSTR)) {
             int index = m_1100 ? ((s.x >> (m_xBits - 1) & 1) << 4 | s.y) : s.y;
             if (f & F_SETR) s.r |= (1u << index); else s.r &= ~(1u << index);
             m_io->writeR(s.r & m_rMask);
         }
-        if (f & F_TDO) writeOReg(uint8_t(s.statusLatch << 4 | s.a));
+        if ((f & F_TDO) && m_0970) { writeOReg(uint8_t(s.a & 7)); m_io->writeR(s.r & m_rMask); }
+        else if (f & F_TDO) writeOReg(uint8_t(s.statusLatch << 4 | s.a));
         if (f & F_CLO) writeOReg(0);
         if (f & F_LDX) s.x = uint8_t(s.c4 >> (4 - m_xBits));
         if (f & F_COMX) s.x ^= m_xMask;

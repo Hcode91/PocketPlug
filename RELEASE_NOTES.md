@@ -1,4 +1,23 @@
-**New in 1.14.2**
+**New in 1.15.0**
+
+Nine more machines, all with achievements:
+
+- **AtGames ColecoVision Flashback** (2014): the console with 60 built-in ColecoVision games. MAME doesn't run it yet. PocketPlug runs the console's own firmware: the menu and AtGames' ColecoVision emulator, on both of its chip's ARM cores.
+  - Stick and a fire button pick a game, and MENU goes back to the list. The keypad, both fire buttons, sound and save states work.
+  - All 60 games start. Only a few have been played for longer: Aquattack, Frenzy, Threshold and Cosmic Avenger.
+  - One controller for now.
+- **Character Options Who Wants to Be a Millionaire?** (2008): the UK plug and play quiz, playable to the million.
+- **Coleco Ms. Pac-Man** (1983): the colour tabletop, with both sticks for head-to-head.
+- **Parker Brothers Code Name: Sector** (1977): hunt the hidden submarine.
+- **Milton Bradley Comp IV** (1977): crack the secret number.
+- **Conic Electronic Football**, **Football II**, **Basketball** and **Multisport** (1979): LED sports games. Your own player is drawn brighter where the real one does that.
+
+Also:
+
+- L1 and R1 on a gamepad work as extra buttons on the handheld and tabletop games.
+- The cases of the new machines are drawn without photos. The lights, keys and printing follow MAME's layouts where it has them.
+
+**Also in 1.14.2**
 
 - **Chiikawa Camera de Ya-!!**
   - 12 achievements: high scores in Weeding, Mucha Fes and Super Part-timer, a monster caught, and coins saved up.

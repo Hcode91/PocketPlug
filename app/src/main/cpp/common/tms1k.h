@@ -22,7 +22,7 @@ private:
 
 class TMS1K {
 public:
-    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400 };
+    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970 };
     struct Io {
         virtual ~Io() {}
         virtual uint8_t readK() { return 0; }
@@ -33,6 +33,8 @@ public:
     void configure(Type t, Io* io);
     // micro: the microinstructions PLA; output: the output PLA (or table[] when given)
     bool setRom(const std::vector<uint8_t>& rom, const std::string& microPla, const std::string& outputPla, std::string& error);
+    // TMS0970: also the instructions PLA and the segment PLA (call before setRom)
+    bool setPlas0970(const std::string& instrPla, const std::string& segmentPla, std::string& error);
     void setOutputTable(const uint16_t* table) { m_otable = table; }
     void reset();
     int run(int clocks);
@@ -73,7 +75,8 @@ private:
     std::vector<uint8_t> m_rom;
     uint16_t m_romMask = 0x3ff;
     uint8_t m_ramMask = 0x3f;
-    Pla m_mpla, m_opla;
+    Pla m_mpla, m_opla, m_ipla, m_spla;
+    bool m_0970 = false;     // calculator-style outputs: digits picked by a PLA coincidence, segment PLA
     const uint16_t* m_otable = nullptr;
     uint32_t m_microDecode[256];
     uint64_t m_fixedDecode[256];

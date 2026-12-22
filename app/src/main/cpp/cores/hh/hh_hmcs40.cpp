@@ -8,13 +8,13 @@
 namespace {
 
 // input bits (hh_base.h)
-enum { UP = 0, DOWN, LEFT, RIGHT, B1, B2, B3, B4, B5, B6, B7, B8 };
+enum { UP = 0, DOWN, LEFT, RIGHT, B1, B2, B3, B4, B5, B6, B7, B8, UP2, DOWN2, LEFT2, RIGHT2 };
 // an input matrix bit: an input bit, or (OPT + n) = option n set
 constexpr int OPT = 100;
 struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN };
 
 }
 
@@ -86,6 +86,13 @@ const Hmcs40Game kGames[] = {
     // Coleco Galaxian (1981): HD38800A70; FIRE is INT0, left / right are R0x through R10, the players
     // switch (option 0: 0 = one player) R0x through R11 and a corner segment of the display
     { "cgalaxn", CGALAXN, HMCS40::HMCS44, false, 400000, "hd38800a70", "cgalaxn.svg", 12, 15, 0, {} },
+    // Coleco Ms. Pac-Man (1983): HD38820A61, D13-D15 select the inputs read on R0x: the skill switch
+    // (option 0), the second player's stick, the first player's
+    { "cmspacmn", CMSPACMN, HMCS40::HMCS45, false, 400000, "hd38820a61", "cmspacmn.svg", 11, 26, 3, {
+        { { { 0x01, OPT + 0 } } },
+        { { { 0x01, UP2 }, { 0x02, RIGHT2 }, { 0x04, DOWN2 }, { 0x08, LEFT2 } } },
+        { { { 0x01, UP }, { 0x02, RIGHT }, { 0x04, DOWN }, { 0x08, LEFT } } },
+    } },
     { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
 
@@ -177,6 +184,7 @@ void HhHmcs40Core::updateDisplay()
 uint8_t HhHmcs40Core::readR(int index)
 {
     if (m_g->kind == BMBOXING && index == 0) return uint8_t(readInputs(4));
+    if (m_g->kind == CMSPACMN && index == 0) return uint8_t(readInputs(3));
     if (m_g->kind == CGALAXN && index == 0) {
         uint8_t r = 0;
         if (m_s.inpMux & 1) r |= uint8_t((in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
@@ -202,6 +210,14 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
             if (index == 1) m_s.inpMux = data & 3;
             int shift = (index - 1) * 4;
             m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+            updateDisplay();
+        }
+        break;
+    case CMSPACMN:
+        if (index >= 1 && index <= 6) {
+            // R1x-R6x: vfd plate
+            int shift = (index - 1) * 4;
+            m_s.plate = (m_s.plate & ~(uint64_t(0xf) << shift)) | (uint64_t(data) << shift);
             updateDisplay();
         }
         break;
@@ -280,6 +296,13 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.inpMux = data >> 7 & 0x7f;              // D7-D13: input mux
         m_s.grid = data >> 6 & 0x3ff;               // D6-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
+        updateDisplay();
+        break;
+    case CMSPACMN:
+        speaker(data >> 2 & 1);                     // D2: speaker
+        m_s.inpMux = data >> 13 & 7;                // D13-D15: input mux
+        m_s.grid = data >> 5 & 0x7ff;               // D5-D15: vfd grid
+        m_s.plate = (m_s.plate & 0xffffff) | (uint64_t(data & 3) << 24);   // D0-D1: plate
         updateDisplay();
         break;
     case BPENGO:

@@ -87,7 +87,7 @@ void HhBase::runFrameCommon()
         m_svg.render(m_levels.data(), m_fb.data());
     } else {
         for (int y = 0; y < m_fbH; y++)
-            for (int x = 0; x < m_fbW; x++) m_fb[size_t(y) * m_fbW + x] = m_disp.on(y, x) ? 0xffffffffu : 0xff000000u;
+            for (int x = 0; x < m_fbW; x++) m_fb[size_t(y) * m_fbW + x] = !m_disp.on(y, x) ? 0xff000000u : m_disp.bright(y, x) ? 0xffffffffu : 0xff808080u;
     }
 #ifndef __ANDROID__
     static int fno = 0; fno++;

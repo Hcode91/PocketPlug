@@ -47,6 +47,10 @@ private:
         int32_t gear;         // Big Trak: the gearbox sensor wheel position (MAME's gearbox_sim_tick)
         uint64_t gearT;
     } m_s;
+    // Conic Electronic Football: the DS8874 shift register that picks the digit (not saved: it is re-clocked every scan)
+    struct { uint16_t shift = 0xff; uint8_t data = 0, cp = 0; } m_ds;
+    std::vector<uint16_t> m_otab;     // an output PLA dumped as a table
+    void ledOut();
     void gearTo(uint64_t t);
     void bigtrakOut();
     // Chroma-Chime (not saved: they only shape the sound and the tempo of a playing tune)
