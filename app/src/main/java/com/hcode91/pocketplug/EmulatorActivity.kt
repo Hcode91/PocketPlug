@@ -1217,9 +1217,9 @@ class EmulatorActivity : Activity() {
                 android.view.Surface.ROTATION_270 -> py to -px
                 else -> px to py
             }
-            // the toy's accelerometer: X runs up the toy (+1 held upright), Y across it (+ = tipped right;
-            // the phone reports a right tip as a negative X)
-            Native.setAnalog(handle, 7, sy, -sx)
+            // the toy's accelerometer: X runs up the toy (+1 held upright), Y across it. Tipped right, both
+            // the phone's X and the toy's Y go negative
+            Native.setAnalog(handle, 7, sy, sx)
             Native.setAnalog(handle, 6, e.values[2] / g, 0f)
         }
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}

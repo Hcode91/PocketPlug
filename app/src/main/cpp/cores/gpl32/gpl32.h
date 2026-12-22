@@ -150,7 +150,7 @@ private:
         uint8_t regs[256] = {};
     } m_i2c, m_sccb;
     // gravity on the accelerometer's axes, in g. On the Chiikawa camera the chip's X runs up the toy and
-    // its Y across it (+Y = tipped to the right, as the tilt games read it); it rests held upright
+    // its Y across it (+Y = tipped to the left, as the tilt games read it); it rests held upright
     float m_tiltX = 1, m_tiltY = 0, m_tiltZ = 0;
     // GP327902 camera: a Sitronix ST7735S 128x128 panel on the 8080 bus (D050016C byte, D0500140 strobe)
     struct St7735 {
@@ -179,6 +179,8 @@ private:
     uint32_t m_camDst = 0;        // where the chunk being received goes (latched when it starts)
     void camBuild();
     uint8_t camByte();
+    bool m_camOn = false;         // the sensor is sending (page 2 register 01 = 3, pads on in f1)
+    void camSensorWrite(uint8_t reg, uint8_t v);
     void camDmaDone();
     void scalerRun();
     static uint32_t camRate() { static uint32_t r = getenv("GPLCAMRATE") ? uint32_t(atoi(getenv("GPLCAMRATE"))) : 2400000u; return r; }

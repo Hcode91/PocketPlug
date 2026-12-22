@@ -125,6 +125,24 @@ int main(int argc, char** argv)
         if (optScript.count(f)) for (auto& o : optScript[f]) core->setOption(o.first, o.second);
         if (keyScript.count(f)) for (auto& k : keyScript[f]) core->keyEvent(k.first, k.second);
         if (stickScript.count(f)) for (auto& j : stickScript[f]) core->setAnalog((int)j[0], j[1], j[2]);
+        // BOTOUT/BOTIN=fifos, BOTFROM=frame: from there on a program plays: it reads each picture (raw RGB)
+        // from BOTOUT and answers on BOTIN with a line "<hexmask> <x> <y>" (x/y = analog stick 7)
+        static FILE *botOut = nullptr, *botIn = nullptr;
+        if (getenv("BOTOUT") && getenv("BOTIN") && f >= (getenv("BOTFROM") ? atoi(getenv("BOTFROM")) : 0)) {
+            if (!botOut) { botOut = fopen(getenv("BOTOUT"), "wb"); botIn = fopen(getenv("BOTIN"), "r"); }
+            size_t n = size_t(core->frameWidth()) * size_t(core->frameHeight());
+            std::vector<uint8_t> rgb(n * 3);
+            const uint32_t* px = core->frameBuffer();
+            for (size_t i = 0; i < n; i++) { rgb[i * 3] = uint8_t(px[i] >> 16); rgb[i * 3 + 1] = uint8_t(px[i] >> 8); rgb[i * 3 + 2] = uint8_t(px[i]); }
+            unsigned ma = 0, ml = 0;   // BOTMEM=<hexaddr>:<hexlen> adds those bytes of the first memory region
+            if (getenv("BOTMEM") && sscanf(getenv("BOTMEM"), "%x:%x", &ma, &ml) == 2) {
+                std::vector<MemRegion> mem; core->memory(mem);
+                for (unsigned i = 0; i < ml; i++) rgb.push_back(!mem.empty() && ma + i < mem[0].size ? mem[0].ptr[ma + i] : 0);
+            }
+            unsigned m = 0; float x = 0, y = 0;
+            if (botOut && botIn && fwrite(rgb.data(), 1, rgb.size(), botOut) == rgb.size() && fflush(botOut) == 0
+                && fscanf(botIn, "%x %f %f", &m, &x, &y) == 3) { core->setInputs(m); core->setAnalog(7, x, y); }
+        }
         // STATESAVE=f / STATELOAD=g: save a state before frame f and load it back before frame g
         static std::vector<uint8_t> st;
         if (getenv("STATESAVE") && f == atoi(getenv("STATESAVE"))) printf("save: %d (%zu bytes)\n", core->saveState(st), st.size());

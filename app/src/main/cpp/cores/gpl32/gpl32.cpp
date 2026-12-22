@@ -87,7 +87,7 @@ void GplCore::reset()
     std::fill(m_ram.begin(), m_ram.end(), 0);
     std::memcpy(m_ram.data(), m_app.data(), std::min(m_app.size(), m_ram.size()));
     m_regs.clear();
-    m_camDma = -1; m_dacDma[0] = DacDma(); m_dacDma[1] = DacDma();
+    m_camDma = -1; m_camOn = false; m_dacDma[0] = DacDma(); m_dacDma[1] = DacDma();
     std::fill(m_ppuRam.begin(), m_ppuRam.end(), 0u);
     m_spu.reset();
     m_spu.mainVolumeScale = m_spi.empty() ? 1 : 8;
@@ -288,7 +288,7 @@ void GplCore::ioWrite(uint32_t pa, uint32_t v, uint32_t mask)
         if (v & mask & 0x80) lcdByte(m_lcd.data, (v & 0x20) != 0);
         return;
     }
-    if (m_gpnv && (pa & 0xffffff00u) == 0xd0300000u && getenv("GPLDACDMA") && ((pa >> 6) & 3) == 2) fprintf(stderr, "DW %02x = %08x f%llu dac%d left %u pc %08x lr %08x st %x\n", pa & 0xff, v & mask, (unsigned long long)m_frame, m_dacDma[0].ch, m_dacDma[0].left, m_cpu->r[15] - 8, m_cpu->r[14], m_regs[0xd03001fc]);
+    if (m_gpnv && (pa & 0xffffff00u) == 0xd0300000u && getenv("GPLDACDMA") && ((pa >> 6) & 3) == uint32_t(atoi(getenv("GPLDACDMA")))) fprintf(stderr, "DW %02x = %08x f%llu dac%d left %u pc %08x lr %08x st %x\n", pa & 0xff, v & mask, (unsigned long long)m_frame, m_dacDma[0].ch, m_dacDma[0].left, m_cpu->r[15] - 8, m_cpu->r[14], m_regs[0xd03001fc]);
     if (pa >= 0xd0400000u && pa < 0xd0402000u) {
         uint32_t off = pa - 0xd0400000u;
         uint32_t old = m_spu.read(off);
@@ -545,21 +545,25 @@ void GplCore::cameraFrame(const uint32_t* argb, int w, int h)
 
 void GplCore::camBuild()
 {
+    // the picture size comes from the sensor's own registers: 240 x 240 for photos and the arcade's camera
+    // game, 128 x 128 for the monster hunt (whose buffers are only that big)
+    int W = m_sccb.regs[0x3b] << 8 | m_sccb.regs[0x3c], H = m_sccb.regs[0x3d] << 8 | m_sccb.regs[0x3e];
+    if (W < 16 || W > CAM_W || H < 16 || H > 320) { W = CAM_W; H = CAM_H; }
     m_camStream.clear();
-    m_camStream.reserve(size_t(CAM_W) * CAM_H * 2 + CAM_H * 6 + 16);
+    m_camStream.reserve(size_t(W) * size_t(H) * 2 + size_t(H) * 6 + 16);
     const uint8_t start[8] = { 0xff, 0xff, 0xff, 0x01, 0, 0, 0, 0 };
     m_camStream.insert(m_camStream.end(), start, start + 8);
-    for (int y = 0; y < CAM_H; y++) {
+    for (int y = 0; y < H; y++) {
         const uint8_t line[6] = { 0xff, 0xff, 0xff, 0x40, uint8_t(y), uint8_t(y >> 8) };
         m_camStream.insert(m_camStream.end(), line, line + 6);
-        for (int x = 0; x < CAM_W; x++) {
+        for (int x = 0; x < W; x++) {
             uint16_t p;
-            if (!m_camImg.empty()) p = m_camImg[size_t(y) * CAM_W + size_t(x)];
+            if (!m_camImg.empty()) p = m_camImg[size_t(y * CAM_H / H) * CAM_W + size_t(x * CAM_W / W)];
             else {
                 // no camera: colour bars with a bar of white sweeping down
                 static const uint16_t bars[8] = { 0xffff, 0xffe0, 0x07ff, 0x07e0, 0xf81f, 0xf800, 0x001f, 0x0000 };
-                p = bars[x * 8 / CAM_W];
-                if (std::abs(y - int(m_camFrames * 6 % CAM_H)) < 6) p = 0xffff;
+                p = bars[x * 8 / W];
+                if (std::abs(y - int(m_camFrames * 6 % H)) < H / 40) p = 0xffff;
             }
             // the firmware's pictures are BGR565 (the panel runs with MADCTL BGR), sent low byte first
             // (it stores them as little-endian halfwords); never FF FF FF in a row
@@ -607,6 +611,18 @@ void GplCore::scalerRun()
     }
     m_regs[0xd060007c] |= 3;                                           // bit 0 interrupt, bit 1 whole picture done
     if (m_regs[0xd0600000] & 0x800) setIrq(22, true);
+}
+
+// the sensor only sends once the firmware switches its output on, its last step after setting it up; the
+// firmware starts listening well before that, so bytes sent early would fill its buffers out of step
+void GplCore::camSensorWrite(uint8_t reg, uint8_t v)
+{
+    bool on = m_camOn;
+    if (reg == 0xfe && (v & 0x80)) on = false;                  // reset
+    else if (reg == 0xf1 && v == 0) on = false;                 // pads off
+    else if (reg == 0x01 && m_sccb.regs[0xfe] == 2) on = (v & 3) == 3;
+    if (on && !m_camOn) { m_camStream.clear(); m_camPos = 0; }  // starts with a whole picture
+    m_camOn = on;
 }
 
 void GplCore::camDmaDone()
@@ -855,6 +871,7 @@ void GplCore::i2cWrite(I2cDev& c, uint8_t v)
         if (c.reg & 0x80) c.reg = uint8_t(0x80 | ((c.reg + 1) & 0x7f));
     } else {
         if (getenv("GPLSCCB")) fprintf(stderr, "SCCB %02x = %02x f%llu\n", c.reg, v, (unsigned long long)m_frame);
+        if (&c == &m_sccb) camSensorWrite(c.reg, v);
         c.regs[c.reg] = v;
         c.reg++;
     }
@@ -1079,7 +1096,8 @@ void GplCore::tickPeripherals(uint64_t cycles)
 {
     static constexpr uint64_t TIMER = 375000, TB = 100;
     const uint64_t CPU = m_cpuHz;
-    if (m_camDma >= 0) { m_camDmaLeft -= int64_t(cycles); if (m_camDmaLeft <= 0) camDmaDone(); }
+    if (m_camDma >= 0 && !(m_regs[0xd0300000u + uint32_t(m_camDma) * 0x40] & 1)) m_camDma = -1;   // stopped
+    if (m_camDma >= 0 && m_camOn) { m_camDmaLeft -= int64_t(cycles); if (m_camDmaLeft <= 0) camDmaDone(); }
     if (!m_spi.empty()) {
         static const uint64_t rate = getenv("GPLDACHZ") ? uint64_t(atoi(getenv("GPLDACHZ"))) : 16000;
         m_dacAcc += cycles * rate;

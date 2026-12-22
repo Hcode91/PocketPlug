@@ -1,0 +1,22 @@
+# Takara Tomy Chiikawa Camera de Ya-!! (MAME chikawac, GP327902). RAM is "ram". The screen that's running is the
+# first block of the game's heap: its size at 0xba2c0 says which one it is, then at 0xba2cc its state and after
+# that its own numbers. The toy's save is kept at 0xb85cc ("CHIIKAWA" at +2), with the coins at +0x9a.
+#
+# Kusamushiri / Weeding: size 0x17c, state 2 while playing, weeds pulled at 0xba2d0.
+ku_12 | Green Fingers | Weeding (くさむしり): pull 12 weeds in one game | 10 | u32[0xba2c0]==0x17c && u32[0xba2cc]==2 && u32[0xba2d0]>=12
+ku_22 | Weeding Licence | Weeding (くさむしり): pull 22 weeds in one game | 25 | u32[0xba2c0]==0x17c && u32[0xba2cc]==2 && u32[0xba2d0]>=22
+ku_32 | Grade 5 Weeder | Weeding (くさむしり): pull 32 weeds in one game | 50 | u32[0xba2c0]==0x17c && u32[0xba2cc]==2 && u32[0xba2d0]>=32
+# Mucha Fes: size 0x21c, state 2 while playing, 0xba2d4 is 0 for one star and 1 for two, notes hit at 0xba2d8.
+# The one-star song has 41 notes and the two-star song 63.
+mf_30 | Warm-up Act | Mucha Fes (むちゃフェス): hit 30 notes in one song | 10 | u32[0xba2c0]==0x21c && u32[0xba2cc]==2 && u32[0xba2d8]>=30
+mf_41 | Not a Note Missed | Mucha Fes ★: hit all 41 notes | 25 | u32[0xba2c0]==0x21c && u32[0xba2cc]==2 && u32[0xba2d4]==0 && u32[0xba2d8]>=41
+mf_63 | Headliner | Mucha Fes ★★: hit all 63 notes | 50 | u32[0xba2c0]==0x21c && u32[0xba2cc]==2 && u32[0xba2d4]==1 && u32[0xba2d8]>=63
+# Super Arbeiter / Super Part-timer: size 0x74, state 1 while playing, bowls served at 0xba2d0, 0xba2e2 is 1 for two stars.
+sa_10 | First Shift | Super Part-timer (スーパーアルバイター): serve 10 bowls in one shift | 10 | u32[0xba2c0]==0x74 && u32[0xba2cc]==1 && u32[0xba2d0]>=10
+sa_20 | Employee of the Month | Super Part-timer ★★: serve 20 bowls in one shift | 25 | u32[0xba2c0]==0x74 && u32[0xba2cc]==1 && u16[0xba2e2]==1 && u32[0xba2d0]>=20
+sa_30 | Super Part-timer | Super Part-timer ★★: serve 30 bowls in one shift | 50 | u32[0xba2c0]==0x74 && u32[0xba2cc]==1 && u16[0xba2e2]==1 && u32[0xba2d0]>=30
+# Toubatsu / Monster hunt: its reward screen is size 0x48 with 1 at 0xba2d0 and the coins won at 0xba2d4 (0 after a loss).
+hu_win | Monster Hunter | Monster hunt (討伐): catch a monster | 25 | u32[0xba2c0]==0x48 && u32[0xba2d0]==1 && u32[0xba2d4]>=1 && u32[0xba2d4]<=9999
+# The purse.
+co_500 | Pay Day | Have 500 coins at once | 10 | u32[0xb85d0]==0x414b4949 && u16[0xb8666]>=500
+co_1500 | Dream Savings | Have 1,500 coins at once | 25 | u32[0xb85d0]==0x414b4949 && u16[0xb8666]>=1500

@@ -1,8 +1,15 @@
-**New in 1.14.1**
+**New in 1.14.2**
+
+- **Chiikawa Camera de Ya-!!**
+  - 12 achievements: high scores in Weeding, Mucha Fes and Super Part-timer, a monster caught, and coins saved up.
+  - The monster hunt (討伐) plays to the end. Fill the gauge with OK, then press the shutter. Before, the toy froze when time ran out.
+  - Fixed: tilting was backwards in 1.14.1. Tilt right to walk right in Super Part-timer.
+  - The hunt's camera view shows the whole picture instead of a zoomed-in, torn one.
+
+**Also in 1.14.1**
 
 - **Chiikawa Camera de Ya-!!**: its games now play.
   - The arcade (げーむ) games work: Weeding (くさむしり), Mucha Fes (むちゃフェス) and Super Part-timer (スーパーアルバイター). Before, they hung at START! or ended at once.
-  - The monster hunt (討伐) starts now, but isn't fully tested yet.
   - Sound in games no longer breaks up. Sounds now play at the right speed.
   - The tilt sensor follows the toy's real axes. Hold the phone upright and tilt it left and right to walk in Super Part-timer. This works in landscape too.
   - Fixed: the camera picture tearing in the camera games.
