@@ -12,9 +12,10 @@ import kotlin.math.hypot
 
 /**
  * The Apple //e family: a green-screen style monitor on top of a 5.25" disk drive
- * (tap: disks), the beige keyboard case with the //e layout (RESET at the top right,
- * the two Apple-modifier keys either side of the space bar, labelled OPEN and SOLID,
- * no logo drawn) and a joystick pad in front.
+ * (tap: disks), the computer itself, from a photo: the beige case with its lid, the vents down both
+ * sides and the black badge (blank, it opens the menu), and the taupe keys with small dark
+ * legends (RESET at the top right, the two Apple-modifier keys either side of the space bar,
+ * labelled OPEN and SOLID, no logo drawn) and a joystick pad in front.
  *
  * Keys report the character the //e keyboard sends (see apple2.h): the view applies
  * SHIFT, CONTROL and CAPS LOCK itself. RESET sends 0x80 only with CONTROL, as on the
@@ -69,16 +70,16 @@ class Apple2View(ctx: Context) : View(ctx) {
 
     private val w = Kind.WIDE
     private val rows: List<List<Key>> = listOf(
-        listOf(k("ESC", 0x1b, units = 1f, kind = w), s('1', '!'), s('2', '@'), s('3', '#'), s('4', '$'), s('5', '%'), s('6', '^'),
-            s('7', '&'), s('8', '*'), s('9', '('), s('0', ')'), s('-', '_'), s('=', '+'), k("DELETE", 0x7f, units = 1.5f, kind = w)),
-        listOf(k("TAB", 0x09, units = 2.5f, kind = w)) + "qwertyuiop".map { c(it, it.uppercaseChar()) } + listOf(s('[', '{'), s(']', '}')),
-        listOf(k("CONTROL", CTRL, units = 1.75f, kind = w)) + "asdfghjkl".map { c(it, it.uppercaseChar()) } + listOf(s(';', ':'), s('\'', '"'), k("RETURN", 0x0d, units = 1.75f, kind = w)),
-        listOf(k("SHIFT", SHIFT, units = 2.25f, kind = w)) + "zxcvbnm".map { c(it, it.uppercaseChar()) } + listOf(s(',', '<'), s('.', '>'), s('/', '?'), k("SHIFT", SHIFT, units = 2.25f, kind = w)),
-        listOf(k("CAPS\nLOCK", CAPS, units = 1.25f, kind = w), s('`', '~'), k("OPEN", OPEN_APPLE, units = 1.25f, kind = w), k("", 0x20, units = 4.75f, kind = w),
-            k("SOLID", SOLID_APPLE, units = 1.25f, kind = w), s('\\', '|'), k("←", 0x08, units = 1f, kind = Kind.ARROW), k("→", 0x15, units = 1f, kind = Kind.ARROW),
+        listOf(k("esc", 0x1b, units = 1f, kind = w), s('1', '!'), s('2', '@'), s('3', '#'), s('4', '$'), s('5', '%'), s('6', '^'),
+            s('7', '&'), s('8', '*'), s('9', '('), s('0', ')'), s('-', '_'), s('=', '+'), k("delete", 0x7f, units = 1.5f, kind = w)),
+        listOf(k("tab", 0x09, units = 2.5f, kind = w)) + "qwertyuiop".map { c(it, it.uppercaseChar()) } + listOf(s('[', '{'), s(']', '}')),
+        listOf(k("control", CTRL, units = 1.75f, kind = w)) + "asdfghjkl".map { c(it, it.uppercaseChar()) } + listOf(s(';', ':'), s('\'', '"'), k("return", 0x0d, units = 1.75f, kind = w)),
+        listOf(k("shift", SHIFT, units = 2.25f, kind = w)) + "zxcvbnm".map { c(it, it.uppercaseChar()) } + listOf(s(',', '<'), s('.', '>'), s('/', '?'), k("shift", SHIFT, units = 2.25f, kind = w)),
+        listOf(k("caps\nlock", CAPS, units = 1.25f, kind = w), s('`', '~'), k("open", OPEN_APPLE, units = 1.25f, kind = w), k("", 0x20, units = 4.75f, kind = w),
+            k("solid", SOLID_APPLE, units = 1.25f, kind = w), s('\\', '|'), k("←", 0x08, units = 1f, kind = Kind.ARROW), k("→", 0x15, units = 1f, kind = Kind.ARROW),
             k("↓", 0x0a, units = 1f, kind = Kind.ARROW), k("↑", 0x0b, units = 1f, kind = Kind.ARROW)),
     )
-    private val resetKey = k("RESET", RESET, units = 1.3f, kind = w)
+    private val resetKey = k("reset", RESET, units = 1.3f, kind = w)
     private val keys = rows.flatten() + resetKey
 
     private var frame = Bitmap.createBitmap(frameW, frameH, Bitmap.Config.ARGB_8888)
@@ -98,12 +99,11 @@ class Apple2View(ctx: Context) : View(ctx) {
     private val btnB = RectF()
     private var unit = 1f
 
-    // placeholder colours: beige case, darker beige keys with brown legends
-    private val bodyTop = 0xFFE4D9BE.toInt()
-    private val bodyBottom = 0xFFCFC2A2.toInt()
-    private val keyTop = 0xFF6A5A48.toInt()
-    private val keySide = 0xFF3E3428.toInt()
-    private val keyInk = 0xFFF2EADA.toInt()
+    private val bodyTop = 0xFFDBCDAE.toInt()
+    private val bodyBottom = 0xFFC4B28E.toInt()
+    private val keyTop = 0xFF9A8C7C.toInt()
+    private val keySide = 0xFF5E5346.toInt()
+    private val keyInk = 0xFF2A231B.toInt()
 
     private val pointers = HashMap<Int, Key>()
     private var shiftLatch = false
@@ -140,7 +140,7 @@ class Apple2View(ctx: Context) : View(ctx) {
         val mainUnits = rows.maxOf { r -> r.sumOf { it.units.toDouble() }.toFloat() }
         unit = cw * 0.95f / mainUnits
         val kh = unit * 1.15f
-        val topH = unit * 1.0f
+        val topH = unit * 2.35f
         val caseH = topH + kh * rows.size + unit * 0.45f
         case.set((wf - cw) / 2, drive.bottom + vh * 0.012f, (wf + cw) / 2, drive.bottom + vh * 0.012f + caseH)
         val left = case.centerX() - unit * mainUnits / 2
@@ -155,9 +155,9 @@ class Apple2View(ctx: Context) : View(ctx) {
         }
         plate.set(left - unit * 0.12f, case.top + topH - unit * 0.1f, left + mainUnits * unit + unit * 0.12f, y + unit * 0.08f)
         // RESET on its own at the top right, the menu plate at the top left
-        val ry = case.top + topH * 0.12f
-        resetKey.rect.set(plate.right - unit * 1.3f, ry, plate.right - unit * 0.05f, ry + topH * 0.7f)
-        menuPlate.set(plate.left + unit * 0.05f, ry, plate.left + unit * 1.45f, ry + topH * 0.7f)
+        val ry = case.top + topH - unit * 0.92f
+        resetKey.rect.set(plate.right - unit * 1.3f, ry, plate.right - unit * 0.05f, ry + unit * 0.74f)
+        menuPlate.set(plate.left + unit * 0.9f, case.top + unit * 0.72f, plate.left + unit * 3.1f, case.top + unit * 1.3f)
 
         val below = vh - case.bottom
         val zoneTop = case.bottom + below * 0.06f
@@ -181,6 +181,7 @@ class Apple2View(ctx: Context) : View(ctx) {
         val mw = monitor.width()
         paint.color = 0x66000000
         cv.drawRoundRect(monitor.left + mw * 0.01f, monitor.top + mw * 0.012f, monitor.right + mw * 0.01f, monitor.bottom + mw * 0.012f, mw * 0.03f, mw * 0.03f, paint)
+        paint.color = Color.BLACK
         paint.shader = LinearGradient(0f, monitor.top, 0f, monitor.bottom, bodyTop, bodyBottom, Shader.TileMode.CLAMP)
         cv.drawRoundRect(monitor, mw * 0.03f, mw * 0.03f, paint)
         paint.shader = null
@@ -205,6 +206,7 @@ class Apple2View(ctx: Context) : View(ctx) {
     private fun drawDrive(cv: Canvas) {
         val d = drive
         val dw = d.width()
+        paint.color = Color.BLACK
         paint.shader = LinearGradient(0f, d.top, 0f, d.bottom, bodyTop, bodyBottom, Shader.TileMode.CLAMP)
         cv.drawRect(d, paint)
         paint.shader = null
@@ -225,21 +227,31 @@ class Apple2View(ctx: Context) : View(ctx) {
         val r = unit * 0.3f
         paint.color = 0x77000000
         cv.drawRoundRect(case.left + unit * 0.1f, case.top + unit * 0.15f, case.right + unit * 0.1f, case.bottom + unit * 0.15f, r, r, paint)
+        paint.color = Color.BLACK
         paint.shader = LinearGradient(0f, case.top, 0f, case.bottom, bodyTop, bodyBottom, Shader.TileMode.CLAMP)
         cv.drawRoundRect(case, r, r, paint)
         paint.shader = null
-        paint.color = 0xFF2A241E.toInt()
+        // the lid: its seams, the step down to the keyboard, the vents along both sides
+        val step = case.top + unit * 1.42f
+        paint.color = 0xFFAB9A78.toInt()
+        cv.drawRect(case.left, step, case.right, step + unit * 0.07f, paint)
+        for (x in floatArrayOf(plate.left + unit * 0.7f, plate.right - unit * 0.7f)) cv.drawRect(x - unit * 0.02f, case.top, x + unit * 0.02f, step, paint)
+        paint.color = 0xFF7E6F54.toInt()
+        for (i in 0 until 6) { val y = case.top + unit * (0.18f + i * 0.2f)
+            cv.drawRoundRect(case.left + unit * 0.04f, y, plate.left + unit * 0.5f, y + unit * 0.07f, 4f, 4f, paint)
+            cv.drawRoundRect(plate.right - unit * 0.5f, y, case.right - unit * 0.04f, y + unit * 0.07f, 4f, 4f, paint) }
+        paint.color = 0xFF4A4034.toInt()
         cv.drawRoundRect(plate, unit * 0.08f, unit * 0.08f, paint)
         for (key in keys) drawKey(cv, key)
-        // MENU plate at the top left
-        paint.color = 0xFF8A7C64.toInt()
+        // the badge: opens the menu
+        paint.color = 0xFF2A2622.toInt()
         cv.drawRoundRect(menuPlate, unit * 0.08f, unit * 0.08f, paint)
         text.color = 0xFFF4EEDF.toInt(); text.textSize = minOf(menuPlate.height() * 0.42f, menuPlate.width() * 0.26f)
         text.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         cv.drawText("MENU", menuPlate.centerX(), menuPlate.centerY() + text.textSize * 0.36f, text)
         // caps lock light
         paint.color = if (caps) 0xFF3CD24A.toInt() else 0xFF2A3A2A.toInt()
-        cv.drawCircle(menuPlate.right + unit * 0.4f, menuPlate.centerY(), unit * 0.08f, paint)
+        cv.drawCircle(resetKey.rect.left - unit * 0.4f, resetKey.rect.centerY(), unit * 0.08f, paint)
     }
 
     private fun isLatched(key: Key) = (key.code == SHIFT && shiftLatch) || (key.code == CTRL && ctrlLatch) || (key.code == CAPS && caps)
@@ -249,10 +261,10 @@ class Apple2View(ctx: Context) : View(ctx) {
         val down = key.down || isLatched(key)
         val rad = unit * 0.1f
         val sink = if (down) r.height() * 0.06f else 0f
-        val top = if (key.code == RESET) 0xFF7A3A30.toInt() else keyTop
+        val top = keyTop
         paint.color = keySide
         cv.drawRoundRect(r.left, r.top + sink, r.right, r.bottom, rad, rad, paint)
-        paint.color = if (down) keySide else top
+        paint.color = if (down) 0xFF7C6F60.toInt() else top
         cv.drawRoundRect(r.left + unit * 0.06f, r.top + sink, r.right - unit * 0.06f, r.bottom - r.height() * 0.14f + sink * 0.5f, rad, rad, paint)
         text.color = keyInk
         text.typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)

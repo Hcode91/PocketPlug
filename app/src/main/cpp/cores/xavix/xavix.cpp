@@ -64,6 +64,7 @@ void XavixCore::reset()
     m_cpu.pc = fetch(0xfffc) | (fetch(0xfffd) << 8);
     m_audio.clear();
     m_cycle = 0;
+    m_foodExcite = false; m_foodStart = -1;
 }
 
 // ---------------------------------------------------------------- low bus
@@ -196,8 +197,23 @@ void XavixCore::i2cScl(int st)
     }
 }
 
+// Bistro Kids' chopping board (MAME xavix_io_bistro_sensor.cpp, MagikalUnicorn): when the drive line falls,
+// the food on the board answers with sixteen transitions whose spacing says what it is.
+uint8_t XavixCore::foodSense()
+{
+    static const uint8_t half[10] = { 0x00, 0x77, 0x92, 0x85, 0x98, 0x5b, 0x43, 0x68, 0x4f, 0x38 };   // in CPU cycles
+    int food = m_inputs >> 16 & 0xf;
+    if (m_foodStart < 0 || food < 1 || food > 9) return 0;
+    int64_t n = (m_cycle - m_foodStart) / half[food];
+    return n >= 16 ? 0 : uint8_t(n & 1);
+}
+
 void XavixCore::io1Lines()
 {
+    if (m_cfg.foodSensor) {
+        bool ex = m_s.io1Data & m_s.io1Dir & 1;
+        if (ex != m_foodExcite) { m_foodExcite = ex; m_foodStart = ex ? -1 : m_cycle; }
+    }
     if (!m_cfg.i2cSize) return;
     uint8_t dir = m_s.io1Dir, d = m_s.io1Data;
     if (m_cfg.superXavix) {
@@ -219,6 +235,7 @@ uint8_t XavixCore::ioRead(int port)
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
     }
     if (port && m_cfg.camera && !m_cfg.camOnEx) in = uint8_t((in & ~0x06) | cameraClock());
+    if (port && m_cfg.foodSensor) in = uint8_t((in & ~0x02) | (foodSense() << 1));
     if (port && m_cfg.drumSerial) in = uint8_t((in & ~0x01) | m_s.serLine);
     if (port && m_cfg.i2cSize) {
         int sda = (m_s.i2c.state == I2C_IDLE) ? m_s.i2c.sdaw : m_s.i2c.sdar;
@@ -313,7 +330,10 @@ uint8_t XavixCore::lowRead(uint16_t a)
     case 0x7c00: return m_s.timerControl;
     case 0x7c01: return m_s.timerBase;
     case 0x7c02: return m_s.timerFreq;
-    case 0x7c03: return m_s.timerCur;
+    case 0x7c03:
+        // left free-running from $FF and used as a stopwatch for the chopping board's pulses
+        if (m_cfg.foodSensor) return uint8_t(0xff - (m_cycle >> ((m_s.timerFreq & 0x0f) + 1)));
+        return m_s.timerCur;
     case 0x7ff0: return uint8_t((m_s.sgnMpd ? 0x80 : 0) | (m_s.mpr & 0x40) | (m_s.mpr & 0x07));
     case 0x7ff1: return (m_s.mpr & 0x40) ? uint8_t(m_s.mult[1] ^ m_s.mult[0]) : (m_s.mpr & 0x08) ? m_s.mult[1] : m_s.mult[0];
     case 0x7ff2: return uint8_t(m_s.mad | (m_s.sgnMpd ? 2 : 0) | m_s.sgnMpr);

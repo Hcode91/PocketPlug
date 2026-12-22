@@ -192,14 +192,14 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
             val bw = min(w * 0.88f, (h - toolH) * 0.66f)
             sq = bw / 8f
             board.set((w - bw) / 2 + sq * 0.15f, h * 0.02f, (w - bw) / 2 + sq * 0.15f + bw, h * 0.02f + bw)
-            panel.set(board.left - sq * 0.45f, board.bottom + sq * 0.55f, board.right + sq * 0.15f, board.bottom + sq * 2.9f)
-            lcdR.set(panel.left + panel.width() * 0.04f, panel.top + panel.height() * 0.08f, panel.left + panel.width() * 0.04f + panel.width() * 0.4f,
-                panel.top + panel.height() * 0.08f + panel.width() * 0.4f * 121f / 384f)
+            panel.set(board.left - sq * 0.45f, board.bottom + sq * 0.5f, board.right + sq * 0.15f, board.bottom + sq * 3.98f)
+            lcdR.set(panel.left + panel.width() * 0.04f, panel.top + sq * 0.12f, panel.left + panel.width() * 0.04f + sq * 0.95f * 384f / 121f, panel.top + sq * 1.07f)
+            // keys 0-7 are the picture keys, 8-15 the round ones, both counted from the right as on the real one
             val kw = panel.width() / 8f
             for (i in 0 until 16) {
-                val cx = panel.left + kw * (i % 8 + 0.5f)
-                val cy = panel.top + panel.height() * (if (i < 8) 0.55f else 0.82f)
-                keys[i].set(cx - kw * 0.38f, cy - panel.height() * 0.09f, cx + kw * 0.38f, cy + panel.height() * 0.09f)
+                val cx = panel.left + kw * (7 - i % 8 + 0.5f)
+                if (i < 8) keys[i].set(cx - kw * 0.48f, panel.top + sq * 1.22f, cx + kw * 0.48f, panel.top + sq * 2.17f)
+                else keys[i].set(cx - kw * 0.48f, panel.top + sq * 2.27f, cx + kw * 0.48f, panel.top + sq * 3.32f)
             }
         } else if (almeria) {
             val bw = min(w * 0.92f, (h - toolH) * 0.74f)
@@ -691,12 +691,20 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
     /** Novag Beluga (placeholder until photos): grey-blue board, red rank / file LEDs, the VIP-style
      *  LCD (the core renders its artwork) and the two rows of keys. */
     private fun drawBeluga(c: Canvas) {
-        c.drawColor(0xFF15191C.toInt())
-        paint.color = 0xFF2A3136.toInt()
-        c.drawRoundRect(board.left - sq * 0.5f, board.top - sq * 0.1f, board.right + sq * 0.15f, panel.bottom + sq * 0.1f, sq * 0.12f, sq * 0.12f, paint)
-        drawSquares(c, 0xFFD5DDE0.toInt(), 0xFF82969C.toInt())
+        c.drawColor(0xFF2A2622.toInt())
+        // the black case, the blue-grey printed sheet, and board squares that are plain or finely striped
+        val sheet = 0xFF8FA9C4.toInt(); val pale = 0xFFE6EAEC.toInt()
+        paint.color = 0xFF08090B.toInt(); c.drawRoundRect(board.left - sq * 0.72f, board.top - sq * 0.17f, board.right + sq * 0.42f, panel.bottom + sq * 0.42f, sq * 0.2f, sq * 0.2f, paint)
+        paint.color = 0xFF9FB4C8.toInt(); c.drawRoundRect(board.left - sq * 0.4f, panel.bottom + sq * 0.26f, board.right + sq * 0.1f, panel.bottom + sq * 0.3f, 3f, 3f, paint)
+        paint.color = 0xFFAFC2D4.toInt(); c.drawRect(board.left - sq * 0.5f, board.top - sq * 0.05f, board.right + sq * 0.2f, panel.bottom, paint)
+        drawSquares(c, pale, sheet)
+        paint.color = 0xFFA9B9C8.toInt(); paint.strokeWidth = sq * 0.035f
+        for (y in 0 until 8) for (x in 0 until 8) if ((x + y) % 2 == 1) for (k in 0 until 11) {
+            val lx = board.left + x * sq + sq * (k + 0.5f) / 11f; c.drawLine(lx, board.top + (7 - y) * sq, lx, board.top + (8 - y) * sq, paint) }
         drawPieces(c)
-        text.color = 0xFFC8D0D4.toInt(); text.textSize = sq * 0.17f
+        paint.color = Color.WHITE; paint.strokeWidth = 2f
+        c.drawLine(board.left - sq * 0.5f, panel.top, board.right + sq * 0.2f, panel.top, paint); c.drawLine(board.left - sq * 0.5f, panel.top + sq * 2.22f, board.right + sq * 0.2f, panel.top + sq * 2.22f, paint)
+        text.color = 0xFFFFFFFF.toInt(); text.textSize = sq * 0.19f
         for (i in 0 until 8) {
             val cy = board.top + (i + 0.5f) * sq          // LED 0 = rank 8 at the top
             c.drawText("${8 - i}", board.left - sq * 0.3f, cy - sq * 0.12f, text)
@@ -708,20 +716,29 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
         // LCD (the frame carries the rendered artwork)
         paint.color = 0xFF0C0E10.toInt(); c.drawRoundRect(lcdR.left - 8f, lcdR.top - 8f, lcdR.right + 8f, lcdR.bottom + 8f, 6f, 6f, paint)
         lcdImg?.let { synchronized(it) { c.drawBitmap(it, null, lcdR, paint) } }
-        val top = arrayOf("TRACE\nBACK", "TRACE\nFWD", "LEVEL\n♟", "INFO\n♞", "EASY\n♝", "SOLVE\n♜", "SOUND\n♛", "REFEREE\n♚")
-        val bottom = arrayOf("GO", "RESTORE", "HINT", "CLEAR", "COLOR", "VERIFY\nSET UP", "RANDOM", "NEW\nGAME")
+        val top = arrayOf("Trace Back\n\nNext Best", "Trace Fwd\n\nAuto Play", "Set Level\n♟", "Info\n♞", "Easy\n♝", "Solve Mate\n♜", "Sound\n♛", "Referee\n♚")
+        val bottom = arrayOf("Go", "Restore", "Hint", "Clear\nBoard", "Color", "Verify\nSet Up", "Random", "New\nGame")
+        val navy = 0xFF1F4C9A.toInt(); val teal = 0xFF2FA3B4.toInt(); val mid = 0xFF3F7DB8.toInt()
         for (i in 0 until 16) {
-            val k = keys[i]
-            val down = keyMask and (1 shl i) != 0
-            paint.color = when {
-                i == 8 -> if (down) 0xFF7A1A10.toInt() else 0xFFD03A22.toInt()
-                else -> if (down) 0xFF101214.toInt() else 0xFF3C454B.toInt()
+            val k = keys[i]; val down = keyMask and (1 shl i) != 0
+            if (i < 8) {
+                val base = if (i < 2) mid else if (i < 5) teal else navy
+                paint.color = if (down) blend(base, Color.BLACK, 0.35f) else base; c.drawRect(k, paint)
+                text.color = Color.WHITE
+                val lines = top[i].split('\n')
+                if (lines.size == 3) { text.textSize = k.width() * 0.19f; c.drawText(lines[0], k.centerX(), k.top + k.height() * 0.32f, text); c.drawText(lines[2], k.centerX(), k.top + k.height() * 0.8f, text) }
+                else { text.textSize = k.width() * 0.19f; c.drawText(lines[0], k.centerX(), k.top + k.height() * 0.28f, text)
+                    pieceText.style = Paint.Style.FILL; pieceText.color = Color.WHITE; pieceText.textSize = k.height() * 0.55f; c.drawText(lines[1] + "\uFE0E", k.centerX(), k.top + k.height() * 0.84f, pieceText) }
+            } else {
+                val r = sq * 0.27f; val cy = k.top + sq * 0.36f
+                paint.color = 0xFF14181E.toInt(); c.drawCircle(k.centerX(), cy, r * 1.22f, paint)
+                val base = if (i == 8 || i == 15) 0xFF2F5AA8.toInt() else 0xFF6F8C98.toInt()
+                paint.color = if (down) blend(base, Color.BLACK, 0.4f) else base; c.drawCircle(k.centerX(), cy, r, paint)
+                if (!down) { paint.color = blend(base, Color.WHITE, 0.4f); c.drawCircle(k.centerX() - r * 0.25f, cy - r * 0.3f, r * 0.3f, paint) }
+                val lines = bottom[i - 8].split('\n')
+                text.color = 0xFF16283C.toInt(); text.textSize = k.width() * 0.21f
+                for ((n, l) in lines.withIndex()) c.drawText(l, k.centerX(), k.top + sq * (0.86f + n * 0.2f), text)
             }
-            c.drawRoundRect(k, k.height() * 0.3f, k.height() * 0.3f, paint)
-            val lines = (if (i < 8) top[i] else bottom[i - 8]).split('\n')
-            text.color = 0xFFE6ECEE.toInt(); text.textSize = min(k.height() * 0.36f, k.width() * 0.22f)
-            if (lines.size == 1) c.drawText(lines[0], k.centerX(), k.centerY() + text.textSize * 0.36f, text)
-            else { c.drawText(lines[0], k.centerX(), k.centerY() - text.textSize * 0.15f, text); c.drawText(lines[1], k.centerX(), k.centerY() + text.textSize * 0.95f, text) }
         }
     }
 

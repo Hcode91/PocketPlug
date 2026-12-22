@@ -499,6 +499,7 @@ Core* createCore(const std::string& id)
         XavixCore::Config c;
         c.romName = "bistro.u2";
         c.romSize = 0x200000;
+        c.foodSensor = true;
         return new XavixCore(c);
     }
     if (id == "ban_krrj") {   // Keroro (SSD XaviX, 4 MB)

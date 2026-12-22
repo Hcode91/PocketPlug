@@ -47,9 +47,11 @@ import kotlin.math.hypot
  *  - "keroro":   a green octagonal floor mat with four round pads in a row:
  *                X (cancel), red (left), green (right) and O (OK); XaviX IN0
  *                bits 0-3.
- *  - "bistro":   a placeholder for the cooking set's handheld unit: a red
- *                board with the big red key (choose, IN0 bit 0) and the blue
- *                key (move on, bit 5).
+ *  - "bistro":   the toy kitchen, from a photo: pink worktop with the basket, the sink and
+ *                its light blue tap (the yellow lever), the yellow chopping board, the yellow
+ *                and blue hand buttons, the four selection keys, the red burner and the oven
+ *                strip with the gas knob. The food lies on the shelf above: tap it to put it on
+ *                the board. Tapping the burner changes the pan, tapping the knob the flame.
  *
  * No maker's name or logo is drawn.
  */
@@ -58,7 +60,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
     var onInput: ((Int) -> Unit)? = null
     var onReset: (() -> Unit)? = null
     var externalMask = 0
-        set(v) { field = v; postInvalidate() }
+        set(v) { val rise = v and field.inv(); field = v; if (style == "bistro" && rise and BK_TOGGLES != 0) kitchen(rise and BK_TOGGLES); postInvalidate() }
 
     companion object {
         // NES-style pad (VT cores)
@@ -75,7 +77,14 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
         const val G_PAUSE = 0x01; const val G_PUNCH = 0x10; const val G_KICK = 0x20; const val G_GUARD = 0x40; const val G_JAB = 0x80; const val G_SPIN = 0x200
         const val Y_A = 0x10; const val Y_B = 0x20; const val Y_X = 0x40; const val Y_Y = 0x80; const val Y_PAUSE = 0x100
         const val K_X = 0x01; const val K_RED = 0x02; const val K_GREEN = 0x04; const val K_O = 0x08
-        const val BK_RED = 0x01; const val BK_BLUE = 0x20
+        // Bistro Kids: XaviX IN0 / IN1; the food on the board goes in bits 16-19
+        const val BK_BLUE = 0x01; const val BK_YELLOW = 0x02; const val BK_BOARD = 0x400; const val BK_LEVER = 0x800
+        const val BK_UP = 0x10; const val BK_DOWN = 0x20; const val BK_LEFT = 0x40; const val BK_RIGHT = 0x80
+        private const val BK_DIRECT = 0x0CF3
+        // things that stay put (handled here, never sent as they are): food 1-9, next food, pan, gas
+        private const val BK_FOOD1 = 1 shl 17
+        const val BK_NEXT_FOOD = 1 shl 26; const val BK_PAN = 1 shl 27; const val BK_GAS = 1 shl 28
+        private const val BK_TOGGLES = 0x1FFE0000
         const val M_BLUE = 0x10; const val M_YELLOW = 0x20; const val M_RED = 0x40; const val M_GREEN = 0x80; const val M_SELECT = 0x100
         const val L_PUNCH = 0x80; const val R_PUNCH = 0x100; const val L_KICK = 0x200; const val R_KICK = 0x400; const val GUARD = 0x800
 
@@ -109,9 +118,17 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
                 else -> 0
             }
             if (style == "bistro") return when (code) {
-                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_Z -> BK_RED
-                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT,
-                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_S -> BK_BLUE
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_Z -> BK_BLUE
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X -> BK_YELLOW
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE -> BK_BOARD
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> BK_LEVER
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> BK_UP
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> BK_DOWN
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> BK_LEFT
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> BK_RIGHT
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_F -> BK_NEXT_FOOD
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_P -> BK_PAN
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_G -> BK_GAS
                 else -> 0
             }
             if (style == "mattore") return when (code) {
@@ -208,7 +225,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         ctls.clear()
         val bw = w * 0.94f
-        val bh = minOf(h * 0.9f, bw * 0.62f)
+        val bh = if (style == "bistro") minOf(h * 0.97f, bw * 0.82f) else minOf(h * 0.9f, bw * 0.62f)
         val l = (w - bw) / 2; val t = (h - bh) / 2
         body.set(l, t, l + bw, t + bh)
         when (style) {
@@ -305,8 +322,18 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
                 rect(Y_PAUSE, "PAUSE", l + bw * 0.44f, t + bh * 0.3f, l + bw * 0.56f, t + bh * 0.37f)
             }
             "bistro" -> {
-                circle(BK_BLUE, "", l + bw * 0.3f, t + bh * 0.55f, bh * 0.2f)
-                circle(BK_RED, "", l + bw * 0.7f, t + bh * 0.55f, bh * 0.2f)
+                // design space 1000 x 820
+                fun x(v: Float) = l + bw * v / 1000f
+                fun y(v: Float) = t + bh * v / 820f
+                for (i in 0 until 9) rect(BK_FOOD1 shl i, "", x(35f + i * 104f), y(8f), x(133f + i * 104f), y(108f))
+                rect(BK_LEVER, "", x(325f), y(140f), x(455f), y(300f))
+                rect(BK_BOARD, "", x(195f), y(420f), x(600f), y(630f))
+                circle(BK_YELLOW, "", x(103f), y(535f), bw * 0.062f)
+                circle(BK_BLUE, "", x(712f), y(520f), bw * 0.062f)
+                circle(BK_UP, "", x(877f), y(464f), bw * 0.033f); circle(BK_DOWN, "", x(877f), y(576f), bw * 0.033f)
+                circle(BK_LEFT, "", x(821f), y(520f), bw * 0.033f); circle(BK_RIGHT, "", x(933f), y(520f), bw * 0.033f)
+                rect(BK_PAN, "", x(655f), y(160f), x(950f), y(395f))
+                rect(BK_GAS, "", x(655f), y(660f), x(970f), y(805f))
             }
             "keroro" -> {
                 val cy = t + bh * 0.55f; val r = bh * 0.17f
@@ -799,25 +826,115 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
         }
     }
 
+    // the kitchen's things that stay where they're put
+    private var food = 0; private var pan = 0; private var gas = 0
+
+    private fun kitchen(b: Int) {
+        for (i in 0 until 9) if (b and (BK_FOOD1 shl i) != 0) food = if (food == i + 1) 0 else i + 1
+        if (b and BK_NEXT_FOOD != 0) food = (food + 1) % 10
+        if (b and BK_PAN != 0) pan = (pan + 1) % 3
+        if (b and BK_GAS != 0) gas = (gas + 1) % 3
+        send(); invalidate()
+    }
+
+    private fun send() = onInput?.invoke(if (style == "bistro")
+        (mask and BK_DIRECT) or intArrayOf(0, 0x04, 0x0C)[pan] or intArrayOf(0, 0x1000, 0x2000)[gas] or (food shl 16) else mask and RESET_KEY.inv())
+
     private fun drawBistro(c: Canvas, held: Int) {
-        val bw = body.width(); val bh = body.height()
-        val r = RectF(body.left + bw * 0.04f, body.top + bh * 0.12f, body.right - bw * 0.04f, body.bottom - bh * 0.06f)
-        paint.color = 0x55000000; c.drawRoundRect(r.left, r.top + bh * 0.03f, r.right, r.bottom + bh * 0.03f, bh * 0.2f, bh * 0.2f, paint)
-        paint.shader = LinearGradient(0f, r.top, 0f, r.bottom, 0xFFE8473A.toInt(), 0xFFB82A22.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(r, bh * 0.2f, bh * 0.2f, paint); paint.shader = null
-        // a white checked cloth band behind the keys
-        paint.color = 0xFFF6F2EA.toInt()
-        c.drawRoundRect(r.left + bw * 0.08f, r.top + bh * 0.12f, r.right - bw * 0.08f, r.bottom - bh * 0.1f, bh * 0.16f, bh * 0.16f, paint)
-        paint.color = 0x22D8352A
-        val sq = bh * 0.06f; var y = r.top + bh * 0.12f; var row = 0
-        while (y < r.bottom - bh * 0.1f) { var x = r.left + bw * 0.08f + (if (row % 2 == 0) 0f else sq)
-            while (x < r.right - bw * 0.08f - sq) { c.drawRect(x, y, x + sq, minOf(y + sq, r.bottom - bh * 0.1f), paint); x += sq * 2 }
-            y += sq; row++ }
-        for (kk in ctls) {
-            val d = held and kk.bit != 0
-            if (kk.bit == BK_RED) shade(c, kk.cx, kk.cy, kk.r, 0xFFFF5A4A.toInt(), 0xFFA0140E.toInt(), d)
-            else shade(c, kk.cx, kk.cy, kk.r, 0xFF5A8CF0.toInt(), 0xFF1C3FA0.toInt(), d)
+        val p = paint
+        c.save(); c.translate(body.left, body.top); c.scale(body.width() / 1000f, body.height() / 820f)
+        fun rr(l: Float, t: Float, r: Float, b: Float, q: Float, k: Int) { p.color = k; c.drawRoundRect(l, t, r, b, q, q, p) }
+        val pink = 0xFFF0A8C0.toInt(); val deep = 0xFFD9849F.toInt(); val pale = 0xFFF8C2D3.toInt()
+        // the shelf with the food
+        rr(10f, 0f, 990f, 124f, 14f, 0xFF9A6236.toInt()); rr(18f, 6f, 982f, 110f, 10f, 0xFFC08A52.toInt())
+        for (i in 0 until 9) {
+            val cx = 84f + i * 104f
+            rr(cx - 46f, 12f, cx + 46f, 104f, 12f, if (food == i + 1) 0xFFFFF0B0.toInt() else 0xFFE2BC8A.toInt())
+            drawFood(c, i + 1, cx, 58f, 1f)
         }
+        // the worktop
+        rr(8f, 148f, 992f, 760f, 60f, 0xFFB86480.toInt()); rr(8f, 136f, 992f, 742f, 60f, pink)
+        rr(20f, 136f, 980f, 160f, 12f, pale)
+        // basket
+        rr(34f, 172f, 180f, 400f, 22f, pale); rr(52f, 190f, 162f, 382f, 14f, deep); rr(64f, 230f, 150f, 372f, 10f, 0xFFE592AC.toInt())
+        // sink, its drain, and the tap with the yellow lever
+        rr(208f, 168f, 606f, 404f, 40f, deep); rr(224f, 196f, 590f, 392f, 34f, 0xFFE897B1.toInt())
+        p.color = deep; c.drawCircle(407f, 350f, 26f, p); p.color = pale; for (a in 0 until 6) c.drawCircle(407f + 14f * kotlin.math.cos(a * 1.047f), 350f + 14f * kotlin.math.sin(a * 1.047f), 4f, p)
+        val sky = 0xFF5FB8E4.toInt(); val lever = held and BK_LEVER != 0
+        rr(352f, 226f, 428f, 300f, 26f, 0xFF3C8EBC.toInt()); rr(350f, 134f, 430f, 280f, 40f, sky)
+        p.color = 0xFF8ED2F2.toInt(); c.drawCircle(390f, 280f, 38f, p); p.color = 0xFFC8ECFB.toInt(); c.drawCircle(378f, 268f, 12f, p)
+        val ly = if (lever) 12f else 0f
+        rr(362f, 158f + ly, 418f, 206f + ly, 10f, 0xFFB08A10.toInt()); rr(362f, 154f + ly, 418f, 196f + ly, 10f, 0xFFF4CC28.toInt())
+        // the chopping board
+        val bd = if (held and BK_BOARD != 0) 8f else 0f
+        rr(192f, 432f, 604f, 644f, 24f, 0xFFA89A10.toInt()); rr(192f, 418f + bd, 604f, 628f + bd, 24f, 0xFFF0E022.toInt())
+        rr(212f, 460f + bd, 226f, 560f + bd, 7f, 0xFFC8BA18.toInt())
+        if (food > 0) drawFood(c, food, 408f, 523f + bd, 1.9f)
+        else { text.color = 0xFF9A8E14.toInt(); text.textSize = 30f; c.drawText("PICK A FOOD,", 412f, 518f, text); c.drawText("THEN TAP TO CHOP", 412f, 556f, text) }
+        // the hand buttons
+        fun hand(x: Float, y: Float, k: Int, side: Int, on: Boolean) {
+            val o = if (on) 6f else 0f
+            p.color = pale; c.drawCircle(x, y, 74f, p); p.color = side; c.drawCircle(x, y + 8f, 62f, p); p.color = k; c.drawCircle(x, y + o - 2f, 60f, p)
+            p.color = 0xFFC8301E.toInt(); val by = y + o
+            c.drawRoundRect(x - 19f, by - 4f, x + 21f, by + 32f, 14f, 14f, p)
+            for (i in 0 until 4) { val fx = x - 15f + i * 11.5f; c.drawRoundRect(fx - 5f, by - 32f + intArrayOf(7, 0, 0, 8)[i], fx + 5f, by + 8f, 5f, 5f, p) }
+            c.save(); c.rotate(-42f, x - 14f, by + 12f); c.drawRoundRect(x - 20f, by - 18f, x - 9f, by + 14f, 5f, 5f, p); c.restore()
+        }
+        hand(103f, 535f, 0xFFF8C030.toInt(), 0xFFB07A10.toInt(), held and BK_YELLOW != 0)
+        hand(712f, 520f, sky, 0xFF2E7AA8.toInt(), held and BK_BLUE != 0)
+        // the four selection keys
+        p.color = pale; c.drawCircle(877f, 520f, 104f, p); p.color = pink; c.drawCircle(877f, 520f, 97f, p)
+        for ((bit, x, y) in listOf(Triple(BK_UP, 877f, 464f), Triple(BK_DOWN, 877f, 576f), Triple(BK_LEFT, 821f, 520f), Triple(BK_RIGHT, 933f, 520f))) {
+            val red = bit == BK_LEFT || bit == BK_RIGHT; val o = if (held and bit != 0) 5f else 0f
+            p.color = if (red) 0xFF8E1418.toInt() else 0xFFB07A10.toInt(); c.drawCircle(x, y + 6f, 33f, p)
+            p.color = if (red) 0xFFDC2A2E.toInt() else 0xFFF8C030.toInt(); c.drawCircle(x, y + o, 32f, p)
+        }
+        // the burner, with whatever stands on it
+        rr(652f, 164f, 954f, 404f, 26f, 0xFF8E1418.toInt()); rr(652f, 154f, 954f, 394f, 26f, 0xFFD8262A.toInt()); rr(670f, 172f, 936f, 376f, 20f, 0xFFB81C20.toInt())
+        for (a in 0 until 4) { c.save(); c.rotate(45f + a * 90f, 803f, 274f); rr(853f, 262f, 928f, 286f, 12f, 0xFFD8262A.toInt()); c.restore() }
+        stroke.color = 0xFFD8262A.toInt(); stroke.strokeWidth = 14f; c.drawCircle(803f, 274f, 72f, stroke)
+        p.color = 0xFFD8262A.toInt(); c.drawCircle(803f, 274f, 34f, p)
+        if (gas > 0) { val n = 16; for (i in 0 until n) { c.save(); c.rotate(i * 360f / n, 803f, 274f); val q = if (gas == 2) 116f else 104f
+            p.color = 0xFFF08A1E.toInt(); c.drawPath(Path().apply { moveTo(793f, 274f - 80f); lineTo(803f, 274f - q); lineTo(813f, 274f - 80f); close() }, p); c.restore() } }
+        if (pan == 1) {
+            rr(664f, 256f, 942f, 292f, 16f, 0xFF3C8EBC.toInt()); p.color = 0xFF3C8EBC.toInt(); c.drawCircle(803f, 274f, 98f, p); p.color = sky; c.drawCircle(803f, 270f, 92f, p); p.color = 0xFF2F6E96.toInt(); c.drawCircle(803f, 274f, 76f, p)
+        } else if (pan == 2) {
+            c.save(); c.rotate(38f, 803f, 274f); rr(880f, 258f, 960f, 290f, 14f, 0xFFF4CC28.toInt()); c.restore()
+            p.color = 0xFF2A2C32.toInt(); c.drawCircle(803f, 274f, 98f, p); p.color = 0xFF50545E.toInt(); c.drawCircle(803f, 274f, 82f, p)
+        }
+        text.color = 0xFFFFE8E8.toInt(); text.textSize = 24f
+        c.drawText(arrayOf("TAP: POT / PAN", "POT", "FRYING PAN")[pan], 803f, 368f, text)
+        // the front: a blank name window and the oven strip with the gas knob
+        rr(236f, 672f, 572f, 728f, 12f, deep); rr(244f, 678f, 564f, 722f, 10f, 0xFF9CD4F0.toInt())
+        rr(640f, 662f, 984f, 814f, 22f, 0xFF8E1418.toInt()); rr(640f, 652f, 984f, 804f, 22f, 0xFFD8262A.toInt()); rr(664f, 668f, 926f, 788f, 14f, 0xFF2E4FA0.toInt())
+        text.textSize = 25f
+        for ((i, s) in listOf("OFF" to 700f, "LOW" to 700f, "HIGH" to 890f).withIndex()) { text.color = if (i == gas) 0xFFFFE070.toInt() else 0xFF9AB0E0.toInt(); c.drawText(s.first, s.second, if (i == 1) 768f else if (i == 0) 704f else 736f, text) }
+        p.color = 0xFFB07A10.toInt(); c.drawCircle(796f, 734f, 56f, p); p.color = 0xFFF8C830.toInt(); c.drawCircle(796f, 728f, 54f, p)
+        c.save(); c.rotate(floatArrayOf(0f, -55f, -120f)[gas], 796f, 728f); rr(782f, 676f, 810f, 780f, 12f, 0xFFFFDE68.toInt()); rr(792f, 680f, 800f, 706f, 4f, 0xFFB0301E.toInt()); c.restore()
+        p.color = 0xFFF8C830.toInt(); c.drawCircle(954f, 740f, 11f, p)
+        c.restore()
+    }
+
+    /** potato, onion, green pepper, tomato, carrot, green onion, meat, egg, cucumber */
+    private fun drawFood(c: Canvas, id: Int, cx: Float, cy: Float, k: Float) {
+        val p = paint
+        c.save(); c.translate(cx, cy); c.scale(k, k)
+        fun oval(l: Float, t: Float, r: Float, b: Float, col: Int) { p.color = col; c.drawOval(l, t, r, b, p) }
+        fun rr(l: Float, t: Float, r: Float, b: Float, q: Float, col: Int) { p.color = col; c.drawRoundRect(l, t, r, b, q, q, p) }
+        when (id) {
+            1 -> { oval(-36f, -26f, 36f, 28f, 0xFFB98A4A.toInt()); oval(-33f, -26f, 32f, 23f, 0xFFD9AE6C.toInt()); for ((x, y) in listOf(-14f to -8f, 10f to 4f, 16f to -12f, -6f to 12f)) oval(x - 3f, y - 2f, x + 3f, y + 2f, 0xFF9A7038.toInt()) }
+            2 -> { p.color = 0xFFC88A3A.toInt(); c.drawPath(Path().apply { moveTo(0f, -38f); quadTo(6f, -24f, 28f, -10f); quadTo(40f, 14f, 14f, 30f); lineTo(-14f, 30f); quadTo(-40f, 14f, -28f, -10f); quadTo(-6f, -24f, 0f, -38f); close() }, p)
+                stroke.color = 0xFF9A6424.toInt(); stroke.strokeWidth = 2.5f; c.drawLine(0f, -28f, 0f, 28f, stroke); c.drawArc(-18f, -28f, 18f, 32f, 90f, 180f, false, stroke); c.drawArc(-18f, -28f, 18f, 32f, 270f, 180f, false, stroke) }
+            3 -> { rr(-4f, -40f, 5f, -20f, 4f, 0xFF3E7A28.toInt()); oval(-32f, -26f, 4f, 32f, 0xFF2C8A3A.toInt()); oval(-4f, -26f, 32f, 32f, 0xFF2C8A3A.toInt()); oval(-15f, -28f, 15f, 36f, 0xFF3FAE50.toInt()) }
+            4 -> { oval(-33f, -28f, 33f, 32f, 0xFFD8261E.toInt()); oval(-22f, -18f, -6f, -6f, 0xFFF27A6E.toInt()); p.color = 0xFF3C8A34.toInt(); for (a in 0 until 5) { c.save(); c.rotate(a * 72f, 0f, -24f); c.drawOval(-4f, -40f, 4f, -22f, p); c.restore() } }
+            5 -> { c.rotate(-24f); p.color = 0xFF3C9A3C.toInt(); for (a in -1..1) { c.save(); c.rotate(a * 24f, -28f, 0f); c.drawOval(-46f, -5f, -24f, 5f, p); c.restore() }
+                p.color = 0xFFEE7E22.toInt(); c.drawPath(Path().apply { moveTo(-26f, -15f); quadTo(10f, -14f, 42f, 0f); quadTo(10f, 14f, -26f, 15f); quadTo(-34f, 0f, -26f, -15f); close() }, p); stroke.color = 0xFFB85A10.toInt(); stroke.strokeWidth = 2.5f; c.drawLine(-14f, -12f, -10f, -4f, stroke); c.drawLine(4f, 10f, 6f, 3f, stroke) }
+            6 -> { c.rotate(-24f); rr(-42f, -9f, 14f, 9f, 8f, 0xFFF4F6E8.toInt()); rr(0f, -9f, 22f, 9f, 4f, 0xFFA8D070.toInt()); p.color = 0xFF3C9A3C.toInt(); c.drawPath(Path().apply { moveTo(16f, -9f); lineTo(46f, -18f); lineTo(38f, -4f); lineTo(48f, 3f); lineTo(38f, 8f); lineTo(44f, 18f); lineTo(16f, 9f); close() }, p) }
+            7 -> { oval(-38f, -24f, 38f, 28f, 0xFFF4DCD0.toInt()); oval(-32f, -19f, 32f, 22f, 0xFFC03A34.toInt()); stroke.color = 0xFFF4DCD0.toInt(); stroke.strokeWidth = 4f; c.drawLine(-12f, -16f, 0f, 4f, stroke); c.drawLine(0f, 4f, 22f, 8f, stroke); oval(-6f, -2f, 8f, 10f, 0xFFF4DCD0.toInt()) }
+            8 -> { p.color = 0xFFD8CCBA.toInt(); c.drawOval(-27f, -34f, 27f, 34f, p); oval(-25f, -34f, 23f, 29f, 0xFFFBF6EC.toInt()) }
+            9 -> { c.rotate(-24f); rr(-42f, -12f, 42f, 12f, 12f, 0xFF1F6E30.toInt()); rr(-38f, -10f, 38f, 4f, 7f, 0xFF36964A.toInt()); for (i in 0 until 6) oval(-32f + i * 12f, -5f + i % 2 * 5f, -28f + i * 12f, -1f + i % 2 * 5f, 0xFFA8DCA0.toInt()) }
+        }
+        c.restore()
     }
 
     private fun drawKeroro(c: Canvas, held: Int) {
@@ -905,7 +1022,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
             if (m and mask.inv() != 0) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             if (m and RESET_KEY != 0 && mask and RESET_KEY == 0) onReset?.invoke()
             mask = m
-            onInput?.invoke(m and RESET_KEY.inv())
+            send()
         }
         invalidate()
     }
@@ -917,6 +1034,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
                 val i = e.actionIndex; val id = e.getPointerId(i)
                 val k = at(e.getX(i), e.getY(i))
                 pointers[id] = k
+                if (style == "bistro" && k != null && k.bit and BK_TOGGLES != 0) kitchen(k.bit)
                 if (k?.stick == true) stickOf[id] = stickBits(k, e.getX(i), e.getY(i))
                 update()
             }
@@ -925,7 +1043,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
                     val id = e.getPointerId(i)
                     val k = pointers[id]
                     if (k?.stick == true) stickOf[id] = stickBits(k, e.getX(i), e.getY(i))
-                    else if (pointers.containsKey(id)) {
+                    else if (style != "bistro" && pointers.containsKey(id)) {
                         // a finger sliding onto the racket head counts as a swing too
                         val n = at(e.getX(i), e.getY(i))
                         if (n?.stick != true) pointers[id] = n

@@ -9,10 +9,10 @@ import android.view.MotionEvent
 import android.view.View
 
 /**
- * An Acorn Electron style keyboard under a small amber monitor, for the BT Merlin M2105 (placeholder
- * until there's a photo; no maker's name or logo): the Electron's own layout - ESCAPE, the number row
- * with - and the left arrow, BREAK; FUNC, the letters with the up and right arrows and COPY; CTRL,
- * RETURN; SHIFT, the down arrow and DELETE; the space bar.
+ * The BT Merlin M2105 under a small amber monitor, from a photo (no maker's name or logo): the long flat
+ * expansion box with its two rows of vents, joined to an Acorn Electron, all in cream with cream keys. The
+ * Electron's own layout: ESCAPE, the numbers, - and the left and right arrows, BREAK; FUNC, the letters, the up
+ * and down arrows and COPY; CTRL, RETURN; SHIFT, SHIFT and DELETE; the space bar.
  *
  * Keys send keyEvent(line * 4 + bit) of MAME's LINE.0-13; 56 = BREAK. SHIFT, CTRL and FUNC latch
  * for the next key. Tap the monitor for the menu.
@@ -28,16 +28,16 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
     }
     private val mods = setOf(53, 54, 55)
     private val rows: List<List<K>> = listOf(
-        listOf(K("ESC", 52, 1.2f), K("1", 48, top = "!"), K("2", 44, top = "\""), K("3", 40, top = "#"), K("4", 36, top = "$"), K("5", 32, top = "%"),
+        listOf(K("ESC", 52, 1f), K("1", 48, top = "!"), K("2", 44, top = "\""), K("3", 40, top = "#"), K("4", 36, top = "$"), K("5", 32, top = "%"),
             K("6", 28, top = "&"), K("7", 24, top = "'"), K("8", 20, top = "("), K("9", 16, top = ")"), K("0", 12, top = "@"), K("-", 8, top = "="),
-            K("◀", 4), K("BREAK", 56, 1.4f)),
-        listOf(K("FUNC", 53, 1.5f), K("Q", 49), K("W", 45), K("E", 41), K("R", 37), K("T", 33), K("Y", 29), K("U", 25), K("I", 21),
-            K("O", 17), K("P", 13), K("▲", 9), K("▶", 0), K("COPY", 1, 1.1f)),
-        listOf(K("CTRL", 54, 1.8f), K("A", 50), K("S", 46), K("D", 42), K("F", 38), K("G", 34), K("H", 30), K("J", 26), K("K", 22),
+            K("◀", 4), K("▶", 0), K("BREAK", 56, 1.15f)),
+        listOf(K("", -100, 0.4f), K("FUNC", 53, 1.1f), K("Q", 49), K("W", 45), K("E", 41), K("R", 37), K("T", 33), K("Y", 29), K("U", 25), K("I", 21),
+            K("O", 17), K("P", 13), K("▲", 9), K("▼", 5), K("COPY", 1, 1.1f)),
+        listOf(K("", -100, 0.55f), K("CTRL", 54, 1.2f), K("A", 50), K("S", 46), K("D", 42), K("F", 38), K("G", 34), K("H", 30), K("J", 26), K("K", 22),
             K("L", 18), K(";", 14, top = "+"), K(":", 10, top = "*"), K("RETURN", 6, 1.8f)),
-        listOf(K("SHIFT", 55, 2.2f), K("Z", 51), K("X", 47), K("C", 43), K("V", 39), K("B", 35), K("N", 31), K("M", 27),
-            K(",", 23, top = "<"), K(".", 19, top = ">"), K("/", 15, top = "?"), K("▼", 5), K("DELETE", 7, 1.4f)),
-        listOf(K("", -100, 3.2f), K("SPACE", 3, 8.2f), K("", -100, 3.2f)),
+        listOf(K("", -100, 0.4f), K("SHIFT", 55, 1.6f), K("Z", 51), K("X", 47), K("C", 43), K("V", 39), K("B", 35), K("N", 31), K("M", 27),
+            K(",", 23, top = "<"), K(".", 19, top = ">"), K("/", 15, top = "?"), K("SHIFT", 55, 1.6f), K("DEL", 7, 1.2f)),
+        listOf(K("", -100, 3.4f), K("SPACE", 3, 8.2f), K("", -100, 3.4f)),
     )
     private val cursor = emptyList<K>()
     private val all = (rows.flatten() + cursor).filter { it.code != -100 }
@@ -62,7 +62,7 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
         val label = when (keyCode) {
             KeyEvent.KEYCODE_ENTER -> "RETURN"
             KeyEvent.KEYCODE_SPACE -> "SPACE"
-            KeyEvent.KEYCODE_DEL -> "DELETE"
+            KeyEvent.KEYCODE_DEL -> "DEL"
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> "SHIFT"
             KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> "CTRL"
             KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT, KeyEvent.KEYCODE_CAPS_LOCK -> "FUNC"
@@ -89,7 +89,7 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
         screen.set(tv.centerX() - sw / 2, tv.top + th * 0.06f, tv.centerX() + sw / 2, tv.top + th * 0.06f + sh)
         body.set(w * 0.01f, tv.bottom + h * 0.025f, w * 0.99f, h * 0.99f)
         val bw = body.width(); val bh = body.height()
-        well.set(body.left + bw * 0.025f, body.top + bh * 0.16f, body.right - bw * 0.025f, body.bottom - bh * 0.05f)
+        well.set(body.left + bw * 0.025f, body.top + bh * 0.3f, body.right - bw * 0.025f, body.bottom - bh * 0.05f)
         val mainUnits = rows.maxOf { r -> r.sumOf { it.units.toDouble() } }.toFloat()
         val unit = well.width() / (mainUnits + 0.2f)
         val rowH = well.height() / rows.size
@@ -120,36 +120,41 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
         paint.color = 0xFF050505.toInt(); c.drawRoundRect(screen.left - 8f, screen.top - 8f, screen.right + 8f, screen.bottom + 8f, 16f, 16f, paint)
         frame.setPixels(framePx, 0, fw, 0, 0, fw, fh)
         c.drawBitmap(frame, null, screen, smooth)
-        // keyboard case: cream like the terminal's, a darker band over the keys
+        // the expansion box, the seam with its vents, and the keyboard
         val bw = body.width(); val bh = body.height()
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFE4DECE.toInt(), 0xFFC8C2B2.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(body, bw * 0.02f, bw * 0.02f, paint); paint.shader = null
-        paint.color = 0xFF3A3A3E.toInt(); c.drawRect(body.left + bw * 0.03f, body.top + bh * 0.06f, body.right - bw * 0.03f, body.top + bh * 0.08f, paint)
-        paint.color = 0xFF2A2A2E.toInt(); c.drawRoundRect(well.left - 6f, well.top - 6f, well.right + 6f, well.bottom + 6f, 10f, 10f, paint)
+        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFDCD3B4.toInt(), 0xFFCFC5A3.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(body, bw * 0.015f, bw * 0.015f, paint); paint.shader = null
+        val lip = body.top + bh * 0.17f; val seam = body.top + bh * 0.225f
+        paint.color = 0xFFB4AA88.toInt()
+        c.drawRect(body.left + bw * 0.06f, body.top, body.left + bw * 0.063f, seam, paint); c.drawRect(body.right - bw * 0.063f, body.top, body.right - bw * 0.06f, seam, paint)
+        c.drawRect(body.left, lip, body.right, lip + bh * 0.004f, paint)
+        paint.color = 0xFF8E8466.toInt(); c.drawRect(body.left, seam, body.right, seam + bh * 0.006f, paint)
+        paint.color = 0xFF2E2A20.toInt()
+        for (i in 0 until 9) for (x in floatArrayOf(body.left + bw * 0.075f, body.right - bw * 0.19f))
+            c.drawRoundRect(x + i * bw * 0.013f, lip + bh * 0.014f, x + i * bw * 0.013f + bw * 0.007f, seam - bh * 0.008f, 3f, 3f, paint)
         for (k in all) drawKey(c, k)
     }
 
     private fun drawKey(c: Canvas, k: K) {
         val r = k.rect
         val down = k.down || k.code in latched
-        val special = k.label.length > 1 && k.code != 3
-        paint.color = 0xFF0A0A0C.toInt(); c.drawRoundRect(r.left, r.top + r.height() * 0.05f, r.right, r.bottom + r.height() * 0.04f, 6f, 6f, paint)
-        val face = when { k.code == 56 -> 0xFFB83A2A.toInt(); special -> 0xFF6A6C72.toInt(); else -> 0xFF8E9096.toInt() }
-        paint.color = face
-        if (down) paint.alpha = 170
-        val off = if (down) r.height() * 0.04f else 0f
-        c.drawRoundRect(r.left, r.top + off, r.right, r.bottom - r.height() * 0.04f + off, 6f, 6f, paint)
+        paint.color = 0xFF9C9272.toInt(); c.drawRoundRect(r.left, r.top, r.right, r.bottom, 8f, 8f, paint)
+        val off = if (down) r.height() * 0.05f else 0f
+        paint.color = if (down) 0xFFC4B992.toInt() else 0xFFDCD3B4.toInt()
+        c.drawRoundRect(r.left + r.height() * 0.02f, r.top + off, r.right - r.height() * 0.02f, r.bottom - r.height() * 0.08f + off, 8f, 8f, paint)
+        paint.color = if (down) 0xFFD6CCA6.toInt() else 0xFFEBE3C8.toInt()
+        c.drawRoundRect(r.left + r.height() * 0.06f, r.top + off + r.height() * 0.02f, r.right - r.height() * 0.06f, r.bottom - r.height() * 0.2f + off, 8f, 8f, paint)
         paint.alpha = 255
-        text.color = 0xFFF2F2F0.toInt()
+        text.color = 0xFF3A352A.toInt()
         val h = r.height()
         if (k.top.isNotEmpty()) {
-            text.textSize = h * 0.27f
-            c.drawText(k.top, r.left + r.width() * 0.3f, r.top + h * 0.36f + off, text)
-            text.textSize = h * 0.38f
-            c.drawText(k.label, r.centerX(), r.top + h * 0.8f + off, text)
+            text.textSize = minOf(h * 0.27f, r.width() * 0.5f)
+            c.drawText(k.top, r.centerX(), r.top + h * 0.36f + off, text)
+            text.textSize = minOf(h * 0.32f, r.width() * 0.55f)
+            c.drawText(k.label, r.centerX(), r.top + h * 0.7f + off, text)
         } else {
-            text.textSize = h * (if (k.label.length > 4) 0.24f else if (k.label.length > 2) 0.28f else 0.42f)
-            c.drawText(k.label, r.centerX(), r.centerY() + off + text.textSize * 0.36f, text)
+            text.textSize = minOf(h * 0.36f, r.width() * (if (k.label.length > 1) 1.35f / k.label.length else 0.6f))
+            if (k.code != 3) c.drawText(k.label, r.centerX(), r.centerY() - h * 0.05f + off + text.textSize * 0.36f, text)
         }
     }
 

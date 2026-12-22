@@ -1,4 +1,11 @@
-**New in 1.15.4**
+**New in 1.15.5**
+
+- **Bistro Kids is playable.** It only had two buttons before. Now the whole toy kitchen is on screen: nine foods to put on the chopping board, the tap, the pot and frying pan, the gas knob, both hand buttons and the four menu keys. The menu lists how each part works.
+- Redrawn after photos: **Bistro Kids**, **Bingo Bear**, **BT Merlin M2105**, **Novag Beluga**, **Busicom 141-PF** and **Apple IIe**.
+- **Novag Beluga**: both rows of keys now run in the same order as on the real one (NEW GAME on the left, GO on the right).
+- **BT Merlin M2105**: the arrow keys are where the real keyboard has them.
+
+**Also in 1.15.4**
 
 - **Bandai Ultraman Monster Battle** is redrawn after a photo of a console from the same flip-top series, with the lid open: cream case, red START / ATTACK button and a left / right stick in place of the two arrow buttons.
 

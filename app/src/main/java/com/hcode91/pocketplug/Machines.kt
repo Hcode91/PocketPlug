@@ -1019,14 +1019,20 @@ object Machines {
         MachineDef(
             id = "bistro",
             title = "Sega Toys Bistro Kids: Boku mo Watashi mo Kok-san!",
-            subtitle = "2001 Japanese plug-into-the-TV cooking game: the chef walks you through recipes; the blue key "
-                + "moves along the menus and the red key picks (MAME set: bistro)",
+            subtitle = "2001 Japanese toy kitchen for the TV: the chef calls out each step and you wash, chop and cook along on the "
+                + "worktop. The four small keys move along the menus, the blue hand picks (MAME set: bistro)",
             chip = "SSD XaviX (6502 core, own emulation)",
             region = "Japan",
             year = "2001",
             roms = listOf(RomSpec("bistro.u2", 0x200000L, 0x40865e05L)),
             skin = Skin.ABL_TV,
             badge = "bistro",
+            setup = listOf(
+                "Menus: the four small keys move, the BLUE HAND picks. Good first stop: れんしゅう (practice), then どうぐ (tools): board, tap and stove.",
+                "The chef names a food: tap it on the shelf to put it on the board (tap it again to take it off), then tap the board to chop until all the stars light.",
+                "The yellow lever turns the tap on and off. The yellow and blue hands work the actions he shows in the corner picture.",
+                "Tap the burner for the pot, then the frying pan, then nothing; tap the oven knob for a low flame, a high flame, then off.",
+            ),
         ),
         MachineDef(
             id = "ban_krrj",

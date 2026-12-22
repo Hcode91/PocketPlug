@@ -27,6 +27,7 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "cnsector" -> submarineConsole()
     "comp4" -> codeBreaker()
     "cmspacmn" -> mazeTabletop()
+    "bbear" -> talkingBear()
     "bultrman" -> monsterBattle()
     "cfrogger" -> pondHopper()
     "cgalaxn" -> swarmAttack()
@@ -632,6 +633,64 @@ private fun monsterBattle(): HhSkin {
             p.color = blue
             c.drawPath(Path().apply { moveTo(948f, 655f); lineTo(976f, 635f); lineTo(976f, 675f); close() }, p)
             c.drawPath(Path().apply { moveTo(1222f, 655f); lineTo(1194f, 635f); lineTo(1194f, 675f); close() }, p)
+        },
+    )
+}
+
+/** The talking bear puppet, from a photo: shaggy dark brown fur, tan muzzle, ears and paws, amber eyes, an open mouth and a
+ *  yellow spotted neckerchief (no name on it). His three sensors are the mouth (open and close it to make him talk), the
+ *  neck (scratch it when he asks) and the body (hug). No screen. */
+private fun talkingBear(): HhSkin {
+    val fur = 0xFF43332A.toInt(); val dark = 0xFF2C211B.toInt(); val tan = 0xFFE3BC90.toInt(); val yellow = 0xFFF2C024.toInt()
+    /** a patch of fur: the shape, then short hairs in three browns over it, all lying outwards and down */
+    fun furry(c: Canvas, p: Paint, s: Paint, r: RectF, seed: Int) {
+        p.color = fur; c.drawOval(r, p)
+        val rnd = java.util.Random(seed.toLong()); val n = (r.width() * r.height() / 170f).toInt()
+        val browns = intArrayOf(0xFF2C211B.toInt(), 0xFF5C483A.toInt(), 0xFF786252.toInt(), 0xFF3A2B22.toInt())
+        s.strokeWidth = 3.2f; s.strokeCap = Paint.Cap.ROUND
+        for (i in 0 until n) {
+            val a = rnd.nextFloat() * 6.2832f; val q = kotlin.math.sqrt(rnd.nextFloat())
+            val x = r.centerX() + kotlin.math.cos(a) * q * r.width() / 2; val y = r.centerY() + kotlin.math.sin(a) * q * r.height() / 2
+            val l = 13f + rnd.nextFloat() * 12f; s.color = browns[rnd.nextInt(4)]
+            c.drawLine(x, y, x + kotlin.math.cos(a) * l * 0.8f, y + kotlin.math.sin(a) * l * 0.5f + l * 0.6f, s)
+        }
+        s.strokeCap = Paint.Cap.BUTT
+    }
+    return HhSkin(
+        1000f, 1400f, 0xFF1C2A3A.toInt(),
+        screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1365f),
+        parts = listOf(HhSkin.ScreenPart(0f, 1f, RectF())),
+        controls = listOf(
+            Control(Kind.BUTTON, 500f, 548f, 60f, color = 0xFFD8707A.toInt(), base = 0xFF7A2A34.toInt(), bit = 1 shl 4, bw = 176f, bh = 78f, face = "MOUTH", faceColor = Color.WHITE, faceSize = 32f, shine = false, form = Form.PILL),
+            Control(Kind.BUTTON, 500f, 716f, 50f, color = yellow, base = 0xFFA87C0C.toInt(), bit = 1 shl 6, bw = 250f, bh = 74f, face = "NECK", faceColor = 0xFF8A2A14.toInt(), faceSize = 32f, shine = false),
+            Control(Kind.BUTTON, 500f, 1010f, 80f, color = 0xFF5C483A.toInt(), base = dark, bit = 1 shl 5, bw = 270f, bh = 190f, face = "HUG", faceColor = 0xFFF2DCC0.toInt(), faceSize = 44f, shine = false),
+        ),
+        drawBody = { c, p, s ->
+            // body and feet, then the arms with their pale paws held up in front
+            furry(c, p, s, RectF(205f, 650f, 795f, 1290f), 1)
+            for ((x, k) in listOf(300f to 2, 700f to 3)) { furry(c, p, s, RectF(x - 135f, 1130f, x + 135f, 1330f), k); p.color = tan; c.drawOval(RectF(x - 78f, 1172f, x + 78f, 1306f), p) }
+            for ((x, d, k) in listOf(Triple(205f, 1f, 4), Triple(795f, -1f, 5))) {
+                c.save(); c.rotate(d * 24f, x, 860f); furry(c, p, s, RectF(x - 88f, 700f, x + 88f, 1030f), k); c.restore()
+                val px = x + d * 18f; p.color = 0xFFC79E72.toInt(); c.drawOval(RectF(px - 74f, 832f, px + 74f, 972f), p); p.color = 0xFFF0D2AE.toInt(); c.drawOval(RectF(px - 70f, 826f, px + 70f, 960f), p)
+                s.color = 0xFFC79E72.toInt(); s.strokeWidth = 5f; for (i in -1..1) c.drawLine(px + i * 30f, 836f, px + i * 26f, 872f, s)
+            }
+            // ears and head
+            for ((x, k) in listOf(262f to 6, 738f to 7)) { furry(c, p, s, RectF(x - 100f, 68f, x + 100f, 262f), k); p.color = tan; c.drawOval(RectF(x - 52f, 116f, x + 52f, 220f), p) }
+            furry(c, p, s, RectF(190f, 90f, 810f, 680f), 8)
+            // eyes: tan lids, amber iris
+            for (x in floatArrayOf(392f, 608f)) {
+                p.color = tan; c.drawOval(RectF(x - 58f, 252f, x + 58f, 366f), p); p.color = 0xFFF6F0E4.toInt(); c.drawOval(RectF(x - 44f, 268f, x + 44f, 356f), p)
+                p.color = 0xFFA8641E.toInt(); c.drawCircle(x, 314f, 34f, p); p.color = 0xFF14100C.toInt(); c.drawCircle(x, 314f, 20f, p); p.color = Color.WHITE; c.drawCircle(x - 10f, 302f, 8f, p)
+            }
+            // muzzle, nose, and the open mouth (the button is the tongue)
+            p.color = 0xFFC79E72.toInt(); c.drawOval(RectF(318f, 384f, 682f, 640f), p); p.color = tan; c.drawOval(RectF(322f, 378f, 678f, 622f), p)
+            p.color = 0xFF16110E.toInt(); c.drawOval(RectF(438f, 376f, 562f, 456f), p); p.color = 0xFF6A6460.toInt(); c.drawOval(RectF(466f, 386f, 506f, 404f), p)
+            s.color = 0xFF16110E.toInt(); s.strokeWidth = 6f; c.drawLine(500f, 452f, 500f, 486f, s)
+            p.color = 0xFF4A1820.toInt(); c.drawPath(Path().apply { moveTo(384f, 484f); quadTo(500f, 512f, 616f, 484f); quadTo(610f, 616f, 500f, 618f); quadTo(390f, 616f, 384f, 484f); close() }, p)
+            // the neckerchief
+            p.color = 0xFFC8960E.toInt(); c.drawPath(Path().apply { moveTo(258f, 672f); quadTo(500f, 730f, 742f, 672f); lineTo(700f, 770f); lineTo(500f, 890f); lineTo(300f, 770f); close() }, p)
+            p.color = yellow; c.drawPath(Path().apply { moveTo(258f, 664f); quadTo(500f, 722f, 742f, 664f); lineTo(700f, 760f); lineTo(500f, 878f); lineTo(300f, 760f); close() }, p)
+            p.color = 0xFFFFF4D0.toInt(); for ((x, y) in listOf(300f to 700f, 338f to 742f, 662f to 742f, 700f to 700f, 412f to 780f, 470f to 800f, 530f to 800f, 588f to 780f, 500f to 846f, 446f to 824f, 554f to 824f)) c.drawCircle(x, y, 9f, p)
         },
     )
 }
