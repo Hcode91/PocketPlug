@@ -1896,7 +1896,8 @@ object Machines {
                 "Press START to deal. Your tiles are the bottom row: discard one with the letter printed under it, A to M.",
                 "The red key draws your next tile, and pressed again throws that tile straight out. The computer's last discard is at the top right; START shows your own.",
                 "PON, CHI and KAN claim the computer's discard. RIICHI before a discard declares you're one tile away; WIN takes the hand. A false WIN costs 12,000 points!",
-                "The text line: キョクメ = the hand's number, 東 / 南 = the round, オヤ = you're the dealer, コ = you're not, テン = points.",
+                "The text line can be read in English: open the menu and choose Translate to English (made by AI, so it may contain mistakes).",
+                "Without that: キョクメ = the hand's number, 東 / 南 = the round, オヤ = you're the dealer, コ = you're not, テン = points.",
             ),
         ),
         MachineDef(

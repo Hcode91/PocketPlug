@@ -211,7 +211,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 
 ## English translations
 
-Some games in other languages can be played in English: open the menu in the game and choose *Translate to English*. The translations are made by AI and may contain mistakes. They are drawn over the picture while you play, so the ROM isn't changed and voices stay as they are. So far: Bistro Kids. To correct or add one, see `app/src/main/assets/translations/` (one line per caption; the format is described in `app/src/main/cpp/common/translate.h`).
+Some games in other languages can be played in English: open the menu in the game and choose *Translate to English*. The translations are made by AI and may contain mistakes. They are drawn over the picture while you play, so the ROM isn't changed and voices stay as they are. So far: Bistro Kids and Computer Mah-jong Yakuman (its text line, with every hand name). To correct or add one, see `app/src/main/assets/translations/` (one line per caption; the format is described in `app/src/main/cpp/common/translate.h`).
 
 ## Required files
 

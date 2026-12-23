@@ -9,7 +9,11 @@ Ten more machines, light-gun and racket controls, and a save-state fix.
 - **Conny TV Virtual Tennis**, **Virtual Ping Pong** and **TV Virtual Fighter** (also sold as Free Fight Kung Fu): the motion controls are on-screen keys, and for the two racket games you can swing the phone instead (≡ menu, off by default).
 - **Coleco Pac-Man** and **Electronic Quarterback**, **Tiger Copy Cat**, **Lakeside Computer Perfection** and the **Tandy-12 Computerized Arcade** with its twelve games.
 
-All ten have achievements. The gun, rackets and gloves are drawn without photos of the real ones for now.
+**English**
+
+- Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
+
+All ten machines have achievements. The gun, rackets and gloves are drawn without photos of the real ones for now.
 
 **Fixed**
 

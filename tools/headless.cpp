@@ -170,11 +170,14 @@ int main(int argc, char** argv)
             for (int i : ach.check(mem)) printf("ACH frame %d: %s (%s)\n", f + 1, ach.defs()[i].id.c_str(), ach.defs()[i].title.c_str());
         }
         if (getenv("DBG") && std::string(argv[1]) == "110dance" && (f + 1) % atoi(getenv("DBG")) == 0) printf("%d %s\n", f + 1, ((Vt1682Core*)core)->debugInfo().c_str());
+        std::vector<uint32_t> fbt;
+        if (transOn) {   // every frame, as in the app: scrolling lines are followed
+            fbt.assign(core->frameBuffer(), core->frameBuffer() + core->frameWidth() * core->frameHeight());
+            std::vector<MemRegion> mem; core->memory(mem); trans.apply(fbt.data(), core->frameWidth(), core->frameHeight(), mem);
+        }
         if ((f + 1) % (getenv("EVERY") ? atoi(getenv("EVERY")) : 50) == 0) {
             char p[512]; snprintf(p, sizeof p, "%s/f%05d.ppm", argv[4], f + 1);
             if (transOn) {
-                std::vector<uint32_t> fbt(core->frameBuffer(), core->frameBuffer() + core->frameWidth() * core->frameHeight());
-                std::vector<MemRegion> mem; core->memory(mem); trans.apply(fbt.data(), core->frameWidth(), core->frameHeight(), mem);
                 writePPM(p, fbt.data(), core->frameWidth(), core->frameHeight());
             } else
             writePPM(p, core->frameBuffer(), core->frameWidth(), core->frameHeight());

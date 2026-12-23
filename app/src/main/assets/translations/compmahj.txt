@@ -1,0 +1,101 @@
+# Nintendo Computer Mah-jong Yakuman: English, translated by AI. Format: cpp/common/translate.h
+# the text line's 19 codes are at 80cc-80de; codes under 26 are tiles and the round's wind
+line cc 19 0 11 152 21
+chars 0 _
+chars 26 アイウエオカキクケコサシスソタチツテトネハヒフヘホマムメモヤンラリルレロァッャュョ゛゜-+x=0123456789
+chars 24 東南
+
+# the set-up and between hands
+say ヒトリケ゛-ム One player
+say フタリケ゛-ム Two players
+say ケ゛-ム game
+say エント゛ over
+say 1キョクメ Hand 1
+say 2キョクメ Hand 2
+say 3キョクメ Hand 3
+say 4キョクメ Hand 4
+say 5キョクメ Hand 5
+say 6キョクメ Hand 6
+say 7キョクメ Hand 7
+say 8キョクメ Hand 8
+say キョクメ hand
+say オ-ラス Last hand
+say 東 East
+say 南 South
+say オヤ dealer
+say コト゛モ non-dealer
+say リュウキョク Drawn hand
+say フリテン Furiten
+say チョンホ゛ False win!
+say テン pts
+
+# the value of a hand
+say ハン han
+say フ fu
+say フハ゛ネ Fu bonus
+say ト゛ラ Dora
+say マンカ゛ン Mangan
+say ハネマン Haneman
+say ハ゛イマン Baiman
+say トリフ゜ルハ゛イマン Sanbaiman
+say ヤクマン Yakuman
+say タ゛フ゛ルヤクマン Double yakuman
+say トリフ゜ルヤクマン Triple yakuman
+say タ゛フ゛ル Double
+say トリフ゜ル Triple
+
+# the hands
+say リ-チ Riichi
+say タ゛フ゛ルリ-チ Double riichi
+say イッハ゜ツ One-shot
+say ツモ Self-draw
+say ヒ゜ンフ Pinfu
+say リャンヘ゜-コ- Two twin runs
+say イ-ヘ゜-コ- Twin runs
+say イッツウ Straight
+say サンショク 3-colour
+say サンショクト゛ウホ゜ン 3-colour triplets
+say ト゛ウホ゜ン triplets
+say ショウサンケ゛ン Little dragons
+say サンアンコ- 3 hidden triplets
+say サンカンツ 3 kans
+say トイトイ All triplets
+say ホンロ-トウ Ends and honours
+say チャンタ Outside hand
+say シ゛ュンチャンタ Pure outside hand
+say タンヤオ All simples
+say ホンイツ Half flush
+say チンイツ Full flush
+say ハイテイ Last tile
+say リンシャン After a kan
+say チ-トイツ Seven pairs
+say ヤクハ゜イ Value tiles
+say ヤクハイ Value tiles
+
+# the yakuman hands
+say ス-アンコ- 4 hidden triplets
+say チュウレンホ゜-トウ Nine gates
+say チュウレンホ゜ウトウ Nine gates
+say ツ-イ-ソ- All honours
+say タ゛イシャリン Big wheels
+say コクシ 13 orphans
+say コクシムソウ 13 orphans
+say テンホ- Heaven's hand
+say チ-ホ- Earth's hand
+say レンホ- Man's hand
+say タ゛イサンケ゛ン Big dragons
+say ス-シ-ホ- Four winds
+say ス-カンツ 4 kans
+say リュ-イ-ソ- All green
+say チンロ-トウ All ends
+
+# calls, and the test program
+say ホ゜ン Pon
+say チ- Chi
+say カン Kan
+say ロン Ron
+say テスト Test
+say ロム ROM
+say ラム RAM
+say シタ down
+say ウエ up

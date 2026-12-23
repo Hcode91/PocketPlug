@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "translate.h"
 #include "translate_font.h"
+#include "dot_font.h"
 #include <algorithm>
 #include <cstdlib>
 #include <sstream>
@@ -17,6 +18,13 @@ std::vector<std::string> split(const std::string& s)
 {
     std::vector<std::string> r; std::stringstream ss(s); std::string p;
     while (std::getline(ss, p, '/')) r.push_back(trim(p));
+    return r;
+}
+// the letters of a UTF-8 text
+std::vector<std::string> letters(const std::string& s)
+{
+    std::vector<std::string> r;
+    for (size_t i = 0; i < s.size();) { unsigned char c = (unsigned char)s[i]; size_t n = c < 0x80 ? 1 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4; r.push_back(s.substr(i, n)); i += n; }
     return r;
 }
 }
@@ -43,9 +51,75 @@ bool Translator::parse(const std::string& text, std::string& error)
             std::string a, rest; ok = bool(s >> a); std::getline(s, rest); rest = trim(rest);
             m_words[uint32_t(strtoul(a.c_str(), nullptr, 16))] = rest; ok = ok && !rest.empty();
         }
+        else if (key == "line") {
+            std::string a; ok = bool(s >> a >> m_line.n >> m_line.x0 >> m_line.y0 >> m_line.x1 >> m_line.y1) && m_line.n > 0 && m_line.n <= 64;
+            m_line.addr = int(strtol(a.c_str(), nullptr, 16));
+        } else if (key == "chars") {
+            std::string a, t; ok = bool(s >> a >> t); int c = int(strtol(a.c_str(), nullptr, 16));
+            for (auto& l : letters(t)) m_chars[c++] = l == "_" ? " " : l;
+        } else if (key == "say") {
+            std::string jp, en; ok = bool(s >> jp); std::getline(s, en); en = trim(en);
+            std::vector<uint8_t> codes;
+            for (auto& l : letters(jp)) { int c = -1; for (auto& q : m_chars) if (q.second == l && (c < 0 || q.first < c)) c = q.first; if (c < 0) ok = false; codes.push_back(uint8_t(c)); }
+            m_say.push_back({ codes, en }); ok = ok && !en.empty();
+        }
         if (!ok) { error = "translation line " + std::to_string(n) + ": " + line; return false; }
     }
+    std::stable_sort(m_say.begin(), m_say.end(), [](auto& a, auto& b) { return a.first.size() > b.first.size(); });
     return true;
+}
+
+// A scrolling line of text codes. The phrases are read from everything that has scrolled in, so one stays readable until
+// its last letter has gone, and one that's still arriving waits until it's whole.
+void Translator::textLine(const Fb& f, const uint8_t* codes)
+{
+    if (m_line.x1 > f.w || m_line.y1 > f.h) return;
+    size_t n = size_t(m_line.n);
+    uint8_t now[64]; for (size_t i = 0; i < n; i++) now[i] = codes[i] & 0x7f;      // bit 7 marks a letter, it isn't one
+    // caught in the middle of moving its letters along: wait for the next picture
+    bool settled = m_raw.size() == n && std::equal(now, now + n, m_raw.begin());
+    m_raw.assign(now, now + n);
+    if (!settled && m_was.size() == n) std::copy(m_was.begin(), m_was.end(), now);
+    m_still++;
+    if (m_was.size() != n) { m_was.assign(now, now + n); m_said = m_was; }
+    else if (!std::equal(now, now + n, m_was.begin())) {
+        size_t k = 1; while (k < n && !std::equal(m_was.begin() + long(k), m_was.end(), now)) k++;
+        // (a shift that only lines up a letter or two is a new line, not a scroll)
+        if (k + 2 >= n) m_said.assign(now, now + n); else m_said.insert(m_said.end(), now + (n - k), now + n);
+        m_was.assign(now, now + n); m_still = 0;
+        if (m_said.size() > 256) m_said.erase(m_said.begin(), m_said.end() - 128);
+    }
+    // is the line lit at all?
+    bool any = false;
+    for (int y = m_line.y0; y < m_line.y1 && !any; y++) for (int x = m_line.x0; x < m_line.x1; x++) if (lum(f.p[y * f.w + x]) < 128) { any = true; break; }
+    std::string out; size_t from = m_said.size() - std::min(m_said.size(), n);
+    for (size_t i = 0; i < m_said.size();) {
+        size_t len = 1, left = m_said.size() - i; std::string t;
+        // the start of a longer phrase, with more letters on the way
+        if (m_still < 60 && std::any_of(m_say.begin(), m_say.end(), [&](auto& p) { return p.first.size() > left && std::equal(m_said.begin() + long(i), m_said.end(), p.first.begin()); })) break;
+        for (auto& p : m_say) if (p.first.size() <= left && std::equal(p.first.begin(), p.first.end(), m_said.begin() + long(i))) { len = p.first.size(); t = p.second; break; }
+        bool word = !t.empty();
+        if (!word) { auto c = m_chars.find(m_said[i]); if (c != m_chars.end() && c->second.size() == 1) t = c->second;
+            // the long-vowel mark is also the minus sign
+            if (t == "-") { auto d = i + 1 < m_said.size() ? m_chars.find(m_said[i + 1]) : m_chars.end(); if (d == m_chars.end() || !isdigit((unsigned char)d->second[0])) t.clear(); } }
+        i += len;
+        if (i <= from || t.empty()) continue;
+        if (t == " ") { if (!out.empty() && out.back() != ' ') out += ' '; continue; }
+        if (word && !out.empty() && out.back() != ' ') out += ' ';
+        out += t; if (word) out += ' ';
+    }
+    out = trim(out);
+    if (!any && out.empty()) return;
+    for (int y = m_line.y0; y < m_line.y1; y++) for (int x = m_line.x0; x < m_line.x1; x++) f.p[y * f.w + x] = 0xffffffffu;
+    if (!any) return;
+    int room = m_line.x1 - m_line.x0, w[2] = { -1, -1 };
+    for (int z = 0; z < 2; z++) for (unsigned char c : out) w[z] += DOT_FONT[z][c < 127 && c >= 32 ? c - 32 : 0].w + 1;
+    int z = w[0] <= room ? 0 : 1, x = m_line.x0 + (w[z] <= room ? 0 : room - w[z]), y = m_line.y0 + (m_line.y1 - m_line.y0 - 7) / 2;
+    for (unsigned char c : out) {
+        const DotGlyph& g = DOT_FONT[z][c < 127 && c >= 32 ? c - 32 : 0];
+        if (x >= m_line.x0) for (int j = 0; j < 7; j++) for (int i = 0; i < g.w; i++) if (g.row[j] >> i & 1) f.p[(y + j) * f.w + x + i] = 0xff000000u;
+        x += g.w + 1;
+    }
 }
 
 int Translator::width(const std::string& s, int z)
@@ -152,4 +226,5 @@ void Translator::apply(uint32_t* fb, int w, int h, const std::vector<MemRegion>&
         for (auto& b : m_boards) caption(f, b, a);
     }
     for (auto& s : m_slots) word(f, s);
+    if (m_line.addr >= 0 && !mem.empty() && size_t(m_line.addr + m_line.n) <= mem[0].size) textLine(f, mem[0].ptr + m_line.addr);
 }
