@@ -1,43 +1,20 @@
-**New in 1.16.0**
+**New in 1.17.0**
 
-Everything added since 1.2.0: 29 more machines, English translations and a lot of redrawn skins.
+Ten more machines, light-gun and racket controls, and a save-state fix.
 
-**English translations**
+**New machines**
 
-- **Bistro Kids** can be played in English: open the menu in the game and choose *Translate to English*. The chef's instructions, menus, dish names, seasoning and garnish lists and speech bubbles are translated.
-- The translation is made by AI and may contain mistakes. It is off by default, remembered per game, and your ROM isn't changed. The title logo and any voices stay in Japanese.
+- **Nintendo Computer Mah-jong Yakuman** (1983): one-player mah-jong with the real rules and scoring. PocketPlug has its own emulation of it, worked out from the machine's program. The speed is an estimate, and the cable for a second machine isn't supported.
+- **TimeTop City Patrolman**: a light-gun game. Tap the TV to shoot, in the menus too, and press RELOAD. With a gamepad a stick aims, A fires and B reloads.
+- **Conny TV Virtual Tennis**, **Virtual Ping Pong** and **TV Virtual Fighter** (also sold as Free Fight Kung Fu): the motion controls are on-screen keys, and for the two racket games you can swing the phone instead (≡ menu, off by default).
+- **Coleco Pac-Man** and **Electronic Quarterback**, **Tiger Copy Cat**, **Lakeside Computer Perfection** and the **Tandy-12 Computerized Arcade** with its twelve games.
 
-**New computers and consoles**
+All ten have achievements. The gun, rackets and gloves are drawn without photos of the real ones for now.
 
-- **NEC PC-9801** and **PC-9821**: load floppies (or a .zip of them) and hard disk images, or make a blank hard disk. The PC-9801 starts N88-BASIC(86) with no disk in.
-- **Commodore 64 Direct-to-TV**: the joystick with a whole C64 and 30 games inside.
-- **Casio Loopy**: add your own cartridge dumps. Stickers aren't printed, and there are no save states yet.
-- **VTech V.Smile**, **V.Smile Motion** and **V.Smile Baby**: add your own cartridge dumps.
-- **LeapFrog ClickStart**: starts and makes player profiles. No cartridges have been tested yet.
-- **AtGames ColecoVision Flashback**: all 60 built-in games start; only a few have been played for longer. One controller for now.
+**Fixed**
 
-**New plug & play, handheld and toy machines**
+- Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-- **Takara Tomy Chiikawa Camera de Ya-!!**: your phone's camera is the toy's lens, and tilting the phone works its tilt sensor.
-- **Benesse Challenge Gear**: both firmwares, 4th and 5th grade.
-- **Classic Max Pocket Mx-10** and **PCMX11**: two 12-in-1 colour handhelds.
-- **Code Lyoko 25-in-1**, **Carl Edwards 99**, **Carl Edwards' Chase for Glory** and **Who Wants to Be a Millionaire?** (Character Options, UK).
-- **Chroma-Chime**: the 1977 programmable doorbell with 24 tunes.
-
-**New tabletop and LED games**
-
-- **Coleco Donkey Kong**, **Frogger**, **Galaxian** and **Ms. Pac-Man**, and **Bandai Zaxxon**.
-- **Code Name: Sector** and **Comp IV**.
-- **Conic Electronic Football**, **Football II**, **Basketball** and **Multisport**.
-
-**Improved**
-
-- **Bistro Kids is playable.** The whole toy kitchen is on screen: nine foods, the tap, the pot and frying pan, the gas knob, both hand buttons and the four menu keys. It also has 13 achievements.
-- Achievements for most of the new machines, and for The Lion King on V.Smile.
-- Redrawn after photos: **Bingo Bear**, **BT Merlin M2105**, **Novag Beluga**, **Busicom 141-PF**, **Apple IIe**, **Bistro Kids** and **Bandai Ultraman Monster Battle**. The Beluga's and Merlin's keys are now in the same places as on the real ones.
-- Every machine shows its real name in the list instead of a made-up one.
-- L1 and R1 on a gamepad work as extra buttons on the handheld and tabletop games.
-
-**Install:** download `PocketPlug-1.16.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.17.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

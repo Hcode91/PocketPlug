@@ -29,7 +29,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     var externalMask = 0
         set(v) { field = v; postInvalidate() }
 
-    private val frame = Bitmap.createBitmap(srcW, srcH, Bitmap.Config.ARGB_8888)
+    private val frame = Bitmap.createBitmap(srcW, srcH, Bitmap.Config.ARGB_8888).apply { if (skin.parts.isNotEmpty()) eraseColor(Color.WHITE) }   // clear glass until the first picture
     private val lock = Any()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -248,7 +248,9 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 paint.color = k.color; c.drawCircle(kx, ky, k.r * 0.42f, paint)
                 paint.color = 0x44FFFFFF; c.drawCircle(kx - k.r * 0.12f, ky - k.r * 0.12f, k.r * 0.16f, paint)
             }
-            HhSkin.Kind.BUTTON -> if (k.bw > 0f) {
+            HhSkin.Kind.BUTTON -> if (k.clear) {
+                if (mask and k.bit != 0) { paint.color = 0x55000000; if (k.bw > 0f) buttonShape(c, k, 0f) else c.drawCircle(k.x, k.y, k.r, paint) }
+            } else if (k.bw > 0f) {
                 val down = mask and k.bit != 0
                 val off = if (down) 5f else 0f
                 paint.color = darker(darker(k.color)); buttonShape(c, k, 8f)
@@ -411,6 +413,45 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     }
 
     companion object {
+        /** games whose buttons aren't the usual pad: gamepad / keyboard key to input bits */
+        fun keyBit(id: String, code: Int): Int = when (id) {
+            "cpatrolm" -> when (code) {   // trigger, reload
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BUTTON_START -> 1
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_R -> 2
+                else -> 0
+            }
+            "conyteni", "conyping", "conyfght" -> {
+                val fight = id == "conyfght"
+                fun move(n: Int) = 1 shl (8 + n)
+                when (code) {
+                    KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x10
+                    KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE -> 0x20
+                    KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> move(if (fight) 1 else 8)
+                    KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X -> move(if (fight) 5 else 10)
+                    KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_C -> move(12)
+                    KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_V -> if (fight) move(9) else 0x20
+                    KeyEvent.KEYCODE_BUTTON_L1 -> if (fight) move(3) else 0
+                    KeyEvent.KEYCODE_BUTTON_R1 -> if (fight) move(7) else 0
+                    else -> keyBit(code) and 0xF
+                }
+            }
+            "compmahj" -> when (code) {
+                in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_M -> 1 shl MAHJONG_KEYS[code - KeyEvent.KEYCODE_A]
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> 1 shl 15           // draw / discard what you drew
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1 shl 20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_P -> 1 shl 23                // pon
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_O -> 1 shl 22                // chi
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_N -> 1 shl 21              // kan
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_R -> 1 shl 6                // riichi
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_W -> 1 shl 7            // win
+                else -> 0
+            }
+            else -> keyBit(code)
+        }
+
+        /** Computer Mah-jong Yakuman: the matrix position of the keys A to M */
+        val MAHJONG_KEYS = intArrayOf(4, 5, 2, 3, 0, 1, 8, 9, 10, 11, 12, 13, 14)
+
         fun keyBit(code: Int): Int = when (code) {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x01
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x02
@@ -481,6 +522,8 @@ class HhSkin(
         // text printed on the button itself
         val face: String = "", val faceColor: Int = Color.WHITE, val faceSize: Float = 30f, val shine: Boolean = true,
         val form: Form = Form.SOFT,
+        /** the button is drawn by the body or the overlay (e.g. it lights up): only darkened while pressed */
+        val clear: Boolean = false,
     )
 
     companion object {

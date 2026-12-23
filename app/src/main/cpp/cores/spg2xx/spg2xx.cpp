@@ -199,6 +199,7 @@ Spg2xxCore::Spg2xxCore(const Spg2xxConfig& c) : m_cfg(c)
     m_renderer.m_soc = this;
     m_spg_sysdma.m_soc = this;
     m_spg_audio.m_soc = this;
+    if (c.spg110) { m_v110.reset(new Spg110Video(this)); m_spg_audio.m_spg110 = true; }
 }
 
 Spg2xxCore::~Spg2xxCore()
@@ -318,6 +319,7 @@ void Spg2xxCore::startDevices()
     m_spg_io.device_start();
     m_spg_video.device_start();
     m_renderer.device_start();
+    if (m_v110) m_v110->start();
 
     // spg2xx_game_marc101_state / marc250_state::machine_start
     m_pulse_timer = m_machine.timer_alloc([](void* c, int) { auto* s = (Spg2xxCore*)c; s->m_toggle = !s->m_toggle; }, this);
@@ -348,6 +350,7 @@ void Spg2xxCore::reset()
     m_spg_sysdma.device_reset();
     m_spg_video.device_reset();
     m_renderer.device_reset();
+    if (m_v110) m_v110->reset();
 
     m_current_bank = -1;
     switch_bank(0);
@@ -369,6 +372,16 @@ void Spg2xxCore::reset()
 uint16_t Spg2xxCore::read_word(uint32_t a)
 {
     a &= 0x7fffff;
+    if (m_v110 && a < 0x4000) {
+        // spg110_device::internal_map
+        if (a < 0x1000) return m_ram[a];
+        if (a >= 0x2000 && a < 0x3000) return m_v110->read(a);
+        if (a >= 0x3000 && a < 0x3080) return m_spg_audio.audio_r(a - 0x3000);
+        if (a >= 0x3080 && a < 0x3100) return m_ram[a - 0x2000];
+        if (a >= 0x3100 && a < 0x3110) return m_spg_audio.audio_ctrl_r(a - 0x3100);
+        if (a >= 0x3200 && a < 0x3230) return m_spg_io.io_r(a - 0x3200);
+        return 0;
+    }
     if (a < 0x4000) {
         if (a < 0x2800) return m_ram[a];
         if (a < 0x2900) return m_spg_video.video_r(a - 0x2800);
@@ -390,6 +403,15 @@ void Spg2xxCore::write_word(uint32_t a, uint16_t d)
 {
     a &= 0x7fffff;
     if (a >= 0x4000) return;
+    if (m_v110) {
+        if (a < 0x1000) m_ram[a] = d;
+        else if (a >= 0x2000 && a < 0x3000) m_v110->write(a, d);
+        else if (a >= 0x3000 && a < 0x3080) m_spg_audio.audio_w(a - 0x3000, d);
+        else if (a >= 0x3080 && a < 0x3100) m_ram[a - 0x2000] = d;
+        else if (a >= 0x3100 && a < 0x3110) m_spg_audio.audio_ctrl_w(a - 0x3100, d);
+        else if (a >= 0x3200 && a < 0x3230) m_spg_io.io_w(a - 0x3200, d);
+        return;
+    }
     if (a < 0x2800) { m_ram[a] = d; return; }
     if (a < 0x2900) { m_spg_video.video_w(a - 0x2800, d); return; }
     if (a < 0x2a00) { m_scrollram[a - 0x2900] = d; return; }
@@ -468,6 +490,7 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 
 uint16_t Spg2xxCore::porta_r()
 {
+    if (m_cfg.board == 11) return 0;
     if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
     if (m_cfg.board == 10) return m_prev_porta;   // reads back what was written
     if (m_cfg.board == 8) {
@@ -517,6 +540,11 @@ uint16_t Spg2xxCore::porta_r()
 
 uint16_t Spg2xxCore::portb_r()
 {
+    if (m_cfg.board == 11) {
+        // Conny: back, enter, -, right, down, left, up (bits 1-7)
+        uint32_t i = m_inputs;
+        return uint16_t((i >> 5 & 1) << 1 | (i >> 4 & 1) << 2 | (i >> 3 & 1) << 4 | (i >> 1 & 1) << 5 | (i >> 2 & 1) << 6 | (i & 1) << 7);
+    }
     if (m_cfg.board == 9) return 0;
     if (m_cfg.board == 10) {
         // spg2xx_game_comil_state::portb_r: port A bits 0-7 low select a row (OR of the selected ones).
@@ -615,6 +643,10 @@ void Spg2xxCore::rxNext()
 
 uint16_t Spg2xxCore::portc_r()
 {
+    if (m_cfg.board == 11) {
+        // the wireless receiver's last byte while port A bit 0 is low, held for a few frames after a swing
+        return uint16_t(0xff00 | (m_conyHold && !(m_prev_porta & 1) ? m_conyByte : 0));
+    }
     if (m_cfg.board == 9) {
         // clickstart_state::portc_r: bit 10 flips on every read
         uint16_t v = m_portcToggle; m_portcToggle ^= 0x0400; return v;
@@ -645,7 +677,7 @@ void Spg2xxCore::porta_w(uint16_t data)
         m_eeprom.clkWrite(data >> 1 & 1);
         return;
     }
-    if (m_cfg.board == 10) m_prev_porta = data;
+    if (m_cfg.board == 10 || m_cfg.board == 11) m_prev_porta = data;
     if (m_cfg.board != 0) return;
     if ((data & 0x1000) != (m_prev_porta & 0x1000))
     {
@@ -685,7 +717,8 @@ bool Spg2xxCore::update_partial(int scanline)
     int top = std::max(m_screen.m_vis_top, m_screen.m_last_partial_scan);
     int bottom = std::min(m_screen.m_vis_bottom, scanline);
     if (top > bottom) return false;
-    m_spg_video.screen_update(top, bottom, m_bitmap);
+    if (m_v110) m_v110->render(top, bottom, m_bitmap);
+    else m_spg_video.screen_update(top, bottom, m_bitmap);
     m_screen.m_last_partial_scan = scanline + 1;
     return true;
 }
@@ -705,14 +738,14 @@ void Spg2xxCore::vblank_begin()
     update_partial(m_screen.m_vis_bottom);
     memcpy(m_out, m_bitmap, sizeof(m_out));
     m_frameDone = true;
-    m_spg_video.vblank(1);
+    if (m_v110) m_v110->vblank(1); else m_spg_video.vblank(1);
     m_vblank_begin_timer->adjust(m_screen.time_until_vblank_start());
     m_vblank_end_timer->adjust(m_screen.time_until_vblank_end());
 }
 
 void Spg2xxCore::vblank_end()
 {
-    m_spg_video.vblank(0);
+    if (m_v110) m_v110->vblank(0); else m_spg_video.vblank(0);
     m_screen.m_frame_number++;
 }
 
@@ -775,11 +808,22 @@ void Spg2xxCore::csMouseFrame()
     csPacket(buf);
 }
 
+void Spg2xxCore::conyFrame()
+{
+    // Conny's racket and gloves send one byte per swing. Input bits 8-23: the 16 codes of this game's range
+    if (m_conyHold) m_conyHold--;
+    uint32_t pressed = m_inputs & ~m_conyPrev;
+    m_conyPrev = m_inputs;
+    for (int c = 0; c < 16; c++)
+        if (pressed >> (8 + c) & 1) { m_conyByte = uint8_t(m_cfg.motionBase + c); m_conyHold = 4; }
+}
+
 void Spg2xxCore::runFrame()
 {
     m_frameDone = false;
     if (m_cfg.board == 9) csMouseFrame();
     if (m_cfg.board == 1 || m_cfg.board == 2) sensorsFrame();
+    if (m_cfg.board == 11) conyFrame();
     while (!m_frameDone) {
         m_machine.timeslice(attotime::never());
         m_machine.execute_timers();
@@ -861,6 +905,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
 #define PUTX(v) w.raw(&v, sizeof(v));
     SPG_STATE(PUTX)
 #undef PUTX
+    if (m_v110) { w.raw(&m_v110->s, sizeof(m_v110->s)); w.put(m_conyPrev); w.put(m_conyByte); w.put(m_conyHold); }
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
     }
@@ -875,6 +920,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
 #define GETX(v) r.raw(&v, sizeof(v));
     SPG_STATE(GETX)
 #undef GETX
+    if (m_v110) { r.raw(&m_v110->s, sizeof(m_v110->s)); r.get(m_conyPrev); r.get(m_conyByte); r.get(m_conyHold); m_v110->rebuildPalette(); }
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);
     }

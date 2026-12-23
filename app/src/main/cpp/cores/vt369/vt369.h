@@ -47,6 +47,7 @@ struct Vt369Config {
     // port), 3 = ABL Wikid Joystick (SH6578, $4016 bit 1 picks the 1 MB half),
     // 4 = Atari Flashback mini (plain NES clone, nes_clone.cpp's afbm7800 mapper:
     // MMC3 with outer banks at $6000-$6003, 32 KB of CHR RAM)
+    // 5 = City Patrolman (SH6578): the gun's receiver on $4026 bit 4 / $4016
     int board = 0;
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
     uint8_t bank412c = 0;
@@ -68,7 +69,16 @@ public:
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     // bits: A, B, Select, Start, Up, Down, Left, Right (as MAME's vt369 IO0)
-    void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    void setInputs(uint32_t pressed) override
+    {
+        // board 5: the program only looks at the trigger every five or six frames, so a quick tap is held for eight
+        if ((pressed & 3) && !(m_inputs & 3)) { m_gunHold = 8; m_gunHeld = pressed & 3; }
+        m_inputs = pressed;
+    }
+    // board 5: stick 2 = where the gun points on the picture (0-1)
+    void setAnalog(int stick, float x, float y) override { if (stick == 2) { m_gunX = x; m_gunY = y; } }
+    // achievements: the SH6578's RAM (0000-1fff, then 5000-7fff)
+    void memory(std::vector<MemRegion>& out) override { if (m_cfg.soc == 3) { out.push_back({ "ram", m_sh.ram, sizeof(m_sh.ram) }); out.push_back({ "ram5", m_sh.ram5, sizeof(m_sh.ram5) }); } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 
@@ -108,6 +118,8 @@ private:
         int32_t timerCycles, timerCnt;              // free-running CPU-cycle timer (period, countdown), 0 = off
         uint32_t rng;
     } m_sh;
+    float m_gunX = 0.5f, m_gunY = 0.5f;
+    int m_gunHold = 0; uint32_t m_gunHeld = 0;
     // SD card controller (4310-4328; worked out from the A6Plus menu code)
     struct Sd {
         uint8_t arg[4], flags, cmd;        // 4310-4313 argument (LE), 4314 flags, 4315 command

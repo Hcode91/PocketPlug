@@ -140,6 +140,10 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/chd/chd.*` | GPL-2.0-or-later | PocketPlug CHD v5 reader (format, map and huffman decoding follow MAME's BSD-3 `chd.cpp` / `chdcodec.cpp` / `huffman.cpp` by Aaron Giles) |
 | `app/src/main/cpp/common/chd/lzma/*` | Public domain | LZMA SDK decoder (Igor Pavlov), as in MAME's `3rdparty/lzma` |
 | `app/src/main/cpp/common/chd/flac/*` | BSD-3-Clause | libFLAC 1.4.3 decoder (Josh Coalson, Xiph.Org Foundation), as in MAME's `3rdparty/flac` - `flac/COPYING.Xiph`. Only the decoder files, with a plain-C `config.h` |
+| `app/src/main/cpp/common/mn1400.*`, `cores/hh/hh_mn1400.*` | BSD-3-Clause | Port of MAME's Matsushita MN1400 core and handheld driver (hap) |
+| `app/src/main/cpp/common/lh5801.*` | BSD-3-Clause | Port of MAME's Sharp LH5801 core (Peter Trauner) |
+| `app/src/main/cpp/cores/hh/hh_compmahj.*` | BSD-3-Clause | PocketPlug's Computer Mah-jong Yakuman, worked out from its program (hardware notes from MAME's skeleton driver) |
+| `app/src/main/cpp/cores/spg2xx/spg110*` | BSD-3-Clause | Port of MAME's SPG110 video (David Haywood); the sound is PocketPlug's |
 | everything else | BSD-3-Clause | PocketPlug - `BSD-3-Clause-PocketPlug.txt` |
 
 BSD-3-Clause code is compatible with, and distributed here under, the GPL.

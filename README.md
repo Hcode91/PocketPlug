@@ -182,6 +182,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | LeapFrog ClickStart (2007) | `clikstrt` | Sunplus SPG28x core (the SPG2xx core with the ClickStart's 64 sprites, UART keyboard and mouse) | BIOS: player profiles and log-in work with the on-screen ABC keyboard and mouse pad (or a real keyboard); cartridges load over the low 4 MB but none tested yet |
 | Takara Tomy Chiikawa Camera de Ya-!! (2024) | `chikawac` | GeneralPlus GP327902 on the GPL32 ARM core: boot loader, SPI flash (kept between sessions), ST7735S panel, SC7A20 tilt sensor, GC6133 camera (fed from the phone's camera) and image scaler, RTC following the phone | Boots, menus, clock, buttons, sound, saving, live camera view, taking photos, the arcade games and the monster hunt work; 12 achievements |
 | Ms. Pac-Man (Coleco, 1983) | `cmspacmn` | Hitachi HD38820 (HMCS45, own HMCS40 core), colour VFD from MAME's SVG | Two sticks (left at the start: one player, down: head-to-head, up: demo) and the skill switch. Achievements for the score |
+| Computerized Arcade, Tandy-12 (Tandy, 1981) | `comparc` | TI TMS1100 (output table written by hand from MAME's notes) | All twelve games on the twelve lit keys. Achievements for Repeat, Torpedo, Tag-It, Fire Away and Hide 'N Seek |
+| Copy Cat (Tiger, 1979) | `copycat` | TI TMS1000 | Four pads and lamps, skill and game switches, REPLAY and BEST PLAY. Achievements for skill 2 to 4 |
+| Pac-Man (Coleco, 1981) | `cpacman` | Hitachi HD38820 (HMCS45, own HMCS40 core), colour VFD from MAME's SVG | Two sticks (right at the start: one player, left: head-to-head, up: Eat & Run, down: demo). Achievements for the score |
+| Electronic Quarterback (Coleco, 1978) | `cqback` | TI TMS1100 | Two brightness levels, play lever and skill switch. Achievements for the score |
+| Computer Perfection (Lakeside, 1979) | `compperf` | Matsushita MN1400 (own core, ported from MAME's) | Ten keys and lamps, all modes. Achievements for few moves |
+| Computer Mah-jong Yakuman (Nintendo, 1983) | `compmahj` | Sharp LH5801 (own core, ported from MAME's); the LCD, keys and timer worked out from the program, as MAME only has a skeleton driver | Full hands against the computer with RIICHI, PON, CHI, KAN and scoring. The speed is an estimate. No link cable. Achievements |
+| TV Virtual Tennis (Conny, 2003) | `conyteni` | Sunplus SPG110 (the SPG2xx core with the SPG110's video; its sound worked out from the games, as MAME has none) | Matches play through with sound; swings from on-screen keys or by moving the phone. Achievements |
+| Virtual Ping Pong (Conny / SDW Games, 2003) | `conyping` | Sunplus SPG110 | As the tennis. Achievements |
+| TV Virtual Fighter / Free Fight Kung Fu (Conny / Big Ben) | `conyfght` | Sunplus SPG110 | Fights play with sound; a key for each punch, kick and guard. Achievements |
+| City Patrolman (TimeTop) | `cpatrolm` | SH6578 (the VT369 core's SH6578 mode) with the light gun, which MAME doesn't emulate | Tap the TV to shoot, or aim with a gamepad's stick; RELOAD for shooting off the screen. Achievements for the score |
 | Conic Electronic Multisport (1979) | `cmsport` | TI TMS1000 | Basketball, soccer and ice hockey on 33 LEDs; your player is drawn brighter. Achievements for the score |
 | Conic Electronic Basketball (1979) | `cnbaskb` | TI TMS1000 | 30 LEDs and the clock / score digits. Achievements for the score |
 | Conic Electronic Football (1979) | `cnfball` | TI TMS1000 with a DS8874 shift register | 9 x 3 field and seven digits. Achievements for the score |
@@ -348,6 +358,16 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | LeapFrog ClickStart (BIOS; cartridges added as games) | `clikstrt` | `clickstartbios.bin` | 8 MB (8,388,608 bytes) | `7c833bd0` |
 | Takara Tomy Chiikawa Camera de Ya-!! | `chikawac` | `xm25qh64c.u1` | 8 MB (8,388,608 bytes) | `88c984aa` |
 | Ms. Pac-Man (Coleco) | `cmspacmn` | `hd38820a61`, `cmspacmn.svg` | 4,352 / 849,283 bytes | `76276318`, `73e192cb` |
+| Computerized Arcade (Tandy-12) | `comparc` | `cd7282sl`, `tms1100_common1_micro.pla` | 2,048 / 867 bytes | `a10013dd`, `62445fc9` |
+| Copy Cat | `copycat` | `mp0919`, `tms1000_common2_micro.pla`, `tms1000_copycat_output.pla` | 1,024 / 867 / 365 bytes | `92a21299`, `d33da3cf`, `b1d0c96d` |
+| Pac-Man (Coleco) | `cpacman` | `hd38820a29`, `cpacman.svg` | 4,352 / 359,763 bytes | `1082d577`, `2e078065` |
+| Electronic Quarterback | `cqback` | `mp3415.u4`, `tms1100_common3_micro.pla`, `tms1100_cqback_output.pla` | 2,048 / 867 / 365 bytes | `65ebdabf`, `03574895`, `c6dcbfd0` |
+| Computer Perfection | `compperf` | `mn1400ml`, `mn1400_common1_output.pla` | 1,024 / 428 bytes | `8d5ab2af`, `07489d8b` |
+| Computer Mah-jong Yakuman | `compmahj` | `mj-02` | 8,192 bytes | `56d51944` |
+| TV Virtual Tennis | `conyteni` | `tennis_m29w160eb.bin` | 2,097,152 bytes | `70050f17` |
+| Virtual Ping Pong | `conyping` | `tvvirtualpingpong.bin` | 2,097,152 bytes | `6f5bf22e` |
+| TV Virtual Fighter | `conyfght` | `mx29lw320.u2` | 4,194,304 bytes | `515cce2c` |
+| City Patrolman | `cpatrolm` | `citypatrolman.bin` | 1,048,576 bytes | `4b139c67` |
 | Conic Electronic Multisport | `cmsport` | `mp0168.u1`, `tms1000_common2_micro.pla`, `tms1000_cmsport_output.pla` | 1,024 / 867 / 365 bytes | `0712a268`, `d33da3cf`, `7defa140` |
 | Conic Electronic Basketball | `cnbaskb` | `mp0907`, `tms1000_common2_micro.pla`, `tms1000_cnbaskb_output.pla` | 1,024 / 867 / 365 bytes | `35f84f0f`, `d33da3cf`, `b4e28956` |
 | Conic Electronic Football | `cnfball` | `mp0170`, `tms1000_common2_micro.pla`, `tms1000_cnfball_output.pla` | 1,024 / 867 / 365 bytes | `50e8a44f`, `d33da3cf`, `0af52f64` |

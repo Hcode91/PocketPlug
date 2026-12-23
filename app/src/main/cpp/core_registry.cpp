@@ -54,6 +54,8 @@
 #include "cores/hh/hh_ht11xx.h"
 #include "cores/hh/hh_cop400.h"
 #include "cores/hh/hh_melps4.h"
+#include "cores/hh/hh_mn1400.h"
+#include "cores/hh/hh_compmahj.h"
 #include "cores/chalgear/chalgear.h"
 #include "cores/msx/msx.h"
 #include "cores/hh/hh_sm511.h"
@@ -326,6 +328,15 @@ Core* createCore(const std::string& id)
         c.pal = false;
         return new Spg2xxCore(c);
     }
+    if (id == "conyteni" || id == "conyping" || id == "conyfght") {   // Conny TV games (SPG110)
+        Spg2xxConfig c;
+        c.romName = id == "conyteni" ? "tennis_m29w160eb.bin" : id == "conyping" ? "tvvirtualpingpong.bin" : "mx29lw320.u2";
+        c.romSize = id == "conyfght" ? 0x400000 : 0x200000;
+        c.board = 11;
+        c.spg110 = true; c.motionBase = id == "conyfght" ? 0xd0 : 0xe0;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
     if (id == "colecofl")     // AtGames Colecovision Flashback (Titan 1.0C ARM SoC)
         return new TitanCore();
     if (id == "comil") {      // Character Options Who Wants to Be a Millionaire? (SPG28x, PAL)
@@ -420,6 +431,10 @@ Core* createCore(const std::string& id)
     if (HhCop400Core::known(id))   // COP400 handhelds (bshipg)
         return new HhCop400Core(id);
     if (id == "chalgear") return new ChalgearCore();   // Benesse Challenge Gear (MSM66573)
+    if (HhCompMahjCore::known(id))   // Computer Mah-jong Yakuman
+        return new HhCompMahjCore();
+    if (HhMn1400Core::known(id))   // MN1400 handhelds (compperf)
+        return new HhMn1400Core();
     if (HhMelps4Core::known(id))   // MELPS 4 handhelds (cfrogger)
         return new HhMelps4Core(id);
     if (HhHt11xxCore::known(id))   // Holtek HT11xx LCD handhelds (brke23p2)
@@ -628,6 +643,15 @@ Core* createCore(const std::string& id)
         c.romName = id == "bandgpad" ? "gamepad.bin" : "mx27c8000.ic2";
         c.romSize = 0x100000;
         c.soc = 3;
+        return new Vt369Core(c);
+    }
+    if (id == "cpatrolm") {   // TimeTop City Patrolman (SH6578 PAL, 1 MB)
+        Vt369Config c;
+        c.romName = "citypatrolman.bin";
+        c.romSize = 0x100000;
+        c.soc = 3;
+        c.pal = true;
+        c.board = 5;
         return new Vt369Core(c);
     }
     if (id == "ablwikid") {   // ABL Wikid Joystick 14-in-1 (SH6578 PAL, 2 MB in two 1 MB halves)

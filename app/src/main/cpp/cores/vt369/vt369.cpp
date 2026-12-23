@@ -2390,6 +2390,7 @@ void Vt369Core::fireEvent()
 
 void Vt369Core::runFrame()
 {
+    if (m_gunHold) m_gunHold--;
 #ifdef XAVIX_DEBUG
     if (getenv("VTPC")) { static int f = 0; if (++f % atoi(getenv("VTPC")) == 0) fprintf(stderr, "f%d pc %04x banks %02x %02x %02x %02x %02x %02x %02x %02x ctl %02x %02x\n", f, m_cpu.pc, m_sh.bank[0], m_sh.bank[1], m_sh.bank[2], m_sh.bank[3], m_sh.bank[4], m_sh.bank[5], m_sh.bank[6], m_sh.bank[7], m_s.regs[0], m_s.regs[1]); }
 #endif
@@ -2456,7 +2457,7 @@ bool Vt369Core::saveState(std::vector<uint8_t>& out)
 
 bool Vt369Core::loadState(const std::vector<uint8_t>& in)
 {
-    size_t need = 4 + sizeof(m_s) + 8 + 1 + sizeof(m_bitmapBuf) + (m_cfg.soc == 3 ? sizeof(m_sh) : 0);
+    size_t need = 4 + sizeof(m_s) + 7 + 1 + sizeof(m_bitmapBuf) + (m_cfg.soc == 3 ? sizeof(m_sh) : 0);
     if (m_cfg.spiFlashWrites) {
         if (in.size() < need + sizeof(m_flashDirty)) return false;
         const uint8_t* mask = in.data() + need;
@@ -2504,9 +2505,26 @@ uint8_t Vt369Core::shCpuRead(uint16_t a)
     if (a >= 0x5000) return m_sh.ram5[a - 0x5000];
     switch (a) {
     case 0x4015: apuSync(); return apuStatus();
-    case 0x4016: { uint8_t r = m_sh.ioLatch[0] & 1; m_sh.ioLatch[0] >>= 1; return r; }
+    case 0x4016:
+        if (m_cfg.board == 5) {
+            // the gun's receiver sends 20 bits, two at a time, one pair for each pulse on bit 1: X and Y (low bits
+            // first), then four buttons: the trigger, and two bits on that the gun saw the screen as it fired. Input
+            // 1 is firing off the screen (Y reads 255), which reloads.
+            int n = m_sh.protPhase;
+            int x = int(std::max(0.f, std::min(255.f, m_gunX * 256.f - 10))), y = int(std::max(0.f, std::min(239.f, m_gunY * 240.f - 4)));
+            // what counts as a hit sits 10 pixels left of what's drawn (measured), and the program moves shots near
+            // the left edge by 16 or 8 more to suit its gun: both undone here
+            x = x < 0x20 ? x + 0x10 : x < 0x59 ? std::max(0x31, std::min(0x5f, x + 8)) : std::max(0x60, x);
+            uint32_t in = (m_inputs & 3) | (m_gunHold ? m_gunHeld : 0);
+            if (in & 2) y = 0xff;
+            if (n < 8) return uint8_t((x >> n & 1) | (y >> n & 1) << 1);
+            uint32_t b = in ? 5 : 0;
+            return uint8_t(b >> ((n - 8) * 2) & 3);
+        }
+        { uint8_t r = m_sh.ioLatch[0] & 1; m_sh.ioLatch[0] >>= 1; return r; }
     case 0x4017: { uint8_t r = m_sh.ioLatch[1] & 1; m_sh.ioLatch[1] >>= 1; return r; }
     case 0x4026:                             // EXT port
+        if (m_cfg.board == 5) { m_sh.protPhase = 0xff; return 0; }     // bit 4 low: a gun reading is ready
         if (m_cfg.extProt) {
             // the security chip answers on bit 6 (handshake) and bit 5 (data)
             // (the handshake follows bit 7 while a command comes in; once the last command bit
@@ -2545,6 +2563,7 @@ void Vt369Core::shCpuWrite(uint16_t a, uint8_t d)
         return;
     }
     case 0x4016:
+        if (m_cfg.board == 5 && (d & 2) && !(m_sh.prevIo & 2)) m_sh.protPhase++;
         // the pads are latched on the falling edge, ignoring the plain 0-3 writes
         if ((d > 3 || m_cfg.board == 3) && ((m_sh.prevIo & 1) != (d & 1)) && !(d & 1)) {
             if (m_cfg.extProt) {

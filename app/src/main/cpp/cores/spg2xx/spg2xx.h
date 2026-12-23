@@ -14,6 +14,7 @@
 #include "../../core_api.h"
 #include "spg_lite.h"
 #include "unsp.h"
+#include "spg110.h"
 #include <memory>
 #include <string>
 
@@ -275,8 +276,8 @@ public:
     uint16_t get_wave_addr_high(const offs_t channel) const { return m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_WADDR_HIGH_MASK; }
     uint16_t get_loop_addr_high(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_LADDR_HIGH_MASK) >> AUDIO_LADDR_HIGH_SHIFT; }
     uint16_t get_tone_mode(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_TONE_MODE_MASK) >> AUDIO_TONE_MODE_SHIFT; }
-    uint16_t get_16bit_bit(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_16M_MASK) ? 1 : 0; }
-    uint16_t get_adpcm_bit(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_ADPCM_MASK) ? 1 : 0; }
+    uint16_t get_16bit_bit(const offs_t channel) const { return m_spg110 || (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_16M_MASK) ? 1 : 0; }
+    uint16_t get_adpcm_bit(const offs_t channel) const { return !m_spg110 && (m_audio_regs[(channel << 4) | AUDIO_MODE] & AUDIO_ADPCM_MASK) ? 1 : 0; }
     uint16_t get_volume(const offs_t channel) const { return m_audio_regs[(channel << 4) | AUDIO_PAN_VOL] & AUDIO_VOLUME_MASK; }
     uint16_t get_pan(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_PAN_VOL] & AUDIO_PAN_MASK) >> AUDIO_PAN_SHIFT; }
     uint16_t get_envelope_inc(const offs_t channel) const { return m_audio_regs[(channel << 4) | AUDIO_ENVELOPE0] & AUDIO_ENVELOPE_INC_MASK; }
@@ -295,7 +296,7 @@ public:
     uint16_t get_audio_irq_enable_bit(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_ADDR_HIGH] & AUDIO_IRQ_EN_MASK) ? 1 : 0; }
     uint16_t get_audio_irq_addr(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_ADDR_HIGH] & AUDIO_IRQ_ADDR_MASK) >> AUDIO_IRQ_ADDR_SHIFT; }
     uint16_t get_envelope_eaoffset(const offs_t channel) const { return m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_LOOP_CTRL] & AUDIO_EAOFFSET_MASK; }
-    uint16_t get_rampdown_offset(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_LOOP_CTRL] & AUDIO_RAMPDOWN_OFFSET_MASK) >> AUDIO_RAMPDOWN_OFFSET_SHIFT; }
+    uint16_t get_rampdown_offset(const offs_t channel) const { return m_spg110 ? 1 : (m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_LOOP_CTRL] & AUDIO_RAMPDOWN_OFFSET_MASK) >> AUDIO_RAMPDOWN_OFFSET_SHIFT; }
     void set_envelope_eaoffset(const offs_t channel, uint16_t eaoffset) { m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_LOOP_CTRL] = (m_audio_regs[(channel << 4) | AUDIO_ENVELOPE_LOOP_CTRL] & ~AUDIO_RAMPDOWN_OFFSET_MASK) | (eaoffset & AUDIO_EAOFFSET_MASK); }
     uint16_t get_point_number(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_ADPCM_SEL] & AUDIO_POINT_NUMBER_MASK) >> AUDIO_POINT_NUMBER_SHIFT; }
     uint16_t get_adpcm36_bit(const offs_t channel) const { return (m_audio_regs[(channel << 4) | AUDIO_ADPCM_SEL] & AUDIO_ADPCM36_MASK) ? 1 : 0; }
@@ -306,7 +307,7 @@ public:
     uint16_t get_phase_offset(const offs_t channel) const { return m_audio_phase_regs[(channel << 4) | AUDIO_PHASE_CTRL] & AUDIO_PHASE_OFFSET_MASK; }
     uint16_t get_phase_sign_bit(const offs_t channel) const { return (m_audio_phase_regs[(channel << 4) | AUDIO_PHASE_CTRL] & AUDIO_PHASE_SIGN_MASK) >> AUDIO_PHASE_SIGN_SHIFT; }
     uint16_t get_phase_time_step(const offs_t channel) const { return (m_audio_phase_regs[(channel << 4) | AUDIO_PHASE_CTRL] & AUDIO_PHASE_TIME_STEP_MASK) >> AUDIO_PHASE_TIME_STEP_SHIFT; }
-    uint32_t get_phase(const offs_t channel) const { return ((uint32_t)get_phase_high(channel) << 16) | m_audio_phase_regs[(channel << 4) | AUDIO_PHASE]; }
+    uint32_t get_phase(const offs_t channel) const { return m_spg110 ? m_audio_regs[(channel << 4) | 0xe] : ((uint32_t)get_phase_high(channel) << 16) | m_audio_phase_regs[(channel << 4) | AUDIO_PHASE]; }
     uint32_t get_phase_accum(const offs_t channel) const { return ((uint32_t)get_phase_accum_high(channel) << 16) | m_audio_phase_regs[(channel << 4) | AUDIO_PHASE_ACCUM]; }
     uint32_t get_target_phase(const offs_t channel) const { return ((uint32_t)get_target_phase_high(channel) << 16) | m_audio_phase_regs[(channel << 4) | AUDIO_TARGET_PHASE]; }
     uint32_t get_wave_addr(const offs_t channel) const { return ((uint32_t)get_wave_addr_high(channel) << 16) | m_audio_regs[(channel << 4) | AUDIO_WAVE_ADDR]; }
@@ -374,6 +375,7 @@ public:
     uint16_t decode_adpcm36_nybble(const uint32_t channel, const uint8_t data);
 
     SpgAudioHost* m_soc = nullptr;
+    bool m_spg110 = false;      // every channel plays 16-bit data, the pitch is in the channel's register 14
     SpgMachine& machine();
     void m_irq_cb(int state);
     void m_ch_irq_cb(int state);
@@ -417,6 +419,9 @@ struct Spg2xxConfig {
                                   //     upper 4 MB window banked by port C bits 11-12, pad on P2 active high
                                   // 9 = LeapFrog ClickStart (SPG28x): keyboard and mouse on the UART
                                   // 10 = Who Wants to Be a Millionaire? (comil): 8 rows picked by port A, read on port B, active low
+                                  // 11 = Conny TV games (SPG110): console buttons on port B, active high
+    int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
+    bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
     bool decryptAcFf = false;     // init_ablkickb: bitswap + xor 0xfafa on every word
     bool decryptZeus = false;     // init_zeus (spg2xx_lexibook.cpp)
@@ -463,6 +468,10 @@ public:
     void csPacket(const uint8_t* buf);
     void csTick(int param);
     void csMouseFrame();
+    // Conny (board 11): the racket / glove receiver
+    void conyFrame();
+    uint32_t m_conyPrev = 0;
+    uint8_t m_conyByte = 0, m_conyHold = 0;
     emu_timer* m_csTimer = nullptr;
     uint8_t m_csFifo[1024] = {};
     uint16_t m_csStart = 0, m_csCount = 0;
@@ -500,16 +509,18 @@ public:
     uint16_t m_paletteram[0x100];
     uint16_t m_spriteram[0x400];
 
+    std::unique_ptr<Spg110Video> m_v110;    // SPG110 boards only
+
     // spg2xx_device
     uint8_t m_fiq_vector = 0xff;
     void videoirq_w(int state) { if (m_fiq_vector == 0) m_cpu.set_state_unsynced(UNSP_FIQ_LINE, state); else m_cpu.set_state_unsynced(UNSP_IRQ0_LINE, state); }
-    void timerirq_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ2_LINE, state); }
-    void uartirq_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ3_LINE, state); }
-    void audioirq_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ4_LINE, state); }
-    void audiochirq_w(int state) { m_cpu.set_state_unsynced(UNSP_FIQ_LINE, state); }
-    void extirq_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ5_LINE, state); }
-    void ffreq1_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ6_LINE, state); }
-    void ffreq2_w(int state) { m_cpu.set_state_unsynced(UNSP_IRQ7_LINE, state); }
+    void timerirq_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_IRQ3_LINE : UNSP_IRQ2_LINE, state); }
+    void uartirq_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_IRQ4_LINE : UNSP_IRQ3_LINE, state); }
+    void audioirq_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_FIQ_LINE : UNSP_IRQ4_LINE, state); }
+    void audiochirq_w(int state) { if (!m_v110) m_cpu.set_state_unsynced(UNSP_FIQ_LINE, state); }
+    void extirq_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_IRQ4_LINE : UNSP_IRQ5_LINE, state); }
+    void ffreq1_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_IRQ5_LINE : UNSP_IRQ6_LINE, state); }
+    void ffreq2_w(int state) { m_cpu.set_state_unsynced(m_v110 ? UNSP_IRQ6_LINE : UNSP_IRQ7_LINE, state); }
 
     // driver (spg2xx_game_marc250_state)
     uint16_t porta_r();

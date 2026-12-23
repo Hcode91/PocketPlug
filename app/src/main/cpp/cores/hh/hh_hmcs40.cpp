@@ -15,7 +15,7 @@ struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
 enum { P2_LEFT = 14, P2_RIGHT = 15, P2_FIRE = 16 };   // second player's stick (bits 12-15) and button
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN };
 
 }
 
@@ -93,6 +93,13 @@ const Hmcs40Game kGames[] = {
         { { { 0x01, OPT + 0 } } },
         { { { 0x01, UP2 }, { 0x02, RIGHT2 }, { 0x04, DOWN2 }, { 0x08, LEFT2 } } },
         { { { 0x01, UP }, { 0x02, RIGHT }, { 0x04, DOWN }, { 0x08, LEFT } } },
+    } },
+    // Coleco Pac-Man (1981): HD38820A29, D13-D15 select the inputs read on R0x: the skill switch
+    // (option 0), the first player's stick, the second's
+    { "cpacman", CPACMAN, HMCS40::HMCS45, false, 400000, "hd38820a29", "cpacman.svg", 11, 26, 3, {
+        { { { 0x01, OPT + 0 } } },
+        { { { 0x01, UP }, { 0x02, RIGHT }, { 0x04, DOWN }, { 0x08, LEFT } } },
+        { { { 0x01, UP2 }, { 0x02, RIGHT2 }, { 0x04, DOWN2 }, { 0x08, LEFT2 } } },
     } },
     { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
@@ -185,7 +192,7 @@ void HhHmcs40Core::updateDisplay()
 uint8_t HhHmcs40Core::readR(int index)
 {
     if (m_g->kind == BMBOXING && index == 0) return uint8_t(readInputs(4));
-    if (m_g->kind == CMSPACMN && index == 0) return uint8_t(readInputs(3));
+    if ((m_g->kind == CMSPACMN || m_g->kind == CPACMAN) && index == 0) return uint8_t(readInputs(3));
     if (m_g->kind == CGALAXN && index == 0) {
         uint8_t r = 0;
         if (m_s.inpMux & 1) r |= uint8_t((in(P2_LEFT) ? 1 : 0) | (in(P2_RIGHT) ? 2 : 0) | (in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
@@ -214,7 +221,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
             updateDisplay();
         }
         break;
-    case CMSPACMN:
+    case CMSPACMN: case CPACMAN:
         if (index >= 1 && index <= 6) {
             // R1x-R6x: vfd plate
             int shift = (index - 1) * 4;
@@ -297,6 +304,13 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.inpMux = data >> 7 & 0x7f;              // D7-D13: input mux
         m_s.grid = data >> 6 & 0x3ff;               // D6-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
+        updateDisplay();
+        break;
+    case CPACMAN:
+        speaker(data & 1);                          // D0: speaker
+        m_s.inpMux = data >> 13 & 7;                // D13-D15: input mux
+        m_s.grid = data >> 5 & 0x7ff;               // D5-D15: vfd grid
+        m_s.plate = (m_s.plate & 0xffffff) | (uint64_t(data >> 1 & 3) << 24);   // D1-D2: plate
         updateDisplay();
         break;
     case CMSPACMN:

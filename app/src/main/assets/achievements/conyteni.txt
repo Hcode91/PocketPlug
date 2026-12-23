@@ -1,0 +1,4 @@
+# Conny VR Tennis (SPG110): RAM words 0x3d / 0x3f = the player's and the computer's games, as picture numbers from 786
+lead | Break point | Lead the match by 3 games to 0 | 15 | u16[0x7a]==789 && u16[0x7e]==786 @30
+match | Game, set, match | Win a match (6 games) | 30 | u16[0x7a]==792 && u16[0x7e]>=786 && u16[0x7e]<=791 @30
+bagel | Love set | Win a match 6-0 | 50 | u16[0x7a]==792 && u16[0x7e]==786 @30

@@ -17,6 +17,11 @@ import android.view.View
  */
 class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View(ctx) {
     var onTap: (() -> Unit)? = null
+    /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
+    var onAim: ((Boolean, Float, Float) -> Unit)? = null
+    /** where a pad's stick is aiming (0-1), or null */
+    var cross: android.graphics.PointF? = null
+        set(v) { field = v; postInvalidate() }
     /** width / height of the picture as it should look; 0 = from its pixels */
     var aspect = 0f
         set(v) { field = v; postInvalidate() }
@@ -25,6 +30,7 @@ class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View
     private var px = IntArray(fw * fh)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val dst = RectF()
+    private var aiming = false
 
     fun updateFrame(frame: IntArray) {
         val n = fw * fh
@@ -42,10 +48,14 @@ class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View
         if (dh > h) { dh = h; dw = h * shape }
         dst.set((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2)
         c.drawBitmap(bmp, null, dst, paint)
+        cross?.let { drawCross(c, dst, it, paint) }
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        // light-gun games: the picture is the target, the black bars beside it open the menu
+        onAim?.let { if (e.actionMasked == MotionEvent.ACTION_DOWN) aiming = dst.contains(e.x, e.y)
+            if (aiming) { aimTouch(e, dst, it); return true } }
         if (e.actionMasked == MotionEvent.ACTION_UP) onTap?.invoke()
         return true
     }

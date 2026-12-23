@@ -1,0 +1,9 @@
+# Tandy Computerized Arcade (TMS1100): RAM nibble 12 is the game, 0 is 8 while one runs, 6 is 14 (or 2 in the Repeat
+# games). Repeat's round is nibble 0x13 x 11 + 0x14; Tag-It's catches are nibble 2 x 10 + 1; Fire Away's hits are
+# nibble 2; 0x13 / 0x14 read 1 4 while a winner's tune plays
+torpedo | Direct hit | Torpedo (4): sink the submarine | 10 | nib[0]==8 && nib[12]==4 && nib[6]==14 && nib[0x13]==1 && nib[0x14]==4 @10
+repeat12 | Good ear | Repeat (3): repeat 12 notes | 15 | nib[0]==8 && nib[12]==3 && nib[6]==2 && nib[0x11]==0 && nib[0x12]==0 && nib[0x13]==1 && nib[0x14]>=2 && nib[0x14]<=10 @10 || nib[0]==8 && nib[12]==3 && nib[6]==2 && nib[0x11]==0 && nib[0x12]==0 && nib[0x13]==2 && nib[0x14]<=10 @10
+seek | Code cracker | Hide 'N Seek (12): find all three hidden colours in order | 20 | nib[0]==8 && nib[12]==12 && nib[6]==14 && nib[0x13]==1 && nib[0x14]==4 @10
+tag80 | Quick hands | Tag-It (5): catch 80 moles in one game | 25 | nib[0]==8 && nib[12]==5 && nib[6]==14 && nib[2]>=8 && nib[2]<=11 && nib[1]<=9 @10
+fire10 | Sharpshooter | Fire Away (11): shoot down 10 of the 12 invaders | 25 | nib[0]==8 && nib[12]==11 && nib[6]==14 && nib[2]>=10 && nib[2]<=12 @10
+repeat24 | Total recall | Repeat (3): repeat 24 notes | 50 | nib[0]==8 && nib[12]==3 && nib[6]==2 && nib[0x11]==0 && nib[0x12]==0 && nib[0x13]==2 && nib[0x14]>=3 && nib[0x14]<=10 @10

@@ -1,0 +1,3 @@
+# Conny Virtual Fighter (SPG110): RAM words 0x47c / 0x47d = rounds won and lost, 0x458 = damage taken this round
+fight | Down for the count | Win a fight | 15 | u16[0x8f8]==2 && u16[0x8fa]<=1 @30
+straight | No second chances | Win a fight without losing a round | 30 | u16[0x8f8]==2 && u16[0x8fa]==0 @30

@@ -10,8 +10,10 @@
 
 namespace {
 enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
-    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4 };
+    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK };
 // the guessed output PLA (O0 = bit 0 of the index)
+// Computerized Arcade's output PLA isn't dumped either: MAME's, worked out by hand
+const uint16_t kComparcOpla[0x20] = { 0,1,2,4,8,0x10,0x20,0x40, 0x80 };
 const uint16_t kAlphieOpla[0x20] = { 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1, 0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1 };
 }
 
@@ -69,6 +71,12 @@ const Tms1kGame kGames[] = {
     { "cnsector", CNSECTOR, TMS1K::TMS0970, 250000, "mp0905bnl_za0379", "tms0970_common3_micro.pla", "tms0980_cnsector_output.pla", nullptr, "", 10, 8 },
     // Milton Bradley Comp IV (1977): TMS0970, 10 lamps, no sound
     { "comp4", COMP4, TMS1K::TMS0970, 250000, "tmc0904nl_cp0904a", "tms0970_comp4_micro.pla", "tms0980_comp4_output.pla", nullptr, "", 1, 11 },
+    // Tandy Computerized Arcade (1981): TMS1100, 12 lamps under the buttons (columns 1-12)
+    { "comparc", COMPARC, TMS1K::TMS1100, 375000, "cd7282sl", "tms1100_common1_micro.pla", nullptr, kComparcOpla, "", 1, 13 },
+    // Tiger Copy Cat (1979): TMS1000, 4 LEDs (yellow, orange, red, green)
+    { "copycat", COPYCAT, TMS1K::TMS1000, 320000, "mp0919", "tms1000_common2_micro.pla", "tms1000_copycat_output.pla", nullptr, "", 1, 4 },
+    // Coleco Electronic Quarterback (1978): TMS1100, 9 digits that double as the field, 18 more LEDs
+    { "cqback", CQBACK, TMS1K::TMS1100, 310000, "mp3415.u4", "tms1100_common3_micro.pla", "tms1100_cqback_output.pla", nullptr, "", 9, 11 },
     { "arcmania", ARCMANIA, TMS1K::TMS1100, 250000, "m34078a", "tms1100_common1_micro.pla", "tms1100_arcmania_output.pla", nullptr, "", 1, 9 },
 };
 const Tms1kGame* find(const std::string& id)
@@ -125,6 +133,7 @@ bool HhTms1kCore::load(const std::vector<RomFile>& roms, std::string& error)
         if (!m_cpu.setPlas0970(std::string(ip->data.begin(), ip->data.end()), std::string(sp->data.begin(), sp->data.end()), error)) return false;
     }
     if (m_g->kind == CMSPORT || m_g->kind == CNBASKB || m_g->kind == CNFBALL) m_disp.setBrightLevel(0.1f);
+    if (m_g->kind == CQBACK) { m_disp.setLevel(0.003f); m_disp.setBrightLevel(0.03f); }   // your own players are brighter
     std::string mtext(mp->data.begin(), mp->data.end());
     std::string otext = op ? std::string(op->data.begin(), op->data.end()) : std::string();
     if (!m_cpu.setRom(rom->data, mtext, otext, error)) return false;
@@ -345,6 +354,35 @@ uint8_t HhTms1kCore::readK()
         if (m_s.inpMux & 4) k |= uint8_t(in(11) | in(3) << 1 | in(6) << 2 | in(9) << 3);
         return k;
     }
+    case COMPARC: {
+        // R5-R9 select. Bits: 0-11 the buttons 1-12, 12 start, 13 select, 14 play-2 / hit-7, 15 repeat-2, 16 space-2
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(11) | in(10) << 1 | in(9) << 2 | in(8) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(16) | in(14) << 1 | in(13) << 2 | in(12) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(15));
+        if (m_s.inpMux & 8) k |= uint8_t(in(3) | in(2) << 1 | in(1) << 2 | in(0) << 3);
+        if (m_s.inpMux & 16) k |= uint8_t(in(7) | in(6) << 1 | in(5) << 2 | in(4) << 3);
+        return k;
+    }
+    case COPYCAT: {
+        // R4: the pads (bit 0 yellow, 1 down = green, 2 red, 3 orange); R5: skill (option 0: 0-3);
+        // R6: game (option 1: 0-2); R7: best play (6), play (4), replay (5)
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(1) | in(2) << 1 | in(3) << 2 | in(0) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(1 << (m_opt[0] & 3));
+        if (m_s.inpMux & 4) k |= uint8_t(1 << (m_opt[1] % 3));
+        if (m_s.inpMux & 8) k |= uint8_t(in(6) | in(4) << 1 | in(5) << 2);
+        return k;
+    }
+    case CQBACK: {
+        // rotated matrix, R0-R4 select: K1 forward (3), down, up, kick / pass (4), display (5);
+        // K2 the play selector (option 0: 0 run, 1 kick, 2 pass), K4 skill (option 1: 0-1)
+        uint8_t k = 0, mux = uint8_t(m_s.inpMux);
+        if (mux & (in(3) | in(1) << 1 | in(0) << 2 | in(4) << 3 | in(5) << 4)) k |= 1;
+        if (mux & (m_opt[0] == 2 ? 1 : 2)) k |= 2;
+        if (mux & (m_opt[1] ? 2 : 1)) k |= 4;
+        return k;
+    }
     case ARCMANIA: {
         // O3: Alien Raiders (6), yellow 2 (7), Rattler (8); O4: Run Amuk (3), yellow 1 (4), Sneak Attack (5);
         // O6: orange 1-3 (0-2)
@@ -363,7 +401,8 @@ void HhTms1kCore::writeO(uint16_t o)
     m_s.o = o;
     switch (m_g->kind) {
     case ALPHIE: speaker(o & 1); break;
-    case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: ledOut(); break;
+    case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: case COMPARC: case CQBACK: ledOut(); break;
+    case COPYCAT: speakerLevel((o & 3) == 1 ? 1.0 : (o & 3) == 2 ? 0.0 : 0.5); break;     // levels 0, 1, -1, 0
     case CNSECTOR: m_s.inpMux = uint16_t(o & 0x1f); break;      // the digits follow with the R outputs
     case COMP4: m_s.inpMux = uint16_t(o >> 1 & 7); break;
     case BBEAR: m_s.inpMux = uint16_t((m_s.inpMux & ~1) | (o & 1)); break;   // O0: input mux low
@@ -401,6 +440,14 @@ void HhTms1kCore::ledOut()
     switch (m_g->kind) {
     case CMSPORT: m_disp.matrix(now(), r & ~0x80u, m_s.o); break;
     case CNBASKB: m_disp.matrix(now(), r & 0x1fc, m_s.o); break;
+    case COMPARC: m_disp.matrix(now(), 1, (m_s.o << 1 & 0x1fe) | (r << 9 & 0x1e00)); break;
+    case CQBACK: {
+        // R9 picks segments B / C or the two extra lamps beside the digit
+        uint32_t seg = m_s.o;
+        if (r & 0x200) seg = (seg << 7 & 0x300) | (seg & 0xf9);
+        m_disp.matrix(now(), r & 0x1ff, seg);
+        break;
+    }
     case CNFBALL: m_disp.matrix(now(), ~m_ds.shift & 0x1ff, m_s.o | (r << 6 & 0x700)); break;
     case CNFBALL2: {
         // R1 picks segments B / C or the two extra lamps under the digit
@@ -439,6 +486,21 @@ void HhTms1kCore::writeR(uint32_t r)
         m_s.r = r; ledOut();
         break;
     }
+    case COMPARC:
+        speaker(r >> 10 & 1);
+        m_s.inpMux = uint16_t(r >> 5 & 0x1f);
+        m_s.r = r; ledOut();
+        break;
+    case COPYCAT:
+        m_s.inpMux = uint16_t(r >> 4 & 0xf);
+        m_s.r = r;
+        m_disp.matrix(now(), 1, r & 0xf);
+        break;
+    case CQBACK:
+        speaker(r >> 10 & 1);
+        m_s.inpMux = uint16_t(r & 0x1f);
+        m_s.r = r; ledOut();
+        break;
     case CNFBALL2:
         speaker(r & 1);
         m_s.inpMux = uint16_t(r >> 8 & 7);

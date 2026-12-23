@@ -199,6 +199,7 @@ class EmulatorActivity : Activity() {
         tv = TvView(this, width, height).apply {
             scanlines = prefs.getBoolean("scanlines", true)
             onMenu = { showMenu() }
+            if (lightGun) onAim = ::aimGun
         }
 
         when (machine.skin) {
@@ -1166,6 +1167,15 @@ class EmulatorActivity : Activity() {
         touchInputs = touchSources.fold(0) { a, b -> a or b }
     }
 
+    /** the game is played by tapping what you shoot at */
+    private val lightGun get() = machine.id == "cpatrolm"
+
+    private fun aimGun(down: Boolean, x: Float, y: Float) {
+        tv.cross = null; picture?.cross = null; secondPicture?.cross = null
+        if (handle != 0L) Native.setAnalog(handle, 2, x, y)
+        setTouch(1, if (down) 1 else 0)
+    }
+
     private fun hideSystemBars() {
         window.insetsController?.let {
             it.hide(WindowInsets.Type.systemBars())
@@ -1215,6 +1225,36 @@ class EmulatorActivity : Activity() {
             }
         }
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+    }
+
+    /** Racket games: a swing of the phone counts as a swing of the racket, soft, medium or hard. */
+    private val swingListener = object : SensorEventListener {
+        private var peak = 0.0
+        private var since = 0L
+        private var quietUntil = 0L
+        override fun onSensorChanged(e: SensorEvent) {
+            val g = Math.sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble()) / SensorManager.GRAVITY_EARTH
+            val now = SystemClock.uptimeMillis()
+            if (now < quietUntil) return
+            if (since == 0L) { if (g > 1.6) { since = now; peak = g } else return }
+            peak = maxOf(peak, g)
+            // decided 60 ms into the swing, so the hit stays in time with the ball
+            if (now - since >= 60) {
+                since = 0L; quietUntil = now + 350
+                val b = 1 shl (8 + if (peak > 3.2) 12 else if (peak > 2.2) 10 else 8)
+                setTouch(2, b); padTv?.externalMask = keyInputs or stickMask or b
+                padTv?.postDelayed({ setTouch(2, 0); padTv?.externalMask = keyInputs or stickMask }, 90)
+            }
+        }
+        override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+    }
+
+    private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping"
+    private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
+    private fun updateSwing() {
+        val sm = getSystemService(SENSOR_SERVICE) as SensorManager
+        sm.unregisterListener(swingListener)
+        if (swingOn()) sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(swingListener, it, SensorManager.SENSOR_DELAY_GAME) }
     }
 
     /** The camera toys' tilt sensor follows the phone's (gravity in g along the screen's axes). */
@@ -1289,6 +1329,7 @@ class EmulatorActivity : Activity() {
             startToyCamera()
         }
         if (skinRoot != null) updateScreens()
+        if (racketGame) updateSwing()
         if (machine.badge == "angel" || machine.badge == "umino") {
             val sm = getSystemService(SENSOR_SERVICE) as SensorManager
             sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sm.registerListener(shakeListener, it, SensorManager.SENSOR_DELAY_GAME) }
@@ -1298,6 +1339,7 @@ class EmulatorActivity : Activity() {
     override fun onPause() {
         closeSecondScreen()
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(shakeListener)
+        (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(swingListener)
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(tiltListener)
         stopToyCamera()
         stop()
@@ -2711,6 +2753,7 @@ class EmulatorActivity : Activity() {
         return PictureView(this, fw, fh).apply {
             aspect = PictureView.defaultAspect(fw, fh)
             onTap = { showMenu() }
+            if (lightGun) onAim = ::aimGun
         }
     }
 
@@ -2925,6 +2968,12 @@ class EmulatorActivity : Activity() {
                 getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("camfront_${machine.id}", !camFront()).apply()
                 stopToyCamera(); startToyCamera()
             }
+        }
+        if (racketGame) items += (if (swingOn()) "Swing the phone to hit: on" else "Swing the phone to hit: off") to {
+            val on = !swingOn()
+            getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("swing_${machine.id}", on).apply()
+            updateSwing()
+            if (on) Toast.makeText(this, "Hold on tight: a short flick is enough. It's best with the picture on another screen.", Toast.LENGTH_LONG).show()
         }
         // a second screen: machines split by DualScreen have their own item (below); the rest use this one
         if (pictureOk && dual == null) {
@@ -3312,7 +3361,7 @@ class EmulatorActivity : Activity() {
         Skin.LETS_TV -> LetsTvView.keyBit(machine.badge, code)
         Skin.FLIGHT_STICK -> FlightStickView.keyBit(code)
         Skin.KEYCHAIN -> KeychainGameView.keyBit(code)
-        Skin.HH, Skin.PAD_TV -> HhView.keyBit(code)
+        Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
         Skin.APF -> ApfBits.keyBit(code)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
         Skin.MINI_ARCADE -> MiniArcadeView.keyBit(code)
@@ -3608,6 +3657,17 @@ class EmulatorActivity : Activity() {
             if (x < -0.5f) m = m or FlightStickView.LEFT
             if (x > 0.5f) m = m or FlightStickView.RIGHT
             if (m != stickMask) { stickMask = m; setTouch(3, m); flightStick?.externalMask = keyInputs or m }
+            return true
+        }
+        if (lightGun && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // either stick aims, straight at the spot (the edges are within reach)
+            val sx = event.getAxisValue(android.view.MotionEvent.AXIS_X); val sy = event.getAxisValue(android.view.MotionEvent.AXIS_Y)
+            val rx = event.getAxisValue(android.view.MotionEvent.AXIS_Z); val ry = event.getAxisValue(android.view.MotionEvent.AXIS_RZ)
+            val left = sx * sx + sy * sy >= rx * rx + ry * ry
+            val at = android.graphics.PointF((0.5f + 0.6f * (if (left) sx else rx)).coerceIn(0f, 1f), (0.5f + 0.6f * (if (left) sy else ry)).coerceIn(0f, 1f))
+            Native.setAnalog(handle, 2, at.x, at.y)
+            tv.cross = at; picture?.cross = at; secondPicture?.cross = at
             return true
         }
         if ((machine.skin == Skin.ABL_TV || machine.skin == Skin.PAD_TV || machine.skin == Skin.HH) && event.action == android.view.MotionEvent.ACTION_MOVE &&

@@ -23,6 +23,11 @@ import android.view.View
 class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx) {
 
     var onMenu: (() -> Unit)? = null
+    /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
+    var onAim: ((Boolean, Float, Float) -> Unit)? = null
+    /** where a pad's stick is aiming (0-1), or null */
+    var cross: android.graphics.PointF? = null
+        set(v) { field = v; postInvalidate() }
     var scanlines = true
     var powered = true
 
@@ -121,6 +126,7 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
         } else {
             c.drawColor(0xFF101210.toInt())
         }
+        cross?.let { drawCross(c, screen, it, pMisc) }
         c.drawRect(screen, pVignette)
         c.drawRect(screen, pGlare)
         c.restore()
@@ -152,11 +158,35 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
         pText.color = 0xFFB9BCC6.toInt()
     }
 
+    private var aiming = false
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        onAim?.let { if (e.actionMasked == MotionEvent.ACTION_DOWN) aiming = screen.contains(e.x, e.y)
+            if (aiming) { aimTouch(e, screen, it); return true } }
         if (e.actionMasked == MotionEvent.ACTION_UP) {
             val hit = RectF(menuBtn).apply { inset(-menuBtn.height() * 0.4f, -menuBtn.height() * 0.6f) }
             if (hit.contains(e.x, e.y)) onMenu?.invoke()
         }
         return true
     }
+}
+
+/** A finger on a light-gun game's picture, as fractions of it. */
+internal fun aimTouch(e: MotionEvent, r: RectF, onAim: (Boolean, Float, Float) -> Unit) {
+    val x = ((e.x - r.left) / r.width()).coerceIn(0f, 1f); val y = ((e.y - r.top) / r.height()).coerceIn(0f, 1f)
+    when (e.actionMasked) {
+        MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> onAim(true, x, y)
+        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onAim(false, x, y)
+    }
+}
+
+internal fun drawCross(c: Canvas, r: RectF, at: android.graphics.PointF, p: Paint) {
+    val x = r.left + at.x * r.width(); val y = r.top + at.y * r.height(); val s = r.width() * 0.03f
+    p.style = Paint.Style.STROKE
+    for ((col, w) in listOf(0xFF000000.toInt() to s * 0.3f, 0xFFFFFFFF.toInt() to s * 0.14f)) {
+        p.color = col; p.strokeWidth = w
+        c.drawCircle(x, y, s * 0.7f, p); c.drawLine(x - s, y, x - s * 0.3f, y, p); c.drawLine(x + s * 0.3f, y, x + s, y, p)
+        c.drawLine(x, y - s, x, y - s * 0.3f, p); c.drawLine(x, y + s * 0.3f, x, y + s, p)
+    }
+    p.style = Paint.Style.FILL
 }

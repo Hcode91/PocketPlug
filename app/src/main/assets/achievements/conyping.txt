@@ -1,0 +1,4 @@
+# Conny Virtual Ping Pong (SPG110): RAM words 0x447 / 0x448 = the player's and the computer's points
+seven | Hot start | Reach 7 points in a match with the computer on 4 or fewer | 15 | u16[0x88e]>=7 && u16[0x88e]<=21 && u16[0x890]<=4 @30
+eleven | Match winner | Reach 11 points before the computer has 9 | 30 | u16[0x88e]>=11 && u16[0x88e]<=21 && u16[0x890]<=8 @30
+smash | Table legend | Reach 11 points with the computer on 4 or fewer | 50 | u16[0x88e]>=11 && u16[0x88e]<=21 && u16[0x890]<=4 @30

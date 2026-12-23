@@ -1,0 +1,4 @@
+# Coleco Electronic Quarterback (TMS1100): the home score is RAM nibbles 0x40 (tens) and 0x41 (ones)
+touchdown | Touchdown! | Score a touchdown with the home team | 15 | dig[0x40,0x41]>=6 && dig[0x40,0x41]<=99 @20
+fourteen | Two scores | Take the home team to 14 | 30 | dig[0x40,0x41]>=14 && dig[0x40,0x41]<=99 @20
+blowout | Blowout | Take the home team to 35 in a game | 60 | dig[0x40,0x41]>=35 && dig[0x40,0x41]<=99 @20

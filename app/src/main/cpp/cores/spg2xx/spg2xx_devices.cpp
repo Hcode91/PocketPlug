@@ -2803,6 +2803,20 @@ uint16_t spg2xx_audio_device::audio_phase_r(offs_t offset)
 
 void spg2xx_audio_device::audio_ctrl_w(offs_t offset, uint16_t data)
 {
+	if (m_spg110 && (offset == AUDIO_CHANNEL_ENABLE || offset == AUDIO_CHANNEL_STOP))
+	{
+		// The SPG110 games start each note with STOP = its bit, then ENABLE = the same channels as before: a channel
+		// that isn't playing starts whenever its enable bit is written, and STOP silences the old note
+		if (offset == AUDIO_CHANNEL_STOP) m_audio_ctrl_regs[AUDIO_ENV_RAMP_DOWN] &= ~data;     // a new note doesn't fade
+		m_audio_ctrl_regs[offset] = offset == AUDIO_CHANNEL_ENABLE ? data : m_audio_ctrl_regs[offset] & ~data;
+		for (uint32_t ch = 0; ch < 8; ch++)
+		{
+			const bool on = data >> ch & 1, playing = get_channel_status(ch);
+			if (offset == AUDIO_CHANNEL_ENABLE && on && !playing) start_channel(ch);
+			else if (playing && on == (offset == AUDIO_CHANNEL_STOP)) stop_channel(ch);
+		}
+		return;
+	}
 	switch (offset)
 	{
 	case AUDIO_CHANNEL_ENABLE:
@@ -3140,6 +3154,14 @@ void spg2xx_audio_device::audio_phase_w(offs_t offset, uint16_t data)
 void spg2xx_audio_device::audio_w(offs_t offset, uint16_t data)
 {
 	const uint16_t channel = (offset & 0x01f0) >> 4;
+	if (m_spg110 && (offset & 0xf) == 0xe)
+	{
+		// spg110_audio_device::audio_w
+		m_audio_regs[offset] = data;
+		m_channel_rate[channel] = ((double)get_phase(channel) * 140625.0 * 2.0) / (double)(1 << 19);
+		m_channel_rate_accum[channel] = 0.0;
+		return;
+	}
 
 	switch (offset & AUDIO_CHAN_OFFSET_MASK)
 	{
@@ -3279,7 +3301,8 @@ void spg2xx_audio_device::sound_stream_update(int16_t* left, int16_t* right, int
 						audio_rampdown_tick(channel);
 					}
 				}
-				else if (!(m_audio_ctrl_regs[AUDIO_CHANNEL_ENV_MODE] & mask))
+				// (the SPG110 has no such register: effects set a level and no envelope, notes an envelope)
+				else if (m_spg110 ? get_envelope_addr(channel) != 0 : !(m_audio_ctrl_regs[AUDIO_CHANNEL_ENV_MODE] & mask))
 				{
 					if (m_envclk_frame[channel] > 0)
 					{
@@ -3301,7 +3324,7 @@ void spg2xx_audio_device::sound_stream_update(int16_t* left, int16_t* right, int
 		if (m_audio_ctrl_regs[AUDIO_WAVE_IN_R])
 			right_total += (int32_t)(m_audio_ctrl_regs[AUDIO_WAVE_IN_R] - 0x8000);
 
-		switch (get_vol_sel())
+		switch (m_spg110 ? 1 : get_vol_sel())
 		{
 			case 0: // 1/16
 				left_total >>= 4;
@@ -3315,8 +3338,10 @@ void spg2xx_audio_device::sound_stream_update(int16_t* left, int16_t* right, int
 				break;
 		}
 
-		int32_t left_final = (int16_t)((left_total * (int16_t)m_audio_ctrl_regs[AUDIO_MAIN_VOLUME]) >> 7);
-		int32_t right_final = (int16_t)((right_total * (int16_t)m_audio_ctrl_regs[AUDIO_MAIN_VOLUME]) >> 7);
+		int32_t main_vol = m_audio_ctrl_regs[AUDIO_MAIN_VOLUME];
+		if (m_spg110) main_vol = (main_vol & 0xf) * 0x7f / 0xf;     // a 4-bit volume: the games set 0xf
+		int32_t left_final = (int16_t)((left_total * main_vol) >> 7);
+		int32_t right_final = (int16_t)((right_total * main_vol) >> 7);
 
 		left[i] = int16_t(left_final);
 		right[i] = int16_t(right_final);
@@ -3335,7 +3360,7 @@ void spg2xx_audio_device::start_channel(const uint32_t channel)
 	}
 
 	m_audio_ctrl_regs[AUDIO_CHANNEL_STATUS] |= (1 << channel);
-	m_envelope_addr[channel] = get_envelope_addr(channel);
+	m_envelope_addr[channel] = get_envelope_addr(channel) + (m_spg110 ? 1 : 0);     // the SPG110 steps before it reads
 	set_envelope_count(channel, get_envelope_load(channel));
 
 	m_adpcm[channel].reset();
@@ -3669,6 +3694,9 @@ uint32_t spg2xx_audio_device::get_rampdown_frame_count(const uint32_t channel)
 
 uint32_t spg2xx_audio_device::get_envclk_frame_count(const uint32_t channel)
 {
+	// The SPG110 games use the same instruments as SPG24x ones by the same makers (Carl Edwards 99), which set clock 3
+	// for every channel; here they write 0xffff, so the registers must mean something else: use clock 3
+	if (m_spg110) return s_envclk_frame_counts[3];
 	return s_envclk_frame_counts[get_envelope_clock(channel)];
 }
 

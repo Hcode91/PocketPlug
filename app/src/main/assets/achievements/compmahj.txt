@@ -1,0 +1,5 @@
+# Computer Mah-jong Yakuman (LH5801): 80be = who the points go to (0 = you), 80bf-c1 = the hand's points (BCD),
+# 80c9 bit 1 = the computer won, 80c4 = 1 if your total is below zero, 80c5-c7 = your total (BCD)
+mangan | Mangan | Win a hand worth 8,000 points or more | 20 | u8[0xbd]>=1 && u8[0xbd]<=99 && u8[0xbe]==0 && u8[0xc9]&2==0 && u8[0xbf]==0 && u8[0xc0]>=0x80 && u8[0xc0]<=0x99 @60 || u8[0xbd]>=1 && u8[0xbd]<=99 && u8[0xbe]==0 && u8[0xc9]&2==0 && u8[0xbf]>=1 && u8[0xbf]<=9 @60
+twenty | House leader | Have a total of 20,000 points or more | 30 | u8[0xc4]==0 && u8[0xc5]>=2 && u8[0xc5]<=0x99 && u8[0xc6]<=0x99 && u8[0xc7]==0 @120
+yakuman | Yakuman! | Win a hand worth 32,000 points or more | 50 | u8[0xbd]>=1 && u8[0xbd]<=99 && u8[0xbe]==0 && u8[0xc9]&2==0 && u8[0xbf]>=3 && u8[0xbf]<=9 && u8[0xc0]>=0x20 @60
