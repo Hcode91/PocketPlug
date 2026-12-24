@@ -42,6 +42,11 @@ public:
     void setRom(const u8* rom) { m_rom = rom; }     // 2 KB, mapped at F800
     // expanded mode (6803 / mode 2): everything but the registers and RAM is external
     void setExpanded(bool on) { m_expanded = on; }
+    // MC6801U4: two more output compares on the free-running counter (registers 15-1D). Kept apart from
+    // State, so the other machines' saves stay as they were; whoever turns it on saves u4() too.
+    struct U4 { PAIR oc2, oc3; u8 tcr2, tsr, pendingTsr, pad; };
+    void setU4(bool on) { m_isU4 = on; }
+    U4* u4() { return &m_u4; }
     // a plain MC6800: no on-chip registers or RAM, every access is external, 6800 timings
     void setPlain6800(bool on) { m_plain = on; m_expanded = on; m_cyc = on ? s_cycles6800 : s_cycles; }
     void reset();
@@ -99,6 +104,8 @@ private:
     Ports* m_ports;
     const u8* m_rom = nullptr;
     bool m_expanded = false;
+    bool m_isU4 = false;
+    U4 m_u4 {};
     int m_icount = 0;
     State m_st;
     PAIR& m_ppc = m_st.ppc; PAIR& m_pc = m_st.pc; PAIR& m_s = m_st.s; PAIR& m_x = m_st.x;

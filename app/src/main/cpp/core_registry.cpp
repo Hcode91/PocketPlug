@@ -12,6 +12,8 @@
 #include "cores/vt369/vt369.h"
 #include "cores/spg2xx/spg2xx.h"
 #include "cores/apf/apf.h"
+#include "cores/ctvboy/ctvboy.h"
+#include "cores/cassvisn/cassvisn.h"
 #include "cores/astrocde/astrocde.h"
 #include "cores/sms/atgsms.h"
 #include "cores/md/firecore.h"
@@ -279,6 +281,10 @@ Core* createCore(const std::string& id)
         return new Bbl380Core();
     if (id == "cutepet")      // Dream Cube Cute Pet Park (ST2302U + 4 MB parallel flash)
         return new Bbl380Core(true);
+    if (id == "ctvboy")       // Gakken Compact Vision TV Boy (the CPU is in each cartridge)
+        return new CtvBoyCore();
+    if (id == "cassvisn")     // Epoch Cassette Vision (the CPU is in each cassette)
+        return new CassVisionCore();
     if (id == "apfm1000")     // APF M-1000 (Rocket Patrol built in, cartridges optional)
         return new ApfCore();
     if (id == "arcade3d") {   // Millennium Arcade 3D 15-in-1 (SPG24x, JungleTac, encrypted ROM)

@@ -487,7 +487,12 @@ class EmulatorActivity : Activity() {
                 // a TV over a controller described by an HhSkin (no screen of its own)
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val sk = HhSkin.forMachine(machine.id)!!
-                val m = HhView(this, sk, 8, 8).apply { onInput = { setTouch(0, it) } }
+                val m = HhView(this, sk, 8, 8).apply {
+                    onInput = { setTouch(0, it) }
+                    onOption = { id, value -> synchronized(coreLock) { Native.setOption(handle, id, value) } }
+                    onMenu = { showMenu() }
+                }
+                for ((id, value) in m.initialOptions()) Native.setOption(handle, id, value)
                 padTv = m
                 setContentView(StackLayout(this).apply {
                     setBackgroundColor(0xFF0B0814.toInt())
@@ -1201,12 +1206,14 @@ class EmulatorActivity : Activity() {
     }
 
     /** the game is played by tapping what you shoot at */
-    private val lightGun get() = machine.id == "cpatrolm"
+    private val lightGun get() = machine.id == "cpatrolm" || cassetteGun
+    // Big Sports 12 has shooting games: tapping the TV is the gun, everything else is on the pad
+    private val cassetteGun get() = machine.id == "cassvisn" && cartFile != null && title.toString().contains("Big Sports", ignoreCase = true)
 
     private fun aimGun(down: Boolean, x: Float, y: Float) {
         tv.cross = null; picture?.cross = null; secondPicture?.cross = null
         if (handle != 0L) Native.setAnalog(handle, 2, x, y)
-        setTouch(1, if (down) 1 else 0)
+        setTouch(1, if (!down) 0 else if (cassetteGun) 0x2000 else 1)
     }
 
     private fun hideSystemBars() {
@@ -3879,7 +3886,7 @@ class EmulatorActivity : Activity() {
             if (m != stickMask) { stickMask = m; setTouch(3, m); flightStick?.externalMask = keyInputs or m }
             return true
         }
-        if (lightGun && event.action == android.view.MotionEvent.ACTION_MOVE &&
+        if (lightGun && !cassetteGun && event.action == android.view.MotionEvent.ACTION_MOVE &&
             (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
             // either stick aims, straight at the spot (the edges are within reach)
             val sx = event.getAxisValue(android.view.MotionEvent.AXIS_X); val sy = event.getAxisValue(android.view.MotionEvent.AXIS_Y)

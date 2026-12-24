@@ -1,0 +1,39 @@
+# Gakken Compact Vision TV Boy (MAME ctvboy). Achievements belong to one cartridge each: the "game"
+# region holds the cartridge's CRC-32. "ram" is the CPU's 80-FF, "low" its 40-7F. Each address was
+# found by playing and then checked by writing a value and reading it off the screen.
+#
+# Chitaikuu Daisakusen: score bcd16:low[4], lives u8:ram[0x42]
+ck_2000 | Over the Hills | Chitaikuu Daisakusen: score 2,000 points | 10 | u32:game[0]==0x34375c16 && bcd16:low[4]>=2000 @5 || u32:game[0]==0x34375c16 && u8:low[6]>=1 @5
+ck_5000 | Deep Strike | Chitaikuu Daisakusen: score 5,000 points | 25 | u32:game[0]==0x34375c16 && bcd16:low[4]>=5000 @5 || u32:game[0]==0x34375c16 && u8:low[6]>=1 @5
+ck_10000 | Chitaikuu Ace | Chitaikuu Daisakusen: score 10,000 points | 60 | u32:game[0]==0x34375c16 && u8:low[6]>=1 @5
+ck_clean | Untouchable Pilot | Chitaikuu Daisakusen: score 2,500 points before losing a helicopter | 35 | u32:game[0]==0x34375c16 && bcd16:low[4]>=2500 && u8:ram[0x42]==4 @5
+#
+# Excite Invader: score u16be:ram[0x4c] (x10), lives u8:ram[0x33]
+ei_1000 | Shield Breaker | Excite Invader: score 1,000 points | 10 | u32:game[0]==0xd04ce20c && u16be:ram[0x4c]>=100 && u16be:ram[0x4c]<=9999 @5
+ei_3000 | Wave Sweeper | Excite Invader: score 3,000 points | 25 | u32:game[0]==0xd04ce20c && u16be:ram[0x4c]>=300 && u16be:ram[0x4c]<=9999 @5
+ei_8000 | Excitement Peak | Excite Invader: score 8,000 points | 60 | u32:game[0]==0xd04ce20c && u16be:ram[0x4c]>=800 && u16be:ram[0x4c]<=9999 @5
+ei_clean | Not a Scratch | Excite Invader: score 1,500 points before losing a life | 35 | u32:game[0]==0xd04ce20c && u16be:ram[0x4c]>=150 && u16be:ram[0x4c]<=9999 && u8:ram[0x33]==2 @5
+#
+# Frogger: score bcd16be:low[0x21], lives u8:low[0x27]
+fr_1000 | Road Sense | Frogger: score 1,000 points | 10 | u32:game[0]==0x17334cfa && bcd16be:low[0x21]>=1000 @5 || u32:game[0]==0x17334cfa && u8:low[0x20]>=1 @5
+fr_3000 | Lily Pad Regular | Frogger: score 3,000 points | 25 | u32:game[0]==0x17334cfa && bcd16be:low[0x21]>=3000 @5 || u32:game[0]==0x17334cfa && u8:low[0x20]>=1 @5
+fr_8000 | King of the Pond | Frogger: score 8,000 points | 60 | u32:game[0]==0x17334cfa && bcd16be:low[0x21]>=8000 @5 || u32:game[0]==0x17334cfa && u8:low[0x20]>=1 @5
+fr_clean | Look Both Ways | Frogger: score 1,500 points before losing a frog | 35 | u32:game[0]==0x17334cfa && bcd16be:low[0x21]>=1500 && u8:low[0x27]==4 @5
+#
+# Mr. Bomb: score u16be:low[0xc] (x10), lives u8:ram[0x40]
+mb_300 | Bucket Brigade | Mr. Bomb: score 300 points | 10 | u32:game[0]==0x9901b9f6 && u16be:low[0xc]>=30 && u16be:low[0xc]<=9999 @5
+mb_1000 | Fuse Dampener | Mr. Bomb: score 1,000 points | 25 | u32:game[0]==0x9901b9f6 && u16be:low[0xc]>=100 && u16be:low[0xc]<=9999 @5
+mb_3000 | Bomb Disposal Chief | Mr. Bomb: score 3,000 points | 60 | u32:game[0]==0x9901b9f6 && u16be:low[0xc]>=300 && u16be:low[0xc]<=9999 @5
+mb_clean | Safe Hands | Mr. Bomb: score 500 points before losing a life | 35 | u32:game[0]==0x9901b9f6 && u16be:low[0xc]>=50 && u16be:low[0xc]<=9999 && u8:ram[0x40]==2 @5
+#
+# Robotan Wars: score u16be:low[0x10] (x10), lives u8:low[0x12]
+rw_500 | Scrap Dealer | Robotan Wars: score 500 points | 10 | u32:game[0]==0x93324642 && u16be:low[0x10]>=50 && u16be:low[0x10]<=9999 @5
+rw_2000 | Robot Wrecker | Robotan Wars: score 2,000 points | 25 | u32:game[0]==0x93324642 && u16be:low[0x10]>=200 && u16be:low[0x10]<=9999 @5
+rw_5000 | War Hero | Robotan Wars: score 5,000 points | 60 | u32:game[0]==0x93324642 && u16be:low[0x10]>=500 && u16be:low[0x10]<=9999 @5
+rw_clean | Iron Will | Robotan Wars: score 800 points before losing a life | 35 | u32:game[0]==0x93324642 && u16be:low[0x10]>=80 && u16be:low[0x10]<=9999 && u8:low[0x12]==3 @5
+#
+# Shigaisen 200X-nen: score dig:ram[0xf,0xe,0xd,0xc] (x10), lives u8:ram[0x3d]
+sg_1000 | Street Patrol | Shigaisen 200X-nen: score 1,000 points | 10 | u32:game[0]==0xb5c33f5b && dig:ram[0xf,0xe,0xd,0xc]>=100 @5
+sg_3000 | Block Captain | Shigaisen 200X-nen: score 3,000 points | 25 | u32:game[0]==0xb5c33f5b && dig:ram[0xf,0xe,0xd,0xc]>=300 @5
+sg_10000 | City Liberator | Shigaisen 200X-nen: score 10,000 points | 60 | u32:game[0]==0xb5c33f5b && dig:ram[0xf,0xe,0xd,0xc]>=1000 @5
+sg_clean | Clean Sweep | Shigaisen 200X-nen: score 1,500 points before losing a tank | 35 | u32:game[0]==0xb5c33f5b && dig:ram[0xf,0xe,0xd,0xc]>=150 && u8:ram[0x3d]==2 @5

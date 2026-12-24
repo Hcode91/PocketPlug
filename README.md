@@ -196,6 +196,8 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Name That Tune (Castle Toy, 1980) | `ctntune` | NEC uPD557L (own uCOM-4 core) | Bids of 1 to 10 notes, the whole tune, both players' lit buttons, and it switches itself off. It keeps no score, so there are no achievements |
 | Cute Pet Park (Dream Cube) | `cutepet` | Sitronix ST2302U, ST7735 LCD in 12-bit mode, 24C02. MAME marks it not working: the security chip, the real-time clock, the sleep / wake interrupt and the buttons were worked out from the game's own program | Hatching, naming, feeding, shops, farm, sleep and midnight roll-over all run; the pet is kept and its clock and date follow the phone. The infra-red link to a second unit isn't connected. Achievements |
 | Defender M2500P 120-in-1 (JungleTac, 2009) | `cybar120` | VT09 (the VT02/03 core with 4 KB of RAM) | Menus and games from every category started and drew properly. Achievements for two games |
+| Compact Vision TV Boy (Gakken, 1983) | `ctvboy` | Motorola MC6801U4 in each cartridge (with its two extra timers) + MC6847 | All six games ever released play. Achievements for each |
+| Cassette Vision (Epoch, 1981) | `cassvisn` | NEC uPD777 family in each cassette: W88DodPECuThLOl's PD777 emulator, with knobs, light gun and course switch added to the touch controls | All eleven games play, with sound; the gun games were checked with hits and misses. Achievements for each |
 | Cyber Arcade TV - Ferrari 105-in-1, JL2500FE (Lexibook, 2010) | `cybrtvfe` | Sunplus SPG24x, encrypted ROM in eight banks | All 99 games its menus list were started. Achievements for three games |
 | Cyber Arcade TV - Barbie 75-in-1, JL2500BB (Lexibook, 2010) | `cybrtvbb` | Sunplus SPG24x, encrypted ROM in four banks, 24C02 | MAME marks it not working; here all 70 games its menus list were started. Achievements for two games |
 | Power - Charging and playing games, D12 416-in-1 (SZDiiER) | `d12power` | VT369 | The menu and its first 60 or so games started. Achievements for two games |
@@ -421,6 +423,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
 | MP1000 | `apfm1000` | BIOS: `apf_4000.rom`; cartridges optional | 2 KB | `cc6ac840` |
+| Compact Vision TV Boy | `ctvboy` | No BIOS: cartridges only (4 KB each; MAME's zips work) | 4 KB | - |
+| Cassette Vision | `cassvisn` | No BIOS: cassettes only (MAME's zips, each with a `prog` and a `pat` file, or a pack of PD777 `.cpp` files) | 5 KB | - |
 | | | Plus your own cartridge dumps (4 KB each), added as games | - | - |
 | Atari Flashback | `afbm7800` | `atariflashbackmini7800.bin` | 1 MB (1,048,576 bytes) | `da4d9483` |
 | 4 Player System 10-in-1 | `abl4play` | `abl4play.bin` | 8 MB (8,388,608 bytes) | `5d57fb70` |

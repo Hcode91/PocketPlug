@@ -2020,6 +2020,58 @@ object Machines {
             skin = Skin.HH,
         ),
         MachineDef(
+            id = "cassvisn",
+            title = "Epoch Cassette Vision",
+            subtitle = "Epoch, 1981 - cartridge console. The processor and the game are one chip in each cassette, so it needs no "
+                + "BIOS: just add the cassettes (MAME zips, or a pack made for the PD777 emulator). SELECT picks the game, START "
+                + "begins; the left lever also turns the knobs. In Big Sports 12 tap the TV to use the light gun (MAME set: cassvisn)",
+            chip = "NEC uPD777, uPD778 or uPD774 in the cassette",
+            region = "Japan",
+            year = "1981",
+            roms = emptyList(),
+            skin = Skin.PAD_TV,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x13d0,
+            cartJoin = true,
+            knownCarts = mapOf(
+                0xb309cb9aL to "Astro Command",
+                0x5a657141L to "Baseball",
+                0x8a0ea7b3L to "Battle Vader",
+                0x30f23907L to "Big Sports 12",
+                0xa8f90a48L to "Elevator Panic",
+                0x76a68011L to "Galaxian",
+                0x0ad1a5ddL to "Monster Block",
+                0xc5dec56cL to "Monster Mansion",
+                0xae6d130dL to "New Baseball",
+                0xcb94a64aL to "PakPak Monster",
+                0x18de0aa1L to "Yosaku",
+            ),
+            badge = "CV",
+        ),
+        MachineDef(
+            id = "ctvboy",
+            title = "Gakken Compact Vision TV Boy",
+            subtitle = "Gakken, 1983 - cartridge console. The processor and the game are in each cartridge, so it needs no BIOS: "
+                + "just add the cartridges (a MAME ctvboy zip works too). At the game menu hold START for a moment to begin; "
+                + "START is also the second button (MAME set: ctvboy)",
+            chip = "Motorola MC6801U4 in the cartridge + MC6847",
+            region = "Japan",
+            year = "1983",
+            roms = emptyList(),
+            skin = Skin.PAD_TV,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x1000,
+            knownCarts = mapOf(
+                0x34375c16L to "Chitaikuu Daisakusen",
+                0xd04ce20cL to "Excite Invader",
+                0x17334cfaL to "Frogger",
+                0x9901b9f6L to "Mr. Bomb",
+                0x93324642L to "Robotan Wars",
+                0xb5c33f5bL to "Shigaisen 200X-nen",
+            ),
+            badge = "TVBOY",
+        ),
+        MachineDef(
             id = "cybrtvfe",
             title = "Lexibook Cyber Arcade TV - Ferrari 105-in-1 (JL2500FE)",
             subtitle = "Game console with 105 racing, shooting, wits, puzzle, action and casino games. RAPID A and B repeat by "

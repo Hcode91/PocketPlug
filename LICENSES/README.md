@@ -37,6 +37,9 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/smsvdp.h`, `app/src/main/cpp/cores/sms/*` | BSD-3-Clause / GPL-2.0-or-later | PocketPlug (SMS / Game Gear VDP written from the documented hardware behaviour; the AtGames chip's registers worked out from its menu code) |
 | `app/src/main/cpp/cores/astrocde/*` | GPL-2.0-or-later | Port of MAME's bally/astrohome.cpp and astrocde_v.cpp (Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles) and sound/astrocde.cpp (Aaron Giles, Frank Palazzolo), BSD-3 |
 | `app/src/main/cpp/cores/apf/*` | BSD-3-Clause | MAME `src/mame/apf/apf.cpp` (Robbbert) and `src/devices/bus/apf` (Fabio Priuli) |
+| `app/src/main/cpp/cores/ctvboy/*` | BSD-3-Clause | MAME `src/mame/misc/ctvboy.cpp` (hap); the MC6801U4 timers in `common/m6801` follow MAME's `cpu/m6800/m6801.cpp` |
+| `app/src/main/cpp/cores/cassvisn/pd777/*` | MIT | uPD777 emulator by W88DodPECuThLOl (https://github.com/W88DodPECuThLOl/PD777) - `cores/cassvisn/pd777/LICENSE`; built without its disassembler and its game data |
+| `app/src/main/cpp/cores/cassvisn/cassvisn.*` | BSD-3-Clause | PocketPlug; the way the sound dies away and the control wiring follow PD777 |
 | `app/src/main/cpp/common/mc6847*` | BSD-3-Clause | MAME `src/devices/video/mc6847.cpp` 0.264 (Nathan Woods), fonts included |
 | `app/src/main/cpp/common/pia6821.h` | BSD-3-Clause | MAME `src/devices/machine/6821pia.cpp` (Aaron Giles, Nathan Woods) |
 | `app/src/main/cpp/common/hd6301*` | BSD-3-Clause | MAME 6800/6801 instruction set (Aaron Giles), peripherals after MAME's hd6301x |

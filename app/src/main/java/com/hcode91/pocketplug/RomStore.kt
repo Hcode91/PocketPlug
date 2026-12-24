@@ -267,6 +267,11 @@ object RomStore {
             val magic = ByteArray(6)
             tmp.inputStream().use { it.read(magic) }
             when {
+                m.id == "cassvisn" -> {
+                    val found = if (tmp.length() > 64L shl 20) emptyList() else CassetteVision.extract(queryName(ctx, uri) ?: "cassette.zip", tmp.readBytes())
+                    if (found.isEmpty()) rejected++
+                    for ((name, data) in found) addCart("$name.bin", data)
+                }
                 m.cartDisc -> {
                     // a CD image: kept as it is (a zip of .cue + .bin, a .bin or an .iso)
                     val name = queryName(ctx, uri) ?: "game.bin"

@@ -1,6 +1,6 @@
-**New in 1.19.0** (everything since 1.16.0)
+**New in 1.20.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, nineteen more machines, light-gun and racket controls, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, nineteen more machines, light-gun and racket controls, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -9,6 +9,12 @@ The Fujitsu FM TOWNS, nineteen more machines, light-gun and racket controls, and
 - CDs as .chd, .iso, or a .zip of the .cue and .bin, with CD music; floppies (.d77 .d88 .hdm) and blank formatted ones for saved games; a hard disk image.
 - Mouse, two- or six-button pad, full keyboard, save states, and a choice of CPU speed, memory and model. It works upright, sideways and on dual-screen handhelds.
 - Tested so far with its free system software, test programs and a home-made music CD, not yet with commercial games.
+
+**Two Japanese cartridge consoles**
+
+- **Epoch Cassette Vision** (1981): all eleven games, with sound. The chip emulation is W88DodPECuThLOl's PD777. The left lever turns the knobs too, and in Big Sports 12 you tap the TV to fire the light gun.
+- **Gakken Compact Vision TV Boy** (1983): all six games. At the menu, hold START for a moment to begin.
+- Neither needs a BIOS: the processor is in each cartridge. Import the MAME zips; Cassette Vision packs made for PD777 work as well.
 
 **New machines**
 
@@ -27,12 +33,12 @@ The Fujitsu FM TOWNS, nineteen more machines, light-gun and racket controls, and
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves and most of the newest nine are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9 and the dance mat are drawn without photos of the real ones for now.
 
 **Fixed**
 
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.19.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.20.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

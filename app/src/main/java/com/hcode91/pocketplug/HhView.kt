@@ -448,6 +448,11 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_V -> 0x100
                 else -> keyBit(code) and 0x3F
             }
+            "ctvboy" -> when (code) {                             // A, START (also the second button), pause
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_P -> 0x40
+                else -> keyBit(code) and 0x3F
+            }
             "cutepet" -> when (code) {                            // A next, B OK, C back
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_A -> 1
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_B -> 2
