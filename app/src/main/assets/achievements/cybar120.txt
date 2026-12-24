@@ -1,0 +1,6 @@
+# Defender M2500P 120-in-1 (VT09). "bank" is 4100-410f, which the menu sets for each game. Scores are one digit a byte.
+# Star Fighter: bank 77 .. 20 .. 05, score digits 0x4ae-0x4b2. Magic Diamond: 52 .. 05 .. 0b, tens of the score 0x593-0x598.
+star_1000 | Ace of the Base | Star Fighter: score 1,000 points | 15 | u8:bank[0]==0x77 && u8:bank[7]==0x20 && u8:bank[11]==5 && u8[0x4af]>=1 && u8[0x4af]<=9 || u8:bank[0]==0x77 && u8:bank[7]==0x20 && u8:bank[11]==5 && u8[0x4ae]>=1 && u8[0x4ae]<=9 @10
+star_3000 | Defender of Earth | Star Fighter: score 3,000 points | 40 | u8:bank[0]==0x77 && u8:bank[7]==0x20 && u8:bank[11]==5 && u8[0x4af]>=3 && u8[0x4af]<=9 || u8:bank[0]==0x77 && u8:bank[7]==0x20 && u8:bank[11]==5 && u8[0x4ae]>=1 && u8[0x4ae]<=9 @10
+diamond_5k | Uncut Gems | Magic Diamond: score 5,000 points | 10 | u8:bank[0]==0x52 && u8:bank[7]==5 && u8:bank[11]==0x0b && u8[0x596]>=5 && u8[0x596]<=9 || u8:bank[0]==0x52 && u8:bank[7]==5 && u8:bank[11]==0x0b && u8[0x595]>=1 && u8[0x595]<=9 || u8:bank[0]==0x52 && u8:bank[7]==5 && u8:bank[11]==0x0b && u8[0x594]>=1 && u8[0x594]<=9 @10
+diamond_20k | Crown Jeweller | Magic Diamond: score 20,000 points | 35 | u8:bank[0]==0x52 && u8:bank[7]==5 && u8:bank[11]==0x0b && u8[0x595]>=2 && u8[0x595]<=9 || u8:bank[0]==0x52 && u8:bank[7]==5 && u8:bank[11]==0x0b && u8[0x594]>=1 && u8[0x594]<=9 @10

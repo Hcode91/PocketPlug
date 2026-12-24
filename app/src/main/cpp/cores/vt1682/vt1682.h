@@ -22,6 +22,8 @@ struct Vt1682Config {
     // CPU's stack set on reset (its code never does)
     bool mx10 = false;
     bool mx10Split = false;          // cmpmx10: the dump's 2nd half is the 2nd bank (at 0x2000000)
+    bool exsport = false;            // eXcite Sports boards: the pads are shift registers on UIO B (bit 0 latches,
+                                     // reading 212a clocks, bit 1 player 1, bit 3 player 2)
     bool rotate270 = false;          // cmpmx10's screen is upright: the picture turned a quarter left
 };
 
@@ -48,6 +50,7 @@ public:
         out.push_back({"ram", m_mainram, sizeof(m_mainram)});
         out.push_back({"bank", m_bankRegs, sizeof(m_bankRegs)});
         out.push_back({"share", m_soundShare, sizeof(m_soundShare)});   // 1000-1fff: the RAM shared with the sound CPU
+        out.push_back({"vram", m_vram, sizeof(m_vram)});
     }
 
     bool saveState(std::vector<uint8_t>& out) override;
@@ -86,6 +89,7 @@ private:
     float m_hpPrevIn = 0, m_hpPrevOut = 0;
 
     uint32_t m_inputs = 0;
+    uint8_t m_exOldB = 0, m_exPos = 0, m_exLatch[2] = {};
     uint32_t m_rng = 0x12345678;
 
     // ---- memories ----

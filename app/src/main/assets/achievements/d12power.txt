@@ -1,0 +1,7 @@
+# D12 Power 416-in-1 (VT369). "bank" is 4100-410f, which the menu sets for each game.
+# Gun Nac: bank 9 / 10 = f2 / f3, score digits 0xe0-0xe6 (one a byte). Contra: bank 52 / 53, stage - 1 in 0x30, 0x1c = 1 in the demo.
+gunnac_50k | Moon Shot | Gun Nac: score 50,000 points | 15 | u8:bank[0]==0x11 && u8:bank[9]==0xf2 && u8:bank[10]==0xf3 && u8[0xe2]>=5 && u8[0xe2]<=9 || u8:bank[0]==0x11 && u8:bank[9]==0xf2 && u8:bank[10]==0xf3 && u8[0xe1]>=1 && u8[0xe1]<=9 || u8:bank[0]==0x11 && u8:bank[9]==0xf2 && u8:bank[10]==0xf3 && u8[0xe0]>=1 && u8[0xe0]<=9 @10
+gunnac_200k | Naculon | Gun Nac: score 200,000 points | 40 | u8:bank[0]==0x11 && u8:bank[9]==0xf2 && u8:bank[10]==0xf3 && u8[0xe1]>=2 && u8[0xe1]<=9 || u8:bank[0]==0x11 && u8:bank[9]==0xf2 && u8:bank[10]==0xf3 && u8[0xe0]>=1 && u8[0xe0]<=9 @10
+contra_2 | Out of the Jungle | Contra: reach stage 2 | 10 | u8:bank[0]==0x11 && u8:bank[9]==0x52 && u8:bank[10]==0x53 && u8[0x1c]==0 && u8[0x30]>=1 && u8[0x30]<=7 @60
+contra_4 | Second Base | Contra: reach stage 4 | 30 | u8:bank[0]==0x11 && u8:bank[9]==0x52 && u8:bank[10]==0x53 && u8[0x1c]==0 && u8[0x30]>=3 && u8[0x30]<=7 @60
+contra_8 | Alien's Lair | Contra: reach stage 8 | 60 | u8:bank[0]==0x11 && u8:bank[9]==0x52 && u8:bank[10]==0x53 && u8[0x1c]==0 && u8[0x30]==7 @60

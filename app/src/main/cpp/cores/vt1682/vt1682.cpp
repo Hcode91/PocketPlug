@@ -74,7 +74,7 @@ bool Vt1682Core::load(const std::vector<RomFile>& roms, std::string& error)
     // ROM region is 0x2000000 bytes; mirror smaller dumps across it
     m_rom.assign(0x2000000, 0);
     size_t n = rf->data.size();
-    for (size_t off = 0; off < 0x2000000; off += n)
+    for (size_t off = 0; off < 0x2000000; off += m_cfg.exsport ? 0x2000000 : n)
         memcpy(&m_rom[off], rf->data.data(), std::min(n, (size_t)0x2000000 - off));
     m_romMask = 0x1ffffff;
     reset();
@@ -578,14 +578,16 @@ uint8_t Vt1682Core::mainRead(uint16_t a)
     case 0x2126: return m_2126_dma_sr_bank_addr_22_15;
     case 0x2127: return 0x00; // DMA never busy
     case 0x2128: return m_2128_dma_sr_bank_addr_24_23;
-    case 0x2129: return m_cfg.mx10 ? 0xff : (uint8_t)~m_inputs;  // UIO port A: dance mat (active low)
-    case 0x212a: return m_212a_uio_a_direction;
+    case 0x2129: return m_cfg.mx10 || m_cfg.exsport ? 0xff : (uint8_t)~m_inputs;  // UIO port A: dance mat (active low)
+    case 0x212a: if (m_exPos < 16) m_exPos++; return m_212a_uio_a_direction;
     case 0x212b: return m_212b_uio_a_attribute;
     case 0x212c: return rand8();
     case 0x2130: case 0x2131: case 0x2132: case 0x2133: case 0x2134: case 0x2135:
         return alu_read(0, a - 0x2130);
     case 0x2149:
         // UIO port B: the Classic Max Pocket's pad (active low; bit 4 the power switch, on)
+        if (m_cfg.exsport)
+            return uint8_t((m_exPos < 8 ? (m_exLatch[0] >> m_exPos & 1) << 1 | (m_exLatch[1] >> m_exPos & 1) << 3 : 0));
         return m_cfg.mx10 ? uint8_t(~(m_inputs & 0xef)) : 0x00;
     case 0x214a: return m_214a_uio_b_direction;
     case 0x214b: return m_214b_uio_b_attribute;
@@ -704,6 +706,10 @@ void Vt1682Core::mainWrite(uint16_t a, uint8_t d)
         alu_write(0, a - 0x2130, d); break;
     case 0x2149:
         m_2149_uio_b_data = d;
+        if (m_cfg.exsport) {
+            if ((m_exOldB & 1) && !(d & 1)) { m_exPos = 0; m_exLatch[0] = uint8_t(~m_inputs); m_exLatch[1] = uint8_t(~(m_inputs >> 8)); }
+            m_exOldB = d;
+        }
         if (m_cfg.mx10 && (m_214a_uio_b_direction & 0x10)) m_mxBank = (d & 0x10) ? 1 : 0;
         break;
     case 0x214a: m_214a_uio_b_direction = d; break;

@@ -1,0 +1,107 @@
+// PocketPlug - 24C02 serial EEPROM (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+#include <cstdint>
+#include <cstring>
+
+struct I2cMem24C02 {
+    static constexpr int SIZE = 0x100, PAGE = 8;
+    uint8_t data[SIZE];
+    uint8_t page[PAGE];
+    uint8_t scl, sdaw, sdar, state, bits, shift, devsel, addresshigh;
+    int byteaddr, pageOffset, pageWritten;
+    I2cMem24C02() { std::memset(this, 0, sizeof(*this)); std::memset(data, 0xff, sizeof(data)); sdar = 1; }
+    // what the chip drives on the data line
+    int read() const { return (state == I2C_IDLE ? sdaw : sdar) & 1; }
+
+    enum { I2C_IDLE, I2C_DEVSEL, I2C_ADDRHIGH, I2C_ADDRLOW, I2C_DATAIN, I2C_READSELACK, I2C_DATAOUT, I2C_RESET };
+
+    void sda(int st)
+    {
+        auto& e = *this;
+        st &= 1;
+        if (e.sdaw == st) return;
+        e.sdaw = uint8_t(st);
+        if (e.scl && e.sdar) {
+            if (e.sdaw) {
+                if (e.pageWritten > 0) {
+                    int mask = SIZE - 1;
+                    int base = e.byteaddr & mask;
+                    int root = base & ~(PAGE - 1);
+                    for (int i = 0; i < e.pageWritten; i++)
+                        e.data[(root | ((base + i) & (PAGE - 1))) & mask] = e.page[i];
+                    e.pageWritten = 0;
+                }
+                e.state = I2C_IDLE;
+            } else {
+                e.state = I2C_DEVSEL;
+                e.bits = 0;
+            }
+        }
+    }
+
+    void scl_(int st)
+    {
+        auto& e = *this;
+        st &= 1;
+        if (e.scl == st) return;
+        e.scl = uint8_t(st);
+        int mask = SIZE - 1;
+        switch (e.state) {
+        case I2C_DEVSEL: case I2C_ADDRHIGH: case I2C_ADDRLOW: case I2C_DATAIN:
+            if (e.bits < 8) {
+                if (e.scl) { e.shift = uint8_t((e.shift << 1) | e.sdaw); e.bits++; }
+            } else if (e.scl) {
+                e.bits++;
+            } else if (e.bits == 8) {
+                switch (e.state) {
+                case I2C_DEVSEL: {
+                    e.devsel = e.shift;
+                    int amask = 0xfe & ~(mask >> 7);
+                    if (e.devsel == 0) e.state = I2C_RESET;
+                    else if ((e.devsel & amask) != (0xa0 & amask)) e.state = I2C_IDLE;
+                    else if (!(e.devsel & 1)) e.state = I2C_ADDRLOW;   // parts up to 2 KB: no high address byte
+                    else e.state = I2C_READSELACK;
+                    break; }
+                case I2C_ADDRHIGH:
+                    e.addresshigh = e.shift; e.state = I2C_ADDRLOW; break;
+                case I2C_ADDRLOW:
+                    e.byteaddr = (e.shift | (((e.devsel & 0xfe) << 7) & mask));
+                    e.pageOffset = 0; e.pageWritten = 0;
+                    e.state = I2C_DATAIN;
+                    break;
+                case I2C_DATAIN:
+                    e.page[e.pageOffset] = e.shift;
+                    if (++e.pageOffset == PAGE) e.pageOffset = 0;
+                    if (++e.pageWritten > PAGE) e.pageWritten = PAGE;
+                    break;
+                }
+                if (e.state != I2C_IDLE) e.sdar = 0;
+            } else {
+                e.bits = 0;
+                e.sdar = 1;
+            }
+            break;
+        case I2C_READSELACK:
+            e.bits = 0; e.state = I2C_DATAOUT;
+            break;
+        case I2C_DATAOUT:
+            if (e.bits < 8) {
+                if (e.scl) e.bits++;
+                else {
+                    if (e.bits == 0) { e.shift = e.data[e.byteaddr & mask]; e.byteaddr++; }
+                    e.sdar = (e.shift >> 7) & 1;
+                    e.shift = uint8_t(e.shift << 1);
+                }
+            } else {
+                if (e.scl) { if (e.sdaw) e.state = I2C_IDLE; e.bits = 0; }
+                else e.sdar = 1;
+            }
+            break;
+        case I2C_RESET:
+            if (e.scl) { if (e.bits > 8) { e.state = I2C_IDLE; e.sdar = 1; } e.bits++; }
+            break;
+        }
+    }
+};

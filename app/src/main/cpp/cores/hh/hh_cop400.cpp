@@ -4,16 +4,17 @@
 #include "hh_cop400.h"
 #include <cstring>
 
-HhCop400Core::HhCop400Core(const std::string&) : m_rom(0x400, 0), m_cpu(this, m_rom.data()) {}
+HhCop400Core::HhCop400Core(const std::string& game) : m_stein(game == "ctstein"), m_rom(0x400, 0), m_cpu(this, m_rom.data()) {}
 
 bool HhCop400Core::load(const std::vector<RomFile>& roms, std::string& error)
 {
     const RomFile* rom = nullptr;
-    for (auto& r : roms) if (r.name == "cop420-jwe_n" && r.data.size() == 0x400) rom = &r;
-    if (!rom) { error = "Missing cop420-jwe_n"; return false; }
+    const char* name = m_stein ? "cop421-nez_n" : "cop420-jwe_n";
+    for (auto& r : roms) if (r.name == name && r.data.size() == 0x400) rom = &r;
+    if (!rom) { error = std::string("Missing ") + name; return false; }
     std::memcpy(m_rom.data(), rom->data.data(), 0x400);
-    if (!loadScreen(roms, "", 1, 1, error)) return false;
-    setClock(800000.0 / 4);          // RC oscillator about 800 kHz, CKI divided by 4 (MAME's guesses)
+    if (!loadScreen(roms, "", 1, m_stein ? 4 : 1, error)) return false;
+    setClock((m_stein ? 850000.0 : 800000.0) / 4);   // RC oscillators, CKI divided by 4 (MAME's guesses)
     reset();
     return true;
 }
@@ -53,23 +54,35 @@ uint16_t HhCop400Core::rows() const
     return uint16_t(~v & 0xfff);
 }
 
+uint8_t HhCop400Core::steinRows() const
+{
+    // L4-L7, active low, rows picked by a low G line: G0 the game switch, G1 start / best score, G2 the buttons
+    uint8_t v = 0xf;
+    if (!(m_inpMux & 1)) v &= uint8_t(~(1 << (m_opt[0] & 3)));
+    if (!(m_inpMux & 2)) v &= uint8_t(~(in(8) | in(9) << 1));
+    if (!(m_inpMux & 4)) v &= uint8_t(~(in(4) | in(7) << 1 | in(6) << 2 | in(5) << 3));
+    return uint8_t(v << 4 | 0xf);
+}
+
 bool HhCop400Core::saveState(std::vector<uint8_t>& out)
 {
     out.clear();
     uint32_t magic = 0x30345043;   // 'CP40'
     auto put = [&](const void* p, size_t n) { const uint8_t* b = (const uint8_t*)p; out.insert(out.end(), b, b + n); };
     put(&magic, 4); put(&m_cycles, 8); put(&m_inpMux, 1); put(&m_cpu.st, sizeof(m_cpu.st));
+    if (m_stein) { put(&m_disp, sizeof(m_disp)); put(&m_spk, sizeof(m_spk)); }
     return true;
 }
 
 bool HhCop400Core::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != 4 + 8 + 1 + sizeof(m_cpu.st)) return false;
+    if (in.size() != 4 + 8 + 1 + sizeof(m_cpu.st) + (m_stein ? sizeof(m_disp) + sizeof(m_spk) : 0)) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x30345043) return false;
     std::memcpy(&m_cycles, in.data() + 4, 8);
     m_inpMux = in[12];
     std::memcpy(&m_cpu.st, in.data() + 13, sizeof(m_cpu.st));
+    if (m_stein) { const uint8_t* p = in.data() + 13 + sizeof(m_cpu.st); std::memcpy(&m_disp, p, sizeof(m_disp)); std::memcpy(&m_spk, p + sizeof(m_disp), sizeof(m_spk)); }
     m_spkPos = double(m_cycles); m_audio.clear();
     return true;
 }

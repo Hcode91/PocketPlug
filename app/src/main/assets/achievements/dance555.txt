@@ -1,0 +1,7 @@
+# Subor D-555 (VT1682). "bank" bytes 0 / 8 / 9 tell the games apart. 100 m and 110 m hurdles: the record, one digit a byte,
+# at 0x100 (hundredths) 0x101 0x102 0x103 (tens of seconds); it starts at 9.80 and 12.88. Gogo Dancing: hundreds of the score 0xa48-0xa4b.
+dash_9 | Faster than Leo | 100 metres: set a record under 9 seconds | 15 | u8:bank[0]==0x11 && u8:bank[8]==0x1e && u8:bank[9]==0xff && u8[0x103]==0 && u8[0x102]>=5 && u8[0x102]<=8 && u8[0x101]<=9 && u8[0x100]<=9 @120
+dash_8 | Lightning Feet | 100 metres: set a record under 8 seconds | 40 | u8:bank[0]==0x11 && u8:bank[8]==0x1e && u8:bank[9]==0xff && u8[0x103]==0 && u8[0x102]>=5 && u8[0x102]<=7 && u8[0x101]<=9 && u8[0x100]<=9 @120
+hurdles_12 | Clean Over | 110 metres hurdles: set a record under 12 seconds | 35 | u8:bank[0]==0x11 && u8:bank[8]==0x1e && u8:bank[9]==0x7f && u8[0x103]==1 && u8[0x102]<=1 && u8[0x101]<=9 && u8[0x100]<=9 @120 || u8:bank[0]==0x11 && u8:bank[8]==0x1e && u8:bank[9]==0x7f && u8[0x103]==0 && u8[0x102]>=7 && u8[0x102]<=9 && u8[0x101]<=9 && u8[0x100]<=9 @120
+dance_20k | Got the Moves | Gogo Dancing: score 20,000 points in one song | 20 | u8:bank[0]==0x22 && u8:bank[9]==0xff && u8[0xa49]>=2 && u8[0xa49]<=9 && u8[0xa4a]<=9 && u8[0xa4b]<=9 @10
+dance_40k | Dance Machine | Gogo Dancing: score 40,000 points in one song | 45 | u8:bank[0]==0x22 && u8:bank[9]==0xff && u8[0xa49]>=4 && u8[0xa49]<=9 && u8[0xa4a]<=9 && u8[0xa4b]<=9 @10

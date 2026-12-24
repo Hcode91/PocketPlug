@@ -1,6 +1,6 @@
-**New in 1.18.0** (everything since 1.16.0)
+**New in 1.19.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, ten more machines, light-gun and racket controls, and a save-state fix.
+The Fujitsu FM TOWNS, nineteen more machines, light-gun and racket controls, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -17,16 +17,22 @@ The Fujitsu FM TOWNS, ten more machines, light-gun and racket controls, and a sa
 - **Conny TV Virtual Tennis**, **Virtual Ping Pong** and **TV Virtual Fighter** (also sold as Free Fight Kung Fu): the motion controls are on-screen keys, and for the two racket games you can swing the phone instead (≡ menu, off by default).
 - **Coleco Pac-Man** and **Electronic Quarterback**, **Tiger Copy Cat**, **Lakeside Computer Perfection** and the **Tandy-12 Computerized Arcade** with its twelve games.
 
+- **Dream Cube Cute Pet Park**: a colour-screen virtual pet with a farm, shops, school and a career from Civilian to King. MAME can't run it yet; the missing parts were worked out from the game itself. Your pet is kept when you leave, its clock follows the phone, and it goes to sleep after a minute (press a button to wake it). The infra-red link to a second pet isn't connected.
+- **Lexibook Cyber Arcade TV**, the **Ferrari 105-in-1** and the **Barbie 75-in-1** (which MAME can't run yet).
+- **Defender M2500P 120-in-1**, **D12 Power 416-in-1** (a power bank with a console in it) and the **D9 500 in 1** handheld (also not yet running in MAME).
+- **Subor Sports and Dance Fit Games Mat D-555**: Gogo Dancing and eight athletics events. In the sports, run on the two upper corner pads.
+- **Castle Toy Einstein** (1979) and **Name That Tune** (1980).
+
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All ten machines have achievements. The gun, rackets and gloves are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves and most of the newest nine are drawn without photos of the real ones for now.
 
 **Fixed**
 
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.18.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.19.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

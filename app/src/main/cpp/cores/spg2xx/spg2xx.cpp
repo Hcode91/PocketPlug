@@ -511,7 +511,7 @@ uint16_t Spg2xxCore::porta_r()
         // "P1", active low: mat buttons 1-4, select (bits 0-4); the rest are DIPs left high
         return uint16_t(0xffff & ~(m_inputs >> 4 & 0x1f));
     }
-    if (m_cfg.board == 3) {
+    if (m_cfg.board == 3 || m_cfg.board == 12) {
         // lexiseal "P1", active low: up 0x100, down 0x200, left 0x400, right 0x800,
         // button 2 0x1000, button 1 0x4000, button 3 (pause / start) 0x8000
         uint32_t in = m_inputs;
@@ -557,7 +557,7 @@ uint16_t Spg2xxCore::portb_r()
         }
         return v;
     }
-    if (m_cfg.board == 3 || m_cfg.board == 5) return 0xffff;
+    if (m_cfg.board == 3 || m_cfg.board == 5 || m_cfg.board == 12) return 0xffff;
     if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
@@ -652,7 +652,8 @@ uint16_t Spg2xxCore::portc_r()
         uint16_t v = m_portcToggle; m_portcToggle ^= 0x0400; return v;
     }
     // lexiseal "P3", active low: button 4 0x01, button 5 0x02
-    if (m_cfg.board == 3) return uint16_t(0xffff & ~((m_inputs >> 7) & 3));
+    if (m_cfg.board == 3 || (m_cfg.board == 12 && !m_cfg.i2cSave)) return uint16_t(0xffff & ~((m_inputs >> 7) & 3));
+    if (m_cfg.board == 12) return uint16_t((0xff7f & ~((m_inputs >> 7) & 3)) | m_i2c24.read() << 7);   // cybrtvbb: the 24C02's data line
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
     if (m_cfg.board == 6) return 0;
@@ -661,6 +662,10 @@ uint16_t Spg2xxCore::portc_r()
 
 void Spg2xxCore::portc_w(uint16_t data, uint16_t mask)
 {
+    if (m_cfg.i2cSave) {     // cybrtvbb: 24C02, data on bit 7 (floats high), clock on bit 8
+        m_i2c24.sda(mask & 0x80 ? data >> 7 & 1 : 1);
+        m_i2c24.scl_(mask & 0x100 ? data >> 8 & 1 : 0);
+    }
     if (m_cfg.board != 8) return;
     // zon32bit_state::portc_w: bits 0x1000 and 0x0800 pick the upper ROM window (4 MB and 8 MB)
     int b = m_current_bank;
@@ -692,6 +697,7 @@ void Spg2xxCore::porta_w(uint16_t data)
 
 void Spg2xxCore::portb_w(uint16_t data)
 {
+    if (m_cfg.board == 12) { switch_bank(data & 7); return; }    // spg2xx_cybrtvfe_game_state::portb_w
     if (m_cfg.board != 0 && (data & 0x40) && m_rxStrobe && !m_rxDrop) m_rxAcked = true;
     if (m_cfg.board != 0) return;
     if ((m_cpu.pc() < 0x2000) && (data != 0x00ff) && (data != 0x0000))
@@ -906,6 +912,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
     SPG_STATE(PUTX)
 #undef PUTX
     if (m_v110) { w.raw(&m_v110->s, sizeof(m_v110->s)); w.put(m_conyPrev); w.put(m_conyByte); w.put(m_conyHold); }
+    if (m_cfg.i2cSave) w.put(m_i2c24);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
     }
@@ -921,6 +928,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
     SPG_STATE(GETX)
 #undef GETX
     if (m_v110) { r.raw(&m_v110->s, sizeof(m_v110->s)); r.get(m_conyPrev); r.get(m_conyByte); r.get(m_conyHold); m_v110->rebuildPalette(); }
+    if (m_cfg.i2cSave) r.get(m_i2c24);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);
     }

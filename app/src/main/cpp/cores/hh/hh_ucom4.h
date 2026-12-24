@@ -17,7 +17,7 @@ public:
     static bool known(const std::string& game);
 
 private:
-    int runCpu(int n) override { return m_cpu.run(n); }
+    int runCpu(int n) override;
     uint64_t now() const override { return m_cpu.cycles(); }
     uint8_t input(int port) override;
     void output(int port, uint8_t data) override;
@@ -25,5 +25,5 @@ private:
 
     const struct Ucom4Game* m_g;
     UCOM4 m_cpu;
-    struct State { uint8_t port[9]; uint16_t inpMux; uint32_t grid, plate; } m_s;
+    struct State { uint8_t port[9], off; uint16_t inpMux; uint32_t grid, plate; } m_s;
 };

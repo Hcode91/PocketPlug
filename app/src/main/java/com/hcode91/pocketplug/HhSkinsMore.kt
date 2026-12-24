@@ -6,6 +6,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
@@ -42,6 +43,14 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "cpatrolm" -> lightGunPad()
     "conyteni", "conyping" -> racketPad(id == "conyteni")
     "conyfght" -> gloveFootPad()
+    "ctstein" -> fourPanels()
+    "ctntune" -> tuneBidder()
+    "cutepet" -> petPod()
+    "cybar120" -> widePocket(0xFF24262C, 0xFF4A4E58, 0xFFC02028, vt = true, turbo = false)
+    "cybrtvfe" -> widePocket(0xFFC4141C, 0xFFE8505A, 0xFF1C1C20, vt = false, turbo = true)
+    "cybrtvbb" -> widePocket(0xFFEE6CB0, 0xFFFFB4DA, 0xFFC02E86, vt = false, turbo = true)
+    "d12power" -> tallPocket(0xFFF2F4F6, 0xFFC8CED6, 0xFF2E7FD0, powerBank = true)
+    "d9_500" -> tallPocket(0xFFD9D6CC, 0xFFB2AEA2, 0xFFA01E46, powerBank = false)
     else -> null
 }
 
@@ -1038,6 +1047,162 @@ private fun gloveFootPad(): HhSkin {
             for (d in listOf(-1f, 1f)) { val x = 500f + d * 105f   // a pair of gloves
                 p.color = red; c.drawOval(RectF(x - 62f, 46f, x + 62f, 146f), p); c.drawCircle(x - d * 52f, 112f, 26f, p)
                 p.color = Color.WHITE; c.drawRoundRect(x - 44f, 140f, x + 44f, 172f, 8f, 8f, p) }
+        },
+    )
+}
+
+/** Castle Toy Einstein, after descriptions and MAME's layout: four big coloured panels, the lamps behind them, and a
+ *  strip down the middle with BEST SCORE, the difficulty switch and START GAME. */
+private fun fourPanels(): HhSkin {
+    class P(val x: Float, val y: Float, val dark: Int, val light: Int, val bit: Int, val lamp: Int)
+    val ps = listOf(
+        P(215f, 230f, 0xFF8E1E1A.toInt(), 0xFFFF5A42.toInt(), 0x10, 0), P(785f, 230f, 0xFF1C2E92.toInt(), 0xFF5C84FF.toInt(), 0x20, 3),
+        P(215f, 630f, 0xFF1C7426.toInt(), 0xFF6CFF66.toInt(), 0x40, 2), P(785f, 630f, 0xFF9A6A12.toInt(), 0xFFFFC23C.toInt(), 0x80, 1))
+    val dark = 0xFF1A1612.toInt()
+    fun key(y: Float, col: Int, bit: Int, label: String) = Control(Kind.BUTTON, 500f, y, 42f, color = col, bit = bit, label = label, labelSize = 25f, labelColor = dark)
+    fun panel(d: P) = RectF(d.x - 165f, d.y - 170f, d.x + 165f, d.y + 170f)
+    return HhSkin(
+        1000f, 900f, 0xFF3A2A1E.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 430f),
+        controls = ps.map { Control(Kind.BUTTON, it.x, it.y, 120f, bit = it.bit, bw = 330f, bh = 340f, form = Form.SQUARE, clear = true) } + listOf(
+            key(150f, 0xFF2B45C0.toInt(), 0x200, "BEST SCORE"), key(690f, 0xFFC04018.toInt(), 0x100, "START GAME"),
+            Control(Kind.SWITCH, 500f, 320f, 21f, color = 0xFF2A2A2E.toInt(), option = 0, positions = listOf("1", "2", "3", "4"), labelSize = 25f, labelColor = dark)),
+        leds = ps.map { Led(LedKind.ROUND, 0, it.lamp, it.x, it.y, 1f, it.light) },
+        overlay = { c, p, on ->
+            for (d in ps) if (on(0, d.lamp)) {
+                p.color = d.light; c.drawRoundRect(panel(d), 26f, 26f, p)
+                p.color = Color.WHITE; p.shader = RadialGradient(d.x, d.y, 200f, 0xB0FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
+                c.drawRoundRect(panel(d), 26f, 26f, p); p.shader = null
+            }
+            false
+        },
+        drawBody = { c, p, s ->
+            case(c, p, s, 20f, 20f, 980f, 860f, 46f, 0xFFE9E3D2.toInt(), 0xFFB4AB94.toInt())
+            for (d in ps) {
+                val r = panel(d)
+                p.color = 0xFF14120E.toInt(); c.drawRoundRect(r.left - 12f, r.top - 12f, r.right + 12f, r.bottom + 12f, 34f, 34f, p)
+                p.color = d.dark; c.drawRoundRect(r, 26f, 26f, p)
+                p.color = Color.BLACK; p.shader = LinearGradient(0f, r.top, 0f, r.bottom, 0x40FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP); c.drawRoundRect(r, 26f, 26f, p); p.shader = null
+                s.color = 0x30FFFFFF; s.strokeWidth = 4f; for (k in 1..2) c.drawRoundRect(r.left + k * 34f, r.top + k * 34f, r.right - k * 34f, r.bottom - k * 34f, 20f, 20f, s)
+            }
+            c.drawText("DIFFICULTY", 500f, 268f, ink(25f, dark))
+            p.color = 0xFFA79E86.toInt(); for (i in 0 until 5) c.drawRoundRect(430f, 500f + i * 24f, 570f, 510f + i * 24f, 5f, 5f, p)   // the speaker
+        },
+    )
+}
+
+/** Castle Toy Name That Tune, after MAME's layout: a grooved white table-top box with two big buttons that light up
+ *  (yellow and red), PLAY, START, a red number window and ten small buttons for the bid. */
+private fun tuneBidder(): HhSkin {
+    val yellow = 0xFFF2B200.toInt(); val red = 0xFFE22436.toInt(); val blue = 0xFF1C2C9C.toInt(); val green = 0xFF2C7A14.toInt()
+    fun big(x: Float, y: Float, bit: Int) = Control(Kind.BUTTON, x, y, 150f, bit = bit, clear = true)
+    return HhSkin(
+        1000f, 860f, 0xFF2A2438.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 812f),
+        controls = listOf(big(200f, 250f, 1 shl 10), big(800f, 390f, 1 shl 11),
+            Control(Kind.BUTTON, 500f, 150f, 78f, bw = 156f, bh = 156f, form = Form.PILL, color = green, bit = 1 shl 12, face = "PLAY", faceSize = 40f),
+            Control(Kind.BUTTON, 430f, 330f, 58f, bw = 116f, bh = 116f, form = Form.PILL, color = blue, bit = 1 shl 13, face = "START", faceSize = 30f)) +
+            (0 until 10).map { Control(Kind.BUTTON, 102f + it * 88.5f, 660f, 38f, bw = 76f, bh = 76f, form = Form.PILL, color = blue, bit = 1 shl it, face = "${it + 1}", faceSize = 34f) },
+        leds = listOf(Led(LedKind.DIGIT, 0, 0, 501f, 500f, 62f, RED), Led(LedKind.ROUND, 0, 7, 200f, 250f, 1f, yellow), Led(LedKind.ROUND, 0, 8, 800f, 390f, 1f, red)),
+        overlay = { c, p, on ->
+            // the two big buttons light up from inside
+            for ((x, y, col) in listOf(Triple(200f, 250f, 7), Triple(800f, 390f, 8))) {
+                if (on(0, col)) { p.color = Color.WHITE; p.shader = RadialGradient(x, y, 150f, 0xA0FFFFFF.toInt(), 0x30FFFFFF, Shader.TileMode.CLAMP); c.drawCircle(x, y, 145f, p); p.shader = null }
+                else { p.color = 0x50000000; c.drawCircle(x, y, 145f, p) }
+                for ((i, w) in listOf("NAME", "THAT", "TUNE").withIndex()) c.drawText(w, x, y - 38f + i * 56f, ink(if (i == 1) 62f else 50f, 0xFFFFF4C8.toInt()))
+            }
+            // two painted-on noughts behind the number, lit with it
+            if (on(0, 0)) for (x in listOf(545f, 589f)) { val q = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 7.5f; color = RED }
+                c.drawRoundRect(x - 13f, 473f, x + 13f, 527f, 6f, 6f, q) }
+            false
+        },
+        drawBody = { c, p, s ->
+            case(c, p, s, 16f, 40f, 984f, 760f, 30f, 0xFFD6D8DE.toInt(), 0xFFA8ACB6.toInt())
+            p.color = 0xFFECEEF2.toInt(); var x = 40f; while (x < 965f) { c.drawRect(x, 52f, x + 8f, 748f, p); x += 25f }
+            fun ring(cx: Float, cy: Float, r: Float) { p.color = 0xFFEEF0F4.toInt(); c.drawCircle(cx, cy, r, p) }
+            ring(200f, 250f, 158f); p.color = yellow; c.drawCircle(200f, 250f, 145f, p)
+            ring(800f, 390f, 158f); p.color = red; c.drawCircle(800f, 390f, 145f, p)
+            ring(500f, 150f, 88f); ring(430f, 330f, 68f)
+            ring(545f, 500f, 92f); p.color = 0xFF08080A.toInt(); c.drawCircle(545f, 500f, 82f, p)
+            for (i in 0 until 10) ring(102f + i * 88.5f, 660f, 47f)
+        },
+    )
+}
+
+/** Dream Cube Cute Pet Park: a pink palm-sized pet with a colour screen. The buttons have the shapes its own test
+ *  screen draws for them: A a speech bubble, B a flower, C a heart. */
+private fun petPod(): HhSkin {
+    val pink = 0xFFFF9CC8.toInt(); val deep = 0xFFE0559A.toInt()
+    val at = listOf(270f to 1010f, 500f to 1060f, 730f to 1010f)
+    fun shape(n: Int, x: Float, y: Float, r: Float): Path { val o = Path()
+        fun join(add: Path.() -> Unit) { o.op(Path().apply(add), Path.Op.UNION) }
+        when (n) {
+            0 -> { join { addOval(RectF(x - r, y - r, x + r, y + r * 0.9f), Path.Direction.CW) }; join { moveTo(x + r * 0.1f, y + r * 0.6f); lineTo(x + r * 0.95f, y + r * 1.15f); lineTo(x + r * 0.85f, y + r * 0.1f); close() } }
+            1 -> { join { addCircle(x, y, r * 0.65f, Path.Direction.CW) }; for (k in 0 until 6) { val a = Math.PI * k / 3; join { addCircle(x + (Math.cos(a) * r * 0.62f).toFloat(), y + (Math.sin(a) * r * 0.62f).toFloat(), r * 0.42f, Path.Direction.CW) } } }
+            else -> join { moveTo(x, y + r); cubicTo(x - r * 1.5f, y + r * 0.1f, x - r * 1.05f, y - r * 1.15f, x, y - r * 0.45f); cubicTo(x + r * 1.05f, y - r * 1.15f, x + r * 1.5f, y + r * 0.1f, x, y + r); close() }
+        }
+        return o
+    }
+    return HhSkin(
+        1000f, 1300f, 0xFF3A2440.toInt(), screen = RectF(170f, 260f, 830f, 788f), bezel = 0xFF1A1418.toInt(), bezelPad = 22f, menu = PointF(500f, 1200f),
+        controls = at.mapIndexed { i, (x, y) -> Control(Kind.BUTTON, x, y, 84f, bit = 1 shl i, clear = true) },
+        drawBody = { c, p, s ->
+            val body = Path().apply { moveTo(500f, 30f); cubicTo(860f, 30f, 985f, 300f, 975f, 720f); cubicTo(965f, 1110f, 780f, 1265f, 500f, 1265f); cubicTo(220f, 1265f, 35f, 1110f, 25f, 720f); cubicTo(15f, 300f, 140f, 30f, 500f, 30f); close() }
+            c.save(); c.translate(8f, 14f); p.color = 0x55000000; c.drawPath(body, p); c.restore()
+            p.color = pink; c.drawPath(body, p)
+            p.color = Color.BLACK; p.shader = RadialGradient(330f, 170f, 620f, 0x70FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP); c.drawPath(body, p); p.shader = null
+            s.color = deep; s.strokeWidth = 8f; c.drawPath(body, s)
+            p.color = 0xFFFFE6F2.toInt(); c.drawRoundRect(110f, 200f, 890f, 850f, 90f, 90f, p); s.strokeWidth = 5f; c.drawRoundRect(110f, 200f, 890f, 850f, 90f, 90f, s)
+            p.color = 0xFF3A2030.toInt(); c.drawOval(RectF(462f, 62f, 538f, 88f), p)      // the infra-red window
+            for ((x, y, r) in listOf(Triple(250f, 135f, 17f), Triple(750f, 135f, 17f), Triple(500f, 145f, 22f))) { p.color = 0xFFFFF3B0.toInt(); c.drawPath(shape(2, x, y, r), p) }
+            val cols = listOf(0xFF7ED6FF.toInt(), 0xFFFFE066.toInt(), 0xFFFF5C8A.toInt())
+            for ((i, a) in at.withIndex()) {
+                p.color = 0x40000000; c.drawPath(shape(i, a.first, a.second + 8f, 76f), p)
+                p.color = cols[i]; c.drawPath(shape(i, a.first, a.second, 74f), p); s.color = Color.WHITE; s.strokeWidth = 6f; c.drawPath(shape(i, a.first, a.second, 74f), s)
+                c.drawText("ABC"[i].toString(), a.first, a.second + 22f, ink(62f))
+            }
+        },
+    )
+}
+
+private fun pocketButtons(vt: Boolean): IntArray = if (vt) intArrayOf(4, 1, 2, 8, 4, 0, 0) else intArrayOf(0, 0x10, 0x20, 0x40, 0, 0x80, 0x100)   // stick shift, A, B, start, select, rapid A, rapid B
+
+/** Wide pocket consoles with a TV lead (the JungleTac family): the screen in the middle, the pad on the left. No photo
+ *  yet, so the case is a plain one in the model's colour. */
+private fun widePocket(body: Long, edge: Long, accent: Long, vt: Boolean, turbo: Boolean): HhSkin {
+    val b = pocketButtons(vt); val acc = accent.toInt()
+    fun small(x: Float, bit: Int, label: String) = Control(Kind.BUTTON, x, 118f, 30f, color = 0xFF34363E.toInt(), bit = bit, bw = 120f, bh = 44f, form = Form.PILL, label = label, labelSize = 24f)
+    val round = mutableListOf(Control(Kind.BUTTON, 1515f, 440f, 76f, bw = 152f, bh = 152f, form = Form.PILL, color = acc, bit = b[1], face = "A", faceSize = 60f), Control(Kind.BUTTON, 1345f, 540f, 76f, bw = 152f, bh = 152f, form = Form.PILL, color = acc, bit = b[2], face = "B", faceSize = 60f))
+    if (turbo) { round += Control(Kind.BUTTON, 1470f, 270f, 46f, color = acc, bit = b[5], label = "RAPID A", labelSize = 24f, labelAbove = true); round += Control(Kind.BUTTON, 1300f, 370f, 46f, color = acc, bit = b[6], label = "RAPID B", labelSize = 24f, labelAbove = true) }
+    round += Control(Kind.STICK, 212f, 450f, 118f, color = 0xFF24262C.toInt(), base = 0xFF101114.toInt(), arrows = true, stickShift = b[0])
+    if (vt) round += small(140f, b[4], "SELECT")
+    round += small(if (vt) 290f else 212f, b[3], "START")
+    return HhSkin(
+        1640f, 760f, 0xFF0B0814.toInt(), screen = RectF(425f, 90f, 1195f, 668f), bezel = 0xFF08080A.toInt(), bezelPad = 34f, menu = PointF(1560f, 80f),
+        controls = round, landscape = true,
+        drawBody = { c, p, s ->
+            case(c, p, s, 14f, 14f, 1626f, 734f, 170f, body.toInt(), edge.toInt())
+            p.color = 0x22000000; c.drawRoundRect(372f, 36f, 1248f, 716f, 60f, 60f, p)
+            p.color = 0x55000000; for (i in 0 until 4) for (k in 0 until 6) c.drawCircle(1405f + k * 22f, 650f + i * 18f - 27f, 5f, p)
+            p.color = 0xFF39FF6A.toInt(); c.drawCircle(1222f, 380f, 7f, p)
+        },
+    )
+}
+
+/** Upright pocket consoles with NES-style games: a big screen over the pad. The D12 is also a power bank, with charge
+ *  lights on its edge. No photo yet, so the case is a plain one. */
+private fun tallPocket(body: Long, edge: Long, accent: Long, powerBank: Boolean): HhSkin {
+    val b = pocketButtons(true); val acc = accent.toInt(); val txt = 0xFF50545C.toInt()
+    fun pill(x: Float, bit: Int, label: String) = Control(Kind.BUTTON, x, 1500f, 30f, color = 0xFF60646E.toInt(), bit = bit, bw = 130f, bh = 46f, form = Form.PILL, label = label, labelSize = 28f, labelColor = txt)
+    return HhSkin(
+        1000f, 1720f, 0xFF0B0814.toInt(), screen = RectF(105f, 130f, 895f, 871f), bezel = 0xFF101216.toInt(), bezelPad = 48f, menu = PointF(500f, 1640f),
+        controls = listOf(
+            Control(Kind.STICK, 260f, 1190f, 140f, color = 0xFF2A2C32.toInt(), base = 0xFF101114.toInt(), arrows = true, stickShift = b[0]),
+            Control(Kind.BUTTON, 850f, 1120f, 82f, bw = 164f, bh = 164f, form = Form.PILL, color = acc, bit = b[1], face = "A", faceSize = 64f), Control(Kind.BUTTON, 660f, 1235f, 82f, bw = 164f, bh = 164f, form = Form.PILL, color = acc, bit = b[2], face = "B", faceSize = 64f),
+            pill(400f, b[4], "SELECT"), pill(600f, b[3], "START")),
+        drawBody = { c, p, s ->
+            case(c, p, s, 24f, 20f, 976f, 1696f, 84f, body.toInt(), edge.toInt())
+            s.color = 0x22000000; s.strokeWidth = 4f; c.drawLine(60f, 985f, 940f, 985f, s)
+            if (powerBank) { for (i in 0 until 4) { p.color = 0xFF3AA0FF.toInt(); c.drawCircle(420f + i * 53f, 1012f + 30f, 9f, p) } }
+            else { p.color = 0x44000000; c.save(); c.rotate(-24f, 820f, 1580f); for (i in 0 until 5) c.drawRoundRect(740f + i * 34f, 1525f, 754f + i * 34f, 1635f, 7f, 7f, p); c.restore() }
         },
     )
 }

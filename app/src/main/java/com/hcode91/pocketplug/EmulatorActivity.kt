@@ -669,6 +669,10 @@ class EmulatorActivity : Activity() {
                 for ((id, value) in v.initialOptions()) Native.setOption(handle, id, value)
                 hh = v
                 setContentView(v)
+                if (machine.id == "cutepet") {   // the pet is picked up where it was left
+                    val live = liveFile()
+                    if (live.exists()) synchronized(coreLock) { Native.loadState(handle, live.absolutePath); setZodiacClock() }
+                }
             }
             Skin.KEYCHAIN -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1231,7 +1235,7 @@ class EmulatorActivity : Activity() {
             }
             return
         }
-        if (nixie != null && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
+        if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
         if (pet == null || handle == 0L) return
         if (synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }) {
             // time not yet fast-forwarded (app left mid catch-up) still counts next time

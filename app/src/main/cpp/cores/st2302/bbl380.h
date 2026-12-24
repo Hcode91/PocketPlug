@@ -14,13 +14,19 @@
 #pragma once
 #include "../../core_api.h"
 #include "../../common/w65c02.h"
+#include "../../common/i2cmem24.h"
 #include <cstdint>
 #include <vector>
 
-// Input bits (1 = pressed): 0 up, 1 down, 2 left, 3 right, 4 A, 5 B, 6 START, 7 SOUND
+// Cute Pet Park (cutepet, MAME st2302u_bbl_rom.cpp) is the same SoC with its
+// program in a 4 MB parallel flash at the bottom of the data space and the
+// LCD controller at 600000 (command) / 604100 (data).
+//
+// Input bits (1 = pressed): 0 up, 1 down, 2 left, 3 right, 4 A, 5 B, 6 START, 7 SOUND.
+// Cute Pet Park: 0-2 its three buttons, left to right as wired (PA0-PA2).
 class Bbl380Core : public Core, private W65C02::Bus {
 public:
-    Bbl380Core();
+    explicit Bbl380Core(bool cutepet = false);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
     void runFrame() override;
@@ -30,7 +36,9 @@ public:
     double refreshRate() const override { return 60.0; }
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
-    void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    void setInputs(uint32_t pressed) override;
+    void setWallClock(int64_t localSeconds) override;
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); if (m_pet) out.push_back({ "eeprom", m_petBoard.ee.data, sizeof(m_petBoard.ee.data) }); }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 
@@ -89,7 +97,24 @@ private:
     uint32_t m_inputs = 0;
     uint32_t m_frame[160 * 128];
 
-    static constexpr double CLOCK = 32000000.0;
+    void petPixel(uint16_t rgb444);
+    void petPortB();
+    void petSecond();
+    // Cute Pet Park's port B: a 24C02 for the pet's memory (data PB3, clock PB4) and a security chip
+    // (data PB0, clock PB1): it is sent 80 and a random byte, and the eight bits read back after the
+    // stop have to be the byte whose swapped nibbles add up to zero with the one sent
+    struct PetBoard {
+        I2cMem24C02 ee;
+        uint8_t sda = 1, scl = 1, bits = 0, shift = 0, count = 0, arg = 0, reply = 0, replyBits = 0, out = 1, active = 0;
+        // the SoC's real-time clock (2E / 2F), worked out from the game's own code: 2E bits 5-7 pick seconds,
+        // minutes or hours in 2F (binary), bits 0-2 let a new minute, hour and day interrupt (IREQ bit 15),
+        // reading 2E gives which of them it was and writing it with bit 4 set clears that
+        uint8_t rtcSel = 0, rtcEn = 0, rtcFlags = 0, sec = 0, min = 0, hour = 8, edge = 0xff;
+        double secAt = 0;
+    } m_petBoard;
+    uint8_t m_colmod = 5;              // ST7735 pixel format: 3 = 12-bit, 5 = 16-bit (cutepet)
+    const bool m_pet;
+    const double CLOCK;
     static constexpr double NEVER = 1e300;
 
     struct State {

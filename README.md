@@ -192,6 +192,15 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Virtual Ping Pong (Conny / SDW Games, 2003) | `conyping` | Sunplus SPG110 | As the tennis. Achievements |
 | TV Virtual Fighter / Free Fight Kung Fu (Conny / Big Ben) | `conyfght` | Sunplus SPG110 | Fights play with sound; a key for each punch, kick and guard. Achievements |
 | City Patrolman (TimeTop) | `cpatrolm` | SH6578 (the VT369 core's SH6578 mode) with the light gun, which MAME doesn't emulate | Tap the TV to shoot, or aim with a gamepad's stick; RELOAD for shooting off the screen. Achievements for the score |
+| Einstein (Castle Toy, 1979) | `ctstein` | National Semiconductor COP421 (the COP420 core) | The four panels light up as on the real one; difficulty switch, START GAME and BEST SCORE. Achievements for difficulty 2 to 4 |
+| Name That Tune (Castle Toy, 1980) | `ctntune` | NEC uPD557L (own uCOM-4 core) | Bids of 1 to 10 notes, the whole tune, both players' lit buttons, and it switches itself off. It keeps no score, so there are no achievements |
+| Cute Pet Park (Dream Cube) | `cutepet` | Sitronix ST2302U, ST7735 LCD in 12-bit mode, 24C02. MAME marks it not working: the security chip, the real-time clock, the sleep / wake interrupt and the buttons were worked out from the game's own program | Hatching, naming, feeding, shops, farm, sleep and midnight roll-over all run; the pet is kept and its clock and date follow the phone. The infra-red link to a second unit isn't connected. Achievements |
+| Defender M2500P 120-in-1 (JungleTac, 2009) | `cybar120` | VT09 (the VT02/03 core with 4 KB of RAM) | Menus and games from every category started and drew properly. Achievements for two games |
+| Cyber Arcade TV - Ferrari 105-in-1, JL2500FE (Lexibook, 2010) | `cybrtvfe` | Sunplus SPG24x, encrypted ROM in eight banks | All 99 games its menus list were started. Achievements for three games |
+| Cyber Arcade TV - Barbie 75-in-1, JL2500BB (Lexibook, 2010) | `cybrtvbb` | Sunplus SPG24x, encrypted ROM in four banks, 24C02 | MAME marks it not working; here all 70 games its menus list were started. Achievements for two games |
+| Power - Charging and playing games, D12 416-in-1 (SZDiiER) | `d12power` | VT369 | The menu and its first 60 or so games started. Achievements for two games |
+| D9 500 in 1 Handheld Game Console (2021) | `d9_500` | VT369 | MAME marks it not working; here the menu and its first 60 or so games started. Achievements for two games |
+| Sports and Dance Fit Games Mat D-555 (Subor) | `dance555` | VT1682 PAL with the scrambled 6502 and a shift-register pad | Gogo Dancing and all eight athletics events. Achievements for the records and the dance score |
 | Conic Electronic Multisport (1979) | `cmsport` | TI TMS1000 | Basketball, soccer and ice hockey on 33 LEDs; your player is drawn brighter. Achievements for the score |
 | Conic Electronic Basketball (1979) | `cnbaskb` | TI TMS1000 | 30 LEDs and the clock / score digits. Achievements for the score |
 | Conic Electronic Football (1979) | `cnfball` | TI TMS1000 with a DS8874 shift register | 9 x 3 field and seven digits. Achievements for the score |
@@ -369,6 +378,15 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Virtual Ping Pong | `conyping` | `tvvirtualpingpong.bin` | 2,097,152 bytes | `6f5bf22e` |
 | TV Virtual Fighter | `conyfght` | `mx29lw320.u2` | 4,194,304 bytes | `515cce2c` |
 | City Patrolman | `cpatrolm` | `citypatrolman.bin` | 1,048,576 bytes | `4b139c67` |
+| Einstein | `ctstein` | `cop421-nez_n` | 1,024 bytes | `16148e03` |
+| Name That Tune | `ctntune` | `d557lc_513` | 2,048 bytes | `cd85ee23` |
+| Cute Pet Park | `cutepet` | `m29w320dt.u2` | 4,194,304 bytes | `157e208f` |
+| Defender M2500P 120-in-1 | `cybar120` | `m2500p-vt09-epson,20091222ver05,_30r-sx1067-01_pcb,_12r0cob128m_12001-3d05_fw.bin` | 16,777,216 bytes | `f7138980` |
+| Cyber Arcade TV - Ferrari 105-in-1 | `cybrtvfe` | `jl2500fe.u6` | 67,108,864 bytes | `2fce6685` |
+| Cyber Arcade TV - Barbie 75-in-1 | `cybrtvbb` | `jl2500bb.u6` | 33,554,432 bytes | `8d6e0c99` |
+| D12 Power 416-in-1 | `d12power` | `25q128.u2` | 16,777,216 bytes | `02650ad4` |
+| D9 500 in 1 | `d9_500` | `w25q128jv.u3` | 16,777,216 bytes | `66b137ce` |
+| Sports and Dance Fit Games Mat D-555 | `dance555` | `39vf6401.u3` | 8,388,608 bytes | `13b1ccef` |
 | Conic Electronic Multisport | `cmsport` | `mp0168.u1`, `tms1000_common2_micro.pla`, `tms1000_cmsport_output.pla` | 1,024 / 867 / 365 bytes | `0712a268`, `d33da3cf`, `7defa140` |
 | Conic Electronic Basketball | `cnbaskb` | `mp0907`, `tms1000_common2_micro.pla`, `tms1000_cnbaskb_output.pla` | 1,024 / 867 / 365 bytes | `35f84f0f`, `d33da3cf`, `b4e28956` |
 | Conic Electronic Football | `cnfball` | `mp0170`, `tms1000_common2_micro.pla`, `tms1000_cnfball_output.pla` | 1,024 / 867 / 365 bytes | `50e8a44f`, `d33da3cf`, `0af52f64` |

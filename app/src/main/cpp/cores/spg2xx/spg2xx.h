@@ -12,6 +12,7 @@
 #pragma once
 #include <cstdlib>
 #include "../../core_api.h"
+#include "../../common/i2cmem24.h"
 #include "spg_lite.h"
 #include "unsp.h"
 #include "spg110.h"
@@ -420,6 +421,9 @@ struct Spg2xxConfig {
                                   // 9 = LeapFrog ClickStart (SPG28x): keyboard and mouse on the UART
                                   // 10 = Who Wants to Be a Millionaire? (comil): 8 rows picked by port A, read on port B, active low
                                   // 11 = Conny TV games (SPG110): console buttons on port B, active high
+                                  // 12 = Lexibook Cyber Arcade TV (cybrtvfe / cybrtvbb): lexiseal pads, port B picks the
+                                  //      8 MB bank, a 24C02 on port C bits 7 (data) and 8 (clock) on the Barbie model
+    bool i2cSave = false;
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
     bool pal = true;              // 50 Hz and the PAL flag; NTSC boards run at 60 Hz
@@ -542,6 +546,7 @@ public:
     void portc_w(uint16_t data, uint16_t mask);
     void switch_bank(uint32_t bank) { if ((int)bank != m_current_bank) m_current_bank = bank; }
     int m_current_bank = 0;
+    I2cMem24C02 m_i2c24;
     uint16_t m_prev_porta = 0, m_prev_portb = 0;
     bool m_toggle = false, m_toggle2 = false;
     emu_timer* m_pulse_timer = nullptr;

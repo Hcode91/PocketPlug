@@ -835,7 +835,7 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
     if (m_cfg.soc != 0) {
         // nes_vt02_vt03_soc::nes_vt_map / vt4ffx_soc::vt369_map
         if (m_cfg.soc == 2) {
-            if (a < 0x2000) return m_s.ram[a & 0x7ff];
+            if (a < 0x2000) return m_s.ram[m_cfg.vt09 && a < 0x1000 ? a : a & 0x7ff];
             if (a < 0x2100) {
                 int r = a & 0x1f;
                 if (r < 8) { apuSync(); return ppuRead(r); }
@@ -981,7 +981,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
 #endif
     if (m_cfg.soc != 0) {
         if (m_cfg.soc == 2) {
-            if (a < 0x2000) { m_s.ram[a & 0x7ff] = d; return; }
+            if (a < 0x2000) { m_s.ram[m_cfg.vt09 && a < 0x1000 ? a : a & 0x7ff] = d; return; }
             if (a < 0x2100) {
                 int r = a & 0x1f;
                 if (r < 8) { apuSync(); ppuWrite(r, d); return; }

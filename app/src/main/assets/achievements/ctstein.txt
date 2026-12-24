@@ -1,0 +1,5 @@
+# Castle Toy Einstein (COP421): when a whole pattern has been copied the note counter (nibbles 3 / 4) goes back to
+# zero, nibbles 19 / 20 hold the pattern's length (12, 20 or 40 steps) and nibble 27 the GAME switch (0-3)
+game2 | Theory of Relativity | Copy a whole pattern on difficulty 2 (12 steps) | 10 | nib[3]==0 && nib[4]==0 && nib[19]==12 && nib[20]==0 && nib[27]==1 @10
+game3 | Photographic Memory | Copy a whole pattern on difficulty 3 (20 steps) | 25 | nib[3]==0 && nib[4]==0 && nib[19]==4 && nib[20]==1 && nib[27]==2 @10
+game4 | Einstein | Copy a whole pattern on difficulty 4 (40 steps) | 50 | nib[3]==0 && nib[4]==0 && nib[19]==8 && nib[20]==2 && nib[27]==3 @10

@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace {
-enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI };
+enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI, CTNTUNE };
 }
 
 struct Ucom4Game {
@@ -38,6 +38,9 @@ const Ucom4Game kGames[] = {
     // Bambino Safari (1981): uPD552C (uCOM-44), VFD. Bits: right / up / down / left 0-3, fire 4;
     // option 0 difficulty 1-3
     { "bmsafari", BMSAFARI, UCOM4::UCOM44, false, 400000, "d552c_049", 0x400, "bmsafari.svg", 9, 11 },
+    // Castle Toy Name That Tune (1980): uPD557L, a 7-segment digit and two lamps (one row: segments a-g 0-6,
+    // yellow lamp 7, red lamp 8). Bits: 0-9 buttons 1-10, 10 yellow, 11 red, 12 PLAY, 13 START (power on)
+    { "ctntune", CTNTUNE, UCOM4::UCOM43, true, 200000, "d557lc_513", 0x800, "", 1, 9 },
 };
 const Ucom4Game* find(const std::string& id)
 {
@@ -68,6 +71,19 @@ void HhUcom4Core::reset()
 {
     std::memset(&m_s, 0, sizeof(m_s));
     m_cpu.reset();
+}
+
+int HhUcom4Core::runCpu(int n)
+{
+    if (m_g->kind != CTNTUNE) return m_cpu.run(n);
+    // Name That Tune's program switches the unit off by dropping D3, which holds the MCU in reset until START
+    int done = 0;
+    while (done < n) {
+        if (m_s.off) { m_cpu.s.total += uint64_t(n - done); return n; }
+        done += m_cpu.run(1);
+        if (m_s.off) m_cpu.reset();
+    }
+    return done;
 }
 
 uint8_t HhUcom4Core::input(int port)
@@ -126,12 +142,24 @@ uint8_t HhUcom4Core::input(int port)
         if (port == UCOM4::PA) { static const uint8_t lv[3] = { 4, 2, 1 }; return uint8_t(lv[m_opt[0] % 3] | in(4) << 3); }
         if (port == UCOM4::PB) return uint8_t(m_in & 0xf);
         return 0;
+    case CTNTUNE:
+        // A: C0 buttons 1, 5, 9; C1 2, 6, 10; C2 3, 7, yellow; C3 4, 8, red; D2 PLAY; D3 START
+        if (port == UCOM4::PA) {
+            uint8_t v = 0;
+            for (int i = 0; i < 4; i++)
+                if (m_s.inpMux >> i & 1) v |= uint8_t(in(i) << 1 | in(4 + i) << 2 | in(8 + i) << 3);
+            if (m_s.inpMux & 0x10) v |= uint8_t(in(12) << 3);
+            if (m_s.inpMux & 0x20) v |= uint8_t(in(13));
+            return v;
+        }
+        return 0;
     }
     return 0;
 }
 
 void HhUcom4Core::output(int port, uint8_t data)
 {
+    const uint8_t oldD = m_s.port[UCOM4::PD];
     if (port < 9) m_s.port[port] = data;
     switch (m_g->kind) {
     case ALNCHASE:
@@ -225,12 +253,21 @@ void HhUcom4Core::output(int port, uint8_t data)
         } else if (port == UCOM4::PG) speaker(data & 1);
         m_disp.matrix(now(), m_s.grid & 0x1ff, m_s.plate & 0x7ff);
         break;
+    case CTNTUNE:
+        // C, D2-3: input mux; D0-1: lamps, D3: power (falling edge = off); E, F0-2: the digit; G0: speaker
+        if (port == UCOM4::PD && (oldD & 8) && !(data & 8)) m_s.off = 1;
+        if (port == UCOM4::PC || port == UCOM4::PD) m_s.inpMux = uint16_t((m_s.port[UCOM4::PD] << 2 & 0x30) | m_s.port[UCOM4::PC]);
+        if (port == UCOM4::PG) speaker(data & 1);
+        m_disp.matrix(now(), m_s.port[UCOM4::PD] >> 3 & 1,
+                      uint32_t(m_s.port[UCOM4::PD] & 3) << 7 | ((m_s.port[UCOM4::PF] << 4 | m_s.port[UCOM4::PE]) & 0x7f));
+        break;
     }
 }
 
 void HhUcom4Core::inputsChanged()
 {
     if (m_g && m_g->kind == BGALAXN) m_cpu.setInt(in(4));   // FIRE
+    if (m_g && m_g->kind == CTNTUNE && in(13)) m_s.off = 0;             // START powers the unit up
 }
 
 bool HhUcom4Core::saveState(std::vector<uint8_t>& out)

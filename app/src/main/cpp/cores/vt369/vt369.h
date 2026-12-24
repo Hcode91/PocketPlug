@@ -29,6 +29,7 @@ struct Vt369Config {
     // 2 = VT02 / VT03 (nes_vt02_vt03_soc, the original NES-on-a-chip),
     // 3 = SH6578 (UMC; its own tile format, 4 KB ROM banks, scanline timer IRQ)
     int soc = 0;
+    bool vt09 = false;             // soc 2: the VT09, with 4 KB of RAM at 0000-0fff
     int palMode = 1;               // extended palette: 0 = VT03 (YUV), 1 = PAL_MODE_NEW_RGB
     bool ntscDmaBug = false;       // VT02/03: OAM / palette DMA shifted by one byte (not force_bad_dma)
     std::string sdName;            // SD card image in the set (4310-4328 controller), empty = none
@@ -78,7 +79,9 @@ public:
     // board 5: stick 2 = where the gun points on the picture (0-1)
     void setAnalog(int stick, float x, float y) override { if (stick == 2) { m_gunX = x; m_gunY = y; } }
     // achievements: the SH6578's RAM (0000-1fff, then 5000-7fff)
-    void memory(std::vector<MemRegion>& out) override { if (m_cfg.soc == 3) { out.push_back({ "ram", m_sh.ram, sizeof(m_sh.ram) }); out.push_back({ "ram5", m_sh.ram5, sizeof(m_sh.ram5) }); } }
+    void memory(std::vector<MemRegion>& out) override { if (m_cfg.soc == 3) { out.push_back({ "ram", m_sh.ram, sizeof(m_sh.ram) }); out.push_back({ "ram5", m_sh.ram5, sizeof(m_sh.ram5) }); }
+        // "bank": 4100-410f, which a multi-cart's menu sets for each game (which game is running, for achievements)
+        else { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); out.push_back({ "bank", m_s.r410x, sizeof(m_s.r410x) }); out.push_back({ "wram", m_s.ram6000, sizeof(m_s.ram6000) }); } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 

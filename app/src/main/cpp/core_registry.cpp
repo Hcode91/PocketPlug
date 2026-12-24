@@ -104,6 +104,16 @@ Core* createCore(const std::string& id)
         c.romCrc = 0xcd668e41;
         return new Vt1682Core(c);
     }
+    if (id == "dance555") {      // Subor Sports and Dance Fit Games Mat D-555 (VT1682 PAL, scrambled 6502, shift-register pad)
+        Vt1682Config c;
+        c.pal = true;
+        c.opcodeSwap = 1;
+        c.exsport = true;
+        c.romName = "39vf6401.u3";
+        c.romSize = 0x800000;
+        c.romCrc = 0x13b1ccef;
+        return new Vt1682Core(c);
+    }
     // Jungle Soft Classic Max Pocket 12-in-1 handhelds (VT1682)
     if (id == "cmpmx10" || id == "cmpmx11") {
         Vt1682Config c;
@@ -160,6 +170,23 @@ Core* createCore(const std::string& id)
         }
         c.romPatches.push_back(0x4821e25u); c.romPatchValues.push_back(0xffff);  // gym dancing
         return new Spg2xxCore(c);
+    }
+    if (id == "d12power" || id == "d9_500") {   // SZDiiER D12 power bank console, D9 500-in-1 handheld (VT369, 16 MB)
+        Vt369Config c;
+        c.romName = id == "d12power" ? "25q128.u2" : "w25q128jv.u3";
+        c.romSize = 0x1000000;
+        return new Vt369Core(c);
+    }
+    if (id == "cybar120") {   // Defender M2500P 120-in-1 (VT09, 16 MB)
+        Vt369Config c;
+        c.romName = "m2500p-vt09-epson,20091222ver05,_30r-sx1067-01_pcb,_12r0cob128m_12001-3d05_fw.bin";
+        c.romSize = 0x1000000;
+        c.soc = 2;
+        c.vt09 = true;
+        c.palMode = 0;
+        c.ntscDmaBug = false;      // MAME force_bad_dma
+        c.twoPads = true;
+        return new Vt369Core(c);
     }
     if (id == "36pcase") {    // 36-in-1 classic games phone case (VT369, altswap, internal ROM + serial protection)
         Vt369Config c;
@@ -250,6 +277,8 @@ Core* createCore(const std::string& id)
     }
     if (id == "arcade10")     // Fizz Creations Mini Arcade Console 10-in-1 (ST2302U + SPI flash)
         return new Bbl380Core();
+    if (id == "cutepet")      // Dream Cube Cute Pet Park (ST2302U + 4 MB parallel flash)
+        return new Bbl380Core(true);
     if (id == "apfm1000")     // APF M-1000 (Rocket Patrol built in, cartridges optional)
         return new ApfCore();
     if (id == "arcade3d") {   // Millennium Arcade 3D 15-in-1 (SPG24x, JungleTac, encrypted ROM)
@@ -257,6 +286,16 @@ Core* createCore(const std::string& id)
         c.romName = "arcade3d.u3";
         c.romSize = 0x800000;
         c.board = 3;
+        c.pal = false;
+        c.decryptZeus = true;
+        return new Spg2xxCore(c);
+    }
+    if (id == "cybrtvfe" || id == "cybrtvbb") {   // Lexibook Cyber Arcade TV (SPG24x, JungleTac, encrypted, 8 MB banks)
+        Spg2xxConfig c;
+        c.romName = id == "cybrtvfe" ? "jl2500fe.u6" : "jl2500bb.u6";
+        c.romSize = id == "cybrtvfe" ? 0x4000000 : 0x2000000;
+        c.board = 12;
+        c.i2cSave = id == "cybrtvbb";
         c.pal = false;
         c.decryptZeus = true;
         return new Spg2xxCore(c);

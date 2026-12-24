@@ -6,6 +6,9 @@
 // See bbl380.h.
 
 #include "bbl380.h"
+#ifdef PET_TRACE
+#include <cstdio>
+#endif
 #include <cstring>
 #include <cmath>
 #include <algorithm>
@@ -21,7 +24,7 @@ static bool s_running = false;
 
 double Bbl380Core::now() const { return double(m_s.cycles) + (s_running ? m_cpu.executed() : 0); }
 
-Bbl380Core::Bbl380Core() : m_cpu(this)
+Bbl380Core::Bbl380Core(bool cutepet) : m_cpu(this), m_pet(cutepet), CLOCK(cutepet ? 24000000.0 : 32000000.0)
 {
     std::memset(&m_s, 0, sizeof(m_s));
     std::memset(m_bios, 0xff, sizeof(m_bios));
@@ -31,6 +34,12 @@ Bbl380Core::Bbl380Core() : m_cpu(this)
 
 bool Bbl380Core::load(const std::vector<RomFile>& roms, std::string& error)
 {
+    if (m_pet) {
+        for (auto& r : roms)
+            if (r.name == "m29w320dt.u2" && r.data.size() == 0x400000) { m_flash = r.data; reset(); return true; }
+        error = "Missing m29w320dt.u2";
+        return false;
+    }
     bool bios = false, spi = false;
     m_flash.assign(0x800000, 0xff);
     for (auto& r : roms) {
@@ -86,6 +95,13 @@ void Bbl380Core::reset()
 uint8_t Bbl380Core::dataRead(uint32_t a)
 {
     a &= 0x3ffffff;
+    if (m_pet) {
+        if (a < 0x400000) return m_flash[a];
+#ifdef PET_TRACE
+        printf("R? %07x pc %04x\n", a, m_cpu.pc);
+#endif
+        return 0;
+    }
     if (a >= 0x2000 && a < 0x4000) return m_bios[a - 0x2000];
     return 0;
 }
@@ -93,6 +109,16 @@ uint8_t Bbl380Core::dataRead(uint32_t a)
 void Bbl380Core::dataWrite(uint32_t a, uint8_t d)
 {
     a &= 0x3ffffff;
+    if (m_pet) {
+        if (a == 0x600000) lcdCommand(d);
+        else if (a == 0x604100) lcdData(d);
+#ifdef PET_TRACE
+        else printf("W? %07x=%02x pc %04x\n", a, d, m_cpu.pc);
+        if (a == 0x600000) printf("CMD %02x\n", d);
+        else if (a == 0x604100 && m_s.lcmd != 0x2c) printf("  D %02x\n", d);
+#endif
+        return;
+    }
     if (a == 0x1800000) lcdCommand(d);
     else if (a == 0x1804000) lcdData(d);
 }
@@ -162,7 +188,10 @@ uint8_t Bbl380Core::pdataR(int port)
     uint8_t pinmask = uint8_t(~m_s.pctrl[port] | (pdata & ~m_s.psel[port]));
     if (pinmask) {
         uint8_t in = 0xff;
-        if (port == 0) {
+        if (m_pet) {
+            if (port == 0) in = uint8_t(~(m_inputs & 0x07));          // the three buttons; bit 3 is the infra-red receiver
+            else if (port == 1) in = uint8_t(0xf6 | (m_petBoard.out & 1) | m_petBoard.ee.read() << 3);
+        } else if (port == 0) {
             // IN0, active low: up 02, left 04, right 08, down 10, start 20, sound 40, B 80
             in = 0xff;
             if (m_inputs & 0x01) in &= ~0x02;
@@ -184,6 +213,7 @@ uint8_t Bbl380Core::pdataR(int port)
 
 void Bbl380Core::portOut(int port, uint8_t data, uint8_t)
 {
+    if (m_pet) { if (port == 1) petPortB(); return; }
     if (port == 0) {
         // output_w: the SPI transaction resets on every port A write
         flashReset();
@@ -226,7 +256,12 @@ uint8_t Bbl380Core::regRead(uint8_t r)
     case 0x2b: return m_s.btsr;
     case 0x2c: return m_s.btc;
     case 0x2d: return m_s.t4c;
-    case 0x2e: return uint8_t((m_s.rctr & 0xe0) | 0x10);
+    case 0x2e:
+        if (m_pet) return uint8_t(m_petBoard.rtcSel << 5 | 0x10 | m_petBoard.rtcFlags);
+        return uint8_t((m_s.rctr & 0xe0) | 0x10);
+    case 0x2f:
+        if (!m_pet) return 0;
+        return m_petBoard.rtcSel == 0 ? m_petBoard.sec : m_petBoard.rtcSel == 1 ? m_petBoard.min : m_petBoard.rtcSel == 2 ? m_petBoard.hour : 0;
     case 0x30: return uint8_t(m_s.irr);
     case 0x31: return uint8_t(m_s.irr >> 8);
     case 0x32: return uint8_t(m_s.prr);
@@ -309,7 +344,17 @@ void Bbl380Core::regWrite(uint8_t r, uint8_t d)
     case 0x2b: m_s.btsr &= uint8_t(~d); break;
     case 0x2c: m_s.btc = d; break;
     case 0x2d: m_s.t4c = d; break;
-    case 0x2e: m_s.rctr = d & 0xef; break;
+    case 0x07: m_petBoard.edge = d; break;
+    case 0x2e:
+        m_s.rctr = d & 0xef;
+        m_petBoard.rtcSel = d >> 5; m_petBoard.rtcEn = d & 7;
+        if (d & 0x10) m_petBoard.rtcFlags = 0;
+        break;
+    case 0x2f:
+        if (m_petBoard.rtcSel == 0) { m_petBoard.sec = d % 60; m_petBoard.secAt = now() + CLOCK; }
+        else if (m_petBoard.rtcSel == 1) m_petBoard.min = d % 60;
+        else if (m_petBoard.rtcSel == 2) m_petBoard.hour = d % 24;
+        break;
     case 0x30: m_s.irr = uint16_t((d & PRR_MASK) | (m_s.irr & 0xff00)); break;
     case 0x31: m_s.irr = uint16_t(((d << 8) & PRR_MASK) | (m_s.irr & 0x00ff)); break;
     case 0x32: m_s.prr = uint16_t((d & PRR_MASK) | (m_s.prr & 0xff00)); break;
@@ -681,8 +726,84 @@ void Bbl380Core::lcdCommand(uint8_t d)
     else if (d == 0x29) m_s.lon = 1;
 }
 
+void Bbl380Core::setInputs(uint32_t pressed)
+{
+    // Cute Pet Park asleep (07 bit 7 clear): a button going down is the port A interrupt that wakes it
+    if (m_pet && (pressed & ~m_inputs & 7) && !(m_petBoard.edge & 0x80)) { m_s.ireq |= 0x0001; updateIrq(); }
+    m_inputs = pressed;
+}
+
+// Cute Pet Park: the clock and the date follow the phone, once there is a pet (RAM 448-44A: year, month, day)
+void Bbl380Core::setWallClock(int64_t t)
+{
+    if (!m_pet || t <= 0) return;
+    uint8_t* r = m_s.ram;
+    if (r[0x511] < 1 || r[0x511] > 9 || r[0x449] < 1 || r[0x449] > 12 || r[0x44a] < 1 || r[0x44a] > 31) return;
+    m_petBoard.sec = uint8_t(t % 60); m_petBoard.min = uint8_t(t / 60 % 60); m_petBoard.hour = uint8_t(t / 3600 % 24);
+    int64_t z = t / 86400 + 719468, era = z / 146097;            // days to a date (Howard Hinnant's civil_from_days)
+    unsigned doe = unsigned(z - era * 146097), yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153, d = doy - (153 * mp + 2) / 5 + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    int64_t y = int64_t(yoe) + era * 400 + (m <= 2);
+    if (y >= 2014 && y <= 2099) r[0x448] = uint8_t(y - 2000);
+    r[0x449] = uint8_t(m); r[0x44a] = uint8_t(d);
+}
+
+void Bbl380Core::petSecond()
+{
+    PetBoard& b = m_petBoard;
+    if (++b.sec < 60) return;
+    b.sec = 0; uint8_t f = 1;
+    if (++b.min >= 60) { b.min = 0; f |= 2; if (++b.hour >= 24) { b.hour = 0; f |= 4; } }
+    b.rtcFlags |= f;
+    if (f & b.rtcEn) { m_s.ireq |= 0x8000; updateIrq(); }
+}
+
+void Bbl380Core::petPortB()
+{
+    const uint8_t v = uint8_t(m_s.pdata[1] | ~m_s.pctrl[1]);     // inputs float high
+    PetBoard& b = m_petBoard;
+    b.ee.sda(v >> 3 & 1);
+    b.ee.scl_(v >> 4 & 1);
+    const uint8_t sda = v & 1, scl = v >> 1 & 1;
+    if (scl && b.scl && sda != b.sda) {
+        if (!sda) { b.active = 1; b.bits = b.count = 0; }                                                     // start
+        else if (b.active) {                                                                                // stop
+            b.active = 0;
+            if (b.count >= 2) { uint8_t r = uint8_t(-b.arg); b.reply = uint8_t(r << 4 | r >> 4); b.replyBits = 8;
+#ifdef PET_TRACE
+                printf("SEC arg %02x reply %02x\n", b.arg, b.reply);
+#endif
+            }
+        }
+    } else if (scl && !b.scl && b.active) {
+        b.replyBits = 0;           // (the data line also dips and comes back between the stop and the reply)
+        if (b.bits < 8) { b.shift = uint8_t(b.shift << 1 | sda); if (++b.bits == 8) { if (b.count == 1) b.arg = b.shift; b.count++; } }
+        else b.bits = 0;                                                                                    // the ninth clock
+    } else if (!scl && b.scl && !b.active) {
+        if (b.replyBits) { b.out = b.reply >> 7; b.reply = uint8_t(b.reply << 1); b.replyBits--; }
+        else b.out = 1;
+    }
+    b.sda = sda; b.scl = scl;
+}
+
+// Cute Pet Park's display runs in the ST7735's 12-bit mode (COLMOD 3): two pixels in three bytes, R G B nibbles
+void Bbl380Core::petPixel(uint16_t c)
+{
+    int r = c >> 8 & 15, g = c >> 4 & 15, b = c & 15;
+    if (m_s.lx < 160 && m_s.ly < 128)
+        m_lcd[m_s.lx + m_s.ly * 0x200] = uint16_t((r << 1 | r >> 3) << 11 | (g << 2 | g >> 2) << 5 | (b << 1 | b >> 3));
+    if (++m_s.lx > m_s.lmaxx) { m_s.lx = m_s.lminx; if (++m_s.ly > m_s.lmaxy) m_s.ly = m_s.lminy; }
+}
+
 void Bbl380Core::lcdData(uint8_t d)
 {
+    if (m_pet && m_s.lcmd == 0x3a) { m_colmod = d & 7; return; }
+    if (m_pet && m_s.lcmd == 0x2c && m_colmod == 3) {
+        if (m_s.lstep == 0) { m_s.latch = d; m_s.lstep = 1; }
+        else if (m_s.lstep == 1) { petPixel(uint16_t(m_s.latch << 4 | d >> 4)); m_s.latch = d & 15; m_s.lstep = 2; }
+        else { petPixel(uint16_t(m_s.latch << 8 | d)); m_s.lstep = 0; }
+        return;
+    }
     switch (m_s.lcmd) {
     case 0x2b:
         switch (m_s.lstep) {
@@ -751,6 +872,10 @@ void Bbl380Core::runFrame()
             else spiComplete();
         }
     }
+    if (m_pet) {
+        if (m_petBoard.secAt <= 0 || m_petBoard.secAt > double(m_s.cycles) + 2 * CLOCK) m_petBoard.secAt = double(m_s.cycles) + CLOCK;
+        while (double(m_s.cycles) >= m_petBoard.secAt) { m_petBoard.secAt += CLOCK; petSecond(); }
+    }
     // the LCD
     if (m_s.lon && !m_s.lsleep) {
         for (int y = 0; y < 128; y++)
@@ -811,12 +936,13 @@ bool Bbl380Core::saveState(std::vector<uint8_t>& out)
     put(&m_cpu.pc, 2); put(&m_cpu.a, 1); put(&m_cpu.x, 1); put(&m_cpu.y, 1); put(&m_cpu.s, 1); put(&m_cpu.p, 1);
     uint8_t f[4] = { m_cpu.waiting, m_cpu.stopped, m_cpu.m_irqLine, m_cpu.m_nmiPending };
     put(f, 4);
+    if (m_pet) { put(&m_petBoard, sizeof(m_petBoard)); put(&m_colmod, 1); }
     return true;
 }
 
 bool Bbl380Core::loadState(const std::vector<uint8_t>& in)
 {
-    size_t need = 4 + sizeof(m_s) + m_lcd.size() * 2 + 7 + 4;
+    size_t need = 4 + sizeof(m_s) + m_lcd.size() * 2 + 7 + 4 + (m_pet ? sizeof(m_petBoard) + 1 : 0);
     if (in.size() != need) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x31424242) return false;
@@ -826,6 +952,7 @@ bool Bbl380Core::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_cpu.pc, p, 2); p += 2;
     m_cpu.a = *p++; m_cpu.x = *p++; m_cpu.y = *p++; m_cpu.s = *p++; m_cpu.p = *p++;
     m_cpu.waiting = p[0]; m_cpu.stopped = p[1]; m_cpu.m_irqLine = p[2]; m_cpu.m_nmiPending = p[3];
+    if (m_pet) { std::memcpy(&m_petBoard, p + 4, sizeof(m_petBoard)); m_colmod = p[4 + sizeof(m_petBoard)]; }
     m_audioLast = double(m_s.cycles);
     return true;
 }

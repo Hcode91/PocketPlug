@@ -435,6 +435,34 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     else -> keyBit(code) and 0xF
                 }
             }
+            "cybar120", "d12power", "d9_500" -> when (code) {   // NES order: A, B, select, start, then the pad
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x02
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x08
+                else -> (keyBit(code) and 0xF) shl 4
+            }
+            "cybrtvfe", "cybrtvbb" -> when (code) {              // A, B, start / pause, rapid A, rapid B
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> 0x80
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_V -> 0x100
+                else -> keyBit(code) and 0x3F
+            }
+            "cutepet" -> when (code) {                            // A next, B OK, C back
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_A -> 1
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_B -> 2
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_C -> 4
+                else -> 0
+            }
+            "ctntune" -> when (code) {
+                in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> 1 shl (code - KeyEvent.KEYCODE_1)
+                KeyEvent.KEYCODE_0 -> 1 shl 9
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Y -> 1 shl 10
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_R -> 1 shl 11
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_P -> 1 shl 12
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1 shl 13
+                else -> 0
+            }
             "compmahj" -> when (code) {
                 in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_M -> 1 shl MAHJONG_KEYS[code - KeyEvent.KEYCODE_A]
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> 1 shl 15           // draw / discard what you drew

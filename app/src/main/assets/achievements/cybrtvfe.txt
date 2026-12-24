@@ -1,0 +1,8 @@
+# Lexibook Cyber Arcade TV - Ferrari: RAM words (byte address = 2 x word). Each game is told apart by two words only it keeps.
+# Lightning Plan: hundreds of the score at byte 0x217a. Missile Command: score 0x2d0c. Jewel Master 2: score 0x2d54, jewels 0x2d4e.
+light_10k | Eye of the Storm | Lightning Plan: score 10,000 points | 15 | u16[2560]==771 && u16[2564]==771 && u16[0x217a]>=100 && u16[0x217a]<=60000 @30
+light_30k | Bolt from the Blue | Lightning Plan: score 30,000 points | 40 | u16[2560]==771 && u16[2564]==771 && u16[0x217a]>=300 && u16[0x217a]<=60000 @30
+missile_1000 | Moonbase Alpha | Missile Command: score 1,000 points | 10 | u16[3488]==9297 && u16[3496]==9297 && u16[0x2d0c]>=1000 && u16[0x2d0c]<=60000 @30
+missile_3000 | Iron Dome | Missile Command: score 3,000 points | 35 | u16[3488]==9297 && u16[3496]==9297 && u16[0x2d0c]>=3000 && u16[0x2d0c]<=60000 @30
+jewel_1000 | Sticky Fingers | Jewel Master 2: score 1,000 points | 15 | u16[3446]==65451 && u16[3454]==65451 && u16[0x2d54]>=1000 && u16[0x2d54]<=60000 @30
+jewel_100 | Tomb Emptied | Jewel Master 2: clear 100 jewels in one game | 30 | u16[3446]==65451 && u16[3454]==65451 && u16[0x2d4e]>=100 && u16[0x2d4e]<=9999 @30

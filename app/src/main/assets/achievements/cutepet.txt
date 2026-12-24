@@ -1,0 +1,9 @@
+# Dream Cube Cute Pet Park (RAM): life period 0x511, age 0x456, money 0x497-0x499 (BCD, lowest first), school 0x4ff
+# (0 kindergarten to 6 doctor), rank 0x4fe (0 civilian to 7 king). A pet is there when the period is 1-9.
+grow2 | Growing Up | Bring your pet to its second period of life | 10 | u8[0x511]>=2 && u8[0x511]<=9 @60
+money10k | Money Tree | Have 10,000 in the bank | 20 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x499]>=1 && u8[0x499]<=0x99 @60
+rank2 | Your Lordship | Raise your pet to the Nobility | 25 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x4fe]>=2 && u8[0x4fe]<=7 @60
+school3 | Head of the Class | Get your pet into High School | 25 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x4ff]>=3 && u8[0x4ff]<=6 @60
+money100k | Pet Tycoon | Have 100,000 in the bank | 40 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x499]>=0x10 && u8[0x499]<=0x99 @60
+school6 | Doctor Pet | See your pet become a Doctor | 60 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x4ff]==6 @60
+rank7 | Long Live the King | Crown your pet King | 100 | u8[0x511]>=1 && u8[0x511]<=9 && u8[0x4fe]==7 @60

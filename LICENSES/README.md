@@ -16,7 +16,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/s2650.*` | BSD-3-Clause | MAME `src/devices/cpu/s2650` (Juergen Buchmueller) |
 | `app/src/main/cpp/cores/e0c6s46/*` | BSD-3-Clause | MAME `src/devices/cpu/e0c6200` (hap) - `MAME-e0c6200.txt` |
 | `app/src/main/cpp/cores/vt369/*` | GPL-2.0-or-later | MAME VT SoC + PPU incl. VT02/03, VT "4FFx", SH6578 and the nes_clone.cpp afbm7800 mapper (BSD-3, David Haywood, Ernesto Corvi, Brad Oliver, Fabio Priuli), VT3xx sound CPU (BSD-3, David Haywood), VT369 ADPCM decoder (GPL-2.0+, NewRisingSun) and NES APU (GPL-2.0+, Matthew Conte) |
-| `app/src/main/cpp/cores/st2302/*` | BSD-3-Clause | MAME `st2302u_bbl_spi.cpp`, `bl_handhelds_menucontrol.cpp`, `generic_spi_flash.cpp`, `st7735_lcdc.cpp` (David Haywood) and `st2xxx.cpp` / `st2205u.cpp` (AJR) |
+| `app/src/main/cpp/cores/st2302/*` | BSD-3-Clause | MAME `st2302u_bbl_spi.cpp`, `bl_handhelds_menucontrol.cpp`, `generic_spi_flash.cpp`, `st7735_lcdc.cpp`, `st2302u_bbl_rom.cpp` (David Haywood) and `st2xxx.cpp` / `st2205u.cpp` (AJR) |
 | `app/src/main/cpp/common/ymfm/*` | BSD-3-Clause | ymfm (Aaron Giles) - `common/ymfm/LICENSE` |
 | `app/src/main/cpp/common/mdvdp.h`, `app/src/main/cpp/cores/md/*` | BSD-3-Clause / GPL-2.0-or-later | PocketPlug (Mega Drive VDP written from the documented hardware behaviour, the Firecore extensions worked out from the AtGames games; banking after MAME's sega/megadriv_firecore.cpp, David Haywood, BSD-3) |
 | `app/src/main/cpp/cores/gpl32/arm926.*` | GPL-3.0-or-later | ARM926EJ-S interpreter from DidjDroid (same author) |
@@ -53,6 +53,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/hitachi/bmjr.*` | BSD-3-Clause | Port of MAME's hitachi/bmjr.cpp (Angelo Salese, Robbbert); uses the shared 6800-family core |
 | `app/src/main/cpp/cores/hitachi/bml3.*` | GPL-2.0-or-later | Port of MAME's hitachi/bml3.cpp and bus/bml3/kanji.cpp (Angelo Salese, Jonathan Edwards, Christopher Edwards, Robbbert; GPL-2.0+) |
 | `app/src/main/cpp/common/m6809.*` | GPL-2.0-or-later | Own 6809 interpreter (PocketPlug) |
+| `app/src/main/cpp/common/i2cmem24.h` | BSD-3-Clause | Port of MAME's machine/i2cmem.cpp (smf), the 24C02 |
 | `app/src/main/cpp/common/f8.*` | BSD-3-Clause | Port of MAME's cpu/f8/f8.cpp (Juergen Buchmueller, Frank Palazzolo, hap and others) |
 | `app/src/main/cpp/cores/chess/boris.*` | BSD-3-Clause | Port of MAME's appliedconcepts/boris.cpp and borisdpl.cpp (hap, Sandro Ronco) with machine/f3853.cpp |
 | `app/src/main/cpp/common/mm78la.*` | BSD-3-Clause | Port of MAME's cpu/pps41 (hap): PPS-4/1 base, MM76, MM78 and MM78LA folded into one class |
