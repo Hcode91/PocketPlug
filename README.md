@@ -8,7 +8,7 @@ controller.
 ## Download
 
 Get the latest signed APK from the [Releases page](https://github.com/Hcode91/PocketPlug/releases) (Android 8 or
-later). PocketPlug includes no ROMs, BIOS files or games: you supply your own, as listed under [Required files](#required-files).
+later). PocketPlug includes no makers' ROMs, BIOS files or games (the FM TOWNS has a free compatible ROM set built in): you supply your own, as listed under [Required files](#required-files).
 
 All product names and trademarks belong to their owners. PocketPlug is not affiliated with or endorsed by them.
 
@@ -202,6 +202,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | ColecoVision Flashback (AtGames, 2014) | `colecofl` | AtGames Titan 1.0C, worked out from the console's own firmware: two ARM cores (DidjDroid's interpreter) with their own SRAM, mailboxes and interrupt controllers, frame buffer with page flips, sound DMA, keypad matrix | Runs the firmware itself: shell, menu and AtGames' ColecoVision emulator with all 60 games (each one started; MAME doesn't run it). One controller so far. Save states. Achievements for Frenzy, Threshold and Cosmic Avenger |
 | NEC PC-9801 (NEC, 1982) | `pc9801` | NP2kai (the Neko Project II family; IA-32 core running as a V30-class PC-9801VM), the real 1982 BIOS with N88-BASIC(86) built from MAME's IPL chips, font from its character and kanji ROMs | Boots into N88-BASIC(86) with no disk; floppies (.d88 .fdi .hdm .fdd .nfd .dup .xdf, or a .zip of them) boot from the drive menu, two drives, hard disk images (.hdi .nhd .thd, or a blank 40 MB one); the PC-9801-26K FM board with its ROM; keyboard, mouse, save states, CPU speed. Skin after a photo of the real one with its twin 8" drive box |
 | NEC PC-9821 (NEC, 1992) | `pc9821` | NP2kai: i486DX / Pentium, PEGC 256 colours, PC-9801-86 sound, 13 MB | As the PC-9801, for later DOS games and Windows 3.1 / 95; without MAME's bios.rom / itf.rom NP2kai's own compatible BIOS is used |
+| Fujitsu FM TOWNS (Fujitsu, 1989) | `fmtowns` | Tsugaru by CaptainYS (386 / 486, YM2612, RF5C68, CD-ROM, sprites), a library of its own for 64-bit phones; the FreeTOWNS project's compatible ROMs are built in | Starts without any ROM files (those free ROMs are not Fujitsu's and don't run everything; the real ones are used when imported). CDs (.chd, .iso, or a .zip of .cue and .bin; CD music), two floppy drives (.d77 .d88 .rdd .hdm, blank formatted disks for saves), a hard disk image, mouse, two- or six-button pad, JIS keyboard, save states, CPU speed, memory and model. Skin after the 1989 grey tower, upright or sideways |
 | 400 Home Computer (Atari) | `a400`, `a400pal` | Atari800 (6502B, ANTIC, CTIA/GTIA, POKEY), 48 KB | Real OS rev. B (NTSC) / rev. A (PAL): Memo Pad; loads disks, programs, cartridges and tapes; optional BASIC cartridge |
 | 130XE Home Computer (Atari) | `a130xe` | Atari800, 128 KB banked RAM | BASIC built in; loads disks, programs, cartridges and tapes |
 | PC 7300 / 3B1 Desktop (AT&T UNIX PC) | `3b1` | Motorola 68010 + MMU, 720x348 bitmap, WD2797 floppy, WD2010 hard disk, keyboard + mouse (FreeBee) | Installs the 3.51 Foundation set from floppies onto the emulated 64 MB hard disk, boots from it to the window manager; mouse and full keyboard |
@@ -378,6 +379,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | ColecoVision Flashback | `colecofl` | `colecovision_flashback_sst39vf1602c.u4` | 2,097,152 bytes | `f78849a2` |
 | NEC PC-9801 | `pc9801` | the twelve `ruq?? 06.bin` IPL chips, `d23128c-17.bin`, `hn613128pac8.bin`, `kanji.bin` (`sound.rom` from `pc9801_26` optional) | 8 KB each / 2 KB / 4 KB / 1 MB (16 KB) | `12d6ea62` ... `348992b9`, `eea57180`, `b5a15b5c`, `2de4336f` (`80eabfde`) |
 | NEC PC-9821 | `pc9821` | `font.rom` (`bios.rom`, `itf.rom` and `sound.rom` from `pc9801_26` optional) | 282 KB (288,768 bytes) (96 KB, 32 KB, 16 KB) | `a61c0649` (`34a19a59`, `dd4c7bb8`, `80eabfde`) |
+| Fujitsu FM TOWNS | `fmtowns`, `fmtownsux`, `fmtownshr`, `fmtownssj` | none needed; optional: `fmt_sys.rom`, `fmt_dos.rom`, `fmt_fnt.rom`, `fmt_dic.rom` (all four together), `fmt_f20.rom`, `mytowns*.rom`, or the same dumps named FMT_SYS.ROM ... | 256 KB / 512 KB / 256 KB / 512 KB (512 KB, 32 bytes) | any dump (e.g. `afe4ebcf`, `112872ee`, `dd6fd544`, `82d1daa2`) |
 | | | `342-0303-a.e8` (EF ROM) | 8 KB (8,192 bytes) | `95e10034` |
 | | | `342-0265-a.chr` (video ROM) | 4 KB (4,096 bytes) | `2651014d` |
 | | | `341-0027-a.p5` (Disk II boot PROM, `a2diskiing.zip`) | 256 bytes | `ce7144f6` |
@@ -1262,4 +1264,4 @@ VC 4000 core is a port of MAME's GPL-2.0+ driver (Peter Trauner, Manfred
 Schneider, Robbbert). The VT1682 core (David Haywood), the 2650 CPU (Juergen
 Buchmueller), the E0C6200/E0C6S46 MCU (hap) and PocketPlug's own code are
 BSD-3-Clause. See `LICENSES/README.md`.
-No ROMs or cartridges are included.
+No makers' ROMs or cartridges are included.

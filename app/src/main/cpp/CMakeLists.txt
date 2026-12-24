@@ -91,6 +91,11 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/np2kai/CMakeLists.txt)
 # Commodore 64 DTV: VICE's libretro edition (GPL-2.0-or-later) as a static library, built as x64dtv
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_dtv/CMakeLists.txt)
 
+# Fujitsu FM TOWNS: Tsugaru (BSD-3) as a shared library of its own, for 64-bit processors
+if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/tsugaru/CMakeLists.txt)
+endif()
+
 add_library(pocketplug SHARED
     jni_bridge.cpp
     core_registry.cpp
@@ -110,3 +115,6 @@ add_library(pocketplug SHARED
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
 target_link_libraries(pocketplug applewin np2kai vice_dtv log z)
+if (TARGET tsugaru)
+    target_link_libraries(pocketplug tsugaru)
+endif()

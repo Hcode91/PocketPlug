@@ -96,6 +96,8 @@ class EmulatorActivity : Activity() {
     private val prefs: android.content.SharedPreferences get() = getSharedPreferences("settings", MODE_PRIVATE)
     private var apple2: Apple2View? = null
     private var pc98: Pc98View? = null
+    private var towns: TownsView? = null
+    private var townsStickX = 0f; private var townsStickY = 0f
     private var apple2Pad = 0
     private var apple2Ext = 0
     private var bbcPad = 0
@@ -392,6 +394,33 @@ class EmulatorActivity : Activity() {
                 }
                 startDisk()?.let { f ->
                     if (Native.mediaInsert(handle, 0, f.absolutePath) == null) v.diskLabel = f.nameWithoutExtension
+                }
+            }
+            Skin.FM_TOWNS -> {
+                // the skin lays itself out for whichever way the phone is held
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = TownsView(this).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    onDisks = { showTownsDisks() }
+                    onMouseMove = { dx, dy -> synchronized(mouseLock) { mouseDx += dx; mouseDy += dy } }
+                    onKeysShown = { on -> prefs.edit().putBoolean("fmtowns_keys", on).apply() }
+                    keysShown = prefs.getBoolean("fmtowns_keys", false)
+                    sixButtons = prefs.getInt("fmtowns_pad", 0) == 1
+                }
+                towns = v
+                setContentView(v)
+                Native.setOption(handle, 0, prefs.getInt("fmtowns_speed", 1))
+                Native.setOption(handle, 1, prefs.getInt("fmtowns_pad", 0))
+                Native.setOption(handle, 2, prefs.getInt("fmtowns_boot", 0))
+                Native.setOption(handle, 3, prefs.getInt("fmtowns_ram", 2))
+                Native.setOption(handle, 4, prefs.getInt("fmtowns_model", 0))
+                Native.mediaInsert(handle, 8, townsDisks.settings.absolutePath)
+                // the disks left in last time go back in before it starts
+                for (d in 0..3) townsDisks.find(townsKind(d), prefs.getString("fmtowns_disk$d", null))?.let { f ->
+                    val img = townsDisks.image(f)
+                    if (img != null && Native.mediaInsert(handle, d, img.absolutePath) == null && d == 3) v.discLabel = townsDisks.label(f)
                 }
             }
             Skin.APPLE2 -> {
@@ -1622,6 +1651,153 @@ class EmulatorActivity : Activity() {
         }
     }
 
+    // ---- FM TOWNS: CDs, floppies, hard disk ----
+    private val PICK_TOWNS = 76
+    private val townsDisks by lazy { TownsDisks(this) }
+    /** drive 0 / 1 floppy, 2 hard disk, 3 CD */
+    private fun townsKind(drive: Int) = when (drive) { 2 -> TownsDisks.Kind.HARD_DISK; 3 -> TownsDisks.Kind.CD; else -> TownsDisks.Kind.FLOPPY }
+    private val TOWNS_SPEEDS = arrayOf<CharSequence>("16 MHz (the 1989 models)", "25 MHz", "33 MHz", "50 MHz", "66 MHz")
+    private val TOWNS_RAM = arrayOf<CharSequence>("2 MB", "4 MB", "6 MB", "10 MB", "16 MB")
+    private val TOWNS_MODELS = arrayOf<CharSequence>("Any (best for most games)", "FM TOWNS 1F / 2F (386DX)", "FM TOWNS II MX (486DX2)")
+    private val TOWNS_BOOT = arrayOf<CharSequence>("The machine's own choice", "CD", "Floppy", "Hard disk")
+    private val TOWNS_PADS = arrayOf<CharSequence>("Two buttons (as sold)", "Six buttons (for games that use one)")
+
+    private fun showTownsDisks() {
+        paused = true
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        fun inDrive(d: Int) = townsDisks.find(townsKind(d), prefs.getString("fmtowns_disk$d", null))
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Add CDs or disks (.chd .cue .iso .d77 .zip ...)..." to { pickTowns() }
+        val cds = townsDisks.list(TownsDisks.Kind.CD)
+        for (f in cds) items += "Start ${townsDisks.label(f)}" to { putTowns(f, 3, start = true) }
+        if (cds.size > 1) items += "Change the CD without restarting..." to { chooseTowns("Which CD?", cds) { putTowns(it, 3, start = false) } }
+        inDrive(3)?.let { items += "Take out the CD" to { takeTowns(3) } }
+        for (d in 0..1) {
+            val now = inDrive(d)
+            items += "Floppy drive ${d + 1}: ${now?.let { townsDisks.label(it) } ?: "empty"}..." to { showTownsFloppy(d) }
+        }
+        val hd = inDrive(2)
+        items += "Hard disk: ${hd?.let { townsDisks.label(it) } ?: "none"}..." to {
+            val hds = townsDisks.list(TownsDisks.Kind.HARD_DISK)
+            val opts = ArrayList<Pair<String, () -> Unit>>()
+            for (f in hds) opts += "Use ${townsDisks.label(f)} (restarts)" to { putTowns(f, 2, start = true) }
+            if (hd != null) opts += "Remove the hard disk (restarts)" to { takeTowns(2) }
+            if (hds.isEmpty()) Toast.makeText(this, "Add a hard disk image (.h0 .hd0 .hdd) first", Toast.LENGTH_LONG).show()
+            else townsMenu("Hard disk", opts)
+        }
+        val all = TownsDisks.Kind.values().flatMap { townsDisks.list(it) }
+        if (all.isNotEmpty()) items += "Delete a disk from the app..." to {
+            chooseTowns("Delete which?", all) { f ->
+                paused = true
+                AlertDialog.Builder(this)
+                    .setTitle("Delete ${townsDisks.label(f)}?")
+                    .setMessage("Its copy in PocketPlug goes, with any saved games on it. The file you added it from stays.")
+                    .setPositiveButton("Delete") { _, _ ->
+                        for (d in 0..3) if (inDrive(d) == f) takeTowns(d)
+                        townsDisks.delete(f)
+                        paused = false
+                    }
+                    .setNegativeButton("Keep") { _, _ -> paused = false }
+                    .setOnCancelListener { paused = false }
+                    .show()
+            }
+        }
+        townsMenu("Disks", items)
+    }
+
+    private fun showTownsFloppy(d: Int) {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        val list = townsDisks.list(TownsDisks.Kind.FLOPPY)
+        for (f in list) items += "Put in ${townsDisks.label(f)}" to { putTowns(f, d, start = false) }
+        if (d == 0) for (f in list) items += "Start from ${townsDisks.label(f)}" to { putTowns(f, 0, start = true) }
+        if (townsDisks.find(TownsDisks.Kind.FLOPPY, prefs.getString("fmtowns_disk$d", null)) != null) items += "Eject" to { takeTowns(d) }
+        items += "Make a blank formatted disk (for saved games)" to { putTowns(townsDisks.newFloppy(), d, start = false) }
+        townsMenu("Floppy drive ${d + 1}", items)
+    }
+
+    private fun townsMenu(title: String, items: List<Pair<String, () -> Unit>>) {
+        paused = true
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(items.map { it.first }.toTypedArray()) { _, w -> paused = false; items[w].second() }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
+    private fun chooseTowns(title: String, files: List<java.io.File>, then: (java.io.File) -> Unit) =
+        townsMenu(title, files.map { f -> townsDisks.label(f) to { then(f) } })
+
+    private fun putTowns(f: java.io.File, drive: Int, start: Boolean) {
+        val img = townsDisks.image(f)
+        if (img == null) { Toast.makeText(this, "There's no disc image in ${f.name}", Toast.LENGTH_LONG).show(); return }
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        // a floppy can only be in one drive
+        if (drive < 2 && prefs.getString("fmtowns_disk${1 - drive}", null) == f.name) takeTowns(1 - drive)
+        val err = synchronized(coreLock) {
+            val e = Native.mediaInsert(handle, drive, img.absolutePath)
+            if (e == null && start && drive != 2) Native.reset(handle)
+            e
+        }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        prefs.edit().putString("fmtowns_disk$drive", f.name).apply()
+        if (drive == 3) towns?.discLabel = townsDisks.label(f)
+        val where = when (drive) { 2 -> "Hard disk: "; 3 -> "CD: "; else -> "Drive ${drive + 1}: " }
+        Toast.makeText(this, where + townsDisks.label(f), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun takeTowns(drive: Int) {
+        synchronized(coreLock) { Native.mediaEject(handle, drive) }
+        getSharedPreferences("settings", MODE_PRIVATE).edit().remove("fmtowns_disk$drive").apply()
+        if (drive == 3) towns?.discLabel = null
+    }
+
+    private fun pickTowns() {
+        paused = true
+        val i = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"
+            putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        startActivityForResult(i, PICK_TOWNS)
+    }
+
+    private fun addTowns(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        fun nameOf(u: android.net.Uri): String = contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        } ?: "disk"
+        Thread {
+            val res = runCatching { townsDisks.add(uris, ::nameOf) { mb -> runOnUiThread { dlg.setMessage("Copying: $mb MB") } } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss()
+                paused = false
+                val got = res.getOrNull()
+                if (got == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (got.isEmpty()) Toast.makeText(this, "No CD or disk image in there. CDs: .chd, .iso, or a .zip of the .cue and .bin; floppies: .d77, .d88, .hdm", Toast.LENGTH_LONG).show()
+                else if (got.size == 1 && got[0].kind == TownsDisks.Kind.CD) putTowns(got[0].file, 3, start = true)
+                else { Toast.makeText(this, "${got.size} added", Toast.LENGTH_SHORT).show(); showTownsDisks() }
+            }
+        }.start()
+    }
+
+    /** a one-of-several setting: [id] is the core's option; [restarts] = it counts from the next start */
+    private fun townsChoice(title: String, names: Array<CharSequence>, key: String, def: Int, id: Int, restarts: Boolean) {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        paused = true
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(names, prefs.getInt(key, def)) { d, w ->
+                prefs.edit().putInt(key, w).apply()
+                synchronized(coreLock) { Native.setOption(handle, id, w); if (restarts) Native.reset(handle) }
+                if (id == 1) towns?.sixButtons = w == 1
+                d.dismiss(); paused = false
+            }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
     // ---- Apple II: disks ----
     private val A2_MONITORS = arrayOf<CharSequence>("Colour", "Colour (RGB card)", "Colour monitor", "Colour TV", "Black & white TV", "Amber", "Green", "White")
     private fun apple2Dir() = java.io.File(filesDir, "apple2").apply { mkdirs() }
@@ -2333,6 +2509,15 @@ class EmulatorActivity : Activity() {
             if (uris.isNotEmpty()) addToZodiacCard(uris)
             return
         }
+        if (requestCode == PICK_TOWNS) {
+            paused = false
+            if (resultCode != RESULT_OK || data == null) return
+            val uris = mutableListOf<android.net.Uri>()
+            data.clipData?.let { c -> for (i in 0 until c.itemCount) uris += c.getItemAt(i).uri }
+            if (uris.isEmpty()) data.data?.let { uris += it }
+            if (uris.isNotEmpty()) addTowns(uris)
+            return
+        }
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
         when (requestCode) {
@@ -2590,7 +2775,9 @@ class EmulatorActivity : Activity() {
                     if (held and 0x400 != 0) synchronized(mouseLock) { mouseDx -= sp }
                     if (held and 0x800 != 0) synchronized(mouseLock) { mouseDx += sp }
                 }
-                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98 || machine.skin == Skin.CLICKSTART) {
+                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98 || machine.skin == Skin.CLICKSTART || towns != null) {
+                    // a gamepad's right stick moves the FM TOWNS's mouse
+                    if (townsStickX != 0f || townsStickY != 0f) synchronized(mouseLock) { mouseDx += townsStickX * 6f; mouseDy += townsStickY * 6f }
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
@@ -2603,6 +2790,7 @@ class EmulatorActivity : Activity() {
                 bbc?.indicators = Native.mediaActivity(handle)
                 apple2?.indicators = Native.mediaActivity(handle)
                 pc98?.indicators = Native.mediaActivity(handle)
+                towns?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 r
             }
@@ -2614,6 +2802,7 @@ class EmulatorActivity : Activity() {
             else if (bbc != null) bbc?.updateFrame(pixels)
             else if (apple2 != null) apple2?.updateFrame(pixels)
             else if (pc98 != null) pc98?.updateFrame(pixels)
+            else if (towns != null) towns?.updateFrame(pixels)
             else if (laptop != null) laptop?.updateFrame(pixels)
             else if (pet != null) pet?.updateFrame(pixels)
             else if (phone != null) phone?.updateFrame(pixels)
@@ -3151,6 +3340,15 @@ class EmulatorActivity : Activity() {
                     .show()
             }
         }
+        if (towns != null) {
+            items += "Disks..." to { showTownsDisks() }
+            fun cur(k: String, d: Int) = prefs.getInt(k, d)
+            items += "CPU speed: ${TOWNS_SPEEDS[cur("fmtowns_speed", 1)]}..." to { townsChoice("CPU speed", TOWNS_SPEEDS, "fmtowns_speed", 1, 0, false) }
+            items += "Gamepad: ${if (cur("fmtowns_pad", 0) == 1) "six buttons" else "two buttons"}... (restarts)" to { townsChoice("Gamepad", TOWNS_PADS, "fmtowns_pad", 0, 1, true) }
+            items += "Model: ${TOWNS_MODELS[cur("fmtowns_model", 0)]}... (restarts)" to { townsChoice("Model", TOWNS_MODELS, "fmtowns_model", 0, 4, true) }
+            items += "Memory: ${TOWNS_RAM[cur("fmtowns_ram", 2)]}... (restarts)" to { townsChoice("Memory", TOWNS_RAM, "fmtowns_ram", 2, 3, true) }
+            items += "Start from: ${TOWNS_BOOT[cur("fmtowns_boot", 0)]}... (restarts)" to { townsChoice("Start from", TOWNS_BOOT, "fmtowns_boot", 0, 2, true) }
+        }
         if (apple2 != null) {
             items += "Disks..." to { showApple2Menu() }
             val mon = prefs.getInt("a2_monitor", 0)
@@ -3500,6 +3698,24 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        towns?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE &&
+                (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+                // left stick and hat: the pad; right stick: the mouse
+                val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+                val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                var m = 0
+                if (y < -0.5f) m = m or TownsBits.UP
+                if (y > 0.5f) m = m or TownsBits.DOWN
+                if (x < -0.5f) m = m or TownsBits.LEFT
+                if (x > 0.5f) m = m or TownsBits.RIGHT
+                if (m != stickMask) { stickMask = m; setTouch(3, m); v.externalMask = keyInputs or m }
+                fun dead(a: Float) = if (kotlin.math.abs(a) < 0.15f) 0f else a
+                townsStickX = dead(event.getAxisValue(android.view.MotionEvent.AXIS_Z))
+                townsStickY = dead(event.getAxisValue(android.view.MotionEvent.AXIS_RZ))
+                return true
+            }
+        }
         if (atari != null && event.action == android.view.MotionEvent.ACTION_MOVE &&
             (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
@@ -4022,6 +4238,13 @@ class EmulatorActivity : Activity() {
         else -> -1
     }
 
+    /** a gamepad's buttons are the FM TOWNS pad; a keyboard's arrow keys stay keys */
+    private fun townsPadBit(code: Int, event: KeyEvent): Int {
+        val arrows = code in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT
+        if (arrows && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) return 0
+        return TownsBits.padBit(code, towns?.sixButtons == true)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // a gamepad's right trigger fast-forwards while held
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = true; runOnUiThread { updateFfButton() }; return true }
@@ -4073,6 +4296,14 @@ class EmulatorActivity : Activity() {
         }
         if (adam != null) {
             val k = adamKey(keyCode)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
+        towns?.let { v ->
+            val p = townsPadBit(keyCode, event)
+            if (p != 0) { keyInputs = keyInputs or p; v.externalMask = keyInputs or stickMask; return true }
+            val k = TownsView.physicalCode(keyCode)
             if (k < 0) return super.onKeyDown(keyCode, event)
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
@@ -4213,6 +4444,14 @@ class EmulatorActivity : Activity() {
         }
         if (adam != null) {
             val k = adamKey(keyCode)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        towns?.let { v ->
+            val p = townsPadBit(keyCode, event)
+            if (p != 0) { keyInputs = keyInputs and p.inv(); v.externalMask = keyInputs or stickMask; return true }
+            val k = TownsView.physicalCode(keyCode)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)
             return true

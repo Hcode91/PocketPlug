@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
+enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -167,6 +167,14 @@ private val PC98_SETUP = listOf(
     "With no disk the PC-9801 starts N88-BASIC(86): answer \"How many files\" with RETURN.",
     "The screen is the mouse: drag to move the pointer, tap to click. The mouse's two buttons can be held. SHIFT, CTRL and GRPH stay down for the next key when tapped on their own; CAPS and KANA lock.",
     "Menu: save states, the CPU speed and the sound board.",
+)
+
+private val TOWNS_SETUP = listOf(
+    "Tap the CD door for the disks. Add a CD as a .chd, an .iso, or a .zip of its .cue and .bin tracks: it starts straight away and stays in that menu. Floppies (.d77 .d88 .hdm) and hard disks go in the same way.",
+    "No FM TOWNS ROMs? It still starts, on a free compatible set that is built in. Those aren't Fujitsu's ROMs and some games won't run on them; importing the real FMT_SYS, FMT_DOS, FMT_FNT and FMT_DIC files makes it a real one.",
+    "The picture is the mouse: drag to move the pointer, tap to click, tap with two fingers for the right button. KEYS swaps the pad for the keyboard. Turn the phone sideways for a bigger picture.",
+    "Games that save need a disk: open Floppy drive 1 and make a blank formatted disk.",
+    "Menu: save states, CPU speed (try 16 MHz if a game runs too fast), a six-button pad, memory and the model.",
 )
 
 private val APPLE2_SETUP = listOf(
@@ -2958,6 +2966,37 @@ object Machines {
             skin = Skin.PC98,
             badge = "pc9821",
             setup = PC98_SETUP,
+        ),
+        MachineDef(
+            id = "fmtowns",
+            title = "Fujitsu FM TOWNS",
+            subtitle = "1989 Japanese multimedia computer, the first with a CD drive in every one: a 386, thousands of colours, "
+                + "sprites, FM and sampled sound and music from the CD. CDs (.chd, .iso, .cue/.bin in a .zip), floppies (.d77 .d88 .hdm), "
+                + "hard disks, mouse, two- or six-button pad, save states. Works without ROM files on the free compatible ROMs of the FreeTOWNS "
+                + "project (not Fujitsu's; some games need the real ones). Runs on Tsugaru, on 64-bit phones (MAME sets: fmtowns, fmtownsux, fmtownshr, fmtownssj)",
+            chip = "80386DX / 80486, YM2612, RF5C68, CD-ROM (Tsugaru)",
+            region = "Japan",
+            year = "1989",
+            roms = listOf(
+                RomSpec("fmt_sys.rom", 0x40000L, 0xafe4ebcfL, optional = true, anyDump = true),
+                RomSpec("fmt_dos.rom", 0x80000L, 0x112872eeL, optional = true, anyDump = true),
+                RomSpec("fmt_fnt.rom", 0x40000L, 0xdd6fd544L, optional = true, anyDump = true),
+                RomSpec("fmt_dic.rom", 0x80000L, 0x82d1daa2L, optional = true, anyDump = true),
+                RomSpec("fmt_f20.rom", 0x80000L, 0x9f55a20cL, optional = true, anyDump = true),
+                RomSpec("mytownsux.rom", 0x20L, 0x5cc7e6bcL, optional = true, anyDump = true),
+                RomSpec("mytownshr.rom", 0x20L, 0xc52f0e89L, optional = true, anyDump = true),
+                RomSpec("mytownssj.rom", 0x20L, 0xd0ed8936L, optional = true, anyDump = true),
+                RomSpec("mytownsftv.rom", 0x20L, 0xa961aae7L, optional = true, anyDump = true),
+                RomSpec("mytowns.rom", 0x20L, 0L, optional = true, anyDump = true),
+                RomSpec("fmt_sys_a.rom", 0x40000L, 0x92f3fa67L, optional = true, anyDump = true),
+                RomSpec("fmt_dos_a.rom", 0x80000L, 0x22270e9fL, optional = true, anyDump = true),
+                RomSpec("fmt_fnt_a.rom", 0x40000L, 0x0108a090L, optional = true, anyDump = true),
+                RomSpec("fmt_dic_a.rom", 0x80000L, 0x74b1d152L, optional = true, anyDump = true),
+                RomSpec("fmt_f20_a.rom", 0x80000L, 0x75660aacL, optional = true, anyDump = true),
+                RomSpec("fmthr_sys.rom", 0x40000L, 0x8aeff982L, optional = true, anyDump = true),
+            ),
+            skin = Skin.FM_TOWNS,
+            setup = TOWNS_SETUP,
         ),
         MachineDef(
             id = "bmjr",
