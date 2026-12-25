@@ -12,21 +12,23 @@ import android.graphics.Typeface
 import com.hcode91.pocketplug.HhSkin.Control
 import com.hcode91.pocketplug.HhSkin.Form
 import com.hcode91.pocketplug.HhSkin.Kind
+import com.hcode91.pocketplug.HhSkin.Pad
 
 /*
  * Controllers with the games inside that plug into a TV ([Skin.PAD_TV]), and pocket consoles held sideways. Drawn from
- * their descriptions, not from photos yet. No makers' names or logos.
+ * photos of the real ones, except the 140-game pocket console (dgun2561) and the colour of the 25-in-1 (dgun806). No makers' names or logos.
  */
 internal fun gamePadSkin(id: String): HhSkin = when (id) {
-    "dgun806" -> gripPad(0xFF3A3D48, 0xFF1C1E26, 0xFF2A6CD0)
-    "dgun851" -> gripPad(0xFF7A828E, 0xFF4A505A, 0xFFC82A2A)
-    "dgun853" -> gripPad(0xFF26282E, 0xFF0C0D10, 0xFFC87A1E)
-    "dgun2869" -> brickPad(0xFFD6D4CE, 0xFF9A978E, 0xFF2A2B30, 0xFFC0202A)
-    "dgun2959" -> brickPad(0xFF2C2D32, 0xFF101114, 0xFF8C9098, 0xFFD0202A)
+    "dgun806" -> gripPad(0xFF4A4E58, 0xFF24262C, 0xFF6A6E78)
+    "dgun851" -> gripPad(0xFF1C2C9C, 0xFF0E1650, 0xFFB4BCD4, keys = 0xFF3A50C8)
+    "dgun853" -> gripPad(0xFF3E3F42, 0xFF1A1B1D, 0xFF2A2B2D)
+    "dgun2959" -> gripPad(0xFF1D1F25, 0xFF0B0C0F, 0xFF55608C, side = 0xFF2A86D8, ball = 0xFF1E4C9A, gear = true)
+    "dgun2869" -> microPad()
     "dgun2500" -> swingRemote()
     "dgun2561" -> sidePocket(0xFF1E2026, 0xFF08090C, 0xFF2A7CE0, round = 200f)
-    "dgun2573" -> sidePocket(0xFF24252A, 0xFF0A0A0C, 0xFFD0202A, round = 120f)
-    else -> sidePocket(0xFFF0F0EE, 0xFFB4B6BA, 0xFF2A9CC8, round = 90f)
+    "dgun2573" -> barPocket()
+    "dgun2953" -> miniPocket()
+    else -> bubblePocket()
 }
 
 private const val STICK = 4        // NES order: the pad's bits start at 0x10
@@ -48,70 +50,170 @@ private fun shell(c: Canvas, p: Paint, s: Paint, o: Path, top: Float, bottom: Fl
     s.color = edge; s.strokeWidth = 6f; c.drawPath(o, s)
 }
 
-/** dreamGEAR's Plug 'N' Play pads: two grips, the pad on the left, four buttons on the right (two of them repeat) */
-private fun gripPad(body: Long, edge: Long, accent: Long): HhSkin {
-    val acc = accent.toInt(); val key = 0xFF17181C.toInt(); val txt = 0xFFD8DCE4.toInt()
+/** The Plug 'N' Play pads: a stick over a direction disc on the left, two joined keys in the middle and a diamond of four
+ *  buttons on the right (the two without letters repeat A and B). [gear]: the 220-game pad, with a cog on top and coloured buttons. */
+private fun gripPad(body: Long, edge: Long, grip: Long, keys: Long = 0xFF17181B, side: Long = 0, ball: Long = 0xFF121316, gear: Boolean = false): HhSkin {
+    val key = keys.toInt(); val black = 0xFF111215.toInt(); val txt = 0xFFD8DCE4.toInt()
+    fun col(c: Long) = if (gear) c.toInt() else key
     return HhSkin(
-        1000f, 720f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 130f),
+        1000f, 900f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 225f),
         controls = listOf(
-            Control(Kind.STICK, 235f, 285f, 118f, color = key, base = 0xFF0B0C0F.toInt(), arrows = true, stickShift = STICK),
-            round(870f, 285f, 58f, acc, A, "A", 54f), round(765f, 385f, 58f, acc, B, "B", 54f),
-            round(765f, 185f, 50f, key, A, "A", 42f, txt), round(660f, 285f, 50f, key, B, "B", 42f, txt),
-            bar(497f, 210f, 104f, 46f, key, SELECT, "SELECT", txt), bar(497f, 310f, 104f, 46f, key, START, "START", txt)),
+            round(890f, 330f, 58f, col(0xFF2F9E44), B, "B", 58f), round(815f, 465f, 58f, col(0xFFD2283C), A, "A", 58f),
+            round(765f, 262f, 50f, col(0xFF2F62D0), B, "", 40f), round(692f, 392f, 50f, col(0xFFE4BE3C), A, "", 40f),
+            Control(Kind.BUTTON, 438f, 480f, 36f, bw = 108f, bh = 72f, color = black, bit = SELECT, label = "SELECT", labelSize = 25f, labelColor = txt),
+            Control(Kind.BUTTON, 562f, 480f, 36f, bw = 108f, bh = 72f, color = black, bit = START, label = "START", labelSize = 25f, labelColor = txt),
+            Control(Kind.STICK, 172f, 262f, 104f, color = ball.toInt(), base = 0xFF0C0D10.toInt(), knob = 0.68f, stickShift = STICK),
+            Control(Kind.STICK, 165f, 500f, 108f, color = black, base = 0xFF08090B.toInt(), pad = Pad.DISC, stickShift = STICK)),
+        drawBody = { c, p, s ->
+            p.color = 0xFF0A0A0C.toInt(); c.drawRect(476f, 0f, 524f, 60f, p)                    // the lead to the TV
+            val o = Path().apply {
+                moveTo(500f, 44f); cubicTo(620f, 44f, 690f, 80f, 760f, 120f); cubicTo(900f, 140f, 975f, 260f, 984f, 420f); cubicTo(990f, 560f, 975f, 720f, 950f, 850f)
+                cubicTo(940f, 890f, 860f, 895f, 835f, 860f); cubicTo(780f, 790f, 740f, 680f, 690f, 610f); cubicTo(630f, 570f, 370f, 570f, 310f, 610f)
+                cubicTo(260f, 680f, 220f, 790f, 165f, 860f); cubicTo(140f, 895f, 60f, 890f, 50f, 850f); cubicTo(25f, 720f, 10f, 560f, 16f, 420f)
+                cubicTo(25f, 260f, 100f, 140f, 240f, 120f); cubicTo(310f, 80f, 380f, 44f, 500f, 44f); close()
+            }
+            shell(c, p, s, o, 44f, 890f, body.toInt(), edge.toInt())
+            c.save(); c.clipPath(o)
+            if (side != 0L) { p.color = side.toInt()
+                c.drawPath(Path().apply { moveTo(0f, 560f); lineTo(24f, 560f); cubicTo(34f, 640f, 44f, 740f, 62f, 860f); lineTo(0f, 860f); close() }, p)
+                c.drawPath(Path().apply { moveTo(1000f, 560f); lineTo(976f, 560f); cubicTo(966f, 640f, 956f, 740f, 938f, 860f); lineTo(1000f, 860f); close() }, p) }
+            // the softer panels inside the grips
+            p.color = grip.toInt()
+            c.drawPath(Path().apply { moveTo(300f, 622f); cubicTo(250f, 640f, 150f, 740f, 120f, 850f); cubicTo(135f, 872f, 150f, 868f, 165f, 850f); cubicTo(215f, 780f, 255f, 690f, 300f, 622f); close() }, p)
+            c.drawPath(Path().apply { moveTo(700f, 622f); cubicTo(750f, 640f, 850f, 740f, 880f, 850f); cubicTo(865f, 872f, 850f, 868f, 835f, 850f); cubicTo(785f, 780f, 745f, 690f, 700f, 622f); close() }, p)
+            c.restore()
+            p.color = 0x2A000000; c.drawCircle(172f, 262f, 126f, p); c.drawCircle(165f, 500f, 128f, p)
+            if (gear) {
+                p.color = 0xFF14151A.toInt(); c.drawCircle(500f, 225f, 142f, p)
+                for (i in 0 until 8) { c.save(); c.rotate(i * 45f, 500f, 225f); c.drawRoundRect(472f, 62f, 528f, 110f, 8f, 8f, p); c.restore() }
+                s.color = 0x30FFFFFF; s.strokeWidth = 4f; c.drawCircle(500f, 225f, 142f, s); p.color = 0x18FFFFFF; c.drawCircle(500f, 225f, 116f, p)
+            } else {
+                p.color = 0xFF0D0D10.toInt(); c.drawRoundRect(376f, 58f, 624f, 392f, 96f, 124f, p)
+                s.color = 0x38FFFFFF; s.strokeWidth = 4f; c.drawRoundRect(376f, 58f, 624f, 392f, 96f, 124f, s)
+                p.color = 0x1CFFFFFF; c.drawRoundRect(410f, 78f, 590f, 150f, 36f, 36f, p)
+            }
+            p.color = 0xFFF03028.toInt(); c.drawCircle(500f, 415f, 10f, p)
+        },
+    )
+}
+
+/** The little red TV pad: a clear red case in a black rim, a ball-top stick, small RESET and START buttons and two big red ones */
+private fun microPad(): HhSkin {
+    val red = 0xFFB8281C.toInt(); val rim = 0xFF0C0C0E.toInt(); val ink = 0xFFF4F0EC.toInt()
+    return HhSkin(
+        1000f, 560f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 120f),
+        controls = listOf(
+            round(850f, 190f, 78f, red, A, "A", 58f), round(668f, 345f, 78f, red, B, "B", 58f),
+            Control(Kind.BUTTON, 480f, 268f, 32f, bw = 64f, bh = 64f, form = Form.PILL, color = red, label = "RESET", labelAbove = true, labelSize = 26f, labelColor = ink, reset = true),
+            Control(Kind.BUTTON, 480f, 412f, 32f, bw = 64f, bh = 64f, form = Form.PILL, color = red, bit = START, label = "START", labelAbove = true, labelSize = 26f, labelColor = ink),
+            Control(Kind.STICK, 220f, 280f, 124f, color = 0xFFC42A1E.toInt(), base = 0xFF101012.toInt(), knob = 0.72f, stickShift = STICK)),
+        drawBody = { c, p, s ->
+            val o = Path().apply { addRoundRect(14f, 14f, 986f, 540f, 66f, 66f, Path.Direction.CW) }
+            shell(c, p, s, o, 14f, 540f, rim, 0xFF2A2A2E.toInt())
+            p.color = 0xFFC8241E.toInt(); c.drawRoundRect(42f, 40f, 958f, 508f, 44f, 44f, p)
+            p.color = Color.BLACK; p.shader = LinearGradient(0f, 40f, 0f, 508f, intArrayOf(0x38FFFFFF, 0x00FFFFFF, 0x38000000), null, Shader.TileMode.CLAMP); c.drawRoundRect(42f, 40f, 958f, 508f, 44f, 44f, p); p.shader = null
+            p.color = rim; c.drawCircle(850f, 194f, 94f, p); c.drawCircle(668f, 349f, 94f, p); c.drawCircle(480f, 271f, 40f, p); c.drawCircle(480f, 415f, 40f, p)
+        },
+    )
+}
+
+/** The motion remote on its side: a white wand with a blue pad of four keys, two slanted grey keys and a blue and a grey
+ *  button, and the wrist strap. A direction and A together is a swing that way. */
+private fun swingRemote(): HhSkin {
+    val white = 0xFFF2F3F5.toInt(); val edge = 0xFFB4B8C0.toInt(); val grey = 0xFF9A9CA0.toInt(); val ink = 0xFF50565F.toInt(); val blue = 0xFF1F5FA8.toInt()
+    fun slant(x: Float, y: Float, bit: Int) = Control(Kind.BUTTON, x, y, 40f, bw = 104f, bh = 50f, form = Form.PILL, color = grey, bit = bit, tilt = -38f)
+    return HhSkin(
+        1000f, 520f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 90f),
+        controls = listOf(
+            slant(458f, 306f, SELECT), slant(578f, 214f, START),
+            round(728f, 300f, 74f, blue, A, "A", 60f), round(890f, 196f, 62f, grey, B, "B", 50f),
+            Control(Kind.STICK, 248f, 262f, 132f, color = blue, base = 0, pad = Pad.KEYS, stickShift = STICK)),
+        drawBody = { c, p, s ->
+            s.color = 0xFFC8CCD2.toInt(); s.strokeWidth = 13f; c.drawPath(Path().apply { moveTo(975f, 330f); cubicTo(1010f, 420f, 960f, 500f, 840f, 512f) }, s)
+            val o = Path().apply { addRoundRect(14f, 40f, 986f, 478f, 44f, 44f, Path.Direction.CW) }
+            shell(c, p, s, o, 40f, 478f, white, edge)
+            s.color = 0x30000000; s.strokeWidth = 4f; c.drawLine(20f, 428f, 980f, 428f, s)
+            p.color = 0xFFD02828.toInt(); c.drawCircle(64f, 120f, 11f, p); p.color = 0x50000000; c.drawCircle(64f, 160f, 5f, p)
+            // the oval the two slanted keys sit in
+            c.save(); c.rotate(-38f, 518f, 260f); s.color = 0x40000000; s.strokeWidth = 5f; c.drawRoundRect(378f, 214f, 658f, 306f, 46f, 46f, s); c.restore()
+            val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = 25f; textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+            c.drawText("SELECT", 458f, 408f, t); c.drawText("START", 578f, 150f, t)
+        },
+    )
+}
+
+/** The 220-game pocket console: a black face in a light grey frame, bars above and below the screen, a black cross and two
+ *  red buttons in white squares */
+private fun barPocket(): HhSkin {
+    val frame = 0xFFD8D9DB.toInt(); val face = 0xFF17171A.toInt(); val red = 0xFFD2242C.toInt(); val white = 0xFFF0F0F0.toInt(); val grey = 0xFF55575C.toInt()
+    return HhSkin(
+        1640f, 900f, 0xFF0C0C10.toInt(), screen = RectF(452f, 160f, 1188f, 712f), bezel = 0xFF050506.toInt(), bezelPad = 14f, menu = PointF(820f, 92f), landscape = true,
+        controls = listOf(
+            round(1430f, 412f, 82f, red, A, "A", 80f), round(1430f, 638f, 82f, red, B, "B", 80f),
+            Control(Kind.BUTTON, 1318f, 190f, 26f, bw = 120f, bh = 52f, form = Form.PILL, color = grey, label = "RESET", labelAbove = true, labelSize = 32f, labelColor = red, reset = true),
+            Control(Kind.BUTTON, 1510f, 190f, 26f, bw = 120f, bh = 52f, form = Form.PILL, color = grey, bit = START, label = "START", labelAbove = true, labelSize = 32f, labelColor = red),
+            Control(Kind.STICK, 232f, 430f, 142f, color = 0xFF34363A.toInt(), base = frame, pad = Pad.CROSS, stickShift = STICK)),
+        drawBody = { c, p, s ->
+            p.color = 0xFF4A4C50.toInt(); c.drawRoundRect(1250f, 4f, 1350f, 40f, 14f, 14f, p); c.drawRoundRect(1390f, 4f, 1490f, 40f, 14f, 14f, p)
+            p.color = red; c.drawRoundRect(150f, 6f, 210f, 40f, 10f, 10f, p)
+            val o = Path().apply { addRoundRect(14f, 20f, 1626f, 880f, 130f, 130f, Path.Direction.CW) }
+            shell(c, p, s, o, 20f, 880f, frame, 0xFF9A9CA0.toInt())
+            p.color = face; c.drawRoundRect(40f, 46f, 1600f, 854f, 106f, 106f, p)
+            p.color = 0xFF85878B.toInt(); c.drawRect(438f, 62f, 1202f, 126f, p); c.drawRect(438f, 746f, 1202f, 778f, p); c.drawRect(438f, 794f, 1202f, 826f, p)
+            p.color = white; c.drawRoundRect(1322f, 304f, 1538f, 520f, 26f, 26f, p); c.drawRoundRect(1322f, 530f, 1538f, 746f, 26f, 26f, p)
+            s.color = red; s.strokeWidth = 7f; c.drawArc(RectF(206f, 138f, 258f, 190f), -60f, 300f, false, s); c.drawLine(232f, 130f, 232f, 162f, s)
+            p.color = 0xFF30D860.toInt(); c.drawCircle(232f, 226f, 5f, p)
+            p.color = 0xFF3A3B40.toInt(); for (i in 0 until 9) for (j in 0 until 5) c.drawCircle(144f + i * 22f, 690f + j * 20f, 5f, p)
+        },
+    )
+}
+
+/** The 160-game mini: a palm-sized upright console, a grey face with a black surround and a thin red line round the screen,
+ *  a red cross, a white A and a red B. START and SOUND are drawn as two small keys. */
+private fun miniPocket(): HhSkin {
+    val red = 0xFFD8303A.toInt(); val white = 0xFFF2F2F2.toInt(); val black = 0xFF101012.toInt(); val txt = 0xFFD0D2D6.toInt()
+    fun pill(x: Float, bit: Int, label: String) = Control(Kind.BUTTON, x, 1490f, 28f, bw = 140f, bh = 52f, form = Form.PILL, color = 0xFF2A2B2F.toInt(), bit = bit, label = label, labelSize = 28f, labelColor = txt)
+    return HhSkin(
+        1000f, 1640f, 0xFF0B0814.toInt(), screen = RectF(120f, 176f, 880f, 746f), bezel = 0xFF050506.toInt(), bezelPad = 12f, menu = PointF(500f, 96f),
+        controls = listOf(
+            Control(Kind.BUTTON, 770f, 1030f, 92f, bw = 184f, bh = 184f, form = Form.PILL, color = white, bit = 0x10, face = "A", faceSize = 92f, faceColor = red),
+            Control(Kind.BUTTON, 770f, 1262f, 92f, bw = 184f, bh = 184f, form = Form.PILL, color = red, bit = 0x20, face = "B", faceSize = 92f),
+            pill(500f, 0x80, "SOUND"), pill(700f, 0x40, "START"),
+            Control(Kind.STICK, 280f, 1110f, 156f, color = red, base = 0xFF2C2D31.toInt(), pad = Pad.CROSS)),
+        drawBody = { c, p, s ->
+            val o = Path().apply { addRoundRect(20f, 16f, 980f, 1620f, 120f, 120f, Path.Direction.CW) }
+            shell(c, p, s, o, 16f, 1620f, 0xFFC4C6CA.toInt(), 0xFF8A8C92.toInt())
+            p.color = black; c.drawRoundRect(42f, 38f, 958f, 1598f, 102f, 102f, p)
+            p.color = 0xFF5E6066.toInt(); c.drawRoundRect(64f, 866f, 936f, 1576f, 84f, 84f, p); c.drawRect(64f, 866f, 936f, 1000f, p)
+            s.color = red; s.strokeWidth = 7f
+            c.drawPath(Path().apply { moveTo(330f, 132f); lineTo(106f, 132f); quadTo(80f, 132f, 80f, 158f); lineTo(80f, 772f); quadTo(80f, 804f, 112f, 804f); lineTo(330f, 804f) }, s)
+            c.drawPath(Path().apply { moveTo(670f, 132f); lineTo(894f, 132f); quadTo(920f, 132f, 920f, 158f); lineTo(920f, 772f); quadTo(920f, 804f, 888f, 804f); lineTo(670f, 804f) }, s)
+            p.color = red; for (i in 0 until 8) c.drawRect(388f + i * 29f, 796f, 406f + i * 29f, 812f, p)
+            p.color = 0xFF1A1B1E.toInt(); for (i in 0 until 6) for (j in 0 until 5) c.drawCircle(150f + i * 34f, 1410f + j * 30f, 9f, p)
+        },
+    )
+}
+
+/** The Denver pocket console: a glossy white bubble with a waist, four black wedges round a hub, two small keys at the top
+ *  and two round buttons on the right */
+private fun bubblePocket(): HhSkin {
+    val white = 0xFFF2F2F2.toInt(); val edge = 0xFFB8BABE.toInt(); val key = 0xFF26272B.toInt(); val ink = 0xFF6A6D73.toInt()
+    fun small(x: Float, bit: Int, label: String) = Control(Kind.BUTTON, x, 190f, 36f, bw = 72f, bh = 72f, form = Form.PILL, color = key, bit = bit, label = label, labelSize = 27f, labelColor = ink)
+    return HhSkin(
+        1640f, 860f, 0xFF0C0C10.toInt(), screen = RectF(452f, 130f, 1188f, 682f), bezel = 0xFF1A1B1E.toInt(), bezelPad = 8f, menu = PointF(820f, 752f), landscape = true,
+        controls = listOf(
+            round(1500f, 392f, 72f, key, B, "B", 56f), round(1372f, 566f, 82f, key, A, "A", 64f),
+            small(330f, SELECT, "SELECT"), small(1310f, START, "START"),
+            Control(Kind.STICK, 232f, 470f, 156f, color = key, base = 0, pad = Pad.WEDGES, stickShift = STICK)),
         drawBody = { c, p, s ->
             val o = Path().apply {
-                moveTo(170f, 70f); lineTo(830f, 70f); cubicTo(960f, 80f, 990f, 260f, 988f, 400f); cubicTo(990f, 560f, 960f, 700f, 880f, 700f)
-                cubicTo(800f, 700f, 760f, 560f, 690f, 510f); cubicTo(620f, 480f, 380f, 480f, 310f, 510f); cubicTo(240f, 560f, 200f, 700f, 120f, 700f)
-                cubicTo(40f, 700f, 10f, 560f, 12f, 400f); cubicTo(10f, 260f, 40f, 80f, 170f, 70f); close()
+                moveTo(820f, 34f); cubicTo(1000f, 34f, 1160f, 40f, 1290f, 56f); cubicTo(1500f, 80f, 1622f, 240f, 1622f, 440f); cubicTo(1622f, 660f, 1520f, 836f, 1360f, 836f)
+                cubicTo(1250f, 836f, 1060f, 800f, 820f, 800f); cubicTo(580f, 800f, 390f, 836f, 280f, 836f); cubicTo(120f, 836f, 18f, 660f, 18f, 440f)
+                cubicTo(18f, 240f, 140f, 80f, 350f, 56f); cubicTo(480f, 40f, 640f, 34f, 820f, 34f); close()
             }
-            shell(c, p, s, o, 70f, 700f, body.toInt(), edge.toInt())
-            p.color = 0x30000000; c.drawCircle(235f, 285f, 172f, p); c.drawCircle(765f, 285f, 178f, p)
-            s.color = acc; s.strokeWidth = 6f; c.drawCircle(235f, 285f, 172f, s); c.drawCircle(765f, 285f, 178f, s)
-            p.color = 0xFF0A0A0C.toInt(); c.drawRect(470f, 20f, 530f, 72f, p)                    // the lead to the TV
-            p.color = 0xFFE02020.toInt(); c.drawCircle(497f, 400f, 9f, p)
-        },
-    )
-}
-
-/** My Arcade's small rectangular pads with the games inside */
-private fun brickPad(body: Long, edge: Long, panel: Long, accent: Long): HhSkin {
-    val acc = accent.toInt(); val pan = panel.toInt(); val key = 0xFF16171A.toInt()
-    val onPanel = if (Color.luminance(pan) > 0.2f) 0xFF16171A.toInt() else 0xFFE4E6EA.toInt()
-    return HhSkin(
-        1000f, 560f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 125f),
-        controls = listOf(
-            Control(Kind.STICK, 215f, 320f, 118f, color = key, base = 0xFF08090B.toInt(), arrows = true, stickShift = STICK),
-            bar(430f, 345f, 104f, 48f, key, SELECT, "SELECT", onPanel), bar(560f, 345f, 104f, 48f, key, START, "START", onPanel),
-            round(866f, 335f, 64f, acc, A, "A", 58f), round(718f, 335f, 64f, acc, B, "B", 58f)),
-        drawBody = { c, p, s ->
-            val o = Path().apply { addRoundRect(18f, 60f, 982f, 530f, 46f, 46f, Path.Direction.CW) }
-            p.color = 0xFF0A0A0C.toInt(); c.drawRect(470f, 10f, 530f, 62f, p)
-            shell(c, p, s, o, 60f, 530f, body.toInt(), edge.toInt())
-            p.color = pan; c.drawRoundRect(50f, 170f, 950f, 496f, 24f, 24f, p)
-            p.color = 0x22000000; for (i in 0 until 3) c.drawRoundRect(372f, 200f + i * 34f, 618f, 218f + i * 34f, 9f, 9f, p)
-            p.color = 0x33000000; c.drawRoundRect(636f, 250f, 948f, 420f, 30f, 30f, p)
-            p.color = 0xFFE02020.toInt(); c.drawCircle(80f, 115f, 10f, p)
-        },
-    )
-}
-
-/** The dreamGEAR motion remote on its side: a white wand with a wrist strap. A direction and A together is a swing that way. */
-private fun swingRemote(): HhSkin {
-    val white = 0xFFF2F3F5.toInt(); val edge = 0xFFB4B8C0.toInt(); val key = 0xFFDADDE3.toInt(); val ink = 0xFF50565F.toInt(); val blue = 0xFF2A8CE0.toInt()
-    return HhSkin(
-        1000f, 560f, 0xFF0B0814.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 175f),
-        controls = listOf(
-            Control(Kind.STICK, 205f, 300f, 118f, color = key, base = 0xFFC4C8D0.toInt(), arrows = true, stickShift = STICK),
-            bar(430f, 300f, 100f, 50f, key, SELECT, "SELECT", ink), bar(560f, 300f, 100f, 50f, key, START, "START", ink),
-            round(880f, 300f, 70f, blue, A, "A", 60f), round(715f, 300f, 60f, key, B, "B", 50f, ink)),
-        drawBody = { c, p, s ->
-            s.color = 0xFF8A9099.toInt(); s.strokeWidth = 12f; c.drawPath(Path().apply { moveTo(985f, 300f); cubicTo(1010f, 420f, 960f, 520f, 860f, 545f) }, s)
-            val o = Path().apply { addRoundRect(14f, 110f, 986f, 490f, 110f, 110f, Path.Direction.CW) }
-            shell(c, p, s, o, 110f, 490f, white, edge)
-            p.color = 0xFF7C848F.toInt(); c.drawCircle(205f, 300f, 164f, p)
-            p.color = 0x14000000; c.drawRoundRect(40f, 420f, 960f, 432f, 6f, 6f, p)
-            p.color = blue; for (i in 0 until 4) c.drawRoundRect(420f + i * 44f, 392f, 446f + i * 44f, 404f, 5f, 5f, p)
-            p.color = 0x40000000; for (i in 0 until 5) c.drawCircle(448f + i * 26f, 236f, 6f, p)
+            shell(c, p, s, o, 34f, 836f, white, edge)
+            s.color = 0x30000000; s.strokeWidth = 5f; c.drawRoundRect(412f, 70f, 1228f, 786f, 70f, 70f, s)
+            p.color = 0x0C000000; c.drawRoundRect(412f, 70f, 1228f, 786f, 70f, 70f, p)
         },
     )
 }

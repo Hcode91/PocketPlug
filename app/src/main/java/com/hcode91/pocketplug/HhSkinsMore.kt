@@ -55,8 +55,7 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "dataman" -> dataMan()
     "dancmix3", "dbdancem", "ddmmeg12", "ddmsup", "ddr33v", "ddrdismx", "ddrfammt", "ddrstraw", "decathln" -> danceMatSkin(id)
     "d9_500" -> tallPocket(0xFFD9D6CC, 0xFFB2AEA2, 0xFFA01E46)
-    "dgun2953" -> tallPocket(0xFFB9BAC0, 0xFF85878F, 0xFF6A3FA0, vt = false)
-    "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
+    "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2953", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
     else -> null
 }
 

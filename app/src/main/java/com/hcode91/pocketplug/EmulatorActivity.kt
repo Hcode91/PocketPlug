@@ -491,6 +491,7 @@ class EmulatorActivity : Activity() {
                     onInput = { setTouch(0, it) }
                     onOption = { id, value -> synchronized(coreLock) { Native.setOption(handle, id, value) } }
                     onMenu = { showMenu() }
+                    onReset = { synchronized(coreLock) { Native.reset(handle) } }
                 }
                 for ((id, value) in m.initialOptions()) Native.setOption(handle, id, value)
                 padTv = m
@@ -670,6 +671,7 @@ class EmulatorActivity : Activity() {
                     onInput = { setTouch(0, it) }
                     onOption = { id, value -> synchronized(coreLock) { Native.setOption(handle, id, value) } }
                     onMenu = { showMenu() }
+                    onReset = { synchronized(coreLock) { Native.reset(handle) } }
                 }
                 for ((id, value) in v.initialOptions()) Native.setOption(handle, id, value)
                 hh = v

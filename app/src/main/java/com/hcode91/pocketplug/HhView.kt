@@ -26,6 +26,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     var onInput: ((Int) -> Unit)? = null
     var onOption: ((Int, Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
+    var onReset: (() -> Unit)? = null
     var externalMask = 0
         set(v) { field = v; postInvalidate() }
 
@@ -236,6 +237,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 val dir = (mask shr k.stickShift) and 0xF
                 val dx = (if (dir and 8 != 0) 1 else 0) - (if (dir and 4 != 0) 1 else 0)
                 val dy = (if (dir and 2 != 0) 1 else 0) - (if (dir and 1 != 0) 1 else 0)
+                if (k.pad != HhSkin.Pad.BALL) { drawPad(c, k, dir, dx, dy); return }
                 paint.color = k.base; c.drawCircle(k.x, k.y, k.r, paint)
                 paint.color = 0x33000000; c.drawCircle(k.x, k.y, k.r * 0.75f, paint)
                 if (k.arrows) {
@@ -253,14 +255,15 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 val kx = k.x + dx * k.r * 0.35f; val ky = k.y + dy * k.r * 0.35f
                 paint.color = 0xFF202020.toInt(); c.drawCircle(k.x, k.y, k.r * 0.2f, paint)
                 stroke.color = 0xFF202020.toInt(); stroke.strokeWidth = k.r * 0.22f; c.drawLine(k.x, k.y, kx, ky, stroke)
-                paint.color = k.color; c.drawCircle(kx, ky, k.r * 0.42f, paint)
-                paint.color = 0x44FFFFFF; c.drawCircle(kx - k.r * 0.12f, ky - k.r * 0.12f, k.r * 0.16f, paint)
+                paint.color = k.color; c.drawCircle(kx, ky, k.r * k.knob, paint)
+                paint.color = 0x44FFFFFF; c.drawCircle(kx - k.r * k.knob * 0.3f, ky - k.r * k.knob * 0.3f, k.r * k.knob * 0.38f, paint)
             }
             HhSkin.Kind.BUTTON -> if (k.clear) {
                 if (mask and k.bit != 0) { paint.color = 0x55000000; if (k.bw > 0f) buttonShape(c, k, 0f) else c.drawCircle(k.x, k.y, k.r, paint) }
             } else if (k.bw > 0f) {
-                val down = mask and k.bit != 0
+                val down = if (k.reset) pointers.values.any { skin.controls[it] === k } else mask and k.bit != 0
                 val off = if (down) 5f else 0f
+                c.save(); c.rotate(k.tilt, k.x, k.y)
                 paint.color = darker(darker(k.color)); buttonShape(c, k, 8f)
                 paint.color = if (down) darker(k.color) else k.color
                 buttonShape(c, k, off)
@@ -272,6 +275,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     lines.forEachIndexed { li, ln -> c.drawText(ln, k.x, y0 + li * k.faceSize * 1.1f, text) }
                     text.textSize = k.labelSize
                 }
+                c.restore()
             } else {
                 val down = mask and k.bit != 0
                 paint.color = k.base; c.drawCircle(k.x, k.y, k.r * 1.18f, paint)
@@ -316,6 +320,58 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         }
     }
 
+    /** direction pads: the pressed side sinks and darkens (or lightens, on a black pad) */
+    private fun drawPad(c: Canvas, k: HhSkin.Control, dir: Int, dx: Int, dy: Int) {
+        val r = k.r; val dark = Color.luminance(k.color) < 0.12f
+        val hit = if (dark) 0x48FFFFFF else 0x50000000
+        val sides = listOf(1 to 0f, 8 to 90f, 2 to 180f, 4 to 270f)      // up, right, down, left: the bit and the turn from "up"
+        when (k.pad) {
+            HhSkin.Pad.CROSS -> {
+                val w = r * 0.34f; val e = r * 0.15f; val rad = r * 0.12f
+                if (k.base != 0) { paint.color = k.base
+                    c.drawRoundRect(k.x - w - e, k.y - r - e, k.x + w + e, k.y + r + e, rad + e, rad + e, paint); c.drawRoundRect(k.x - r - e, k.y - w - e, k.x + r + e, k.y + w + e, rad + e, rad + e, paint) }
+                paint.color = darker(k.color)
+                c.drawRoundRect(k.x - w, k.y - r + 6f, k.x + w, k.y + r + 6f, rad, rad, paint); c.drawRoundRect(k.x - r, k.y - w + 6f, k.x + r, k.y + w + 6f, rad, rad, paint)
+                paint.color = k.color
+                c.drawRoundRect(k.x - w, k.y - r, k.x + w, k.y + r, rad, rad, paint); c.drawRoundRect(k.x - r, k.y - w, k.x + r, k.y + w, rad, rad, paint)
+                for ((bit, turn) in sides) { c.save(); c.rotate(turn, k.x, k.y)
+                    if (dir and bit != 0) { paint.color = hit; c.drawRoundRect(k.x - w, k.y - r, k.x + w, k.y - w, rad, rad, paint) }
+                    paint.color = 0x30000000; for (i in 0 until 3) c.drawRect(k.x - w * 0.6f, k.y - r * (0.88f - i * 0.13f), k.x + w * 0.6f, k.y - r * (0.84f - i * 0.13f), paint)
+                    c.restore() }
+                paint.color = 0x28000000; c.drawCircle(k.x, k.y, w * 0.7f, paint)
+            }
+            HhSkin.Pad.WEDGES, HhSkin.Pad.KEYS -> {
+                val shape = Path()
+                if (k.pad == HhSkin.Pad.WEDGES) {
+                    shape.addArc(RectF(k.x - r, k.y - r, k.x + r, k.y + r), -115f, 50f)
+                    shape.lineTo(k.x + r * 0.13f, k.y - r * 0.24f); shape.lineTo(k.x - r * 0.13f, k.y - r * 0.24f); shape.close()
+                } else {
+                    shape.moveTo(k.x - r * 0.26f, k.y - r); shape.lineTo(k.x + r * 0.26f, k.y - r); shape.lineTo(k.x + r * 0.34f, k.y - r * 0.92f)
+                    shape.lineTo(k.x + r * 0.34f, k.y - r * 0.44f); shape.lineTo(k.x, k.y - r * 0.1f); shape.lineTo(k.x - r * 0.34f, k.y - r * 0.44f); shape.lineTo(k.x - r * 0.34f, k.y - r * 0.92f); shape.close()
+                }
+                if (k.base != 0) { paint.color = k.base; c.drawCircle(k.x, k.y, r * 1.12f, paint) }
+                for ((bit, turn) in sides) {
+                    c.save(); c.translate(0f, 6f); c.rotate(turn, k.x, k.y); paint.color = darker(k.color); c.drawPath(shape, paint); c.restore()
+                    c.save(); c.rotate(turn, k.x, k.y); paint.color = k.color; c.drawPath(shape, paint)
+                    if (dir and bit != 0) { paint.color = hit; c.drawPath(shape, paint) }
+                    paint.color = if (dark) 0x38FFFFFF else 0x38000000
+                    c.drawPath(Path().apply { moveTo(k.x, k.y - r * 0.84f); lineTo(k.x + r * 0.11f, k.y - r * 0.68f); lineTo(k.x - r * 0.11f, k.y - r * 0.68f); close() }, paint)
+                    c.restore()
+                }
+            }
+            else -> {   // the disc tips towards the thumb
+                val tx = dx * r * 0.07f; val ty = dy * r * 0.07f
+                paint.color = k.base; c.drawCircle(k.x, k.y, r * 1.1f, paint)
+                paint.color = k.color; c.drawCircle(k.x + tx, k.y + ty, r * 0.94f, paint)
+                paint.color = 0x30000000; c.drawCircle(k.x + tx, k.y + ty, r * 0.62f, paint)
+                paint.color = 0x14FFFFFF; c.drawCircle(k.x + tx * 2, k.y + ty * 2, r * 0.56f, paint)
+                for ((bit, turn) in sides) { c.save(); c.rotate(turn, k.x, k.y); paint.color = if (dir and bit != 0) 0xC0FFFFFF.toInt() else 0x58FFFFFF
+                    c.drawPath(Path().apply { moveTo(k.x, k.y - r * 0.86f); lineTo(k.x + r * 0.11f, k.y - r * 0.7f); lineTo(k.x - r * 0.11f, k.y - r * 0.7f); close() }, paint); c.restore() }
+                paint.color = 0x40000000; c.drawCircle(k.x + tx, k.y + ty, r * 0.07f, paint)
+            }
+        }
+    }
+
     private fun darker(c: Int) = Color.rgb(Color.red(c) * 6 / 10, Color.green(c) * 6 / 10, Color.blue(c) * 6 / 10)
 
     // ---- touch ----
@@ -329,7 +385,11 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 if (abs(x - k.x) < reach && abs(y - k.y) < k.r * 2f) return i
             } else if (k.bw > 0f) {
                 if (abs(x - k.x) < k.bw / 2 + 20f && abs(y - k.y) < k.bh / 2 + 20f) return i
-            } else if (hypot(x - k.x, y - k.y) < reach) return i
+            } else if (hypot(x - k.x, y - k.y) < reach) {
+                // a stick and a direction pad side by side: the nearer one takes the thumb
+                val d = hypot(x - k.x, y - k.y) / k.r
+                if (k.kind != HhSkin.Kind.STICK || skin.controls.none { it !== k && it.kind == HhSkin.Kind.STICK && hypot(x - it.x, y - it.y) / it.r < d }) return i
+            }
         }
         if (skin.menu.x >= 0f && hypot(x - skin.menu.x, y - skin.menu.y) < 60f) return -2
         return -1
@@ -397,6 +457,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                             invalidate()
                         } else {
                             pointers[id] = h
+                            if (k.reset) { onReset?.invoke(); performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); invalidate() }
                             if (k.kind == HhSkin.Kind.STICK) stickDir[id] = stickBits(k, e.getX(i), e.getY(i))
                             update()
                         }
@@ -413,7 +474,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 update()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                val id = e.getPointerId(e.actionIndex); pointers.remove(id); stickDir.remove(id); update()
+                val id = e.getPointerId(e.actionIndex); if (pointers.remove(id)?.let { skin.controls[it].reset } == true) invalidate(); stickDir.remove(id); update()
             }
             MotionEvent.ACTION_CANCEL -> { pointers.clear(); stickDir.clear(); update() }
         }
@@ -611,6 +672,8 @@ class HhSkin(
     enum class Kind { STICK, BUTTON, SWITCH }
     /** outlines of rectangular buttons: SQUARE has nearly sharp corners, TAG points to the left, TRI_... are triangles, ARROW_UL... point to the corners */
     enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, TRI_UP, TRI_DOWN, TRI_LEFT, TRI_RIGHT, TAG, ARROW_UL, ARROW_UR, ARROW_DL, ARROW_DR }
+    /** how a stick is drawn: a ball on a shaft, a cross, four wedges round a hub, four pointed keys, or a rocking disc */
+    enum class Pad { BALL, CROSS, WEDGES, KEYS, DISC }
     enum class LedKind { ROUND, DIGIT, BAR, HBAR }
     class Led(val kind: LedKind, val row: Int, val col: Int, val x: Float, val y: Float, val r: Float, val color: Int = 0xFFFF2A20.toInt(),
               /** printed over a round lamp (e.g. its number) */
@@ -636,6 +699,13 @@ class HhSkin(
         val form: Form = Form.SOFT,
         /** the button is drawn by the body or the overlay (e.g. it lights up): only darkened while pressed */
         val clear: Boolean = false,
+        val pad: Pad = Pad.BALL,
+        /** the size of a stick's ball, as a part of [r] */
+        val knob: Float = 0.42f,
+        /** rectangular buttons: turned by this many degrees */
+        val tilt: Float = 0f,
+        /** the console's own RESET button: restarts the machine instead of setting a bit */
+        val reset: Boolean = false,
     )
 
     companion object {
