@@ -1,0 +1,9 @@
+# Venom dance mat (SH6578). RAM 0x1ff (the bottom of the stack) tells the games apart: e4 Family Party, da Mouse Killer, 88 Turtle Mania,
+# 8b Line-Up Chess. Family Party: score one digit a byte 0xe1-0xea, combo 0xeb. Mouse Killer: score 0x110-0x117. Turtle Mania: turtles home 0x4c.
+dance_combo30 | Finding the Beat | Family Party: a combo of 30 steps | 15 | u8[0x1ff]==0xe4 && u16[0xeb]>=30 && u16[0xeb]<=999 @4
+dance_combo100 | Feet of Fire | Family Party: a combo of 100 steps | 45 | u8[0x1ff]==0xe4 && u16[0xeb]>=100 && u16[0xeb]<=999 @4
+dance_30k | Life of the Party | Family Party: score 30,000 points in one song | 25 | u8[0x1ff]==0xe4 && dig[0xe1,0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea]>=30000 && u16[0xeb]>=1 && u16[0xeb]<=999 @4
+mouse_5000 | Pest Control | Mouse Killer: score 5,000 points | 15 | u8[0x1ff]==0xda && dig[0x110,0x111,0x112,0x113,0x114,0x115,0x116,0x117]>=5000 @4
+mouse_15000 | No Mouse Left | Mouse Killer: score 15,000 points | 40 | u8[0x1ff]==0xda && dig[0x110,0x111,0x112,0x113,0x114,0x115,0x116,0x117]>=15000 @4
+turtle_15 | Turtle Guide | Turtle Mania: see 15 turtles home in one round | 15 | u8[0x1ff]==0x88 && u8[0x4c]>=15 && u8[0x4c]<=60 @4
+turtle_25 | Shell Shepherd | Turtle Mania: see 25 turtles home in one round | 35 | u8[0x1ff]==0x88 && u8[0x4c]>=25 && u8[0x4c]<=60 @4

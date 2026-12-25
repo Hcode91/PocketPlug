@@ -1,0 +1,5 @@
+# DDR Disney Mix (VT03). Stage 0x03, perfect 0x04, great 0x06, misses 0x0c, combo 0x7b.
+combo_30 | Warm-Up | A combo of 30 steps | 15 | u8[0x7b]>=30 && u8[0x7b]<=250 && u16[0x04]>=1 && u16[0x04]<=500 && u16[0x0c]<=500 && u8[0x03]<=4 @4
+combo_60 | Showstopper | A combo of 60 steps | 40 | u8[0x7b]>=60 && u8[0x7b]<=250 && u16[0x04]>=1 && u16[0x04]<=500 && u16[0x0c]<=500 && u8[0x03]<=4 @4
+perfect_40 | Pitch Perfect | 40 PERFECT steps in a song without a miss | 35 | u16[0x04]>=40 && u16[0x04]<=500 && u16[0x0c]==0 && u8[0x7b]>=20 && u8[0x03]<=4 @4
+final_30 | Top of the Bill | Arcade: 30 PERFECT steps in the final stage | 30 | u8[0x03]==2 && u16[0x04]>=30 && u16[0x04]<=500 && u16[0x0c]<=500 && u8[0x7b]>=1 && u8[0x7b]<=250 @4

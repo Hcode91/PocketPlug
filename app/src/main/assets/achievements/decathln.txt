@@ -1,0 +1,4 @@
+# Decathlon (SPG2xx): the championship points of player 1, 0x0e, with the other four nations' at 0x10-0x16.
+points_1800 | Podium Material | Championship: reach 1,800 points | 15 | u16[0x0e]>=1800 && u16[0x0e]<=12000 && u16[0x10]>=100 && u16[0x10]<=12000 && u16[0x12]>=100 && u16[0x12]<=12000 && u16[0x14]>=100 && u16[0x14]<=12000 && u16[0x16]>=100 && u16[0x16]<=12000 @30
+points_5000 | All-Rounder | Championship: reach 5,000 points | 30 | u16[0x0e]>=5000 && u16[0x0e]<=12000 && u16[0x10]>=100 && u16[0x10]<=12000 && u16[0x12]>=100 && u16[0x12]<=12000 && u16[0x14]>=100 && u16[0x14]<=12000 && u16[0x16]>=100 && u16[0x16]<=12000 @30
+points_8000 | World's Greatest Athlete | Championship: reach 8,000 points | 60 | u16[0x0e]>=8000 && u16[0x0e]<=12000 && u16[0x10]>=100 && u16[0x10]<=12000 && u16[0x12]>=100 && u16[0x12]<=12000 && u16[0x14]>=100 && u16[0x14]<=12000 && u16[0x16]>=100 && u16[0x16]<=12000 @30

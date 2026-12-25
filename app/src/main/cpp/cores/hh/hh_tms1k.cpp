@@ -10,7 +10,7 @@
 
 namespace {
 enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
-    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK };
+    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK, DATAMAN };
 // the guessed output PLA (O0 = bit 0 of the index)
 // Computerized Arcade's output PLA isn't dumped either: MAME's, worked out by hand
 const uint16_t kComparcOpla[0x20] = { 0,1,2,4,8,0x10,0x20,0x40, 0x80 };
@@ -77,6 +77,9 @@ const Tms1kGame kGames[] = {
     { "copycat", COPYCAT, TMS1K::TMS1000, 320000, "mp0919", "tms1000_common2_micro.pla", "tms1000_copycat_output.pla", nullptr, "", 1, 4 },
     // Coleco Electronic Quarterback (1978): TMS1100, 9 digits that double as the field, 18 more LEDs
     { "cqback", CQBACK, TMS1K::TMS1100, 310000, "mp3415.u4", "tms1100_common3_micro.pla", "tms1100_cqback_output.pla", nullptr, "", 9, 11 },
+    // Texas Instruments DataMan (1977): TMS1980, cyan VFD of 9 positions (three are special signs), no sound;
+    // column 7 of row 4 is the = sign (R9)
+    { "dataman", DATAMAN, TMS1K::TMS1980, 300000, "tmc1982nl", "tms0270_common2_micro.pla", "tms1980_dataman_output.pla", nullptr, "", 9, 8 },
     { "arcmania", ARCMANIA, TMS1K::TMS1100, 250000, "m34078a", "tms1100_common1_micro.pla", "tms1100_arcmania_output.pla", nullptr, "", 1, 9 },
 };
 const Tms1kGame* find(const std::string& id)
@@ -123,6 +126,11 @@ bool HhTms1kCore::load(const std::vector<RomFile>& roms, std::string& error)
         m_otab.assign(32, 0);
         for (size_t i = 0; i < 32 && i < op->data.size(); i++) m_otab[i] = op->data[i];
         m_cpu.setOutputTable(m_otab.data());
+    }
+    if (m_g->type == TMS1K::TMS1980) {
+        const RomFile* ip = file(roms, "tms0980_common1_instr.pla");
+        if (!ip) { error = "Missing tms0980_common1_instr.pla"; return false; }
+        if (!m_cpu.setInstrPla1980(std::string(ip->data.begin(), ip->data.end()), error)) return false;
     }
     if (m_g->type == TMS1K::TMS0970) {
         const char* seg = m_g->kind == COMP4 ? "tms0980_comp4_segment.pla" : "tms0980_common2_segment.pla";
@@ -208,6 +216,10 @@ void HhTms1kCore::inputsChanged()
     case ALPHIE: if (pressed & 1) setPower(true); break;       // the button turns it back on
     case ARCMANIA: if (pressed & 7) setPower(true); break;     // the orange buttons do
     case BBEAR: if (pressed & 0x30) setPower(true); break;     // the mouth or body sensor
+    case DATAMAN:                                              // the ON and OFF keys work the power, not the chip
+        if (pressed >> 20 & 1) setPower(true);
+        if (pressed >> 21 & 1) setPower(false);
+        break;
     case CCHIME: if (pressed & 0x30) setPower(true); break;    // either doorbell button
     default: break;
     }
@@ -383,6 +395,13 @@ uint8_t HhTms1kCore::readK()
         if (mux & (m_opt[1] ? 2 : 1)) k |= 4;
         return k;
     }
+    case DATAMAN: {
+        // R0-R4: rows of four keys (input bit row * 4 + column): = memory-bank 0 go / + 3 2 1 / - 6 5 4 / x 9 8 7 /
+        // divide force-out number-guesser wipe-out; always read: on (20), off (21), ? (22), electro-flash (23)
+        uint8_t k = uint8_t(m_in >> 20 & 0xf);
+        for (int row = 0; row < 5; row++) if (m_s.inpMux >> row & 1) k |= uint8_t(m_in >> (row * 4) & 0xf);
+        return k;
+    }
     case ARCMANIA: {
         // O3: Alien Raiders (6), yellow 2 (7), Rattler (8); O4: Run Amuk (3), yellow 1 (4), Sneak Attack (5);
         // O6: orange 1-3 (0-2)
@@ -402,6 +421,10 @@ void HhTms1kCore::writeO(uint16_t o)
     switch (m_g->kind) {
     case ALPHIE: speaker(o & 1); break;
     case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: case COMPARC: case CQBACK: ledOut(); break;
+    case DATAMAN:
+        m_s.o = uint16_t((o & 1) | (o >> 1 & 0x3e) | (o << 5 & 0x40));      // segments A-G
+        m_disp.matrix(now(), m_s.r & 0x1ff, m_s.o | (m_s.r >> 2 & 0x80));
+        break;
     case COPYCAT: speakerLevel((o & 3) == 1 ? 1.0 : (o & 3) == 2 ? 0.0 : 0.5); break;     // levels 0, 1, -1, 0
     case CNSECTOR: m_s.inpMux = uint16_t(o & 0x1f); break;      // the digits follow with the R outputs
     case COMP4: m_s.inpMux = uint16_t(o >> 1 & 7); break;
@@ -490,6 +513,11 @@ void HhTms1kCore::writeR(uint32_t r)
         speaker(r >> 10 & 1);
         m_s.inpMux = uint16_t(r >> 5 & 0x1f);
         m_s.r = r; ledOut();
+        break;
+    case DATAMAN:
+        m_s.inpMux = uint16_t(r & 0x1f);
+        m_s.r = r;
+        m_disp.matrix(now(), r & 0x1ff, m_s.o | (r >> 2 & 0x80));
         break;
     case COPYCAT:
         m_s.inpMux = uint16_t(r >> 4 & 0xf);

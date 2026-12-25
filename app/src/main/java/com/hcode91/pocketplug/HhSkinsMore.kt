@@ -52,6 +52,8 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "cybrtvbb" -> domePad(0xFFF6F2F4, 0xFFD2CACF, 0xFFE0188E)
     "cassvisn" -> cassetteVision()
     "d12power" -> slabPad()
+    "dataman" -> dataMan()
+    "dancmix3", "dbdancem", "ddmmeg12", "ddmsup", "ddr33v", "ddrdismx", "ddrfammt", "ddrstraw", "decathln" -> danceMatSkin(id)
     "d9_500" -> tallPocket(0xFFD9D6CC, 0xFFB2AEA2, 0xFFA01E46)
     else -> null
 }
@@ -1343,6 +1345,59 @@ private fun tallPocket(body: Long, edge: Long, accent: Long): HhSkin {
             case(c, p, s, 24f, 20f, 976f, 1696f, 84f, body.toInt(), edge.toInt())
             s.color = 0x22000000; s.strokeWidth = 4f; c.drawLine(60f, 985f, 940f, 985f, s)
             p.color = 0x44000000; c.save(); c.rotate(-24f, 820f, 1580f); for (i in 0 until 5) c.drawRoundRect(740f + i * 34f, 1525f, 754f + i * 34f, 1635f, 7f, 7f, p); c.restore()
+        },
+    )
+}
+
+/** DataMan (Texas Instruments), from a photo: a silver robot of a calculator with ribbed arms and feet, a dark hood over the
+ *  blue-green tube, and orange keys on a blue panel. */
+private fun dataMan(): HhSkin {
+    val orange = 0xFFE8941C.toInt(); val dark = 0xFF17181C.toInt(); val silver = 0xFFA3A7AE.toInt(); val edge = 0xFF6E727A.toInt(); val blue = 0xFF31A3CE.toInt(); val glow = 0xFF58F2DC.toInt()
+    fun key(x: Float, y: Float, bit: Int, face: String, size: Float = 58f, wide: Boolean = true) =
+        Control(Kind.BUTTON, x, y, 60f, bw = if (wide) 142f else 116f, bh = if (wide) 100f else 116f, form = if (wide) Form.SOFT else Form.PILL, color = orange, bit = 1 shl bit, face = face, faceSize = size, faceColor = dark, shine = false)
+    fun round(x: Float, y: Float, bit: Int, face: String, label: String, size: Float) =
+        Control(Kind.BUTTON, x, y, 58f, bw = 116f, bh = 116f, form = Form.PILL, color = orange, bit = 1 shl bit, face = face, faceSize = size, faceColor = dark, label = label, labelSize = 21f, labelColor = 0xFFF2F6F8.toInt(), shine = false)
+    val xs = floatArrayOf(262f, 420f, 578f, 740f)
+    // the display: two digits, the sign, two digits, the equals sign, three digits
+    val at = floatArrayOf(172f, 252f, 0f, 432f, 512f, 668f, 748f, 828f)
+    return HhSkin(
+        1000f, 1720f, 0xFF0B1A3A.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1652f),
+        controls = listOf(
+            round(xs[0], 690f, 23, "\u03DF", "ELECTRO FLASH", 70f), round(xs[1], 690f, 22, "[?]", "", 48f), round(xs[2], 690f, 21, "OFF", "", 42f), round(xs[3], 690f, 20, "ON", "USER ENTRY", 46f),
+            round(xs[0], 870f, 19, "\u2739", "WIPE OUT", 70f), round(xs[1], 870f, 18, "???", "GUESSER", 48f), round(xs[2], 870f, 17, "\u2197", "FORCE OUT", 66f), key(xs[3], 860f, 16, "\u00F7", 80f, false),
+            key(xs[0], 1040f, 15, "7"), key(xs[1], 1040f, 14, "8"), key(xs[2], 1040f, 13, "9"), key(xs[3], 1040f, 12, "\u00D7", 80f, false),
+            key(xs[0], 1185f, 11, "4"), key(xs[1], 1185f, 10, "5"), key(xs[2], 1185f, 9, "6"), key(xs[3], 1185f, 8, "\u2212", 80f, false),
+            key(xs[0], 1330f, 7, "1"), key(xs[1], 1330f, 6, "2"), key(xs[2], 1330f, 5, "3"), key(xs[3], 1330f, 4, "+", 80f, false),
+            key(xs[0], 1485f, 3, "GO", 50f), key(xs[1], 1485f, 2, "0"), key(xs[2], 1485f, 1, "MEMORY\nBANK", 28f), key(xs[3], 1485f, 0, "=", 66f)),
+        leds = listOf(0, 1, 3, 4, 5, 6, 7).map { Led(LedKind.DIGIT, it, 0, at[it], 330f, 104f, glow) },
+        overlay = { c, p, on ->
+            p.strokeCap = Paint.Cap.ROUND
+            fun col(o: Boolean) { p.color = if (o) glow else 0xFF123A3A.toInt() }
+            fun bar(o: Boolean, l: Float, t: Float, r: Float, b: Float) { if (o) { col(true); c.drawRoundRect(l, t, r, b, 5f, 5f, p) } }
+            // the sign: minus, the two halves of the plus, the dots of the division sign, the cross
+            bar(on(2, 6), 312f, 324f, 368f, 336f); bar(on(2, 1), 334f, 300f, 346f, 328f); bar(on(2, 4), 334f, 332f, 346f, 360f)
+            bar(on(2, 0), 332f, 296f, 348f, 311f); bar(on(2, 3), 332f, 349f, 348f, 364f)
+            if (on(2, 5)) { col(true); p.strokeWidth = 12f; c.drawLine(318f, 308f, 362f, 352f, p); c.drawLine(362f, 308f, 318f, 352f, p) }
+            bar(on(4, 7), 566f, 312f, 612f, 323f); bar(on(4, 7), 566f, 339f, 612f, 350f)
+            if (on(3, 7)) { col(true); c.drawCircle(589f, 372f, 7f, p) }
+            // the target of the games and the electro flash
+            val lit = (0 until 8).map { on(8, it) }
+            if (lit.any { it }) for (i in 0 until 8) { col(lit[i]); c.save(); c.rotate(i * 45f, 500f, 440f); c.drawRoundRect(495f, 412f, 505f, 428f, 4f, 4f, p); c.restore() }
+            false
+        },
+        drawBody = { c, p, s ->
+            case(c, p, s, 214f, 1560f, 480f, 1700f, 18f, silver, edge); case(c, p, s, 520f, 1560f, 786f, 1700f, 18f, silver, edge)               // the feet
+            p.color = edge; for (i in 0 until 6) { c.drawRect(228f + i * 42f, 1684f, 250f + i * 42f, 1700f, p); c.drawRect(534f + i * 42f, 1684f, 556f + i * 42f, 1700f, p) }
+            case(c, p, s, 60f, 760f, 940f, 1240f, 40f, 0xFF8C9098.toInt(), edge)                                                          // the arms, ribbed
+            for (i in 0 until 11) { val y = 786f + i * 40f; p.color = 0xFFB9BDC4.toInt(); c.drawRoundRect(48f, y, 952f, y + 25f, 12f, 12f, p); p.color = 0x44000000; c.drawRect(60f, y + 20f, 940f, y + 25f, p) }
+            case(c, p, s, 100f, 120f, 900f, 1610f, 46f, silver, edge)
+            case(c, p, s, 70f, 110f, 930f, 480f, 34f, 0xFF1A1B1F.toInt(), 0xFF050506.toInt())                                              // the hood
+            p.color = 0xFF2B2D33.toInt(); c.drawRoundRect(200f, 84f, 800f, 126f, 12f, 12f, p); p.color = 0xFF101114.toInt(); for (i in 0 until 14) c.drawCircle(232f + i * 41f, 104f, 8f, p)
+            p.color = 0xFF06090B.toInt(); c.drawRoundRect(104f, 226f, 896f, 466f, 22f, 22f, p); p.color = 0x18FFFFFF; c.drawRoundRect(104f, 226f, 896f, 290f, 22f, 22f, p)
+            c.drawText("D A T A M A N", 500f, 196f, ink(44f, 0xFF7C828C.toInt()))
+            // the blue panel with its stepped right edge
+            val panel = Path().apply { moveTo(176f, 590f); lineTo(812f, 590f); lineTo(812f, 720f); lineTo(842f, 780f); lineTo(812f, 850f); lineTo(842f, 950f); lineTo(812f, 1040f); lineTo(842f, 1110f); lineTo(812f, 1190f); lineTo(842f, 1260f); lineTo(812f, 1330f); lineTo(842f, 1400f); lineTo(842f, 1572f); lineTo(176f, 1572f); close() }
+            p.color = 0xFFF0F4F6.toInt(); c.drawPath(panel, p); s.color = 0xFFF0F4F6.toInt(); s.strokeWidth = 14f; c.drawPath(panel, s); p.color = blue; c.drawPath(panel, p); s.color = dark; s.strokeWidth = 4f; c.drawPath(panel, s)
         },
     )
 }

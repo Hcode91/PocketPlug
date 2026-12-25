@@ -1,0 +1,4 @@
+# Dance Dance Party Mix (SPG2xx): perfect 0x2078, great 0x207a, good 0x207c, miss 0x2080, score 0x1cd0.
+perfect_25 | Party Starter | 25 PERFECT steps in one song | 15 | u16[0x2078]>=25 && u16[0x2078]<=2000 && u16[0x2080]<=2000 @4
+perfect_75 | Life of the Mix | 75 PERFECT steps in one song | 40 | u16[0x2078]>=75 && u16[0x2078]<=2000 && u16[0x2080]<=2000 @4
+flawless_40 | Clean Sheet | Reach 40 PERFECT steps in a song without a miss | 45 | u16[0x2078]>=40 && u16[0x2078]<=2000 && u16[0x2080]==0 @4

@@ -22,12 +22,13 @@ private:
 
 class TMS1K {
 public:
-    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970 };
+    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970, TMS1980 };
     struct Io {
         virtual ~Io() {}
         virtual uint8_t readK() { return 0; }
         virtual void writeO(uint16_t o) { (void)o; }
         virtual void writeR(uint32_t r) { (void)r; }
+        virtual void powerOff() {}      // TMS1980: the OFF instruction
     };
 
     void configure(Type t, Io* io);
@@ -35,6 +36,8 @@ public:
     bool setRom(const std::vector<uint8_t>& rom, const std::string& microPla, const std::string& outputPla, std::string& error);
     // TMS0970: also the instructions PLA and the segment PLA (call before setRom)
     bool setPlas0970(const std::string& instrPla, const std::string& segmentPla, std::string& error);
+    // TMS1980: the instructions PLA (call before setRom); its ROM is 2048 9-bit words, high byte first
+    bool setInstrPla1980(const std::string& instrPla, std::string& error);
     void setOutputTable(const uint16_t* table) { m_otable = table; }
     void reset();
     int run(int clocks);
@@ -55,11 +58,15 @@ public:
         uint64_t fixed;
         uint8_t ram[256];
         uint64_t total;
-        uint32_t sr3;   // TMS1400: the 3-level return address stack (sr only holds one level)
+        uint32_t sr3;   // TMS1400: the 3-level return address stack (sr only holds one level); TMS1980: the 9-bit opcode
     } s;
 
 private:
     void execOne(int sub);
+    void execOne1980(int sub);
+    uint32_t micro1980(uint32_t index) const;
+    void decode1980();
+    uint8_t ram1980(uint32_t a) const { return a & 0x80 ? uint8_t(0x80 | (a & 0xf)) : uint8_t(a & 0x7f); }
     void nextPc();
     void readOpcode();
     void writeOReg(uint8_t index);
@@ -77,6 +84,9 @@ private:
     uint8_t m_ramMask = 0x3f;
     Pla m_mpla, m_opla, m_ipla, m_spla;
     bool m_0970 = false;     // calculator-style outputs: digits picked by a PLA coincidence, segment PLA
+    bool m_1980 = false;     // TMS0980 with a TMS1000-style output PLA: 9-bit opcodes, 128 + 16 x 4 bits of RAM
+    std::vector<uint64_t> m_fixed9;
+    std::vector<uint32_t> m_micro9, m_direct9;
     const uint16_t* m_otable = nullptr;
     uint32_t m_microDecode[256];
     uint64_t m_fixedDecode[256];

@@ -211,6 +211,14 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 c.drawPath(Path().apply { moveTo(x(0f), cy); lineTo(x(0.48f), t); lineTo(x(0.6f), t + inset); lineTo(x(1f), t + inset)
                     lineTo(x(1f), b - inset); lineTo(x(0.6f), b - inset); lineTo(x(0.48f), b); close() }, paint)
             }
+            HhSkin.Form.ARROW_UL, HhSkin.Form.ARROW_UR, HhSkin.Form.ARROW_DL, HhSkin.Form.ARROW_DR -> {
+                c.save(); c.rotate(when (k.form) { HhSkin.Form.ARROW_UL -> -45f; HhSkin.Form.ARROW_UR -> 45f; HhSkin.Form.ARROW_DL -> -135f; else -> 135f }, k.x, (t + b) / 2)
+                fun y(f: Float) = t + k.bh * f
+                val inset = k.bw * 0.3f
+                c.drawPath(Path().apply { moveTo(k.x, y(0f)); lineTo(r, y(0.52f)); lineTo(r - inset, y(0.5f)); lineTo(r - inset, y(1f))
+                    lineTo(l + inset, y(1f)); lineTo(l + inset, y(0.5f)); lineTo(l, y(0.52f)); close() }, paint)
+                c.restore()
+            }
             HhSkin.Form.TRI_UP -> c.drawPath(Path().apply { moveTo(k.x, t); lineTo(r, b); lineTo(l, b); close() }, paint)
             HhSkin.Form.TRI_DOWN -> c.drawPath(Path().apply { moveTo(k.x, b); lineTo(r, t); lineTo(l, t); close() }, paint)
             HhSkin.Form.TRI_LEFT -> c.drawPath(Path().apply { moveTo(l, (t + b) / 2); lineTo(r, t); lineTo(r, b); close() }, paint)
@@ -448,6 +456,54 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_V -> 0x100
                 else -> keyBit(code) and 0x3F
             }
+            "dbdancem", "ddrdismx", "ddrstraw" -> when (code) {   // NES order; the buttons on the right are the arrows too
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x08
+                else -> danceBit(code, 0x10, 0x20, 0x40, 0x80)
+            }
+            "ddmsup", "ddmmeg12" -> when (code) {                 // shoulders: the corner arrows
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_TAB -> 0x10
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x20
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q -> 0x40
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E -> 0x80
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Z -> 0x100
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_C -> 0x200
+                else -> danceBit(code, 0x01, 0x08, 0x02, 0x04)
+            }
+            "dancmix3" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x100
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_TAB -> 0x200
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q -> 0x20
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E -> 0x40
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Z -> 0x08
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_C -> 0x01
+                KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR, KeyEvent.KEYCODE_SPACE -> 0x400
+                else -> danceBit(code, 0x02, 0x04, 0x10, 0x80)
+            }
+            "ddr33v" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_TAB -> 0x10
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x20
+                else -> danceBit(code, 0x01, 0x08, 0x02, 0x04)
+            }
+            "decathln" -> if (code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_ENTER) 0x200 else danceBit(code, 0x01, 0x08, 0x02, 0x04)
+            "ddrfammt" -> if (code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_ENTER) 0x08 else danceBit(code, 0x01, 0x02, 0x04, 0x08)
+            "dataman" -> when (code) {
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> 1 shl DATAMAN_KEYS[code - KeyEvent.KEYCODE_0]
+                KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD, KeyEvent.KEYCODE_DPAD_UP -> 1 shl 4
+                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT, KeyEvent.KEYCODE_DPAD_DOWN -> 1 shl 8
+                KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_NUMPAD_MULTIPLY, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_DPAD_RIGHT -> 1 shl 12
+                KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE, KeyEvent.KEYCODE_DPAD_LEFT -> 1 shl 16
+                KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_A -> 1
+                KeyEvent.KEYCODE_M, KeyEvent.KEYCODE_BUTTON_B -> 1 shl 1
+                KeyEvent.KEYCODE_G, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BUTTON_X -> 1 shl 3
+                KeyEvent.KEYCODE_O, KeyEvent.KEYCODE_BUTTON_START -> 1 shl 20
+                KeyEvent.KEYCODE_F, KeyEvent.KEYCODE_BUTTON_L1 -> 1 shl 17
+                KeyEvent.KEYCODE_N, KeyEvent.KEYCODE_BUTTON_R1 -> 1 shl 18
+                KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_BUTTON_L2 -> 1 shl 19
+                KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_BUTTON_R2 -> 1 shl 23
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_Q -> 1 shl 22
+                else -> 0
+            }
             "ctvboy" -> when (code) {                             // A, START (also the second button), pause
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_X -> 0x20
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_P -> 0x40
@@ -481,6 +537,18 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             }
             else -> keyBit(code)
         }
+
+        /** dance mats: the d-pad or the four face buttons are the arrows, so both thumbs can dance */
+        private fun danceBit(code: Int, up: Int, down: Int, left: Int, right: Int): Int = when (code) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_BUTTON_Y -> up
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_BUTTON_A -> down
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_BUTTON_X -> left
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_BUTTON_B -> right
+            else -> 0
+        }
+
+        /** DataMan: the matrix position of the keys 0 to 9 */
+        val DATAMAN_KEYS = intArrayOf(2, 7, 6, 5, 11, 10, 9, 15, 14, 13)
 
         /** Computer Mah-jong Yakuman: the matrix position of the keys A to M */
         val MAHJONG_KEYS = intArrayOf(4, 5, 2, 3, 0, 1, 8, 9, 10, 11, 12, 13, 14)
@@ -530,8 +598,8 @@ class HhSkin(
 ) {
     class ScreenPart(val srcTop: Float, val srcBottom: Float, val dst: RectF)
     enum class Kind { STICK, BUTTON, SWITCH }
-    /** outlines of rectangular buttons: SQUARE has nearly sharp corners, TAG points to the left, TRI_... are triangles */
-    enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, TRI_UP, TRI_DOWN, TRI_LEFT, TRI_RIGHT, TAG }
+    /** outlines of rectangular buttons: SQUARE has nearly sharp corners, TAG points to the left, TRI_... are triangles, ARROW_UL... point to the corners */
+    enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, TRI_UP, TRI_DOWN, TRI_LEFT, TRI_RIGHT, TAG, ARROW_UL, ARROW_UR, ARROW_DL, ARROW_DR }
     enum class LedKind { ROUND, DIGIT, BAR, HBAR }
     class Led(val kind: LedKind, val row: Int, val col: Int, val x: Float, val y: Float, val r: Float, val color: Int = 0xFFFF2A20.toInt(),
               /** printed over a round lamp (e.g. its number) */

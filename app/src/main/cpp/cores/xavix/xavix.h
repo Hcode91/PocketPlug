@@ -39,6 +39,7 @@ public:
         bool camOnEx = false;     // camera clock on EX1 bit 2 and LED on EX out 1 bit 5 (PreCure) instead of IN1 / IO1
         bool superXavix = false;  // SSD 2002: twice the clock, extended I/O ports, extra video registers
         uint8_t in1Default = 0;   // IN1 bits held high (MAME DIP defaults)
+        bool secondMat = false;                     // option 0 plugs a second dance mat in (IN1 bit 1)
         uint8_t exDefault[3] = { 0, 0, 0 };   // SSD 2002 extended inputs EX0-EX2
     };
     explicit XavixCore(const Config& c) : m_cfg(c) {}
@@ -53,6 +54,7 @@ public:
     int sampleRate() const override { return 48000; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; }   // the Family Mat's second mat, plugged in
     void setAnalog(int stick, float x, float y) override { if (stick >= 0 && stick < 2) { m_ax[stick] = x; m_ay[stick] = y; m_analogSet = true; } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
@@ -152,6 +154,7 @@ private:
     const uint8_t* m_rom = nullptr;
     uint32_t m_romLen = 1;
     uint32_t m_inputs = 0;
+    bool m_mat2 = false;
     uint32_t m_out[512 * 224];
     uint32_t m_pens[512];
     uint16_t m_z[512];

@@ -1,0 +1,5 @@
+# Double Dance Mania: Supreme (SPG2xx). Player 1: misses 0x1bda, bad 0x1bdc, good 0x1bde, great 0x1be0, perfect 0x1be2, combo 0x1be4, score 0x1c04 (32-bit).
+combo_30 | In the Groove | A combo of 30 steps | 15 | u16[0x1be4]>=30 && u16[0x1be4]<=2000 && u16[0x1be2]>=1 && u16[0x1be2]<=2000 @4
+combo_80 | Supreme Dancer | A combo of 80 steps | 45 | u16[0x1be4]>=80 && u16[0x1be4]<=2000 && u16[0x1be2]>=1 && u16[0x1be2]<=2000 @4
+score_50k | Crowd Pleaser | Score 50,000 points in one song | 25 | u32[0x1c04]>=50000 && u32[0x1c04]<=9999999 && u16[0x1be4]>=1 && u16[0x1be4]<=2000 && u16[0x1be2]<=2000 @4
+flawless_60 | Not a Foot Wrong | Dance 60 steps of a song without a single miss | 40 | u16[0x1be4]>=60 && u16[0x1be4]<=2000 && u16[0x1bda]==0 && u16[0x1bdc]==0 && u16[0x1be2]>=1 && u16[0x1be2]<=2000 @4

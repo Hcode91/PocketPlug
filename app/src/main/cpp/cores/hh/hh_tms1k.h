@@ -24,6 +24,7 @@ private:
     uint8_t readK() override;
     void writeO(uint16_t o) override;
     void writeR(uint32_t r) override;
+    void powerOff() override { setPower(false); }
     void setPower(bool on);
 
     void speechTo(uint64_t t);

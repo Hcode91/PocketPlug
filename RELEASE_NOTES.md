@@ -1,6 +1,6 @@
-**New in 1.20.0** (everything since 1.16.0)
+**New in 1.21.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, nineteen more machines, light-gun and racket controls, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, twenty-nine more machines, eight dance mats among them, light-gun and racket controls, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -29,11 +29,24 @@ The Fujitsu FM TOWNS, two cartridge consoles, nineteen more machines, light-gun 
 - **Subor Sports and Dance Fit Games Mat D-555**: Gogo Dancing and eight athletics events. In the sports, run on the two upper corner pads.
 - **Castle Toy Einstein** (1979) and **Name That Tune** (1980).
 
+**Dance mats**
+
+- **Dance Dance Revolution Disney Mix**, **Strawberry Shortcake** and the Japanese **Family Mat**, **Dance Dance Party Mix** (15 songs), and three **Double Dance Mania** sets: **Techno Light** (nine games, a pinball among them), **Mega 12** (dances, athletics and arcade games) and **Supreme**.
+- **Venom's Mix Party 3 / Dance Mix 3** with its four games, which MAME can't run yet. It plays without music: the chip that held the songs was never dumped.
+- Step on the mat under the TV with as many fingers as you like, or use a gamepad: the d-pad and the four face buttons are both the arrows, the shoulder buttons the corner arrows.
+
+- **Decathlon**: a championship of ten events. UP on GO, then LEFT and RIGHT in turn to run.
+- **DataMan** (Texas Instruments, 1977): the robot calculator with its number games.
+
+**Lists of games**
+
+- Twenty more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9 and the dance mat are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat and Decathlon's pad are drawn without photos of the real ones for now.
 
 **Fixed**
 

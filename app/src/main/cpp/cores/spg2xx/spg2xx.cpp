@@ -491,6 +491,8 @@ void Spg2xxCore::Eeprom93c66::clkWrite(int v)
 uint16_t Spg2xxCore::porta_r()
 {
     if (m_cfg.board == 11) return 0;
+    if (m_cfg.board == 13) return uint16_t((m_inputs & 0x3ff) | (m_toggle ? 0x2000 : 0));
+    if (m_cfg.board == 14) return uint16_t(m_inputs);
     if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
     if (m_cfg.board == 10) return m_prev_porta;   // reads back what was written
     if (m_cfg.board == 8) {
@@ -545,7 +547,8 @@ uint16_t Spg2xxCore::portb_r()
         uint32_t i = m_inputs;
         return uint16_t((i >> 5 & 1) << 1 | (i >> 4 & 1) << 2 | (i >> 3 & 1) << 4 | (i >> 1 & 1) << 5 | (i >> 2 & 1) << 6 | (i & 1) << 7);
     }
-    if (m_cfg.board == 9) return 0;
+    if (m_cfg.board == 9 || m_cfg.board == 14) return 0;
+    if (m_cfg.board == 13) return uint16_t(m_inputs >> 16 & 0xff);      // the second mat
     if (m_cfg.board == 10) {
         // spg2xx_game_comil_state::portb_r: port A bits 0-7 low select a row (OR of the selected ones).
         // Inputs: A-D bits 4-7, 50:50, phone a friend, ask the audience, walk away bits 8-11
@@ -656,7 +659,7 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 12) return uint16_t((0xff7f & ~((m_inputs >> 7) & 3)) | m_i2c24.read() << 7);   // cybrtvbb: the 24C02's data line
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
-    if (m_cfg.board == 6) return 0;
+    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14) return 0;
     return 0xffff;     // board 8: "P3" is all DIPs left high
 }
 
@@ -683,6 +686,10 @@ void Spg2xxCore::porta_w(uint16_t data)
         return;
     }
     if (m_cfg.board == 10 || m_cfg.board == 11) m_prev_porta = data;
+    if (m_cfg.board == 13) {      // spg2xx_game_ddmsup_state::porta_w
+        if (data & 0x4000) m_pulse_timer->adjust(attotime::from_hz(6), 0, attotime::from_hz(6));
+        return;
+    }
     if (m_cfg.board != 0) return;
     if ((data & 0x1000) != (m_prev_porta & 0x1000))
     {

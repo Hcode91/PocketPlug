@@ -230,6 +230,7 @@ void XavixCore::io1Lines()
 uint8_t XavixCore::ioRead(int port)
 {
     uint8_t in = port ? uint8_t((m_inputs >> 8) | m_cfg.in1Default) : uint8_t(m_inputs);
+    if (port && m_mat2) in |= 0x02;
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));

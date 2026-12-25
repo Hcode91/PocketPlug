@@ -49,6 +49,8 @@ struct Vt369Config {
     // 4 = Atari Flashback mini (plain NES clone, nes_clone.cpp's afbm7800 mapper:
     // MMC3 with outer banks at $6000-$6003, 32 KB of CHR RAM)
     // 5 = City Patrolman (SH6578): the gun's receiver on $4026 bit 4 / $4016
+    // 6 = Venom TV Dance Mat (SH6578): the eight arrows (input bits 0-7) on $4026, active low, and three more
+    // buttons (bits 8-10) on $4017 bits 2-4
     int board = 0;
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
     uint8_t bank412c = 0;

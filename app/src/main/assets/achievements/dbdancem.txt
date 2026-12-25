@@ -1,0 +1,11 @@
+# Double Dance Mania - Techno Light (VT03). Bank byte 10 is the game's own 32 KB; Hiphopscotch and Duck & Dodge share a value and RAM 0x1f5 tells
+# them apart. Scores are one digit a byte: Asteroid Racers 0x84-0x88, Hiphopscotch 0x8a-0x86, Snowstorm 0x75-0x71, Duck & Dodge 0x40-0x3c,
+# Radium Star 0x100-0x105, the dance games 0x6c-0x68.
+asteroid_1500 | Clear Skies | Asteroid Racers: score 1,500 points | 25 | u8:bank[10]==0x40 && u8[0x1f5]==0xe7 && dig[0x84,0x85,0x86,0x87,0x88]>=1500 @4
+hop_1000 | Hip to the Hop | Hiphopscotch: score 1,000 points | 20 | u8:bank[10]==0x60 && u8[0x1f5]==0xc2 && dig[0x8a,0x89,0x88,0x87,0x86]>=1000 @4
+snow_1500 | Snowball Fighter | Snowstorm: score 1,500 points | 25 | u8:bank[10]==0x80 && u8[0x1f5]==0x80 && dig[0x75,0x74,0x73,0x72,0x71]>=1500 @4
+duck_1000 | Bag of Tricks | Duck & Dodge: score 1,000 points | 20 | u8:bank[10]==0x60 && u8[0x1f5]==0x22 && dig[0x40,0x3f,0x3e,0x3d,0x3c]>=1000 @4
+radium_20000 | Radium Wizard | Radium Star: score 20,000 points | 40 | u8:bank[10]==0x20 && dig[0x100,0x101,0x102,0x103,0x104,0x105]>=20000 @4
+fire_3000 | Playing with Fire | Firestorm: score 3,000 points in one dance | 30 | u8:bank[10]==0xa0 && u8[0x1f5]==0xe5 && dig[0x6c,0x6b,0x6a,0x69,0x68]>=3000 @4
+rip_3000 | Rides the Riptide | Riptide: score 3,000 points in one dance | 30 | u8:bank[10]==0xc0 && u8[0x1f5]==0xe4 && dig[0x6c,0x6b,0x6a,0x69,0x68]>=3000 @4
+vortex_2000 | Eye of the Vortex | Vortex: score 2,000 points in one dance | 30 | u8:bank[10]==0xe0 && u8[0x1f5]==0xe6 && dig[0x6c,0x6b,0x6a,0x69,0x68]>=2000 @4

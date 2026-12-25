@@ -423,6 +423,9 @@ struct Spg2xxConfig {
                                   // 11 = Conny TV games (SPG110): console buttons on port B, active high
                                   // 12 = Lexibook Cyber Arcade TV (cybrtvfe / cybrtvbb): lexiseal pads, port B picks the
                                   //      8 MB bank, a 24C02 on port C bits 7 (data) and 8 (clock) on the Barbie model
+                                  // 13 = Senario Double Dance Mania (ddmsup): mats on ports A and B, active high, and a
+                                  //      6 Hz pulse on port A bit 13 that starts when bit 14 is written
+                                  // 14 = pads on port A only, active high, as wired (ddr33v, decathln)
     bool i2cSave = false;
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines

@@ -203,6 +203,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Power - Charging and playing games, D12 416-in-1 (SZDiiER) | `d12power` | VT369 | The menu and its first 60 or so games started. Achievements for two games |
 | D9 500 in 1 Handheld Game Console (2021) | `d9_500` | VT369 | MAME marks it not working; here the menu and its first 60 or so games started. Achievements for two games |
 | Sports and Dance Fit Games Mat D-555 (Subor) | `dance555` | VT1682 PAL with the scrambled 6502 and a shift-register pad | Gogo Dancing and all eight athletics events. Achievements for the records and the dance score |
+| Dance Mat 4 Games in 1, Mix Party 3 / Dance Mix 3 (Venom) | `dancmix3` | SH6578 PAL (the VT369 core) with a repeating scanline timer and readable DMA registers | MAME marks it not working; here all four games play: Family Party, Mouse Killer, Turtle Mania and Line-Up Chess. No music: a second chip held it and was never dumped. Achievements for three games |
+| DataMan (Texas Instruments, 1977) | `dataman` | TI TMS1980 (9-bit words, own instruction decoder), 9 x 8 vacuum display | Sums, Electro Flash, Wipe Out, Number Guesser, Force Out and the memory bank. No sound (the real one has none). Achievements for Electro Flash |
+| Double Dance Mania - Techno Light Edition (Senario, 2006) | `dbdancem` | VT03 (the VT369 core), two mats | All nine games: three dances and six arcade games. Achievements for eight |
+| Double Dance Mania: Mega 12 (Senario, 2007) | `ddmmeg12` | Sunplus SPG2xx, two eight-arrow mats | Dances, four athletics events and four arcade games. Achievements for six of the games |
+| Double Dance Mania: Supreme (Senario, 2007) | `ddmsup` | Sunplus SPG2xx, two eight-arrow mats | Arcade and free play. Achievements |
+| 16-bit TV Dance Pad with 15 songs / Dance Dance Party Mix (DDR Game) | `ddr33v` | Sunplus SPG2xx | Fitness and arcade modes. Achievements |
+| Dance Dance Revolution Disney Mix (Majesco, 2006) | `ddrdismx` | VT03 (the VT369 core) | Arcade mode through its three stages, and free play. Achievements |
+| Dance Dance Revolution Family Mat (Takara, 2001, Japan) | `ddrfammt` | SSD XaviX | Songs, calorie counter, one or two mats. The add-on song cartridges aren't supported yet. Achievements |
+| Dance Dance Revolution Strawberry Shortcake (Majesco, 2006) | `ddrstraw` | VT03 (the VT369 core) | Arcade mode through its three stages, and free play. Achievements |
+| Decathlon (Advance Bright) | `decathln` | Sunplus SPG2xx | Championship, free mode and two players. Achievements for the championship points |
 | Conic Electronic Multisport (1979) | `cmsport` | TI TMS1000 | Basketball, soccer and ice hockey on 33 LEDs; your player is drawn brighter. Achievements for the score |
 | Conic Electronic Basketball (1979) | `cnbaskb` | TI TMS1000 | 30 LEDs and the clock / score digits. Achievements for the score |
 | Conic Electronic Football (1979) | `cnfball` | TI TMS1000 with a DS8874 shift register | 9 x 3 field and seven digits. Achievements for the score |
@@ -389,6 +399,16 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | D12 Power 416-in-1 | `d12power` | `25q128.u2` | 16,777,216 bytes | `02650ad4` |
 | D9 500 in 1 | `d9_500` | `w25q128jv.u3` | 16,777,216 bytes | `66b137ce` |
 | Sports and Dance Fit Games Mat D-555 | `dance555` | `39vf6401.u3` | 8,388,608 bytes | `13b1ccef` |
+| Dance Mat 4 Games in 1 (Mix Party 3 / Dance Mix 3) | `dancmix3` | `e28f008sa.u5` | 1,048,576 bytes | `faf6480c` |
+| DataMan | `dataman` | `tmc1982nl`, `tms0980_common1_instr.pla`, `tms0270_common2_micro.pla`, `tms1980_dataman_output.pla` | 4,096 / 1,246 / 2,127 / 525 bytes | `3521f53f`, `42db9a38`, `86737ac1`, `5fc6f451` |
+| Double Dance Mania - Techno Light Edition | `dbdancem` | `dancemania_29lv160bt_00c222a7.bin` | 2,097,152 bytes | `7250a837` |
+| Double Dance Mania: Mega 12 | `ddmmeg12` | `doubledancemania.bin` | 8,388,608 bytes | `fcffb21e` |
+| Double Dance Mania: Supreme | `ddmsup` | `dancemaniasupreme.bin` | 8,388,608 bytes | `4066a36b` |
+| Dance Dance Party Mix | `ddr33v` | `ddr33v.bin` | 8,388,608 bytes | `56c7015c` |
+| Dance Dance Revolution Disney Mix | `ddrdismx` | `disney-ddr.bin` | 2,097,152 bytes | `17fb3abb` |
+| Dance Dance Revolution Family Mat | `ddrfammt` | `ekara_ddr_ha010_81947.bin` | 2,097,152 bytes | `737d5d1a` |
+| Dance Dance Revolution Strawberry Shortcake | `ddrstraw` | `straws-ddr.bin` | 2,097,152 bytes | `ce94e53a` |
+| Decathlon | `decathln` | `decathlon.bin` | 4,194,304 bytes | `63c8e6b6` |
 | Conic Electronic Multisport | `cmsport` | `mp0168.u1`, `tms1000_common2_micro.pla`, `tms1000_cmsport_output.pla` | 1,024 / 867 / 365 bytes | `0712a268`, `d33da3cf`, `7defa140` |
 | Conic Electronic Basketball | `cnbaskb` | `mp0907`, `tms1000_common2_micro.pla`, `tms1000_cnbaskb_output.pla` | 1,024 / 867 / 365 bytes | `35f84f0f`, `d33da3cf`, `b4e28956` |
 | Conic Electronic Football | `cnfball` | `mp0170`, `tms1000_common2_micro.pla`, `tms1000_cnfball_output.pla` | 1,024 / 867 / 365 bytes | `50e8a44f`, `d33da3cf`, `0af52f64` |

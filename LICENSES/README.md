@@ -68,7 +68,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/chessboard.h` | BSD-3-Clause | Logic of MAME's sensorboard (hap) |
 | `app/src/main/cpp/common/w65c02.*` | GPL-2.0-or-later | Own W65C02S core |
 | `app/src/main/cpp/cores/hh/*` | GPL-2.0-or-later | Ports of MAME's handheld/hh_hmcs40.cpp, hh_ucom4.cpp, hh_tms1k.cpp, hh_sm510.cpp, hh_rw5000.cpp, hh_cop400.cpp, hh_melps4.cpp (hap) and hh_ht11xx.cpp (David Haywood), BSD-3 |
-| `app/src/main/cpp/common/hmcs40.*`, `ucom4.*`, `tms1k.*`, `sm5a.*`, `b6000.*`, `pwmdisplay.h`, `svgscreen.*` | BSD-3-Clause | Ports of MAME's cpu/hmcs40, cpu/ucom4, cpu/tms1000, cpu/sm510 (SM5A), cpu/rw5000 (B6000) (Wilbert Pol, hap), video/pwm and screen_svg (hap, Olivier Galibert) |
+| `app/src/main/cpp/common/hmcs40.*`, `ucom4.*`, `tms1k.*`, `sm5a.*`, `b6000.*`, `pwmdisplay.h`, `svgscreen.*` | BSD-3-Clause | Ports of MAME's cpu/hmcs40, cpu/ucom4, cpu/tms1000 (with the TMS1980), cpu/sm510 (SM5A), cpu/rw5000 (B6000) (Wilbert Pol, hap), video/pwm and screen_svg (hap, Olivier Galibert) |
 | `app/src/main/cpp/common/avr8.*` | BSD-3-Clause | PocketPlug (written for this project from Atmel's instruction set manual and ATmega88 datasheet) |
 | `app/src/main/cpp/common/i8255.h` | BSD-3-Clause | Mode 0 of MAME's machine/i8255.cpp (Curt Coder, AJR) |
 | `app/src/main/cpp/common/s14001a.h` | BSD-3-Clause | Port of MAME's sound/s14001a.cpp (Jonathan Gevaryahu, Ed Bernard) |

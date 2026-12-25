@@ -9,11 +9,14 @@ enum : uint32_t {
     M_15TN = 1u << 0, M_ATN = 1u << 1, M_AUTA = 1u << 2, M_AUTY = 1u << 3, M_C8 = 1u << 4, M_CIN = 1u << 5,
     M_CKM = 1u << 6, M_CKN = 1u << 7, M_CKP = 1u << 8, M_MTN = 1u << 9, M_MTP = 1u << 10, M_NATN = 1u << 11,
     M_NE = 1u << 12, M_STO = 1u << 13, M_STSL = 1u << 14, M_YTP = 1u << 15,
+    // TMS1980
+    M_NDMTP = 1u << 16, M_DMTP = 1u << 17, M_SSE = 1u << 18, M_SSS = 1u << 19, M_CME = 1u << 20, M_RSTR = 1u << 21,
 };
 enum : uint64_t {
     F_BR = 1ull << 0, F_CALL = 1ull << 1, F_CLO = 1ull << 2, F_COMC = 1ull << 3, F_COMX = 1ull << 4, F_COMX8 = 1ull << 5,
     F_LDP = 1ull << 6, F_LDX = 1ull << 7, F_RBIT = 1ull << 8, F_RETN = 1ull << 9, F_RSTR = 1ull << 10, F_SBIT = 1ull << 11,
     F_SETR = 1ull << 12, F_TDO = 1ull << 13, F_TPC = 1ull << 14,
+    F_OFF = 1ull << 15, F_REAC = 1ull << 16, F_SAL = 1ull << 17, F_SBL = 1ull << 18, F_SEAC = 1ull << 19, F_XDA = 1ull << 20,
 };
 }
 
@@ -55,6 +58,7 @@ void TMS1K::configure(Type t, Io* io)
     m_io = io ? io : &m_null;
     m_1400 = t == TMS1400;
     m_0970 = t == TMS0970;
+    m_1980 = t == TMS1980;
     m_1100 = (t == TMS1100 || t == TMS1300 || t == TMS1170 || t == TMS1370 || m_1400);
     m_oPins = (t == TMS1070 || t == TMS1270) ? (t == TMS1270 ? 10 : 8) : 8;
     m_rPins = (t == TMS1200 || t == TMS1270) ? 13 : (t == TMS1300 || t == TMS1370) ? 16 : 11;
@@ -62,6 +66,7 @@ void TMS1K::configure(Type t, Io* io)
     m_xBits = m_1100 ? 3 : 2;
     m_romMask = m_1400 ? 0xfff : m_1100 ? 0x7ff : 0x3ff;
     m_ramMask = m_1100 ? 0x7f : 0x3f;
+    if (m_1980) { m_oPins = 7; m_rPins = 10; m_pcBits = 7; m_xBits = 4; m_romMask = 0x7ff; }
     m_oMask = (1u << m_oPins) - 1;
     m_rMask = (1u << m_rPins) - 1;
     m_pcMask = (1u << m_pcBits) - 1;
@@ -78,6 +83,14 @@ bool TMS1K::setPlas0970(const std::string& instrPla, const std::string& segmentP
 
 bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla, const std::string& outputPla, std::string& error)
 {
+    if (m_1980) {
+        if (rom.size() < 0x1000) { error = "The program ROM is too small"; return false; }
+        m_rom = rom;
+        if (!m_mpla.parse(microPla, 6, 22)) { error = "The microinstructions PLA could not be read"; return false; }
+        if (!m_opla.parse(outputPla, 5, 7)) { error = "The output PLA could not be read"; return false; }
+        decode1980();
+        return true;
+    }
     m_rom.assign(size_t(m_romMask) + 1, 0);
     for (size_t i = 0; i < rom.size() && i < m_rom.size(); i++) m_rom[i] = rom[i];
     if (m_0970) {
@@ -136,6 +149,125 @@ bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla,
     return true;
 }
 
+bool TMS1K::setInstrPla1980(const std::string& instrPla, std::string& error)
+{
+    if (!m_ipla.parse(instrPla, 9, 22)) { error = "The instructions PLA could not be read"; return false; }
+    return true;
+}
+
+// MAME tms0980_cpu_device::decode_micro
+uint32_t TMS1K::micro1980(uint32_t i) const
+{
+    i = (i & 1) << 5 | (i & 2) << 3 | (i & 4) << 1 | (i & 8) >> 1 | (i & 16) >> 3 | (i & 32) >> 5;
+    const uint32_t mask = m_mpla.read(i) ^ 0x43fc3;
+    const uint32_t md[21] = { M_NDMTP, M_DMTP, M_AUTY, M_AUTA, M_CKM, M_SSE, M_CKP, M_YTP, M_MTP, M_ATN, M_NATN, M_MTN, M_15TN, M_CKN,
+        M_NE, M_C8, M_SSS, M_CME, M_CIN, M_STO, M_RSTR };
+    uint32_t d = 0;
+    for (int b = 0; b < 21; b++) if (mask >> b & 1) d |= md[b];
+    return d;
+}
+
+// MAME tms0980_cpu_device::device_reset
+void TMS1K::decode1980()
+{
+    const uint64_t id[15] = { F_LDP, F_SBL, F_OFF, F_RBIT, F_SAL, F_XDA, F_REAC, F_SETR, F_RETN, F_SBIT, F_TDO, F_COMX8, F_COMX, F_LDX, F_SEAC };
+    m_fixed9.assign(0x200, 0); m_micro9.assign(0x200, 0); m_direct9.assign(0x40, 0);
+    for (uint32_t op = 0; op < 0x200; op++) {
+        const uint32_t im = m_ipla.read(op);
+        if (op & 0x100) m_fixed9[op] = (op & 0x80) ? F_CALL : F_BR;
+        for (int b = 0; b < 15; b++) if (im >> (7 + b) & 1) m_fixed9[op] |= id[b];
+        m_micro9[op] = op < 0x40 ? 0 : micro1980(im & 0x3f);     // the first 64 go through m_direct9
+    }
+    for (uint32_t op = 0; op < 0x40; op++) m_direct9[op] = micro1980(op);
+}
+
+// one of the six clocks of a TMS1980 instruction (MAME tms1k_base execute_one with the TMS0980 parts)
+void TMS1K::execOne1980(int sub)
+{
+    const uint32_t op = s.sr3, m = s.micro;
+    const uint64_t f = s.fixed;
+    switch (sub) {
+    case 0:
+        if ((f & F_BR) && s.status) { if (!s.clatch) s.pa = s.pb; s.pc = op & m_pcMask; }
+        if ((f & F_CALL) && s.status) {
+            const uint16_t prevPa = s.pa;
+            if (!s.clatch) { s.clatch = 1; s.sr = s.pc; s.pa = s.pb; }
+            s.pb = prevPa; s.pc = op & m_pcMask;
+        }
+        if (f & F_RETN) { if (s.clatch) { s.clatch = 0; s.pc = s.sr; } s.add = 0; s.bl = 0; s.pa = s.pb; }
+        switch (op & 0x1f8) {
+        case 0x008: { const uint8_t k = m_io->readK(); s.cki = uint8_t((k & 0xf) | (k & 0x10 ? 3 : 0)); break; }
+        case 0x020: case 0x0a0: s.cki = uint8_t((1 << (s.c4 >> 2)) ^ 0xf); break;
+        default: s.cki = (op & 0x140) == 0x040 ? s.c4 : 0; break;
+        }
+        s.ramIn = s.ram[ram1980(s.ramAddress)] & 0xf;
+        s.damIn = s.ram[ram1980(s.ramAddress | 0x80)] & 0xf;
+        s.p = 0; s.n = 0; s.carryIn = 0;
+        break;
+    case 1:
+        s.romAddress = uint16_t(s.pa << m_pcBits | s.pc);
+        if (m & M_15TN) s.n |= 0xf;
+        if (m & M_ATN) s.n |= s.a;
+        if (m & M_NATN) s.n |= (~s.a & 0xf);
+        if (m & M_CKN) s.n |= s.cki;
+        if (m & M_MTN) s.n |= s.ramIn;
+        if (m & M_CKP) s.p |= s.cki;
+        if (m & M_MTP) s.p |= s.ramIn;
+        if (m & M_YTP) s.p |= s.y;
+        if (m & M_DMTP) s.p |= s.damIn;
+        if (m & M_NDMTP) s.p |= (~s.damIn & 0xf);
+        if (m & M_CIN) s.carryIn |= 1;
+        if (m & M_SSS) s.carryIn |= s.eac;
+        break;
+    case 2: {
+        s.adderOut = uint8_t(s.p + s.n + s.carryIn);
+        const int carry = s.adderOut >> 4 & 1;
+        int status = 1;
+        s.ramOut = -1;
+        if (m & M_C8) status &= carry;
+        if (m & M_NE) status &= (s.n != s.p);
+        if (m & M_CKM) s.ramOut = s.cki;
+        if (m & M_SSE) { s.eac = s.carryOut; if (s.add) s.eac |= uint8_t(carry); }
+        s.carryOut = uint8_t(carry);
+        if ((m & M_STO) || ((m & M_CME) && s.eac == s.add)) s.ramOut = s.a;
+        if (f & F_SBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut | (s.cki ^ 0xf)); }
+        if (f & F_RBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut & s.cki); }
+        if (f & F_SETR) { s.r |= 1u << s.y; m_io->writeR(s.r & m_rMask); }
+        if (f & F_RSTR) { s.r &= ~(1u << s.y); m_io->writeR(s.r & m_rMask); }
+        if (f & F_TDO) writeOReg(uint8_t(s.status << 4 | s.a));      // the live status, not a latch
+        if (f & F_LDX) s.x = s.c4;
+        if (f & F_COMX) s.x ^= m_xMask >> 1;                         // all but the top bit
+        if (f & F_COMX8) s.x ^= 8;
+        if (f & F_LDP) s.pb = s.c4;
+        if (f & F_SEAC) s.eac = 1;
+        if (f & F_REAC) s.eac = 0;
+        if (f & F_SAL) s.add = 1;
+        if (f & F_SBL) s.bl = 1;
+        if (f & F_XDA) s.ramAddress |= 0x80;
+        s.status = uint8_t(status);
+        if (s.ramOut != -1) s.ram[ram1980(s.ramAddress)] = uint8_t(s.ramOut & 0xf);
+        if (f & F_OFF) m_io->powerOff();
+        break;
+    }
+    case 4: {
+        if (m & M_AUTA) s.a = s.adderOut & 0xf;
+        if (m & M_AUTY) s.y = s.adderOut & 0xf;
+        const uint32_t o = (m_rom[(s.romAddress & 0x7ff) * 2] << 8 | m_rom[(s.romAddress & 0x7ff) * 2 + 1]) & 0x1ff;
+        s.sr3 = o; s.opcode = uint8_t(o);
+        s.c4 = uint8_t((o & 1) << 3 | (o & 2) << 1 | (o & 4) >> 1 | (o & 8) >> 3);
+        const int r0 = o >> 8 & 1;
+        // instructions PLA term 0: the opcode picks the microinstruction itself while R0, or R0 ^ BL, is 0
+        s.micro = (m_ipla.read(o) & 0x40) && !((r0 & s.bl) ^ r0) ? m_direct9[o & 0x3f] : m_micro9[o];
+        s.fixed = m_fixed9[o];
+        if (s.micro & M_RSTR) s.fixed |= F_RSTR;
+        nextPc();
+        s.ramAddress = uint16_t(s.x << 4 | s.y);
+        break;
+    }
+    default: break;
+    }
+}
+
 void TMS1K::reset()
 {
     s.pa = 0xf; s.pb = 0xf; s.pc = 0;
@@ -191,7 +323,7 @@ int TMS1K::run(int clocks)
     while (m_icount > 0) {
         m_icount--;
         s.total++;
-        execOne(s.subcycle);
+        if (m_1980) execOne1980(s.subcycle); else execOne(s.subcycle);
         s.subcycle = uint8_t((s.subcycle + 1) % 6);
     }
     return clocks - m_icount;

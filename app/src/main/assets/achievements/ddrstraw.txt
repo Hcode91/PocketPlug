@@ -1,0 +1,5 @@
+# DDR Strawberry Shortcake (VT03). Stage 0x02, perfect 0x03, great 0x05, misses 0x0b, combo 0x6d.
+combo_25 | Sweet Steps | A combo of 25 steps | 15 | u8[0x6d]>=25 && u8[0x6d]<=250 && u16[0x03]>=1 && u16[0x03]<=500 && u16[0x0b]<=500 && u8[0x02]<=4 @4
+combo_50 | Berry Good | A combo of 50 steps | 40 | u8[0x6d]>=50 && u8[0x6d]<=250 && u16[0x03]>=1 && u16[0x03]<=500 && u16[0x0b]<=500 && u8[0x02]<=4 @4
+perfect_30 | Cherry on Top | 30 PERFECT steps in a song without a miss | 30 | u16[0x03]>=30 && u16[0x03]<=500 && u16[0x0b]==0 && u8[0x6d]>=20 && u8[0x02]<=4 @4
+final_40 | Big Finish | Arcade: 40 PERFECT steps in the final stage | 30 | u8[0x02]==2 && u16[0x03]>=40 && u16[0x03]<=500 && u16[0x0b]<=500 && u8[0x6d]>=1 && u8[0x6d]<=250 @4

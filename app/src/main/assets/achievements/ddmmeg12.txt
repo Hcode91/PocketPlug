@@ -1,0 +1,10 @@
+# Double Dance Mania: Mega 12 (SPG2xx). Word 0x266e is the game: 6 Earth Defense Force, 7 Hot Feet, 8 Cyclotron, 9 Casino Pinball, 10 shot put,
+# 11 high jump, 12 long jump, 13 100 metres. Dances: misses 0x2510, perfects 0x2518, combo 0x251a, score 0x253a (32-bit). Earth Defense Force: score 0x20a8, its ten thousands 0x2280.
+dance_combo40 | Double Trouble | Dance games: a combo of 40 steps | 20 | u16[0x251a]>=40 && u16[0x251a]<=2000 && u16[0x2518]>=1 && u16[0x2518]<=2000 && u16[0x266e]<=5 @4
+dance_100k | Mega Mover | Dance games: score 100,000 points in one song | 40 | u32[0x253a]>=100000 && u32[0x253a]<=9999999 && u16[0x251a]>=1 && u16[0x251a]<=2000 && u16[0x2518]>=1 && u16[0x2518]<=2000 && u16[0x266e]<=5 @4
+shotput_18 | Heave-Ho | Shot put: throw the ball 18 metres | 20 | u16[0x266e]==10 && u16[0x26f0]>=1800 && u16[0x26f0]<=2600 @10 || u16[0x266e]==10 && u16[0x26f2]>=1800 && u16[0x26f2]<=2600 @10
+shotput_21 | Out of the Stadium | Shot put: throw the ball 21 metres | 40 | u16[0x266e]==10 && u16[0x26f0]>=2100 && u16[0x26f0]<=2600 @10 || u16[0x266e]==10 && u16[0x26f2]>=2100 && u16[0x26f2]<=2600 @10
+edf_10000 | Earth's Defender | Earth Defense Force: score 10,000 points | 30 | u16[0x266e]==6 && u16[0x2280]>=1 && u16[0x2280]<=99 && u16[0x20a8]<=9999 @4
+hotfeet_2000 | Hot Stepper | Hot Feet: score 2,000 points | 25 | u16[0x266e]==7 && u16[0x292a]>=2000 && u16[0x292a]<=60000 @4
+cyclotron_10000 | Master of the Disc | Cyclotron: score 10,000 points | 30 | u16[0x266e]==8 && u16[0x2a7e]>=10000 && u16[0x2a7e]<=60000 @4
+casino_10000 | High Roller | Casino Pinball: beat the high score of 10,000 | 30 | u16[0x266e]==9 && u16[0x29da]>=10050 && u16[0x29da]<=65000 @4

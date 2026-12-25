@@ -259,6 +259,60 @@ Core* createCore(const std::string& id)
         };
         return new Vt369Core(c);
     }
+    if (id == "ddmsup" || id == "ddmmeg12") {   // Senario Double Dance Mania: Supreme, Mega 12 (SPG24x, 60 Hz)
+        Spg2xxConfig c;
+        c.romName = id == "ddmsup" ? "dancemaniasupreme.bin" : "doubledancemania.bin";
+        c.romSize = 0x800000;
+        c.board = 13;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
+    if (id == "ddr33v") {     // DDRGame 16-bit TV Dance Pad (SPG24x, 60 Hz)
+        Spg2xxConfig c;
+        c.romName = "ddr33v.bin";
+        c.romSize = 0x800000;
+        c.board = 14;
+        c.pal = false;
+        c.romPatches = { 0x208055 };        // MAME init_ddr33v: an unknown check leaves the screen blank after the logo
+        c.romPatchValues = { 0x4440 };
+        return new Spg2xxCore(c);
+    }
+    if (id == "decathln") {   // Advance Bright Decathlon (SPG24x, 60 Hz)
+        Spg2xxConfig c;
+        c.romName = "decathlon.bin";
+        c.romSize = 0x400000;
+        c.board = 14;
+        c.pal = false;
+        c.romPatches = { 0x179911 };        // MAME init_tvsprt10: skips a check of a chip nobody has read
+        c.romPatchValues = { 0x9241 };
+        return new Spg2xxCore(c);
+    }
+    if (id == "dbdancem" || id == "ddrdismx" || id == "ddrstraw") {   // VT02/03 dance mats (NTSC, 2 MB)
+        Vt369Config c;
+        c.romName = id == "dbdancem" ? "dancemania_29lv160bt_00c222a7.bin" : id == "ddrdismx" ? "disney-ddr.bin" : "straws-ddr.bin";
+        c.romSize = 0x200000;
+        c.soc = 2;
+        c.palMode = 0;
+        c.ntscDmaBug = true;
+        c.twoPads = id == "dbdancem";
+        return new Vt369Core(c);
+    }
+    if (id == "dancmix3") {   // Venom TV Dance Mat 4 Games in 1 (SH6578 PAL, 1 MB)
+        Vt369Config c;
+        c.romName = "e28f008sa.u5";
+        c.board = 6;
+        c.romSize = 0x100000;
+        c.soc = 3;
+        c.pal = true;
+        return new Vt369Core(c);
+    }
+    if (id == "ddrfammt") {   // Takara Dance Dance Revolution Family Mat (SSD XaviX, 2 MB)
+        XavixCore::Config c;
+        c.romName = "ekara_ddr_ha010_81947.bin";
+        c.romSize = 0x200000;
+        c.secondMat = true;
+        return new XavixCore(c);
+    }
     if (id == "88in1joy") {   // Play Vision Joystick88 (VT02/03, 4 MB)
         Vt369Config c;
         c.romName = "88in1joystick.bin";

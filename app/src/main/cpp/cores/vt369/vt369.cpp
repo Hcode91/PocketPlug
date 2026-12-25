@@ -1533,6 +1533,7 @@ void Vt369Core::scanlineTick()
 {
     if (m_cfg.soc == 3 && m_sh.timerLines >= 0) {
         if (--m_sh.timerLines < 0) {
+            if (m_cfg.board == 6) m_sh.timerLines = m_sh.timerCnt;      // repeats: it is the songs' tempo
             if (!(m_sh.irqMask & 0x80)) m_cpu.setIrq(true);
         }
     }
@@ -2522,8 +2523,11 @@ uint8_t Vt369Core::shCpuRead(uint16_t a)
             return uint8_t(b >> ((n - 8) * 2) & 3);
         }
         { uint8_t r = m_sh.ioLatch[0] & 1; m_sh.ioLatch[0] >>= 1; return r; }
-    case 0x4017: { uint8_t r = m_sh.ioLatch[1] & 1; m_sh.ioLatch[1] >>= 1; return r; }
+    case 0x4017:
+        if (m_cfg.board == 6) return uint8_t((m_inputs >> 8 & 7) << 2);
+        { uint8_t r = m_sh.ioLatch[1] & 1; m_sh.ioLatch[1] >>= 1; return r; }
     case 0x4026:                             // EXT port
+        if (m_cfg.board == 6) return uint8_t(~m_inputs);
         if (m_cfg.board == 5) { m_sh.protPhase = 0xff; return 0; }     // bit 4 low: a gun reading is ready
         if (m_cfg.extProt) {
             // the security chip answers on bit 6 (handshake) and bit 5 (data)
@@ -2539,6 +2543,10 @@ uint8_t Vt369Core::shCpuRead(uint16_t a)
     case 0x4033: return shRand();            // IRQ status
     }
     if (a >= 0x4040 && a < 0x4048) return m_sh.bank[a - 0x4040];
+    if (m_cfg.board == 6 && a >= 0x4048 && a < 0x4050) {     // the Venom mat adds to the DMA addresses it reads back
+        const uint8_t r[8] = { m_sh.dmaControl, m_sh.dmaBank, m_sh.dmaSrc[0], m_sh.dmaSrc[1], m_sh.dmaDst[0], m_sh.dmaDst[1], m_sh.dmaLen[0], m_sh.dmaLen[1] };
+        return a == 0x4048 ? uint8_t(r[0] & 0x7f) : r[a - 0x4048];
+    }
     return 0;
 }
 
@@ -2607,6 +2615,8 @@ void Vt369Core::shCpuWrite(uint16_t a, uint8_t d)
         // its sampled speech off it, 0xdf cycles = ~8 kHz, through the 4027 DAC)
         m_sh.timerCycles = ((d & 0x80) && !(d & 0x20)) ? std::max<int>(m_sh.timerVal, 16) : 0;
         m_sh.timerCnt = m_sh.timerCycles;
+        // the Venom dance mat's songs keep time with it: 12 bits (the top four are here) of scanlines, over and over
+        if (m_cfg.board == 6 && m_sh.timerLines >= 0) m_sh.timerLines = m_sh.timerCnt = std::max(1, (d & 0x0f) << 8 | m_sh.timerVal) - 1;
         return;
     case 0x4035: m_sh.timerVal = d; return;
     }

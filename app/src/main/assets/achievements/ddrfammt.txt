@@ -1,0 +1,3 @@
+# DDR Family Mat (XaviX). Player 1: steps hit 0x19f5, missed 0x19f9.
+hits_30 | All the Family | Hit 30 steps in one song | 15 | u8[0x19f5]>=30 && u8[0x19f5]<=250 && u8[0x19f9]<=200 @10
+hits_clean | Flower Mark | Hit 40 steps in one song with no more than two missed | 45 | u8[0x19f5]>=40 && u8[0x19f5]<=250 && u8[0x19f9]<=2 @10
