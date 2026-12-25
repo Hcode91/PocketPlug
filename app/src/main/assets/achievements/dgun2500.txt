@@ -1,10 +1,10 @@
 # dreamGEAR Wireless Motion Control with 130 games (VT02/03). "bank" is 4100-410f, which the menu sets for each game. Scores are one digit a byte, units last.
 # Aether Cruiser 0x50f-0x513; Lunarian and Gallagant 0x509-0x50d; Earth Fighter 0x4ae-0x4b2.
-# Table Tennis: your points 0x142, theirs 0x143. Basketball: baskets 0x14b (100 points each).
+# Table Tennis: your points 0x142, theirs 0x143. Basketball: hundreds of the score 0xeb (100 points each).
 tt_11 | Match Point | Table Tennis: reach 11 points in a game | 25 | u8:bank[1]==0x1f && u8:bank[10]==0xbf && u8[0x142]>=11 && u8[0x142]<=30 @10
 tt_shutout | Spin Doctor | Table Tennis: reach 11 points with the other side on 3 or less | 50 | u8:bank[1]==0x1f && u8:bank[10]==0xbf && u8[0x142]>=11 && u8[0x142]<=30 && u8[0x143]<=3 @10
-hoops_5 | Warm Hands | Basketball: score 500 points in a game | 15 | u8:bank[1]==0x37 && u8:bank[7]==0x07 && u8:bank[11]==0xc0 && u8[0x14b]>=5 && u8[0x14b]<=60 @10
-hoops_12 | Nothing but Net | Basketball: score 1,200 points in a game | 45 | u8:bank[1]==0x37 && u8:bank[7]==0x07 && u8:bank[11]==0xc0 && u8[0x14b]>=12 && u8[0x14b]<=60 @10
+hoops_5 | Warm Hands | Basketball: score 500 points in a game | 15 | u8:bank[1]==0x37 && u8:bank[7]==0x07 && u8:bank[11]==0xc0 && u8[0xeb]>=5 && u8[0xeb]<=60 @10
+hoops_12 | Nothing but Net | Basketball: score 1,200 points in a game | 45 | u8:bank[1]==0x37 && u8:bank[7]==0x07 && u8:bank[11]==0xc0 && u8[0xeb]>=12 && u8[0xeb]<=60 @10
 galla_3k | Shore Leave Cancelled | Gallagant: score 3,000 points | 15 | u8:bank[0]==0x73 && u8:bank[1]==0x47 && u8:bank[7]==0x24 && u8:bank[9]==0x26 && dig[0x509,0x50a,0x50b,0x50c,0x50d]>=3000 && dig[0x509,0x50a,0x50b,0x50c,0x50d]<=99999 @10
 galla_10k | Last Gun on the Beach | Gallagant: score 10,000 points | 40 | u8:bank[0]==0x73 && u8:bank[1]==0x47 && u8:bank[7]==0x24 && u8:bank[9]==0x26 && dig[0x509,0x50a,0x50b,0x50c,0x50d]>=10000 && dig[0x509,0x50a,0x50b,0x50c,0x50d]<=99999 @10
 earth_1k | First Wave | Earth Fighter: score 1,000 points | 15 | u8:bank[0]==0x73 && u8:bank[1]==0xaf && u8:bank[7]==0xb0 && u8:bank[9]==0xb0 && dig[0x4ae,0x4af,0x4b0,0x4b1,0x4b2]>=1000 && dig[0x4ae,0x4af,0x4b0,0x4b1,0x4b2]<=99999 @10
