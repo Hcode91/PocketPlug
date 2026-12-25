@@ -1,0 +1,7 @@
+# Dora TV Adventure Globe. RAM words: 0x13cb the continents ticked in Adventure Play (Antarctica 0x20, Asia 0x40, North America 0x02),
+# 0x191 the answers right in this round of Explore & Find (0x184 and 0x168 say that mode is on).
+find5 | World Explorer | Explore & Find: find all five in a round | 15 | u16[0x308]==10 && u16[0x2d0]==468 && u16[0x322]==5 @30
+antarctica | Penguin Party | Adventure Play: finish Antarctica's game | 25 | u16[0x2796]&0xff80==0 && u16[0x2796]&0x20==0x20 @60
+asia | The Great Wall | Adventure Play: finish Asia's game | 25 | u16[0x2796]&0xff80==0 && u16[0x2796]&0x40==0x40 @60
+america | Grand Canyon | Adventure Play: finish North America's game | 25 | u16[0x2796]&0xff80==0 && u16[0x2796]&0x02==0x02 @60
+world | Around the World | Adventure Play: finish the games of all seven continents without switching off | 70 | u16[0x2796]&0xff80==0 && u16[0x2796]&0x7f==0x7f @60

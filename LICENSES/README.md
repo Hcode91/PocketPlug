@@ -56,7 +56,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/hitachi/bmjr.*` | BSD-3-Clause | Port of MAME's hitachi/bmjr.cpp (Angelo Salese, Robbbert); uses the shared 6800-family core |
 | `app/src/main/cpp/cores/hitachi/bml3.*` | GPL-2.0-or-later | Port of MAME's hitachi/bml3.cpp and bus/bml3/kanji.cpp (Angelo Salese, Jonathan Edwards, Christopher Edwards, Robbbert; GPL-2.0+) |
 | `app/src/main/cpp/common/m6809.*` | GPL-2.0-or-later | Own 6809 interpreter (PocketPlug) |
-| `app/src/main/cpp/common/i2cmem24.h` | BSD-3-Clause | Port of MAME's machine/i2cmem.cpp (smf), the 24C02 |
+| `app/src/main/cpp/common/i2cmem24.h` | BSD-3-Clause | Port of MAME's machine/i2cmem.cpp (smf), the 24C02 and 24C08 |
 | `app/src/main/cpp/common/f8.*` | BSD-3-Clause | Port of MAME's cpu/f8/f8.cpp (Juergen Buchmueller, Frank Palazzolo, hap and others) |
 | `app/src/main/cpp/cores/chess/boris.*` | BSD-3-Clause | Port of MAME's appliedconcepts/boris.cpp and borisdpl.cpp (hap, Sandro Ronco) with machine/f3853.cpp |
 | `app/src/main/cpp/common/mm78la.*` | BSD-3-Clause | Port of MAME's cpu/pps41 (hap): PPS-4/1 base, MM76, MM78 and MM78LA folded into one class |

@@ -26,7 +26,8 @@
 // Cute Pet Park: 0-2 its three buttons, left to right as wired (PA0-PA2).
 class Bbl380Core : public Core, private W65C02::Bus {
 public:
-    explicit Bbl380Core(bool cutepet = false);
+    enum Board { SPI, CUTEPET, PARALLEL };       // PARALLEL: dphh8213, the program in a 2 MB parallel flash
+    explicit Bbl380Core(Board board = SPI, double clock = 32000000.0);
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
     void runFrame() override;
@@ -112,8 +113,11 @@ private:
         uint8_t rtcSel = 0, rtcEn = 0, rtcFlags = 0, sec = 0, min = 0, hour = 8, edge = 0xff;
         double secAt = 0;
     } m_petBoard;
+    // PARALLEL: the menu chip on port A bits 6 (clock) and 7 (data): three bytes in, three bytes out
+    struct ParChip { uint32_t in, out; uint8_t bits, outBits, clk, line; } m_chip {};
+    void parPortA();
     uint8_t m_colmod = 5;              // ST7735 pixel format: 3 = 12-bit, 5 = 16-bit (cutepet)
-    const bool m_pet;
+    const bool m_pet, m_par;
     const double CLOCK;
     static constexpr double NEVER = 1e300;
 

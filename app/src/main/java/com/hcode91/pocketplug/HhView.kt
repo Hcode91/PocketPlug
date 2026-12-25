@@ -601,6 +601,79 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT -> 0x40
                 else -> keyBit(code) and 0x3F
             }
+            "dnce2000" -> when (code) {                           // the corners: SELECT and START above, two more below
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_TAB -> 0x04
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_E, KeyEvent.KEYCODE_ENTER -> 0x08
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Z -> 0x01
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_C -> 0x02
+                else -> danceBit(code, 0x10, 0x20, 0x40, 0x80)
+            }
+            "dnv200fs" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE -> 0x40
+                else -> keyBit(code) and 0x7F
+            }
+            "dorapdc" -> when (code) {                            // the shoulder buttons too
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT -> 0x40
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Q -> 0x80
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_E -> 0x100
+                else -> keyBit(code) and 0x3F
+            }
+            "dphh8213", "dphh8630", "dphh8633", "dphh8661" -> when (code) {   // the pad, A, B, START, SOUND
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_M -> if (id == "dphh8213") 0 else 0x80
+                else -> keyBit(code) and 0x3F
+            }
+            "doyousud" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x01
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x02
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x04
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x08
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_M -> 0x10
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_ADD -> 0x40
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_P -> 0x80
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 0x100
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x200
+                else -> 0
+            }
+            "doraglob" -> when (code) {                           // the continents on 1 to 7 as they lie from left to right
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 1 shl 16
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 1 shl 17
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 1 shl 18
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 1 shl 6
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_DEL -> 1 shl 7
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_R -> 1 shl 3
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_H -> 1 shl 11
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_F1 -> 1 shl 10
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_F2 -> 1 shl 15
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_F3 -> 1 shl 2
+                KeyEvent.KEYCODE_1 -> 1 shl 1
+                KeyEvent.KEYCODE_2 -> 1 shl 5
+                KeyEvent.KEYCODE_3 -> 1 shl 4
+                KeyEvent.KEYCODE_4 -> 1 shl 8
+                KeyEvent.KEYCODE_5 -> 1
+                KeyEvent.KEYCODE_6 -> 1 shl 12
+                KeyEvent.KEYCODE_7 -> 1 shl 9
+                else -> 0
+            }
+            "doraphon" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 1 shl 24
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 1 shl 25
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 1 shl 26
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 1 shl 27
+                in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { val n = code - KeyEvent.KEYCODE_1; 1 shl (n % 3 * 4 + n / 3) }
+                in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { val n = code - KeyEvent.KEYCODE_NUMPAD_1; 1 shl (n % 3 * 4 + n / 3) }
+                KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 1 shl 7
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 1 shl 13
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_DEL -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_R -> 1 shl 3
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_POUND, KeyEvent.KEYCODE_H -> 1 shl 11
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_F1 -> 1 shl 18
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_F2 -> 1 shl 21
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_L -> 1 shl 28
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_G -> 1 shl 12
+                else -> 0
+            }
             "dinothun" -> when (code) {                           // trigger / start, music, reload, a cut to either side
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_M -> 2

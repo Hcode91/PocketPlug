@@ -624,7 +624,7 @@ static uint8_t v32Unscramble(uint8_t r)
 
 uint8_t Vt369Core::chrR(int offset)
 {
-    if (m_cfg.board == 4) return m_s.afbVram[afbChrAddr(offset)];
+    if (m_cfg.plainNes()) return m_s.afbVram[afbChrAddr(offset)];
     if (m_cfg.vt32) {
         if (m_s.r4242 & 1 || m_s.r411d & 4) return m_s.chrram[offset & 0x1fff];
         if (m_v32.chrScramble) { uint8_t r = progRead(relative() + realVideoAddress(offset, 0)); return v32Unscramble(r); }
@@ -633,7 +633,7 @@ uint8_t Vt369Core::chrR(int offset)
 }
 uint8_t Vt369Core::sprR(int offset)
 {
-    if (m_cfg.board == 4) return m_s.afbVram[afbChrAddr(offset)];
+    if (m_cfg.plainNes()) return m_s.afbVram[afbChrAddr(offset)];
     if (m_cfg.vt32) {
         if (m_s.r4242 & 1 || m_s.r411d & 4) return m_s.chrram[offset & 0x1fff];
         if (m_v32.chrScramble) { uint8_t r = progRead(relative() + realVideoAddress(offset, 1)); return v32Unscramble(r); }
@@ -644,6 +644,7 @@ uint8_t Vt369Core::sprR(int offset)
 // ---- Atari Flashback mini (nes_clone_afbm7800_state) ----
 int Vt369Core::afbPrgBank(int i) const
 {
+    if (m_cfg.board == 8) return (m_s.afbBanksel * 4 + i) & int(m_rom.size() / 0x2000 - 1);
     const uint8_t* x = m_s.afbExtra;
     const uint8_t* b = m_s.afbBankregs;
     uint8_t mask, outer;
@@ -668,6 +669,7 @@ int Vt369Core::afbPrgBank(int i) const
 uint32_t Vt369Core::afbChrAddr(int offset) const
 {
     offset &= 0x1fff;
+    if (m_cfg.board == 8) return uint32_t(offset);
     uint16_t sel[6];
     const uint8_t* b = m_s.afbBankregs;
     bool invert = false;
@@ -692,6 +694,7 @@ uint32_t Vt369Core::afbChrAddr(int offset) const
 
 void Vt369Core::afbWrite(uint16_t a, uint8_t d)
 {
+    if (m_cfg.board == 8) { if (a >= 0x8000) m_s.afbBanksel = d; return; }
     if (a < 0x8000) {               // $6000-$7fff: outer bank registers (mirrored every 4)
         if (!(m_s.afbRamprot & 0x80)) return;
         int r = a & 3;
@@ -713,14 +716,14 @@ void Vt369Core::afbWrite(uint16_t a, uint8_t d)
 
 void Vt369Core::chrW(int offset, uint8_t data)
 {
-    if (m_cfg.board == 4) { m_s.afbVram[afbChrAddr(offset)] = data; return; }
+    if (m_cfg.plainNes()) { m_s.afbVram[afbChrAddr(offset)] = data; return; }
     if (m_s.r4242 & 1 || m_s.r411d & 4) m_s.chrram[offset & 0x1fff] = data;
     // otherwise a write to the ROM: ignored
 }
 
 void Vt369Core::videoIrq(bool hblank, int scanline, bool vblank, bool blanked)
 {
-    if (m_cfg.board == 4) {
+    if (m_cfg.plainNes()) {
         // MMC3-style counter on MAME's PPU scanline callback
         if (!hblank && m_s.afbIrqEnable && !vblank && !blanked) {
             if (--m_s.afbIrqCounter == -1) { m_s.afbIrqCounter = m_s.afbIrqLatch; m_cpu.setIrq(true); }
@@ -925,7 +928,7 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
             if (a == 0x4138) return m_s.dir414x;
             if (a == 0x4139) return m_s.data414a & m_s.dir414x;
         }
-        if (m_cfg.board == 4 && a >= 0x6000) {
+        if (m_cfg.plainNes() && a >= 0x6000) {
             if (a < 0x8000) return 0;       // write-only registers
             return progRead(uint32_t(afbPrgBank((a >> 13) & 3)) * 0x2000 + (a & 0x1fff));
         }
@@ -1087,7 +1090,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
                 a = uint16_t(0x2000 | r);
             } else if (a < 0x4000) return;
             if (a == 0x412c && m_cfg.bank412c) { m_s.ahigh = (d & m_cfg.bank412c) ? (1u << 24) : 0; return; }   // the external 16 MB half
-            if (m_cfg.board == 4 && a >= 0x6000) { afbWrite(a, d); return; }
+            if (m_cfg.plainNes() && a >= 0x6000) { afbWrite(a, d); return; }
             if (a >= 0x6000 && a < 0x8000) { m_s.ram6000[a & 0x1fff] = d; return; }
         } else {
             if (a < 0x2000) { if (a < 0x800) m_s.ram[a] = d; return; }

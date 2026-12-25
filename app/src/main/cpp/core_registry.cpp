@@ -395,7 +395,60 @@ Core* createCore(const std::string& id)
     if (id == "arcade10" || id == "dgun2953")     // Fizz Creations Mini Arcade Console 10-in-1, My Arcade Gamer Mini (ST2302U + SPI flash)
         return new Bbl380Core();
     if (id == "cutepet")      // Dream Cube Cute Pet Park (ST2302U + 4 MB parallel flash)
-        return new Bbl380Core(true);
+        return new Bbl380Core(Bbl380Core::CUTEPET, 24000000.0);
+    //B34
+    if (id == "dphh8213")     // Digital Pocket Hand Held System 20-in-1, model 8213 (ST2302U, 2 MB parallel flash)
+        return new Bbl380Core(Bbl380Core::PARALLEL, 24000000.0);
+    if (id == "dphh8630" || id == "dphh8633")     // Digital Pocket Hand Held System 230-in-1 and 268-in-1 (ST2302U + SPI flash)
+        return new Bbl380Core();
+    if (id == "dphh8661")     // Digital Pocket Hand Held System 268-in-1, model 8661
+        return new Bbl380Core(Bbl380Core::SPI, 24000000.0);
+    if (id == "dnce2000") {   // Dance 2000 / Hot 2000 (Jin Bao SY-2000-04): a PAL famiclone, 256 KB
+        Vt369Config c;
+        c.romName = "dance.bin";
+        c.romSize = 0x40000;
+        c.soc = 2;
+        c.palMode = 0;
+        c.pal = true;
+        c.board = 8;
+        return new Vt369Core(c);
+    }
+    if (id == "dnv200fs") {   // Denver GMP-270CMK2, Family Sport 200-in-1 (Senca SPG24x, 128 MB)
+        Spg2xxConfig c;
+        c.romName = "famsport200in1.u2";
+        c.romSize = 0x8000000;
+        c.board = 17;
+        c.pal = false;
+        c.romPatches = { 0x3043c30 };      // a startup check, as MAME patches it
+        c.romPatchValues = { 0xf165 };
+        return new Spg2xxCore(c);
+    }
+    if (id == "doraphon" || id == "doraglob") {   // VTech Dora TV Explorer Phone, Dora TV Adventure Globe (SPG24x)
+        Spg2xxConfig c;
+        c.romName = id == "doraphon" ? "doraphone.bin" : "doraglobe.bin";
+        c.romSize = 0x800000;
+        c.board = 18;
+        c.pal = false;
+        c.motionBase = id == "doraphon";   // has a handset
+        return new Spg2xxCore(c);
+    }
+    if (id == "dorapdc") {    // Conny / VideoJet Pocket Dream Console: Dora l'exploratrice (SPG24x)
+        Spg2xxConfig c;
+        c.romName = "pdc_dora_5030.bin";
+        c.romSize = 0x800000;
+        c.board = 19;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
+    if (id == "doyousud") {   // SDW Games Sudoku: Do You Sudoku? (SPG24x, 1 MB, 24C16)
+        Spg2xxConfig c;
+        c.romName = "doyousudoku.bin";
+        c.romSize = 0x100000;
+        c.board = 20;
+        c.pal = true;       // its clock counts 50 pictures a second
+        return new Spg2xxCore(c);
+    }
+    //E34
     if (id == "ctvboy")       // Gakken Compact Vision TV Boy (the CPU is in each cartridge)
         return new CtvBoyCore();
     if (id == "cassvisn")     // Epoch Cassette Vision (the CPU is in each cassette)

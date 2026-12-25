@@ -2476,7 +2476,7 @@ void spg2xx_io_device::adc_convert_tick(int param)
 
 void spg2xx_io_device::do_i2c()
 {
-	const uint16_t addr = ((m_io_regs[REG_I2C_ADDR] & 0x06) << 7) | (uint8_t)m_io_regs[REG_I2C_SUBADDR];
+	const uint16_t addr = ((m_io_regs[REG_I2C_ADDR] & 0x0e) << 7) | (uint8_t)m_io_regs[REG_I2C_SUBADDR];
 
 	if (m_io_regs[REG_I2C_CMD] & 0x40) // Serial EEPROM read
 		m_io_regs[REG_I2C_DATA_IN] = m_i2c_r(addr);

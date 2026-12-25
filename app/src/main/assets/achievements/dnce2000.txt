@@ -1,0 +1,11 @@
+# Dance 2000 / Hot 2000 (SY-2000-04). RAM: 0x00 level, 0x06 = 2 on the "Dance Level" page, 0x27 perfect, 0x29 great, 0x2b good, 0x2d boo, 0x2f miss
+# (16 bits each), 0x33-0x3a the score's digits, the last one first.
+basic | First Steps | Finish a song on Basic with 20 misses or fewer | 10 | u8[6]==2 && u8[0xb]==255 && u8[0]==0 && u16[0x27]>=20 && u16[0x2f]<=20 @30
+another | Another Level | Finish a song on Another with 15 misses or fewer | 20 | u8[6]==2 && u8[0xb]==255 && u8[0]==1 && u16[0x27]>=20 && u16[0x2f]<=15 @30
+maniac | Maniac | Finish a song on Maniac with 15 misses or fewer | 35 | u8[6]==2 && u8[0xb]==255 && u8[0]==2 && u16[0x27]>=20 && u16[0x2f]<=15 @30
+nomiss | Never Missed a Beat | Finish a song without a single miss or boo | 30 | u8[6]==2 && u8[0xb]==255 && u16[0x27]>=20 && u16[0x2f]==0 && u16[0x2d]==0 @30
+nomissm | Hot 2000 | Finish a song on Maniac without a single miss or boo | 60 | u8[6]==2 && u8[0xb]==255 && u8[0]==2 && u16[0x27]>=20 && u16[0x2f]==0 && u16[0x2d]==0 @30
+perfect60 | Sixty Perfects | Finish a song with 60 perfect steps | 20 | u8[6]==2 && u8[0xb]==255 && u16[0x27]>=60 && u16[0x27]<=999 @30
+perfect100 | A Hundred Perfects | Finish a song with 100 perfect steps | 40 | u8[6]==2 && u8[0xb]==255 && u16[0x27]>=100 && u16[0x27]<=999 @30
+score30 | Cup of Life | Score 30,000 points in one song | 25 | u8[6]==2 && u8[0xb]==255 && dig[0x38,0x37,0x36]>=30 && dig[0x38,0x37,0x36]<=999 @30
+score60 | Queen of the Carpet | Score 60,000 points in one song | 45 | u8[6]==2 && u8[0xb]==255 && dig[0x38,0x37,0x36]>=60 && dig[0x38,0x37,0x36]<=999 @30

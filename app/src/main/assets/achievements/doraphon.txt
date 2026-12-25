@@ -1,0 +1,7 @@
+# Dora TV Explorer Phone (Boots's Special Day). RAM word 0x17ce: the games finished in the adventure, one bit each (ice cream truck 0x01, noisy forest
+# 0x02, finding the drums 0x04, the drum parade 0x08, the troll bridge 0x20, going bananas 0x40, Swiper 0x80, the park gate 0x100, the last ride 0x200).
+icecream | Two Scoops | Adventure: finish the Ice Cream Truck | 10 | u16[0x2f9c]&0x01==0x01 && u16[0x2f9c]&0x8c10==0 @10
+parade | Leading the Parade | Adventure: finish all four games of the Big Drum Parade | 25 | u16[0x2f9c]&0x0f==0x0f && u16[0x2f9c]&0x8c10==0 @10
+troll | Grumpy Old Troll | Adventure: get across the Troll Bridge | 35 | u16[0x2f9c]&0x2f==0x2f && u16[0x2f9c]&0x8c10==0 @10
+bananas | Banana Grove | Adventure: finish the Banana Grove | 45 | u16[0x2f9c]&0x6f==0x6f && u16[0x2f9c]&0x8c10==0 @10
+special | Boots's Special Day | Finish the whole adventure in one go | 80 | u16[0x2f9c]&0x3ef==0x3ef && u16[0x2f9c]&0x8c10==0 @10

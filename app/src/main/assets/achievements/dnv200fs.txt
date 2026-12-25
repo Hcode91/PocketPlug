@@ -1,0 +1,12 @@
+# Denver Family Sport 200-in-1 (GMP-270CMK2). RAM words; each game is told apart by two words that only it holds at those places.
+# West Cowboy: thousands of dollars 0x1503. Minibee: score 0x150c. Hell Marksman: 0x1502. Air Defense: 0x1503. Brick Blaster: 0x1510.
+cowboy_50 | Fastest Draw | West Cowboy: win 50,000 dollars | 25 | u16[0x2a90]==8 && u16[0x3ac4]==61 && u16[0x2a06]>=50 && u16[0x2a06]<=999 @20
+cowboy_100 | Living Legend | West Cowboy: win 100,000 dollars | 50 | u16[0x2a90]==8 && u16[0x3ac4]==61 && u16[0x2a06]>=100 && u16[0x2a06]<=999 @20
+bee_3k | Bee Keeper | Minibee: score 3,000 points | 20 | u16[0x688]==481 && u16[0x694]==522 && u16[0x2a18]>=3000 && u16[0x2a18]<=60000 @20
+bee_6k | Queen Bee | Minibee: score 6,000 points | 45 | u16[0x688]==481 && u16[0x694]==522 && u16[0x2a18]>=6000 && u16[0x2a18]<=60000 @20
+hell_500 | Pumpkin Shooter | Hell Marksman: score 500 points | 20 | u16[0x114]==10 && u16[0x200]==149 && u16[0x2a04]>=500 && u16[0x2a04]<=60000 @20
+hell_1500 | Marksman of the Deep | Hell Marksman: score 1,500 points | 45 | u16[0x114]==10 && u16[0x200]==149 && u16[0x2a04]>=1500 && u16[0x2a04]<=60000 @20
+air_500 | Hold the Street | Air Defense: score 500 points | 20 | u16[0x126]==66 && u16[0x14c]==115 && u16[0x2a06]>=500 && u16[0x2a06]<=60000 @20
+air_1000 | Nothing Gets Through | Air Defense: score 1,000 points | 45 | u16[0x126]==66 && u16[0x14c]==115 && u16[0x2a06]>=1000 && u16[0x2a06]<=60000 @20
+brick_3k | Brick by Brick | Brick Blaster: score 3,000 points | 20 | u16[0x3c64]==109 && u16[0x3c66]==109 && u16[0x2a20]>=3000 && u16[0x2a20]<=60000 @20
+brick_6k | Night Shift | Brick Blaster: score 6,000 points | 45 | u16[0x3c64]==109 && u16[0x3c66]==109 && u16[0x2a20]>=6000 && u16[0x2a20]<=60000 @20

@@ -51,7 +51,9 @@ struct Vt369Config {
     // 5 = City Patrolman (SH6578): the gun's receiver on $4026 bit 4 / $4016
     // 6 = Venom TV Dance Mat (SH6578): the eight arrows (input bits 0-7) on $4026, active low, and three more
     // buttons (bits 8-10) on $4017 bits 2-4
+    // 8 = a plain famiclone with 32 KB PRG banks written at $8000-$ffff and 8 KB of CHR RAM (dnce2000)
     int board = 0;
+    bool plainNes() const { return board == 4 || board == 8; }
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
     uint8_t bank412c = 0;
     bool vt32 = false;             // soc 2 + vt09: the VT32 (keyed opcodes, 8 KB of RAM, MMC1/UNROM/CNROM modes, packed 256-colour menu mode)
@@ -332,8 +334,8 @@ private:
     uint8_t chrR(int offset);
     uint8_t sprR(int offset);
     void chrW(int offset, uint8_t data);
-    uint8_t ntR(int offset) { return m_cfg.board == 4 ? m_s.ntram[afbNt(offset)] : m_s.ntram[decodeNtAddr(offset, true)]; }
-    void ntW(int offset, uint8_t data) { m_s.ntram[m_cfg.board == 4 ? afbNt(offset) : decodeNtAddr(offset, false)] = data; }
+    uint8_t ntR(int offset) { return m_cfg.plainNes() ? m_s.ntram[afbNt(offset)] : m_s.ntram[decodeNtAddr(offset, true)]; }
+    void ntW(int offset, uint8_t data) { m_s.ntram[m_cfg.plainNes() ? afbNt(offset) : decodeNtAddr(offset, false)] = data; }
     // Atari Flashback mini mapper (board 4)
     uint16_t afbNt(int offset) const {
         int t = (offset >> 10) & 3;

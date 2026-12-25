@@ -1,0 +1,12 @@
+# Digital Pocket Hand Held System 230-in-1, model 8630. A game is told apart by bytes of its code in RAM (0x600-0x6ff). Scores: Fruit Knight 0x1dd, Sky War 0xc2 (hundreds),
+# Frog Jump 0x1fe, The Wall 0xbe (hundreds), Flying Disk 0xc2 (hundreds), Color Balls 0x1ea, Airdrop 0xbf.
+fruit_25 | Fruit Salad | Fruit Knight: cut 25 pieces of fruit in one game | 20 | u8[0x602]==240 && u8[0x604]==158 && bcd[0x1dd]>=25 && bcd[0x1dd]<=99 @10
+fruit_50 | Knight of the Orchard | Fruit Knight: cut 50 pieces of fruit in one game | 45 | u8[0x602]==240 && u8[0x604]==158 && bcd[0x1dd]>=50 && bcd[0x1dd]<=99 @10
+sky_15 | Flak Gunner | Sky War: reach the target of 1,500 points | 15 | u8[0x62f]==1 && u8[0x630]==165 && u8[0xc2]>=15 && u8[0xc2]<=99 @10
+sky_30 | Ace of the Skies | Sky War: score 3,000 points | 40 | u8[0x62f]==1 && u8[0x630]==165 && u8[0xc2]>=30 && u8[0xc2]<=99 @10
+frog_20 | Leap Frog | Frog Jump: score 20 points | 15 | u8[0x606]==199 && u8[0x649]==5 && bcd[0x1fe]>=20 && bcd[0x1fe]<=99 @10
+frog_60 | Above the Clouds | Frog Jump: score 60 points | 45 | u8[0x606]==199 && u8[0x649]==5 && bcd[0x1fe]>=60 && bcd[0x1fe]<=99 @10
+wall_1k | Wall Breaker | The Wall: score 1,000 points | 25 | u8[0x64c]==121 && u8[0x699]==17 && u8[0xbe]>=10 && u8[0xbe]<=0x99 @10
+disk_1k | Disk Buster | Flying Disk: reach the target of 1,000 points | 25 | u8[0x62f]==24 && u8[0x630]==105 && u8[0xc2]>=10 && u8[0xc2]<=0x99 @10
+balls_60 | Ball Clearer | Color Balls: score 60 points | 20 | u8[0x601]==202 && u8[0x603]==244 && bcd[0x1ea]>=60 && bcd[0x1ea]<=99 @10
+air_15 | Supply Drop | Airdrop: catch 15 pieces of fruit | 25 | u8[0x601]==205 && u8[0x602]==218 && bcd[0xbf]>=15 && bcd[0xbf]<=99 @10

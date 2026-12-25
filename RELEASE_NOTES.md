@@ -1,6 +1,6 @@
-**New in 1.23.0** (everything since 1.16.0)
+**New in 1.24.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, forty-nine more machines, Digimon pets and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, fifty-nine more machines, Digimon pets and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -39,6 +39,15 @@ The Fujitsu FM TOWNS, two cartridge consoles, forty-nine more machines, Digimon 
 - **Disney Game It! Classic Pals** and **Princess Pals**: twelve games each.
 - **Tiger Ditto** (1981), a pocket pattern game, and **The Dimension** (1983), a calculator that works in feet, inches and sixteenths.
 
+**Pocket consoles, Dora and sudoku**
+
+- **Denver GMP-270CMK2 Family Sport 200-in-1**: all 200 games start, in six groups. The set is 128 MB.
+- **Digital Pocket Hand Held System**, four models: **8213** (20 games), **8630** (230 on the menu, 105 different ones), **8633** and **8661** (268 on the menu, 163 different ones). MAME marks 8213, 8633 and 8661 not working.
+- **Dora TV Adventure Globe** and **Dora TV Explorer Phone** (VTech): with every key of the globe and the telephone on the screen, and a switch for playing by voice alone.
+- **Pocket Dream Console - Dora l'exploratrice** (2013), in French: four levels and four small games.
+- **Sudoku: Do You Sudoku?** (SDW Games, 2005): builds its own puzzles at four levels, and keeps the ones you save. MAME marks it not working.
+- **Dance 2000 / Hot 2000** (SY-2000-04): a dance carpet with 18 songs, 8 medleys and a stepping game.
+
 **dreamGEAR, My Arcade and Denver**
 
 - **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
@@ -58,13 +67,13 @@ The Fujitsu FM TOWNS, two cartridge consoles, forty-nine more machines, Digimon 
 
 **Lists of games**
 
-- Thirty-seven more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+- Forty-two more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
 
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and the Digimon, Disney, Power Rangers, Ditto and Dimension machines are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and the Digimon, Disney, Power Rangers, Ditto and Dimension machines, and everything under "Pocket consoles, Dora and sudoku", are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -72,6 +81,6 @@ All of these have achievements except the FM TOWNS and Name That Tune, which kee
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.23.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.24.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

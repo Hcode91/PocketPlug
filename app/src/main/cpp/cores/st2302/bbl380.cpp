@@ -24,7 +24,7 @@ static bool s_running = false;
 
 double Bbl380Core::now() const { return double(m_s.cycles) + (s_running ? m_cpu.executed() : 0); }
 
-Bbl380Core::Bbl380Core(bool cutepet) : m_cpu(this), m_pet(cutepet), CLOCK(cutepet ? 24000000.0 : 32000000.0)
+Bbl380Core::Bbl380Core(Board board, double clock) : m_cpu(this), m_pet(board == CUTEPET), m_par(board == PARALLEL), CLOCK(clock)
 {
     std::memset(&m_s, 0, sizeof(m_s));
     std::memset(m_bios, 0xff, sizeof(m_bios));
@@ -40,14 +40,24 @@ bool Bbl380Core::load(const std::vector<RomFile>& roms, std::string& error)
         error = "Missing m29w320dt.u2";
         return false;
     }
+    if (m_par) {
+        for (auto& r : roms)
+            if (r.name == "mx29lv160cb.u1" && r.data.size() == 0x200000) {
+                m_flash = r.data;
+                m_flash[0x9f] = m_flash[0xa0] = 0xea;        // MAME's patch: the check of the menu chip
+                reset(); return true;
+            }
+        error = "Missing mx29lv160cb.u1";
+        return false;
+    }
     bool bios = false, spi = false;
     m_flash.assign(0x800000, 0xff);
     for (auto& r : roms) {
-        if (r.name == "st2x_internal_type1.bin" && r.data.size() == 0x2000) { std::memcpy(m_bios, r.data.data(), 0x2000); bios = true; }
-        else if ((r.name == "25q40.bin" || r.name == "dg160_25x32v_ef3016.bin") && r.data.size() <= 0x800000) { std::memcpy(m_flash.data(), r.data.data(), r.data.size()); spi = true; }
+        if ((r.name == "st2x_internal_type1.bin" || r.name == "st2x_internal_type2.bin") && r.data.size() == 0x2000) { std::memcpy(m_bios, r.data.data(), 0x2000); bios = true; }
+        else if ((r.name == "25q40.bin" || r.name == "dg160_25x32v_ef3016.bin" || r.name == "bg25q16.bin" || r.name == "25lq032.u2" || r.name == "p25d32h.u2") && r.data.size() <= 0x800000) { std::memcpy(m_flash.data(), r.data.data(), r.data.size()); spi = true; }
     }
-    if (!bios) { error = "Missing st2x_internal_type1.bin"; return false; }
-    if (!spi) { error = "Missing the flash chip (25q40.bin or dg160_25x32v_ef3016.bin)"; return false; }
+    if (!bios) { error = "Missing the chip's internal ROM (st2x_internal_type1.bin or st2x_internal_type2.bin)"; return false; }
+    if (!spi) { error = "Missing the flash chip's file"; return false; }
     reset();
     return true;
 }
@@ -65,6 +75,7 @@ void Bbl380Core::reset()
     m_s.lsleep = 1;
     m_s.mState = 0;
     flashReset();
+    m_chip = ParChip{ 0, 0, 0, 0, 1, 1 };
 
     // st2xxx_device::device_reset
     std::fill(std::begin(m_s.pdata), std::end(m_s.pdata), 0xff);
@@ -102,6 +113,7 @@ uint8_t Bbl380Core::dataRead(uint32_t a)
 #endif
         return 0;
     }
+    if (m_par) return a < 0x200000 ? m_flash[a] : 0;
     if (a >= 0x2000 && a < 0x4000) return m_bios[a - 0x2000];
     return 0;
 }
@@ -117,6 +129,11 @@ void Bbl380Core::dataWrite(uint32_t a, uint8_t d)
         if (a == 0x600000) printf("CMD %02x\n", d);
         else if (a == 0x604100 && m_s.lcmd != 0x2c) printf("  D %02x\n", d);
 #endif
+        return;
+    }
+    if (m_par) {
+        if (a == 0x600000) lcdCommand(d);
+        else if (a == 0x604000) lcdData(d);
         return;
     }
     if (a == 0x1800000) lcdCommand(d);
@@ -191,6 +208,15 @@ uint8_t Bbl380Core::pdataR(int port)
         if (m_pet) {
             if (port == 0) in = uint8_t(~(m_inputs & 0x07));          // the three buttons; bit 3 is the infra-red receiver
             else if (port == 1) in = uint8_t(0xf6 | (m_petBoard.out & 1) | m_petBoard.ee.read() << 3);
+        } else if (m_par) {
+            if (port == 0) {
+                // four rows picked by port B bits 0, 1, 3, 5 (low). Inputs as on the others (6 START)
+                const uint8_t sel = uint8_t(m_s.pdata[1] | ~m_s.pctrl[1]);
+                const uint32_t i = m_inputs;
+                in = uint8_t(0x7f | m_chip.line << 7);
+                if (!(sel & 0x01)) in &= uint8_t(~((i >> 6 & 1) | (i >> 4 & 1) << 1 | (i >> 2 & 1) << 2 | (i & 1) << 3));
+                if (!(sel & 0x02)) in &= uint8_t(~((i >> 5 & 1) | 0x02 | (i >> 3 & 1) << 2 | (i >> 1 & 1) << 3));
+            }
         } else if (port == 0) {
             // IN0, active low: up 02, left 04, right 08, down 10, start 20, sound 40, B 80
             in = 0xff;
@@ -214,6 +240,7 @@ uint8_t Bbl380Core::pdataR(int port)
 void Bbl380Core::portOut(int port, uint8_t data, uint8_t)
 {
     if (m_pet) { if (port == 1) petPortB(); return; }
+    if (m_par) { if (port == 0) parPortA(); return; }
     if (port == 0) {
         // output_w: the SPI transaction resets on every port A write
         flashReset();
@@ -307,7 +334,9 @@ uint8_t Bbl380Core::regRead(uint8_t r)
 void Bbl380Core::regWrite(uint8_t r, uint8_t d)
 {
     switch (r) {
-    case 0x00: portOut(0, d, 0xff); break;     // the board's handler replaces the port A data write
+    case 0x00:
+        if (m_par) { if (d != m_s.pdata[0]) { m_s.pdata[0] = d; portOut(0, d, m_s.pctrl[0]); } break; }
+        portOut(0, d, 0xff); break;     // the board's handler replaces the port A data write
     case 0x01: case 0x02: case 0x03: case 0x04: case 0x05:
         if (d != m_s.pdata[r]) { m_s.pdata[r] = d; portOut(r, d, m_s.pctrl[r]); }
         break;
@@ -786,6 +815,29 @@ void Bbl380Core::petPortB()
     b.sda = sda; b.scl = scl;
 }
 
+// The chip that guards model 8213's menu. The program sends three bytes and reads three back, of which it only uses the
+// first: 00 40 40 at power on and 02 FF 7F before it redraws the list both want 80. To start a game it sends 03 <its flags>
+// BF, then 04 <the answer> A0, and that last answer becomes its flags: bit 7 says a game is running, bit 6 the list.
+void Bbl380Core::parPortA()
+{
+    const uint8_t v = uint8_t(m_s.pdata[0] | ~m_s.pctrl[0]);
+    const bool out = m_s.pctrl[0] & 0x80;
+    ParChip& c = m_chip;
+    const uint8_t clk = v >> 6 & 1;
+    if (clk && !c.clk) {
+        if (out) {
+            if (c.outBits) { c.outBits = 0; c.bits = 0; }
+            c.in = c.in << 1 | v >> 7;
+            if (++c.bits >= 24) {
+                c.out = 0x800000;
+                c.bits = 0; c.outBits = 24;
+            }
+        } else if (c.outBits) c.line = c.out >> --c.outBits & 1;
+    }
+    if (out) c.line = 1;
+    c.clk = clk;
+}
+
 // Cute Pet Park's display runs in the ST7735's 12-bit mode (COLMOD 3): two pixels in three bytes, R G B nibbles
 void Bbl380Core::petPixel(uint16_t c)
 {
@@ -937,12 +989,13 @@ bool Bbl380Core::saveState(std::vector<uint8_t>& out)
     uint8_t f[4] = { m_cpu.waiting, m_cpu.stopped, m_cpu.m_irqLine, m_cpu.m_nmiPending };
     put(f, 4);
     if (m_pet) { put(&m_petBoard, sizeof(m_petBoard)); put(&m_colmod, 1); }
+    if (m_par) put(&m_chip, sizeof(m_chip));
     return true;
 }
 
 bool Bbl380Core::loadState(const std::vector<uint8_t>& in)
 {
-    size_t need = 4 + sizeof(m_s) + m_lcd.size() * 2 + 7 + 4 + (m_pet ? sizeof(m_petBoard) + 1 : 0);
+    size_t need = 4 + sizeof(m_s) + m_lcd.size() * 2 + 7 + 4 + (m_pet ? sizeof(m_petBoard) + 1 : 0) + (m_par ? sizeof(m_chip) : 0);
     if (in.size() != need) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x31424242) return false;
@@ -953,6 +1006,7 @@ bool Bbl380Core::loadState(const std::vector<uint8_t>& in)
     m_cpu.a = *p++; m_cpu.x = *p++; m_cpu.y = *p++; m_cpu.s = *p++; m_cpu.p = *p++;
     m_cpu.waiting = p[0]; m_cpu.stopped = p[1]; m_cpu.m_irqLine = p[2]; m_cpu.m_nmiPending = p[3];
     if (m_pet) { std::memcpy(&m_petBoard, p + 4, sizeof(m_petBoard)); m_colmod = p[4 + sizeof(m_petBoard)]; }
+    if (m_par) std::memcpy(&m_chip, p + 4, sizeof(m_chip));
     m_audioLast = double(m_s.cycles);
     return true;
 }

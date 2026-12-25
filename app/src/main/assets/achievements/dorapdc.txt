@@ -1,0 +1,11 @@
+# Dora l'exploratrice (Pocket Dream Console). RAM words: 0x1dfb the scene (9, 8, 5, 2 = levels 1-4, 10 = zone A), 0x2711 the choice on its menu,
+# stars 0x114b, 0x1190, 0xe69, 0x14c6 (levels 1-4), words finished in zone A 0xe91.
+l1_3 | Star Catcher | Level 1: catch 3 stars | 10 | u16[0x3bf6]==9 && u16[0x4e22]==0 && u16[0x2296]>=3 && u16[0x2296]<=200 @20
+l1_5 | Forest of Letters | Level 1: catch 5 stars | 25 | u16[0x3bf6]==9 && u16[0x4e22]==0 && u16[0x2296]>=5 && u16[0x2296]<=200 @20
+l2_3 | Strawberry Path | Level 2: catch 3 stars | 15 | u16[0x3bf6]==8 && u16[0x4e22]==1 && u16[0x2320]>=3 && u16[0x2320]<=200 @20
+l2_5 | Number Picker | Level 2: catch 5 stars | 30 | u16[0x3bf6]==8 && u16[0x4e22]==1 && u16[0x2320]>=5 && u16[0x2320]<=200 @20
+l3_5 | Red Plane | Level 3: catch 5 stars | 20 | u16[0x3bf6]==5 && u16[0x4e22]==2 && u16[0x1cd2]>=5 && u16[0x1cd2]<=200 @20
+l4_4 | In the Ruins | Level 4: catch 4 stars | 15 | u16[0x3bf6]==2 && u16[0x4e22]==3 && u16[0x298c]>=4 && u16[0x298c]<=200 @20
+l4_8 | Treasure of the Temple | Level 4: catch 8 stars | 35 | u16[0x3bf6]==2 && u16[0x4e22]==3 && u16[0x298c]>=8 && u16[0x298c]<=200 @20
+words3 | Good Speller | Zone A: finish 3 words before the time is up | 20 | u16[0x3bf6]==10 && u16[0x4e22]==4 && u16[0x1d22]>=3 && u16[0x1d22]<=60 @20
+words6 | Spelling Champion | Zone A: finish 6 words before the time is up | 40 | u16[0x3bf6]==10 && u16[0x4e22]==4 && u16[0x1d22]>=6 && u16[0x1d22]<=60 @20

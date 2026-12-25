@@ -1,0 +1,11 @@
+# Digital Pocket Hand Held System 268-in-1, models 8633 and 8661 (the same games and memory). RAM: 0xb8 the game that runs. Scores: Air War 0xc1, Football 0x1dd, Ice and Fire 0x1de,
+# Flying Disk 0xc2 (hundreds), The Wall 0xbe (hundreds), Receive Apples 0x1f0.
+air_30 | Dogfighter | Air War: shoot down 30 | 15 | u8[0xb8]==105 && bcd[0xc1]>=30 && bcd[0xc1]<=99 @10
+air_60 | Clear Skies | Air War: shoot down 60 | 40 | u8[0xb8]==105 && bcd[0xc1]>=60 && bcd[0xc1]<=99 @10
+goal_8 | Top Scorer | Football: score 8 goals | 20 | u8[0xb8]==195 && bcd[0x1dd]>=8 && bcd[0x1dd]<=99 @10
+goal_15 | Golden Boot | Football: score 15 goals | 45 | u8[0xb8]==195 && bcd[0x1dd]>=15 && bcd[0x1dd]<=99 @10
+fire_5 | Hot Feet | Ice and Fire: collect 5 gems | 15 | u8[0xb8]==1 && bcd[0x1de]>=5 && bcd[0x1de]<=99 @10
+fire_15 | Between Ice and Fire | Ice and Fire: collect 15 gems | 40 | u8[0xb8]==1 && bcd[0x1de]>=15 && bcd[0x1de]<=99 @10
+disk_1k | Clay Shooter | Flying Disk: reach the target of 1,000 points | 25 | u8[0xb8]==15 && u8[0xc2]>=10 && u8[0xc2]<=0x99 @10
+wall_1k | Through the Wall | The Wall: score 1,000 points | 25 | u8[0xb8]==106 && u8[0xbe]>=10 && u8[0xbe]<=0x99 @10
+apple_10 | Apple Basket | Receive Apples: catch 10 apples | 30 | u8[0xb8]==104 && u8[0x1f0]>=10 && u8[0x1f0]<=0x99 @10

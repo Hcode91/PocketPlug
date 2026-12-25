@@ -1234,7 +1234,7 @@ class EmulatorActivity : Activity() {
     private val livePet get() = machine.id == "digimon" || machine.id == "digimonv2" || machine.id == "digimonv3" || machine.id == "digicolr"
 
     /** plug-in games whose own memory chip keeps their save */
-    private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb"
+    private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }

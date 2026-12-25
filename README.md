@@ -223,6 +223,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Disney Game It! Princess Pals (Performance Designed Products, 2006) | `disppal` | Sunplus SPG2xx, encrypted ROM | All 12 games were started and played. Achievements for four games |
 | Ditto (Tiger Electronics, 1981), also Tandy Pocket Repeat | `ditto` | TI TMS1700 (a TMS1000 with half the ROM and RAM) | Game 1 was played to its last pattern of 24 steps. Achievements |
 | Let's! TV Play Digital Monster Battle Junction (Bandai, 2006) | `dmbtjunc` | Sunplus SPG24x, 24C08 | MAME marks it not working; here the quest, battles and mini games play and its memory chip keeps your progress. The Digivice iC link isn't emulated. Achievements |
+| Dance 2000 / Hot 2000 TV Dancing Carpet, SY-2000-04 (Soyin / Jin Bao) | `dnce2000` | NES-compatible chip, PAL, 32 KB program banks | Songs were danced to the end at all three levels; the stepping game plays. Achievements |
+| Family Sport 200-in-1, GMP-270CMK2 (Denver / Senca) | `dnv200fs` | Sunplus SPG2xx, 128 MB in eight banks | All 200 games were started and drew properly. Achievements for five games |
+| Dora TV Adventure Globe (VTech, 2007) | `doraglob` | Sunplus SPG2xx, 24 keys | All three modes work; three of the seven continent games were finished. The voice-only mode without a TV works too. Achievements |
+| Pocket Dream Console, Dora l'exploratrice (Conny / VideoJet, 2013) | `dorapdc` | Sunplus SPG2xx | The four levels and the four small games were started and played. Achievements |
+| Dora TV Explorer Phone, Boots's Special Day (VTech, 2006) | `doraphon` | Sunplus SPG2xx, 24 keys, joystick and handset | The adventure was played to its end and all ten games of Quick Play start. Achievements |
+| Sudoku: Do You Sudoku? (SDW Games, 2005) | `doyousud` | Sunplus SPG2xx, 24C16 memory on its serial port | MAME marks it not working; here puzzles of all four levels were solved, and saved ones are kept. Achievements |
+| Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
+| Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
+| Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
+| Digital Pocket Hand Held System 268-in-1, model 8661 (2016) | `dphh8661` | Sitronix ST2302U at 24 MHz, ST7735 LCD, SPI flash | MAME marks it not working; here the menu and the games tried play. Achievements for six games |
 | Dance Mat 4 Games in 1, Mix Party 3 / Dance Mix 3 (Venom) | `dancmix3` | SH6578 PAL (the VT369 core) with a repeating scanline timer and readable DMA registers | MAME marks it not working; here all four games play: Family Party, Mouse Killer, Turtle Mania and Line-Up Chess. No music: a second chip held it and was never dumped. Achievements for three games |
 | DataMan (Texas Instruments, 1977) | `dataman` | TI TMS1980 (9-bit words, own instruction decoder), 9 x 8 vacuum display | Sums, Electro Flash, Wipe Out, Number Guesser, Force Out and the memory bank. No sound (the real one has none). Achievements for Electro Flash |
 | Double Dance Mania - Techno Light Edition (Senario, 2006) | `dbdancem` | VT03 (the VT369 core), two mats | All nine games: three dances and six arcade games. Achievements for eight |
@@ -447,6 +457,20 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Ditto | `ditto` | `tms1000_ditto_micro.pla` | 867 bytes | `2710d8ef` |
 | Ditto | `ditto` | `tms1000_ditto_output.pla` | 365 bytes | `2b708a27` |
 | Let's! TV Play Digital Monster Battle Junction | `dmbtjunc` | `battlejunction.u3` | 8,388,608 bytes | `31471c53` |
+| Dance 2000 / Hot 2000 TV Dancing Carpet (SY-2000-04) | `dnce2000` | `dance.bin` | 262,144 bytes | `0982bb50` |
+| Denver GMP-270CMK2 (Family Sport 200-in-1) | `dnv200fs` | `famsport200in1.u2` | 134,217,728 bytes | `f59221e2` |
+| VTech Dora TV Adventure Globe | `doraglob` | `doraglobe.bin` | 8,388,608 bytes | `6f454c50` |
+| VideoJet Pocket Dream Console - Dora l'exploratrice | `dorapdc` | `pdc_dora_5030.bin` | 8,388,608 bytes | `cea549ad` |
+| VTech Dora TV Explorer Phone (Boots's Special Day) | `doraphon` | `doraphone.bin` | 8,388,608 bytes | `a79c154b` |
+| SDW Games Sudoku: Do You Sudoku? | `doyousud` | `doyousudoku.bin` | 1,048,576 bytes | `83cafebb` |
+| SDW Games Sudoku: Do You Sudoku? | `doyousud` | `at24c16a.u3` | 2,048 bytes | `414ea94d` |
+| Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
+| Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
+| Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |
+| Digital Pocket Hand Held System 268-in-1 (Model 8633) | `dphh8633` | `25lq032.u2` | 4,194,304 bytes | `45b8609a` |
+| Digital Pocket Hand Held System 268-in-1 (Model 8633) | `dphh8633` | `st2x_internal_type2.bin` | 8,192 bytes | `32d96794` |
+| Digital Pocket Hand Held System 268-in-1 (Model 8661) | `dphh8661` | `p25d32h.u2` | 4,194,304 bytes | `b91c1dfc` |
+| Digital Pocket Hand Held System 268-in-1 (Model 8661) | `dphh8661` | `st2x_internal_type2.bin` | 8,192 bytes | `32d96794` |
 | Dance Mat 4 Games in 1 (Mix Party 3 / Dance Mix 3) | `dancmix3` | `e28f008sa.u5` | 1,048,576 bytes | `faf6480c` |
 | DataMan | `dataman` | `tmc1982nl`, `tms0980_common1_instr.pla`, `tms0270_common2_micro.pla`, `tms1980_dataman_output.pla` | 4,096 / 1,246 / 2,127 / 525 bytes | `3521f53f`, `42db9a38`, `86737ac1`, `5fc6f451` |
 | Double Dance Mania - Techno Light Edition | `dbdancem` | `dancemania_29lv160bt_00c222a7.bin` | 2,097,152 bytes | `7250a837` |

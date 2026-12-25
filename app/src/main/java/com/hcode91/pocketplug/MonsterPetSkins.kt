@@ -32,7 +32,7 @@ internal fun monsterPetSkin(id: String): HhSkin? = when (id) {
     "dmbtjunc" -> junctionConsole()
     "ditto" -> fourCorners()
     "dimension" -> feetAndInches()
-    else -> null
+    else -> globePhoneSkin(id)
 }
 
 private fun print(size: Float, color: Int = Color.WHITE, align: Paint.Align = Paint.Align.CENTER) =

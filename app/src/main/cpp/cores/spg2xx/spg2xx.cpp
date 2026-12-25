@@ -213,6 +213,17 @@ bool Spg2xxCore::load(const std::vector<RomFile>& roms, std::string& error)
     for (auto& f : roms) if (f.name == m_cfg.romName) r = &f;
     if (!r && roms.size() == 1) r = &roms[0];
     if (!r) { error = "Missing " + m_cfg.romName; return false; }
+    if (m_cfg.board == 20) {
+        // Do You Sudoku?: the dump of its 24C16 is what the chip starts with
+        memset(m_eep16, 0xff, sizeof(m_eep16));
+        for (auto& f : roms) {
+            if (&f == r) continue;
+            std::vector<uint8_t> b = f.data;
+            if (b.empty() && !f.path.empty()) if (FILE* fp = fopen(f.path.c_str(), "rb")) { b.resize(0x800); b.resize(fread(b.data(), 1, 0x800, fp)); fclose(fp); }
+            if (b.size() == 0x800) memcpy(m_eep16, b.data(), 0x800);
+        }
+        m_spg_io.m_i2cMem = m_eep16;
+    }
     if (m_cfg.board == 9) {
         // ClickStart: any other file is the cartridge (16-bit, little-endian like the BIOS)
         for (auto& f : roms) {
@@ -361,6 +372,7 @@ void Spg2xxCore::reset()
     m_eeprom.reset();
     m_toggle = false;
     if (m_cfg.board == 0) { switch_bank(31); m_cpu.reset(); }
+    if (m_cfg.board == 17) { m_current_bank = 0x600; m_cpu.reset(); }
     m_pulse_timer2->adjust(attotime::never());
     m_toggle2 = false;
     m_audio.clear();
@@ -493,6 +505,19 @@ uint16_t Spg2xxCore::porta_r()
     if (m_cfg.board == 11) return 0;
     if (m_cfg.board == 13) return uint16_t((m_inputs & 0x3ff) | (m_toggle ? 0x2000 : 0));
     if (m_cfg.board == 14) return uint16_t(m_inputs);
+    if (m_cfg.board == 18) {
+        // Inputs 0-23: the keys, row by row; 24-31: the phone's stick (12-15) and port A bit 7, its handset lifted.
+        // Option 0: 0 = on the TV (0060), 1 = on its own without a picture (0030)
+        uint16_t v = 0x000f;
+        for (int row = 0; row < 6; row++) if (!(m_prev_portb >> (row + 1) & 1)) v &= uint16_t(~(m_inputs >> (row * 4)) & 0xf);
+        v |= m_saber ? 0x0030 : 0x0060;
+        v |= 0xff00 & ~((m_inputs >> 24 & 0xf) << 12);
+        v &= uint16_t(~0x0100);       // the 60 Hz models
+        if (m_cfg.motionBase ? (m_inputs >> 28 & 1) : 1) v |= 0x0080;      // the globe has no handset: high
+        return v;
+    }
+    if (m_cfg.board == 19) return uint16_t((m_inputs >> 7 & 1) << 8 | (m_inputs >> 8 & 1) << 12);     // the shoulder buttons
+    if (m_cfg.board == 20) return uint16_t(~m_inputs & 0x03ff) | 0xfc00;
     if (m_cfg.board == 15) return uint16_t((~m_inputs & 0xefff) | m_i2c08.read() << 12);      // inputs wired straight to port A, active low
     if (m_cfg.board == 16) {
         // Thunder Action's weapon, active low. Inputs: 0 trigger / start, 1 music, 2 reload (the trigger, pointed away),
@@ -503,7 +528,7 @@ uint16_t Spg2xxCore::porta_r()
     }
     if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
     if (m_cfg.board == 10) return m_prev_porta;   // reads back what was written
-    if (m_cfg.board == 8) {
+    if (m_cfg.board == 8 || m_cfg.board == 17) {
         // oplayer_100in1_state::porta_r: 0x0ff8 and a random bit 0
         m_rng = m_rng * 1103515245u + 12345u;
         return uint16_t(0x0ff8 | (m_rng >> 16 & 1));
@@ -588,7 +613,10 @@ uint16_t Spg2xxCore::portb_r()
     }
     if (m_cfg.board == 3 || m_cfg.board == 5 || m_cfg.board == 12) return 0xffff;
     if (m_cfg.board == 15 || m_cfg.board == 16) return uint16_t(~(m_inputs >> 16));
-    if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
+    if (m_cfg.board == 18) return 0x0080;      // the batteries are fine
+    if (m_cfg.board == 19) return uint16_t((m_inputs & 0x07) | (m_inputs >> 3 & 1) << 7 | (m_inputs & 0x70));     // right is bit 7
+    if (m_cfg.board == 20) return 0xffff;
+    if (m_cfg.board == 8 || m_cfg.board == 17) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
     if (m_cfg.board == 7) {
@@ -686,7 +714,7 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 12) return uint16_t((0xff7f & ~((m_inputs >> 7) & 3)) | m_i2c24.read() << 7);   // cybrtvbb: the 24C02's data line
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
-    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14) return 0;
+    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14 || m_cfg.board == 19) return 0;
     if (m_cfg.board == 15) return 0xfeff;     // bit 8 low: the batteries are fine
     return 0xffff;     // board 8: "P3" is all DIPs left high
 }
@@ -697,7 +725,7 @@ void Spg2xxCore::portc_w(uint16_t data, uint16_t mask)
         m_i2c24.sda(mask & 0x80 ? data >> 7 & 1 : 1);
         m_i2c24.scl_(mask & 0x100 ? data >> 8 & 1 : 0);
     }
-    if (m_cfg.board != 8) return;
+    if (m_cfg.board != 8 && m_cfg.board != 17) return;
     // zon32bit_state::portc_w: bits 0x1000 and 0x0800 pick the upper ROM window (4 MB and 8 MB)
     int b = m_current_bank;
     if (mask & 0x1000) b = (data & 0x1000) ? (b | 1) : (b & ~1);
@@ -719,6 +747,15 @@ void Spg2xxCore::porta_w(uint16_t data, uint16_t dir)
         return;
     }
     if (m_cfg.board == 10 || m_cfg.board == 11) m_prev_porta = data;
+    if (m_cfg.board == 17) {      // denver_200in1_state::porta_w
+        if (m_cpu.pc() >= 0x10000) return;
+        int b = m_current_bank;
+        if (dir & 0x0200) b = (data & 0x0200) ? (b | 0x400) : (b & ~0x400);
+        if (dir & 0x0400) b = (data & 0x0400) ? (b | 0x100) : (b & ~0x100);
+        if (dir & 0x0800) b = (data & 0x0800) ? (b | 0x200) : (b & ~0x200);
+        m_current_bank = b;
+        return;
+    }
     if (m_cfg.board == 13) {      // spg2xx_game_ddmsup_state::porta_w
         if (data & 0x4000) m_pulse_timer->adjust(attotime::from_hz(6), 0, attotime::from_hz(6));
         return;
@@ -737,6 +774,7 @@ void Spg2xxCore::porta_w(uint16_t data, uint16_t dir)
 
 void Spg2xxCore::portb_w(uint16_t data)
 {
+    if (m_cfg.board == 18) { m_prev_portb = data; return; }
     if (m_cfg.board == 12) { switch_bank(data & 7); return; }    // spg2xx_cybrtvfe_game_state::portb_w
     if (m_cfg.board != 0 && (data & 0x40) && m_rxStrobe && !m_rxDrop) m_rxAcked = true;
     if (m_cfg.board != 0) return;
@@ -947,8 +985,8 @@ struct Reader {
 // the save memory on its own: kept between sessions
 bool Spg2xxCore::mediaInsert(int, const std::string& path, std::string& error)
 {
-    uint8_t* d = m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : nullptr;
-    size_t n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : sizeof(m_i2c08.data);
+    size_t n;
+    uint8_t* d = saveChip(n);
     if (!d) { error = "No save memory"; return false; }
     FILE* f = path.empty() ? nullptr : fopen(path.c_str(), "rb");
     if (!f) return true;
@@ -960,8 +998,8 @@ bool Spg2xxCore::mediaInsert(int, const std::string& path, std::string& error)
 
 bool Spg2xxCore::mediaSave(int, const std::string& path)
 {
-    const uint8_t* d = m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : nullptr;
-    size_t n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : sizeof(m_i2c08.data);
+    size_t n;
+    const uint8_t* d = saveChip(n);
     if (!d) return false;
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return false;
@@ -981,6 +1019,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
     if (m_v110) { w.raw(&m_v110->s, sizeof(m_v110->s)); w.put(m_conyPrev); w.put(m_conyByte); w.put(m_conyHold); }
     if (m_cfg.i2cSave) w.put(m_i2c24);
     if (m_cfg.board == 15) w.put(m_i2c08);
+    if (m_cfg.board == 20) w.put(m_eep16);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
     }
@@ -998,6 +1037,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
     if (m_v110) { r.raw(&m_v110->s, sizeof(m_v110->s)); r.get(m_conyPrev); r.get(m_conyByte); r.get(m_conyHold); m_v110->rebuildPalette(); }
     if (m_cfg.i2cSave) r.get(m_i2c24);
     if (m_cfg.board == 15) r.get(m_i2c08);
+    if (m_cfg.board == 20) r.get(m_eep16);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);
     }

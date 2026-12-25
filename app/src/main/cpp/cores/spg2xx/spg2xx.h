@@ -194,8 +194,9 @@ public:
     uint16_t m_portb_in(int, uint16_t mask);
     uint16_t m_portc_in(int, uint16_t mask);
     uint16_t m_adc_in(int line) { return 0x0fff; }
-    void m_i2c_w(uint16_t, uint8_t) {}
-    uint8_t m_i2c_r(uint16_t) { return 0; }
+    uint8_t* m_i2cMem = nullptr;        // a 24C16 on the chip's own serial port (board 20)
+    void m_i2c_w(uint16_t a, uint8_t d) { if (m_i2cMem) m_i2cMem[a & 0x7ff] = d; }
+    uint8_t m_i2c_r(uint16_t a) { return m_i2cMem ? m_i2cMem[a & 0x7ff] : 0; }
     void m_uart_tx(uint8_t) {}
     void m_spi_tx(int) {}
     void m_chip_sel(uint8_t) {}
@@ -428,6 +429,12 @@ struct Spg2xxConfig {
                                   // 14 = pads on port A only, active high, as wired (ddr33v, decathln)
                                   // 15 = active low on port A (input bits 0-15) and port B (16-31) (dmbtjunc)
                                   // 16 = the same, with a blaster's light sensor on port A bit 2 (dinothun)
+                                  // 17 = Denver Family Sport 200-in-1 (dnv200fs): board 8 with eight 16 MB halves picked by
+                                  //      port A bits 9-11 while the start-up code runs
+                                  // 18 = VTech Dora phone and globe: six rows of four keys picked by port B bits 1-6 (low),
+                                  //      read on port A bits 0-3; bits 4-15 are switches (doraphon, doraglob)
+                                  // 19 = Conny Pocket Dream Console, one 8 MB bank (dorapdc): active high, pad on port B
+                                  // 20 = Do You Sudoku? (doyousud): board 15's inputs, a 24C16
     bool i2cSave = false;
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
@@ -460,7 +467,7 @@ public:
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     // bits: Up, Down, Left, Right, Button 1, Button 2, Start
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
-    void setOption(int id, int value) override { if (id == 0 && m_cfg.board == 16) m_saber = value != 0; }
+    void setOption(int id, int value) override { if (id == 0 && (m_cfg.board == 16 || m_cfg.board == 18)) m_saber = value != 0; }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
     bool mediaInsert(int drive, const std::string& path, std::string& error) override;
@@ -502,6 +509,12 @@ public:
             // (m_current_bank holds port C's bank bits 0x0800 -> 2, 0x1000 -> 1); the ROM is mirrored
             uint64_t i8 = address < 0x200000 ? address : ((address & 0x1fffff) | ((uint64_t)m_current_bank << 21));
             return m_romWords ? m_rom[i8 % m_romWords] : 0;
+        }
+        if (m_cfg.board == 17) {
+            // m_current_bank: bits 0-1 the upper window (port C), bits 8-10 the 16 MB half
+            uint64_t base = uint64_t(m_current_bank >> 8 & 7) << 23;
+            uint64_t i17 = base | (address < 0x200000 ? address : ((address & 0x1fffff) | uint64_t(m_current_bank & 3) << 21));
+            return i17 < m_romWords ? m_rom[i17] : 0;
         }
         uint64_t idx = (uint64_t)m_current_bank * 0x400000 + address;
         if (idx >= m_romWords) return 0;
@@ -559,6 +572,12 @@ public:
     int m_current_bank = 0;
     I2cMem24C02 m_i2c24;
     I2cMem24C08 m_i2c08;
+    uint8_t m_eep16[0x800] = {};
+    uint8_t* saveChip(size_t& n)
+    {
+        n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : m_cfg.board == 15 ? sizeof(m_i2c08.data) : sizeof(m_eep16);
+        return m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : m_cfg.board == 20 ? m_eep16 : nullptr;
+    }
     uint16_t m_prev_porta = 0, m_prev_portb = 0;
     bool m_toggle = false, m_toggle2 = false;
     emu_timer* m_pulse_timer = nullptr;

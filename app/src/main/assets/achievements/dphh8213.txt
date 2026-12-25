@@ -1,0 +1,11 @@
+# Digital Pocket Hand Held System 20-in-1, model 8213. RAM: the low five bits of 0x94 are the game's place in the list (from 0), 0x95 = 0x80 while one runs.
+# Scores: 2012 0xee, Sea Wolf 0xd7, The Wall 0xc2 (hundreds), Color Balls 0x6fb, Montezuma 0xc9, Stone 0x6ed.
+g2012_2k | Star Pilot | 2012: score 2,000 points | 15 | u8[0x95]==0x80 && u8[0x94]&0x1f==6 && bcd[0xee]>=20 && bcd[0xee]<=99 @10
+g2012_5k | Fleet Breaker | 2012: score 5,000 points | 40 | u8[0x95]==0x80 && u8[0x94]&0x1f==6 && bcd[0xee]>=50 && bcd[0xee]<=99 @10
+wolf_2k | Depth Charge | Sea Wolf: score 2,000 points | 15 | u8[0x95]==0x80 && u8[0x94]&0x1f==11 && bcd[0xd7]>=20 && bcd[0xd7]<=99 @10
+wolf_4k | Sub Hunter | Sea Wolf: score 4,000 points | 40 | u8[0x95]==0x80 && u8[0x94]&0x1f==11 && bcd[0xd7]>=40 && bcd[0xd7]<=99 @10
+wall_1k | Bricklayer's Nightmare | The Wall: score 1,000 points | 25 | u8[0x95]==0x80 && u8[0x94]&0x1f==10 && u8[0xc2]>=10 && u8[0xc2]<=0x99 @10
+balls_60 | Colour Clearer | Color Balls: score 60 points | 15 | u8[0x95]==0x80 && u8[0x94]&0x1f==9 && bcd[0x6fb]>=60 && bcd[0x6fb]<=99 @10
+balls_75 | Nearly Spotless | Color Balls: score 75 points | 40 | u8[0x95]==0x80 && u8[0x94]&0x1f==9 && bcd[0x6fb]>=75 && bcd[0x6fb]<=99 @10
+monte_50 | Treasure Swapper | Montezuma: score 50 points | 25 | u8[0x95]==0x80 && u8[0x94]&0x1f==8 && bcd[0xc9]>=50 && bcd[0xc9]<=99 @10
+stone_10 | Rolling Stones | Stone: score 10 points | 25 | u8[0x95]==0x80 && u8[0x94]&0x1f==14 && u8[0x6ed]>=10 && u8[0x6ed]<=0x99 @10
