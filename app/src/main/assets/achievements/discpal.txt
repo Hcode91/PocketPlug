@@ -1,0 +1,7 @@
+# Disney Game It! Classic Pals: RAM words (byte address = 2 x word). Word 16e0: the game on (0-5 Tropical Island, 6-11 Farm); 16dd / 16de hold those
+# values only while a game is being played.
+hens_1000 | Walking on Eggshells | Minnie's Eggs-Aspirating Hen House: score 1,000 points | 15 | u16[0x2dc0]==6 && u16[0x2dba]==5856 && u16[0x2dbc]==3075 && u16[0x1f4a]>=1000 && u16[0x1f4a]<=9999 @60
+milk_3000 | Pasteurised | Goofy's Milk Mania: score 3,000 points | 20 | u16[0x2dc0]==9 && u16[0x2dba]==5856 && u16[0x2dbc]==3075 && u16[0x1f98]<=9 && u16[0x1f9a]<=9 && u16[0x1f9c]<=9 && u16[0x1f9e]<=9 && dig[0x1f9e,0x1f9c,0x1f9a,0x1f98]>=300 @60
+pearls_25 | Pearl Necklace | Minnie's Pearls: collect 25 pearls in one game | 20 | u16[0x2dc0]==0 && u16[0x2dba]==5856 && u16[0x2dbc]==3075 && u16[0x2722]<=9 && dig[0x2722,0x2724]>=25 && u16[0x2724]<=9 @60
+surf_100 | Hang Ten | Mickey's Surf Adventure: score 100 points | 20 | u16[0x2dc0]==3 && u16[0x2dba]==5856 && u16[0x2dbc]==3075 && u16[0x2980]>=100 && u16[0x2980]<=9999 @60
+gems_1500 | Richer than Scrooge | Donald's Gem-boree: score 1,500 points | 30 | u16[0x2dc0]==4 && u16[0x2dba]==5856 && u16[0x2dbc]==3075 && u16[0x24fa]>=1500 && u16[0x24fa]<=60000 @60

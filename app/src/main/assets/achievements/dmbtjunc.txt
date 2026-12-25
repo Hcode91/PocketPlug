@@ -1,0 +1,6 @@
+# Digital Monster Battle Junction: RAM words (byte address = 2 x word). 19b4: the MOVE counter of the quest; 14ef / 1624: seconds and the
+# rock's HP in the Crash mini game
+move_20 | Off the Beaten Path | Reach MOVE 20 in Quest mode | 15 | u16[0x3368]>=20 && u16[0x3368]<=99 @30
+move_60 | Road to the Junction | Reach MOVE 60 in Quest mode | 45 | u16[0x3368]>=60 && u16[0x3368]<=99 @30
+crash_50 | Rock Bottom | Crash mini game: break the rock with 50 seconds to spare | 15 | u16[0x29de]>=50 && u16[0x29de]<=95 && u16[0x2c48]==0 @10
+crash_75 | One Hit Wonder | Crash mini game: break the rock with 75 seconds to spare | 30 | u16[0x29de]>=75 && u16[0x29de]<=95 && u16[0x2c48]==0 @10

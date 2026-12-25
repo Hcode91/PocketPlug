@@ -1,0 +1,12 @@
+# Digimon Color: RAM words (byte address = 2 x word). 826 the monster (0 Botamon, 1 Koromon, 2 Agumon, 3 Betamon, 4-10 Greymon, Tyranomon, Devimon,
+# Meramon, Airdramon, Seadramon, Numemon, 11-13 Metal Greymon, Mamemon, Monzaemon, 14-17 beyond them), 828 its age in days,
+# 82c / 82e battles fought / won, 84b the quest stages cleared
+child | True Colors | Raise your monster to its Child stage | 15 | u16[0x104c]>=2 && u16[0x104c]<=17 @120
+agumon | Yellow Dinosaur | Raise Agumon: answer the calls in time | 25 | u16[0x104c]==2 @120
+adult | Fully Grown | Raise one of the six better Adult monsters, not Numemon | 50 | u16[0x104c]>=4 && u16[0x104c]<=9 @120
+age7 | Seven Sunsets | Keep one monster alive for seven days | 40 | u16[0x104c]>=1 && u16[0x104c]<=17 && u16[0x1050]>=7 && u16[0x1050]<=200 @120
+wins10 | Arena Regular | Win 10 battles with one monster | 20 | u16[0x105c]>=10 && u16[0x105c]<=999 && u16[0x1058]>=10 && u16[0x1058]<=9999 @60
+stage4 | Quest Taker | Quest: clear stage 3 | 40 | u16[0x1096]>=3 && u16[0x1096]<=8 @60
+final | The Final Stage | Quest: open the last stage, F | 90 | u16[0x1096]>=7 && u16[0x1096]<=8 @60
+perfect | Picture Perfect | Raise a Perfect stage monster: Metal Greymon, Mamemon or Monzaemon | 75 | u16[0x104c]>=11 && u16[0x104c]<=13 @120
+beyond | Beyond the Rainbow | Raise a monster past the Perfect stage | 100 | u16[0x104c]>=14 && u16[0x104c]<=17 @120

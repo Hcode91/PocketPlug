@@ -1,17 +1,17 @@
-// PocketPlug - 24C02 serial EEPROM (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
+// PocketPlug - 24C02 / 24C08 serial EEPROMs (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
 #include <cstdint>
 #include <cstring>
 
-struct I2cMem24C02 {
-    static constexpr int SIZE = 0x100, PAGE = 8;
+template <int BYTES, int PAGEBYTES> struct I2cMem24 {
+    static constexpr int SIZE = BYTES, PAGE = PAGEBYTES;
     uint8_t data[SIZE];
     uint8_t page[PAGE];
     uint8_t scl, sdaw, sdar, state, bits, shift, devsel, addresshigh;
     int byteaddr, pageOffset, pageWritten;
-    I2cMem24C02() { std::memset(this, 0, sizeof(*this)); std::memset(data, 0xff, sizeof(data)); sdar = 1; }
+    I2cMem24() { std::memset(this, 0, sizeof(*this)); std::memset(data, 0xff, sizeof(data)); sdar = 1; }
     // what the chip drives on the data line
     int read() const { return (state == I2C_IDLE ? sdaw : sdar) & 1; }
 
@@ -105,3 +105,6 @@ struct I2cMem24C02 {
         }
     }
 };
+
+using I2cMem24C02 = I2cMem24<0x100, 8>;
+using I2cMem24C08 = I2cMem24<0x400, 16>;      // two address bits in the device select byte

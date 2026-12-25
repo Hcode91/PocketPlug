@@ -1,0 +1,4 @@
+# Ditto: RAM nibbles. Nibbles 18 / 19: the step of the pattern (2 x nib19 + nib18, from 0); nib20 is 1 in Game 2; the longest pattern has 24 steps
+steps9 | Me Too | Game 1: get to a pattern of 9 steps | 10 | nib[19]>=4 && nib[19]<=12 && nib[20]==0 && nib[21]==15 && nib[22]==15 && nib[17]==0 @10
+steps17 | Say That Again | Game 1: get to a pattern of 17 steps | 30 | nib[19]>=8 && nib[19]<=12 && nib[20]==0 && nib[21]==15 && nib[22]==15 && nib[17]==0 @10
+steps24 | Perfect Copy | Game 1: repeat the longest pattern, all 24 steps | 60 | nib[19]==12 && nib[20]==0 && nib[21]==15 && nib[22]==15 && nib[17]==0 @10

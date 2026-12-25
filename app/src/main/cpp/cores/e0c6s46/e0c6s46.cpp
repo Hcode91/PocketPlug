@@ -1193,7 +1193,7 @@ uint8_t E0C6S46::io_r(uint8_t offset)
     case 0x41: return m_dfk0;
     case 0x50: case 0x51: case 0x52: case 0x53: case 0x54: return m_port_r[offset & 7];
     case 0x7b: return m_r_dir;
-    case 0x60: case 0x61: case 0x62: case 0x63: return BIT(m_p_dir, offset & 3) ? m_port_p[offset & 3] : 0;
+    case 0x60: case 0x61: case 0x62: case 0x63: return BIT(m_p_dir, offset & 3) ? m_port_p[offset & 3] : portIn[offset & 3];
     case 0x7d: return m_p_dir;
     case 0x7e: return m_p_pullup;
     case 0x20: case 0x21: return m_clktimer_count >> (4 * (offset & 1)) & 0xf;

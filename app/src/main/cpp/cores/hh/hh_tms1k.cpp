@@ -10,7 +10,7 @@
 
 namespace {
 enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
-    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK, DATAMAN };
+    CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK, DATAMAN, DITTO };
 // the guessed output PLA (O0 = bit 0 of the index)
 // Computerized Arcade's output PLA isn't dumped either: MAME's, worked out by hand
 const uint16_t kComparcOpla[0x20] = { 0,1,2,4,8,0x10,0x20,0x40, 0x80 };
@@ -75,6 +75,8 @@ const Tms1kGame kGames[] = {
     { "comparc", COMPARC, TMS1K::TMS1100, 375000, "cd7282sl", "tms1100_common1_micro.pla", nullptr, kComparcOpla, "", 1, 13 },
     // Tiger Copy Cat (1979): TMS1000, 4 LEDs (yellow, orange, red, green)
     { "copycat", COPYCAT, TMS1K::TMS1000, 320000, "mp0919", "tms1000_common2_micro.pla", "tms1000_copycat_output.pla", nullptr, "", 1, 4 },
+    // Tiger Ditto / Tandy Electronic Pocket Repeat (1981): TMS1700, 4 LEDs (yellow, blue, orange, red)
+    { "ditto", DITTO, TMS1K::TMS1700, 275000, "mp1801", "tms1000_ditto_micro.pla", "tms1000_ditto_output.pla", nullptr, "", 1, 4 },
     // Coleco Electronic Quarterback (1978): TMS1100, 9 digits that double as the field, 18 more LEDs
     { "cqback", CQBACK, TMS1K::TMS1100, 310000, "mp3415.u4", "tms1100_common3_micro.pla", "tms1100_cqback_output.pla", nullptr, "", 9, 11 },
     // Texas Instruments DataMan (1977): TMS1980, cyan VFD of 9 positions (three are special signs), no sound;
@@ -376,6 +378,7 @@ uint8_t HhTms1kCore::readK()
         if (m_s.inpMux & 16) k |= uint8_t(in(7) | in(6) << 1 | in(5) << 2 | in(4) << 3);
         return k;
     }
+    case DITTO: return uint8_t(m_in >> 4 & 0xf);      // bits 4-7: yellow, blue, orange, red
     case COPYCAT: {
         // R4: the pads (bit 0 yellow, 1 down = green, 2 red, 3 orange); R5: skill (option 0: 0-3);
         // R6: game (option 1: 0-2); R7: best play (6), play (4), replay (5)
@@ -425,6 +428,7 @@ void HhTms1kCore::writeO(uint16_t o)
         m_s.o = uint16_t((o & 1) | (o >> 1 & 0x3e) | (o << 5 & 0x40));      // segments A-G
         m_disp.matrix(now(), m_s.r & 0x1ff, m_s.o | (m_s.r >> 2 & 0x80));
         break;
+    case DITTO: { int lv = o >> 5 & 3; speakerLevel(lv == 1 ? 1.0 : lv == 2 ? 0.0 : 0.5); break; }     // levels 0, 1, -1, 0
     case COPYCAT: speakerLevel((o & 3) == 1 ? 1.0 : (o & 3) == 2 ? 0.0 : 0.5); break;     // levels 0, 1, -1, 0
     case CNSECTOR: m_s.inpMux = uint16_t(o & 0x1f); break;      // the digits follow with the R outputs
     case COMP4: m_s.inpMux = uint16_t(o >> 1 & 7); break;
@@ -519,6 +523,7 @@ void HhTms1kCore::writeR(uint32_t r)
         m_s.r = r;
         m_disp.matrix(now(), r & 0x1ff, m_s.o | (r >> 2 & 0x80));
         break;
+    case DITTO: m_s.r = r; m_disp.matrix(now(), 1, r & 0xf); break;
     case COPYCAT:
         m_s.inpMux = uint16_t(r >> 4 & 0xf);
         m_s.r = r;

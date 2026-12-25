@@ -1,0 +1,7 @@
+# Power Rangers Dino Thunder: Thunder Action. RAM words (byte address = 2 x word): f43 state (4 = score board, 9 = the round is over), f77 the
+# round (1-5), f78 the level (0-4), f7c the total score / 100, c6d hits the boss has left
+score_50k | Dino Power | Score 50,000 points in all | 15 | u16[0x1e86]==4 && u16[0x1ef8]>=500 && u16[0x1ef8]<=20000 @10
+round5 | Into the Volcano | Reach the fifth round of any level | 20 | u16[0x1e86]==8 && u16[0x1eee]==5 && u16[0x1ef0]<=4 @10
+score_100k | Super Dino Mode | Score 100,000 points in all | 35 | u16[0x1e86]==4 && u16[0x1ef8]>=1000 && u16[0x1ef8]<=20000 @10
+level1 | Mesogog Defeated | Win the last round of a level | 40 | u16[0x1e86]==9 && u16[0x1eee]==5 && u16[0x1ef0]<=4 && u16[0x18da]==0 @10
+level3 | Triassic Ranger | Win the last round of level 3 or higher | 60 | u16[0x1e86]==9 && u16[0x1eee]==5 && u16[0x1ef0]>=2 && u16[0x1ef0]<=4 && u16[0x18da]==0 @10

@@ -4,9 +4,9 @@
 #include "cop420.h"
 
 #define BIT(x, n)       (((x) >> (n)) & 1)
-#define ROM(a)          m_rom[(a) & 0x3ff]
-#define RAM_R(a)        st.ram[(a) & 0x3f]
-#define RAM_W(a, v)     (st.ram[(a) & 0x3f] = uint8_t((v) & 0xf))
+#define ROM(a)          m_rom[(a) & m_pcMask]
+#define RAM_R(a)        st.ram[(a) & m_ramMask]
+#define RAM_W(a, v)     (st.ram[(a) & m_ramMask] = uint8_t((v) & 0xf))
 #define IN_G()          (m_bus->copReadG() & 0xf)
 #define IN_L()          m_bus->copReadL()
 #define IN_SI()         (m_bus->copReadSi() & 1)
@@ -78,8 +78,8 @@ void Cop420::sk_update()
 
 void Cop420::illegal(uint8_t) {}
 
-void Cop420::cop420_op23(uint8_t operand) { (this->*COP420_OPCODE_23_MAP[operand])(operand); }
-void Cop420::cop420_op33(uint8_t operand) { (this->*COP420_OPCODE_33_MAP[operand])(operand); }
+void Cop420::cop420_op23(uint8_t operand) { if (m_featuremask == COP444L_FEATURE) { if (operand & 0x80) xad(operand); else ldd(operand); return; } (this->*COP420_OPCODE_23_MAP[operand])(operand); }
+void Cop420::cop420_op33(uint8_t operand) { if (m_featuremask == COP444L_FEATURE && operand & 0x80) { lbi(operand); return; } (this->*COP420_OPCODE_33_MAP[operand])(operand); }
 
 bool Cop420::is_control_transfer(uint8_t opcode)
 {
@@ -123,7 +123,7 @@ void Cop420::step()
     if (!m_second_byte && !m_skip) m_prevpc = PC;
     if (!BIT(EN, 0) && SKL) { OUT_SK(0); OUT_SK(1); }
     uint8_t operand = ROM(PC);
-    PC = uint16_t((PC + 1) & 0x3ff);
+    PC = uint16_t((PC + 1) & m_pcMask);
     if (!m_second_byte) m_opcode = operand;
     static const uint8_t two[256] = {};
     (void)two;
@@ -142,6 +142,11 @@ void Cop420::step()
         m_second_byte = 0;
     } else {
         Op function = COP420_OPCODE_MAP[m_opcode];
+        if (m_featuremask == COP444L_FEATURE) {      // where its map differs: XABR with 3 bits, and jumps over 2 KB
+            if (m_opcode == 0x12) function = &Cop420::cop444l_xabr;
+            else if ((m_opcode & 0xf8) == 0x60) function = &Cop420::jmp;
+            else if ((m_opcode & 0xf8) == 0x68) function = &Cop420::jsr;
+        }
         if (!m_second_byte && (function == &Cop420::jid || function == &Cop420::lqid)) {
             if (function == &Cop420::lqid) PUSH(PC);
             PC = uint16_t((PC & 0x700) | (A << 4) | RAM_R(B));

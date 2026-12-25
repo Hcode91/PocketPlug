@@ -1,0 +1,6 @@
+# Disney Game It! Princess Pals: RAM words (byte address = 2 x word). Word 16df: the game on (0-5 Cinderella, 6-11 The Little Mermaid); 16dc / 16dd hold
+# those values only while a game is being played.
+buttons_400 | Cute as a Button | Susie's Buttons and Baubles: score 400 points | 15 | u16[0x2dbe]==2 && u16[0x2db8]==5855 && u16[0x2dba]==3075 && u16[0x2d88]>=400 && u16[0x2d88]<=9999 @60
+beads_5000 | Necklace of Nine Lives | Lucifer's Bountiful Beads: score 5,000 points | 25 | u16[0x2dbe]==5 && u16[0x2db8]==5855 && u16[0x2dba]==3075 && u16[0x2d80]>=500 && u16[0x2d80]<=60000 @60
+urchins_1500 | Urchin Conductor | Sebastian's Sea Urchin Symphony: score 1,500 points | 30 | u16[0x2dbe]==7 && u16[0x2db8]==5855 && u16[0x2dba]==3075 && u16[0x22f8]>=1500 && u16[0x22f8]<=60000 @60
+hunt_3000 | Under the Sea Floor | Sebastian's Treasure Hunt: score 3,000 points | 20 | u16[0x2dbe]==9 && u16[0x2db8]==5855 && u16[0x2dba]==3075 && u16[0x1f9e]<=9 && u16[0x1fa0]<=9 && u16[0x1fa2]<=9 && u16[0x1fa4]<=9 && dig[0x1fa4,0x1fa2,0x1fa0,0x1f9e]>=300 @60

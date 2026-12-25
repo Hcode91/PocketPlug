@@ -4696,6 +4696,38 @@ Tiger Rescue
 Totally Jet
 Win or Lose
 """), "", numbered = false)
+        "discpal" -> Entry(lines("""
+# Farm
+Minnie's Eggs-Aspirating Hen House
+Donald's Hectic Hay Bales
+Mickey's Apple Cart
+Goofy's Milk Mania
+Minnie's Fruit Fiasco
+Pluto's Sheep-Dog Day
+# Tropical Island
+Minnie's Pearls
+Donald's Tugboat Adventures
+Goofy's Loco-Coconuts
+Mickey's Surf Adventure
+Donald's Gem-boree
+Pluto's Buried-Bone Treasure
+"""), "", numbered = false)
+        "disppal" -> Entry(lines("""
+# Cinderella
+Gus's Feed Sort
+Fairy Godmother's Pumpkin Surprise
+Susie's Buttons and Baubles
+Lucifer's Ballroom Bonanza
+Gus and Jaq's Cooking Chaos
+Lucifer's Bountiful Beads
+# The Little Mermaid
+Triton's Travels
+Sebastian's Sea Urchin Symphony
+Flotsam and Jetsam Potion Commotion
+Sebastian's Treasure Hunt
+Scuttle's Thingamubobs
+Flounder's Starry Night
+"""), "", numbered = false)
         "dgun806" -> Entry(lines("""
 Move Fun
 Star Ally

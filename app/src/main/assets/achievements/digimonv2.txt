@@ -1,0 +1,7 @@
+# Digital Monster Ver. 2: RAM nibble 0xb is the monster: 0 egg, 1-2 the babies, 3 Gabumon, 4 Elecmon, 5-11 Kabuterimon to Vegimon,
+# 12-14 Skull Greymon, Metal Mamemon, Vademon, 15 gone; nibble 0x5e the age in days. Nibble 0x60 repeats the monster.
+child | Out of the Nursery | Raise your monster to its Child stage | 15 | nib[0xb]>=3 && nib[0xb]<=14 && nib[0x60]>=3 && nib[0x60]<=14 @120
+gabumon | Under the Fur | Raise Gabumon: answer the calls in time | 25 | nib[0xb]==3 && nib[0x60]==3 @120
+adult | All Grown Up | Raise one of the six better Adult monsters, not Vegimon | 50 | nib[0xb]>=5 && nib[0xb]<=10 && nib[0x60]>=5 && nib[0x60]<=10 @120
+age7 | A Week Together | Keep one monster alive for seven days | 40 | nib[0xb]>=2 && nib[0xb]<=14 && nib[0x5e]>=7 @120
+perfect | Perfect Raising | Raise a Perfect stage monster: Skull Greymon, Metal Mamemon or Vademon | 100 | nib[0xb]>=12 && nib[0xb]<=14 && nib[0x60]>=12 && nib[0x60]<=14 @120

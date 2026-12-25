@@ -25,7 +25,7 @@ SpgMachine& spg2xx_audio_device::machine() { return m_soc->audio_machine(); }
 uint32_t spg2xx_io_device::clock() { return m_soc->m_cpuClock; }   // derived from the (scaled) CPU clock
 uint16_t spg_renderer_device::read_word(uint32_t a) { return m_soc->read_word(a); }
 
-void spg2xx_io_device::m_porta_out(int, uint16_t data, uint16_t) { m_soc->porta_w(data); }
+void spg2xx_io_device::m_porta_out(int, uint16_t data, uint16_t) { m_soc->porta_w(data, m_io_regs[3]); }
 void spg2xx_io_device::m_portb_out(int, uint16_t data, uint16_t) { m_soc->portb_w(data); }
 void spg2xx_io_device::m_portc_out(int, uint16_t data, uint16_t mask) { m_soc->portc_w(data, mask); }
 uint16_t spg2xx_io_device::m_porta_in(int, uint16_t) { return m_soc->porta_r(); }
@@ -103,7 +103,7 @@ void spg2xx_video_device::screen_update(int min_y, int max_y, uint32_t* bitmap)
         {
             m_renderer->draw_page(scanline, i, page1_addr, page1_scroll, page1_regs, m_paletteram, m_scrollram, 0);
             m_renderer->draw_page(scanline, i, page2_addr, page2_scroll, page2_regs, m_paletteram, m_scrollram, 1);
-            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() >= 9 ? 64 : 256);   // the SPG28x draws 64 sprites
+            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() == 9 || m_soc->board() == 10 ? 64 : 256);   // the SPG28x draws 64 sprites
         }
         m_renderer->apply_saturation_and_fade(bitmap + scanline * 320);
     }
@@ -493,6 +493,14 @@ uint16_t Spg2xxCore::porta_r()
     if (m_cfg.board == 11) return 0;
     if (m_cfg.board == 13) return uint16_t((m_inputs & 0x3ff) | (m_toggle ? 0x2000 : 0));
     if (m_cfg.board == 14) return uint16_t(m_inputs);
+    if (m_cfg.board == 15) return uint16_t((~m_inputs & 0xefff) | m_i2c08.read() << 12);      // inputs wired straight to port A, active low
+    if (m_cfg.board == 16) {
+        // Thunder Action's weapon, active low. Inputs: 0 trigger / start, 1 music, 2 reload (the trigger, pointed away),
+        // 5 and 7 a cut to either side. Option 0: 0 = blaster (bit 6 closed), 1 = saber (bit 3: held as a sword)
+        uint32_t in = (m_inputs & 0xa3) | (m_saber ? 0x08 : 0x40);
+        if (m_inputs & 4) in |= 1;
+        return uint16_t((~in & ~4u) | (!(m_inputs & 4) && gunSees() ? 4 : 0));
+    }
     if (m_cfg.board == 9) return 0x4000;     // clickstart_state::porta_r
     if (m_cfg.board == 10) return m_prev_porta;   // reads back what was written
     if (m_cfg.board == 8) {
@@ -540,6 +548,24 @@ uint16_t Spg2xxCore::porta_r()
     return ret;
 }
 
+// Thunder Action's blaster looks at the screen: after each vertical blank its sensor takes a moment before it raises
+// port A bit 2, less when the spot it is aimed at is bright. The game times that wait in a counting loop, first on a
+// white and on a dark screen, then with each target drawn white in turn.
+bool Spg2xxCore::gunSees()
+{
+    if (m_gunX < 0 || m_gunY < 0) return false;
+    int cx = int(m_gunX * 320), cy = int(m_gunY * 240);
+    int sum = 0, n = 0;
+    for (int y = cy - 3; y <= cy + 3; y += 2) for (int x = cx - 3; x <= cx + 3; x += 2) {
+        if (x < 0 || y < 0 || x >= 320 || y >= 240) continue;
+        uint32_t p = m_out[y * 320 + x];
+        sum += int(p >> 16 & 255) + int(p >> 8 & 255) + int(p & 255); n += 3;
+    }
+    double light = n ? sum / (255.0 * n) : 0;
+    double t = (m_machine.time() - m_screen.m_vblank_start_time).as_double();
+    return t > 0.0078 - 0.0044 * light;
+}
+
 uint16_t Spg2xxCore::portb_r()
 {
     if (m_cfg.board == 11) {
@@ -561,6 +587,7 @@ uint16_t Spg2xxCore::portb_r()
         return v;
     }
     if (m_cfg.board == 3 || m_cfg.board == 5 || m_cfg.board == 12) return 0xffff;
+    if (m_cfg.board == 15 || m_cfg.board == 16) return uint16_t(~(m_inputs >> 16));
     if (m_cfg.board == 8) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
@@ -660,6 +687,7 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
     if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14) return 0;
+    if (m_cfg.board == 15) return 0xfeff;     // bit 8 low: the batteries are fine
     return 0xffff;     // board 8: "P3" is all DIPs left high
 }
 
@@ -677,8 +705,13 @@ void Spg2xxCore::portc_w(uint16_t data, uint16_t mask)
     m_current_bank = b;
 }
 
-void Spg2xxCore::porta_w(uint16_t data)
+void Spg2xxCore::porta_w(uint16_t data, uint16_t dir)
 {
+    if (m_cfg.board == 15) {     // Battle Junction's 24C08: clock on bit 11, data on bit 12 (floats high)
+        m_i2c08.sda(dir & 0x1000 ? data >> 12 & 1 : 1);
+        m_i2c08.scl_(data >> 11 & 1);
+        return;
+    }
     if (m_cfg.board == 4) {
         m_eeprom.di = data >> 2 & 1;
         m_eeprom.csWrite(data & 1);
@@ -801,6 +834,7 @@ void Spg2xxCore::keyEvent(int code, bool down)
 
 void Spg2xxCore::setAnalog(int stick, float x, float y)
 {
+    if (stick == 2) { m_gunX = x; m_gunY = y; return; }     // the light gun: 0-1 of the picture, negative away from it
     // stick 9: the mouse moved by (x, y) screen pixels; the BIOS moves its pointer about
     // 0.37 pixels per mouse count
     if (stick == 9) { m_csAccX += x * 2.7f; m_csAccY += y * 2.7f; }
@@ -910,6 +944,32 @@ struct Reader {
     X(m_spg_audio.m_adpcm36_state) X(m_spg_audio.m_stream_samples) \
     X(m_bitmap)
 
+// the save memory on its own: kept between sessions
+bool Spg2xxCore::mediaInsert(int, const std::string& path, std::string& error)
+{
+    uint8_t* d = m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : nullptr;
+    size_t n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : sizeof(m_i2c08.data);
+    if (!d) { error = "No save memory"; return false; }
+    FILE* f = path.empty() ? nullptr : fopen(path.c_str(), "rb");
+    if (!f) return true;
+    std::vector<uint8_t> buf(n);
+    if (fread(buf.data(), 1, n, f) == n) memcpy(d, buf.data(), n);
+    fclose(f);
+    return true;
+}
+
+bool Spg2xxCore::mediaSave(int, const std::string& path)
+{
+    const uint8_t* d = m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : nullptr;
+    size_t n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : sizeof(m_i2c08.data);
+    if (!d) return false;
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return false;
+    bool ok = fwrite(d, 1, n, f) == n;
+    fclose(f);
+    return ok;
+}
+
 bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
 {
     out.clear();
@@ -920,6 +980,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
 #undef PUTX
     if (m_v110) { w.raw(&m_v110->s, sizeof(m_v110->s)); w.put(m_conyPrev); w.put(m_conyByte); w.put(m_conyHold); }
     if (m_cfg.i2cSave) w.put(m_i2c24);
+    if (m_cfg.board == 15) w.put(m_i2c08);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
     }
@@ -936,6 +997,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
 #undef GETX
     if (m_v110) { r.raw(&m_v110->s, sizeof(m_v110->s)); r.get(m_conyPrev); r.get(m_conyByte); r.get(m_conyHold); m_v110->rebuildPalette(); }
     if (m_cfg.i2cSave) r.get(m_i2c24);
+    if (m_cfg.board == 15) r.get(m_i2c08);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);
     }

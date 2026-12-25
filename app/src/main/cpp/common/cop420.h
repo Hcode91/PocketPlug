@@ -26,7 +26,9 @@ public:
         virtual void copWriteSk(int) {}
     };
 
-    Cop420(Bus* bus, const uint8_t* rom) : m_bus(bus), m_rom(rom) { std::memset(&st, 0, sizeof(st)); st.opcode = 0x44; }
+    // big: a COP444L / COP404L (2 KB of ROM, 128 x 4 bits of RAM and the XABR instruction)
+    Cop420(Bus* bus, const uint8_t* rom, bool big = false)
+        : m_bus(bus), m_rom(rom), m_pcMask(big ? 0x7ff : 0x3ff), m_ramMask(big ? 0x7f : 0x3f), m_featuremask(big ? 4 : 2) { std::memset(&st, 0, sizeof(st)); st.opcode = 0x44; }
     void reset();
     void step();
 
@@ -37,7 +39,7 @@ public:
         uint8_t sktLatch, il, in[4], si, soOut, skOut, lOut;
         uint8_t skip, skipLbi, lastSkip, halt, idle, opcode, secondByte;
         uint8_t cnt4;
-        uint8_t ram[64];
+        uint8_t ram[128];      // the last field: a COP420 saves only the first 64
     } st;
 
 private:
@@ -130,7 +132,9 @@ private:
 
     Bus* m_bus;
     const uint8_t* m_rom;
+    const uint16_t m_pcMask;
+    const uint8_t m_ramMask;
     const bool m_has_microbus = false, m_has_counter = true, m_has_inil = true;
-    const uint8_t m_featuremask = 2;       // COP420_FEATURE
+    const uint8_t m_featuremask;           // COP420_FEATURE or COP444L_FEATURE
     const uint8_t m_in_mask = 0xf;
 };

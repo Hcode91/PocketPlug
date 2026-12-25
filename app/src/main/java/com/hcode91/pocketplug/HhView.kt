@@ -27,6 +27,9 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     var onOption: ((Int, Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onReset: (() -> Unit)? = null
+    /** Shown over the screen while a pet's clock is fast-forwarded. */
+    @Volatile var status: String? = null
+        set(v) { field = v; postInvalidate() }
     var externalMask = 0
         set(v) { field = v; postInvalidate() }
 
@@ -35,6 +38,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.DEFAULT_BOLD }
+    private val dotPic = Paint()       // small colour LCDs keep their square dots
     private val pic = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 
     // layout in a W x H design space (skin.w x skin.h), fitted to the view
@@ -187,11 +191,16 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             val fa = srcW.toFloat() / srcH; val sa = s.width() / s.height()
             val dst = if (fa > sa) { val hh = s.width() / fa; RectF(s.left, s.centerY() - hh / 2, s.right, s.centerY() + hh / 2) }
                       else { val ww = s.height() * fa; RectF(s.centerX() - ww / 2, s.top, s.centerX() + ww / 2, s.bottom) }
-            c.drawBitmap(frame, null, dst, pic)
+            c.drawBitmap(frame, null, dst, if (srcW <= 96) dotPic else pic)
         }
         // a little glass sheen
         paint.shader = LinearGradient(s.left, s.top, s.left, s.bottom, 0x22FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
         c.drawRect(s.left, s.top, s.right, s.top + s.height() * 0.4f, paint); paint.shader = null
+        status?.let { t ->
+            paint.color = 0xD0101418.toInt(); c.drawRect(s, paint)
+            text.color = Color.WHITE; text.textSize = s.width() * 0.085f
+            t.split('\n').forEachIndexed { i, line -> c.drawText(line, s.centerX(), s.centerY() + (i * 1.5f - 0.3f) * text.textSize, text) }
+        }
     }
 
     private fun buttonShape(c: Canvas, k: HhSkin.Control, dy: Float) {
@@ -580,6 +589,58 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_X -> 0x20
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_P -> 0x40
                 else -> keyBit(code) and 0x3F
+            }
+            "digimon", "digimonv2", "digimonv3", "digicolr" -> when (code) {   // A next, B OK, C back
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_A -> 1
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_B -> 2
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_C -> 4
+                KeyEvent.KEYCODE_BUTTON_SELECT -> 5                 // A and C together: the sound, or setting the clock
+                else -> 0
+            }
+            "discpal", "disppal" -> when (code) {                 // the pad, two buttons, pause
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT -> 0x40
+                else -> keyBit(code) and 0x3F
+            }
+            "dinothun" -> when (code) {                           // trigger / start, music, reload, a cut to either side
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_M -> 2
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_R -> 4
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x20
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x80
+                else -> 0
+            }
+            "dmbtjunc" -> when (code) {                           // red OK, green left, blue right
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_DPAD_DOWN -> 1
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 2
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 4
+                else -> 0
+            }
+            "ditto" -> when (code) {                              // the corners: yellow, blue, orange, red
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_DPAD_UP -> 0x10
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_DPAD_LEFT -> 0x20
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_3, KeyEvent.KEYCODE_DPAD_DOWN -> 0x40
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_4, KeyEvent.KEYCODE_DPAD_RIGHT -> 0x80
+                else -> 0
+            }
+            "dimension" -> when (code) {
+                KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> 1
+                in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> { val n = code - KeyEvent.KEYCODE_1; 1 shl (4 + n / 3 * 4 + n % 3) }
+                in KeyEvent.KEYCODE_NUMPAD_1..KeyEvent.KEYCODE_NUMPAD_9 -> { val n = code - KeyEvent.KEYCODE_NUMPAD_1; 1 shl (4 + n / 3 * 4 + n % 3) }
+                KeyEvent.KEYCODE_PERIOD, KeyEvent.KEYCODE_COMMA, KeyEvent.KEYCODE_NUMPAD_DOT -> 1 shl 1
+                KeyEvent.KEYCODE_N -> 1 shl 2
+                KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A -> 1 shl 3
+                KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_NUMPAD_ADD, KeyEvent.KEYCODE_DPAD_UP -> 1 shl 7
+                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT, KeyEvent.KEYCODE_DPAD_DOWN -> 1 shl 11
+                KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_NUMPAD_MULTIPLY, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_DPAD_RIGHT -> 1 shl 15
+                KeyEvent.KEYCODE_P -> 1 shl 16
+                KeyEvent.KEYCODE_R -> 1 shl 17
+                KeyEvent.KEYCODE_Q -> 1 shl 18
+                KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE, KeyEvent.KEYCODE_DPAD_LEFT -> 1 shl 19
+                KeyEvent.KEYCODE_F -> 1 shl 20
+                KeyEvent.KEYCODE_S -> 1 shl 21
+                KeyEvent.KEYCODE_M -> 1 shl 22
+                KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B -> 1 shl 23
+                else -> 0
             }
             "cutepet" -> when (code) {                            // A next, B OK, C back
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_A -> 1

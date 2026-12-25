@@ -34,6 +34,19 @@ bool TamaCore::load(const std::vector<RomFile>& roms, std::string& error)
     }
     std::vector<uint16_t> w(words);
     for (size_t i = 0; i < words; i++) w[i] = (uint16_t)(rom->data[2 * i] << 8 | rom->data[2 * i + 1]);
+    if (!m_cfg.svgName.empty()) {
+        const RomFile* f = nullptr;
+        for (auto& r : roms) if (r.name == m_cfg.svgName) f = &r;
+        if (!f) { error = "Missing " + m_cfg.svgName + " (the screen artwork in the MAME zip)"; return false; }
+        if (!m_svg.load(std::string(f->data.begin(), f->data.end()), 640, error)) return false;
+        m_pic.assign(size_t(m_svg.width()) * m_svg.height(), 0);
+        m_keyOf.assign(16 * 64, -1);
+        for (int com = 0; com < 16; com++)
+            for (int seg = 0; seg < m_cpu.lcdWidth(); seg++)
+                m_keyOf[com * 64 + seg] = int16_t(m_svg.key(std::to_string(com) + "." + std::to_string(seg)));
+        m_levels.assign(size_t(m_svg.keyCount()) + 1, 0);
+        m_shown.clear();
+    }
     m_cpu.setRom(w);
     m_cpu.onBuzzer = buzzerCb;
     m_cpu.buzzerCtx = this;
@@ -93,6 +106,20 @@ bool TamaCore::advanceTime(double seconds)
 
 void TamaCore::render()
 {
+    if (!m_pic.empty()) {
+        std::fill(m_levels.begin(), m_levels.end(), 0);
+        for (int com = 0; com < 16; com++)
+            for (int seg = 0; seg < m_cpu.lcdWidth(); seg++)
+                if (int k = m_keyOf[com * 64 + seg]; k >= 0 && m_cpu.lcdPixel(com, seg)) m_levels[k] = 255;
+        if (m_levels == m_shown) return;
+        m_shown = m_levels;
+        m_svg.render(m_levels.data(), m_pic.data());
+        for (uint32_t& px : m_pic) {        // black on white paper -> dark on the grey-green of an LCD
+            int g = px >> 8 & 0xff;
+            px = 0xff000000u | uint32_t(0x1c + (0xc2 - 0x1c) * g / 255) << 16 | uint32_t(0x22 + (0xca - 0x22) * g / 255) << 8 | uint32_t(0x1c + (0xae - 0x1c) * g / 255);
+        }
+        return;
+    }
     std::memset(m_fb, 0, sizeof(m_fb));
     const uint32_t ON = 0xff000000;
     if (m_cfg.rawWidth > 0) {

@@ -22,7 +22,7 @@ private:
 
 class TMS1K {
 public:
-    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970, TMS1980 };
+    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970, TMS1980, TMS1700 };
     struct Io {
         virtual ~Io() {}
         virtual uint8_t readK() { return 0; }

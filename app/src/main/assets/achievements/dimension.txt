@@ -1,0 +1,4 @@
+# The Dimension: RAM nibbles. 7-14 are the digits of the answer (lowest first), 4 the number of decimals
+eight | Off the Tape Measure | Get an answer of eight digits | 10 | nib[0]==0 && nib[4]==0 && nib[14]>=1 && nib[14]<=9 && nib[13]<=9 && nib[12]<=9 && nib[11]<=9 && nib[10]<=9 && nib[9]<=9 && nib[8]<=9 && nib[7]<=9 && nib[7]>=1 @20
+milu | Zu Chongzhi's Ratio | Find his famous fraction for pi: get 3.1415929 without the pi key | 25 | nib[4]==7 && nib[14]==3 && nib[13]==1 && nib[12]==4 && nib[11]==1 && nib[10]==5 && nib[9]==9 && nib[8]==2 && nib[7]>=8 @20
+golden | The Golden Section | Work out the golden ratio, 1.618034 | 25 | nib[4]==7 && nib[14]==1 && nib[13]==6 && nib[12]==1 && nib[11]==8 && nib[10]==0 && nib[9]==3 @20

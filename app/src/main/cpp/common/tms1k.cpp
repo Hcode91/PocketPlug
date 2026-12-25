@@ -67,6 +67,7 @@ void TMS1K::configure(Type t, Io* io)
     m_romMask = m_1400 ? 0xfff : m_1100 ? 0x7ff : 0x3ff;
     m_ramMask = m_1100 ? 0x7f : 0x3f;
     if (m_1980) { m_oPins = 7; m_rPins = 10; m_pcBits = 7; m_xBits = 4; m_romMask = 0x7ff; }
+    if (t == TMS1700) m_rPins = 9;        // a TMS1000 with half the ROM (mirrored) and half the RAM
     m_oMask = (1u << m_oPins) - 1;
     m_rMask = (1u << m_rPins) - 1;
     m_pcMask = (1u << m_pcBits) - 1;
@@ -92,7 +93,7 @@ bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla,
         return true;
     }
     m_rom.assign(size_t(m_romMask) + 1, 0);
-    for (size_t i = 0; i < rom.size() && i < m_rom.size(); i++) m_rom[i] = rom[i];
+    for (size_t i = 0; i < m_rom.size(); i++) if (m_type == TMS1700 && rom.size() >= 0x200) m_rom[i] = rom[i & 0x1ff]; else if (i < rom.size()) m_rom[i] = rom[i];
     if (m_0970) {
         // MAME tms0970_cpu_device::device_reset
         if (!m_mpla.parse(microPla, 5, 15)) { error = "The microinstructions PLA could not be read"; return false; }
@@ -423,7 +424,7 @@ void TMS1K::execOne(int sub)
         if (f & F_COMC) s.cb ^= 1;
         if (f & F_TPC) s.cb = s.pb & 3;
         s.status = uint8_t(status);
-        if (s.ramOut != -1) s.ram[s.ramAddress & m_ramMask] = uint8_t(s.ramOut & 0xf);
+        if (s.ramOut != -1 && !(m_type == TMS1700 && s.ramAddress & 8)) s.ram[s.ramAddress & m_ramMask] = uint8_t(s.ramOut & 0xf);   // TMS1700: Y 8-15 isn't there
         break;
     }
     case 4: {

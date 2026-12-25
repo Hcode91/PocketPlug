@@ -193,6 +193,7 @@ class EmulatorActivity : Activity() {
         }
 
         if (Translations.isOn(this, machine.id)) applyTranslation(true)
+        if (hasSaveChip && saveChipFile().exists()) Native.mediaInsert(handle, 0, saveChipFile().absolutePath)
 
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // recently played, newest first, for the machine list
@@ -679,6 +680,10 @@ class EmulatorActivity : Activity() {
                 if (machine.id == "cutepet") {   // the pet is picked up where it was left
                     val live = liveFile()
                     if (live.exists()) synchronized(coreLock) { Native.loadState(handle, live.absolutePath); setZodiacClock() }
+                }
+                if (livePet) {                   // and these live on by their own clock (see start)
+                    val live = liveFile()
+                    if (live.exists() && Native.loadState(handle, live.absolutePath)) liveSavedAt = prefs.getLong("live_${machine.id}", 0L)
                 }
             }
             Skin.KEYCHAIN -> {
@@ -1208,7 +1213,7 @@ class EmulatorActivity : Activity() {
     }
 
     /** the game is played by tapping what you shoot at */
-    private val lightGun get() = machine.id == "cpatrolm" || cassetteGun
+    private val lightGun get() = machine.id == "cpatrolm" || machine.id == "dinothun" || cassetteGun
     // Big Sports 12 has shooting games: tapping the TV is the gun, everything else is on the pad
     private val cassetteGun get() = machine.id == "cassvisn" && cartFile != null && title.toString().contains("Big Sports", ignoreCase = true)
 
@@ -1224,6 +1229,13 @@ class EmulatorActivity : Activity() {
             it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
+
+    /** pets in a case drawn by [HhView]: kept when you leave, and their clock runs on while the app is closed */
+    private val livePet get() = machine.id == "digimon" || machine.id == "digimonv2" || machine.id == "digimonv3" || machine.id == "digicolr"
+
+    /** plug-in games whose own memory chip keeps their save */
+    private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb"
+    private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
 
@@ -1245,7 +1257,8 @@ class EmulatorActivity : Activity() {
             return
         }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
-        if (pet == null || handle == 0L) return
+        if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, saveChipFile().absolutePath) }; return }
+        if ((pet == null && !livePet) || handle == 0L) return
         if (synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }) {
             // time not yet fast-forwarded (app left mid catch-up) still counts next time
             liveSavedAt = System.currentTimeMillis() - (catchUpSeconds * 1000).toLong()
@@ -2672,7 +2685,7 @@ class EmulatorActivity : Activity() {
 
     private fun start() {
         if (running) return
-        if (pet != null && liveSavedAt > 0 && realTime())
+        if ((pet != null || livePet) && liveSavedAt > 0 && realTime())
             catchUpSeconds = ((System.currentTimeMillis() - liveSavedAt) / 1000.0).coerceIn(0.0, MAX_CATCH_UP)
         running = true
         thread = Thread({ emuLoop() }, "PocketPlug-emu").apply { priority = Thread.MAX_PRIORITY; start() }
@@ -2694,10 +2707,11 @@ class EmulatorActivity : Activity() {
             synchronized(coreLock) { Native.advanceTime(handle, step) }
             left -= step
             catchUpSeconds = left
-            pet?.status = "Time passes...\n${formatSpan(total - left)} of ${formatSpan(total)}"
+            val status = "Time passes...\n${formatSpan(total - left)} of ${formatSpan(total)}"
+            pet?.status = status; hh?.status = status
         }
         catchUpSeconds = 0.0
-        pet?.status = null
+        pet?.status = null; hh?.status = null
     }
 
     /** Built-in pets keep the phone's local time and the chosen difficulty. */
@@ -3204,8 +3218,8 @@ class EmulatorActivity : Activity() {
                 Toast.makeText(this, if (ok) "State loaded" else "Couldn't load state", Toast.LENGTH_SHORT).show()
             }
         }
-        if (pet != null) {
-            items += "Reset (pin hole on the back)" to {
+        if (pet != null || livePet) {
+            items += (if (livePet) "Reset (the pin hole)" else "Reset (pin hole on the back)") to {
                 paused = true
                 AlertDialog.Builder(this)
                     .setMessage("Reset the pet? A new egg will appear and the current pet is gone.")

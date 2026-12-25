@@ -213,6 +213,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Plug 'N' Play 25-in-1, DGUN-806 (dreamGEAR / JungleTac, 2004) | `dgun806` | SH6578 (the VT369 core) | MAME marks it not working; here the menu works and the games tried play. Achievements for two games |
 | Plug 'N' Play 30-in-1, DGUN-851 (dreamGEAR / JungleTac) | `dgun851` | VT02/03 with two opcode bits swapped | All 30 games were started. Achievements for four games |
 | Plug 'N' Play 50-in-1, DGUN-853 (dreamGEAR / JungleTac) | `dgun853` | VT02/03 with two opcode bits swapped | The menu and the games tried play. Achievements for five games |
+| Digimon Color (Bandai, 2022) | `digicolr` | GeneralPlus GPCE4064B (u'nSP 2.0), 8 MB SPI flash, ST7735 colour LCD | MAME marks it not working and without sound; here the pet hatches, grows, eats, trains and fights the quest stages, with its beeps, a power-saving sleep and real-time catch-up while the app is closed. The link to a second unit isn't emulated. Achievements |
+| Digital Monster Ver. 1 (Bandai, 1997) | `digimon` | Epson E0C6S48, 32 x 16 dot LCD with eight pictures | Raised from the egg to an Adult in fast-forward. Lives on in real time while the app is closed. The battle link isn't emulated. Achievements |
+| Digital Monster Ver. 2 (Bandai, 1998) | `digimonv2` | Epson E0C6S48, 32 x 16 dot LCD with eight pictures | As Ver. 1, with its own monsters. Achievements |
+| Digital Monster Ver. 3 (Bandai, 1998) | `digimonv3` | Epson E0C6S48, 32 x 16 dot LCD with eight pictures | As Ver. 1, with its own monsters. Achievements |
+| The Dimension (South Carolina Applied Technology, 1983) | `dimension` | National COP444L, eight-digit LED display | Sums, square roots, pi, memory, and feet, inches and sixteenths. No sound (the real one has none). Achievements |
+| Power Rangers Dino Thunder - Thunder Action (Toy Quest, 2004) | `dinothun` | Sunplus SPG2xx, light gun and saber switches | MAME marks it not working; here the blaster and the saber work and all five rounds of a level were played. Tap the TV to shoot. Achievements |
+| Disney Game It! Classic Pals (Performance Designed Products, 2006) | `discpal` | Sunplus SPG2xx, encrypted ROM | All 12 games were started and played. Achievements for five games |
+| Disney Game It! Princess Pals (Performance Designed Products, 2006) | `disppal` | Sunplus SPG2xx, encrypted ROM | All 12 games were started and played. Achievements for four games |
+| Ditto (Tiger Electronics, 1981), also Tandy Pocket Repeat | `ditto` | TI TMS1700 (a TMS1000 with half the ROM and RAM) | Game 1 was played to its last pattern of 24 steps. Achievements |
+| Let's! TV Play Digital Monster Battle Junction (Bandai, 2006) | `dmbtjunc` | Sunplus SPG24x, 24C08 | MAME marks it not working; here the quest, battles and mini games play and its memory chip keeps your progress. The Digivice iC link isn't emulated. Achievements |
 | Dance Mat 4 Games in 1, Mix Party 3 / Dance Mix 3 (Venom) | `dancmix3` | SH6578 PAL (the VT369 core) with a repeating scanline timer and readable DMA registers | MAME marks it not working; here all four games play: Family Party, Mouse Killer, Turtle Mania and Line-Up Chess. No music: a second chip held it and was never dumped. Achievements for three games |
 | DataMan (Texas Instruments, 1977) | `dataman` | TI TMS1980 (9-bit words, own instruction decoder), 9 x 8 vacuum display | Sums, Electro Flash, Wipe Out, Number Guesser, Force Out and the memory bank. No sound (the real one has none). Achievements for Electro Flash |
 | Double Dance Mania - Techno Light Edition (Senario, 2006) | `dbdancem` | VT03 (the VT369 core), two mats | All nine games: three dances and six arcade games. Achievements for eight |
@@ -421,6 +431,22 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Plug 'N' Play 25-in-1 (DGUN-806) | `dgun806` | `dgpnpdgu806as29lv160be_000422c4.bin` | 2,097,152 bytes | `576d6caf` |
 | Plug 'N' Play 30-in-1 (DGUN-851) | `dgun851` | `dgun851.bin` | 4,194,304 bytes | `9d51c9fc` |
 | Plug 'N' Play 50-in-1 (DGUN-853) | `dgun853` | `dgpnp50n1dgun853.bin` | 8,388,608 bytes | `118f7286` |
+| Digimon Color | `digicolr` | `dmc_v1_base.bin` | 8,388,608 bytes | `23227806` |
+| Digimon Color | `digicolr` | `internal_rom_221017a.bin` | 65,536 bytes | `10591b51` |
+| Digital Monster Ver. 1 | `digimon` | `digimon.bin` | 16,384 bytes | `08ffac1b` |
+| Digital Monster Ver. 1 | `digimon` | `digimon.svg` | 158,040 bytes | `0a6ad374` |
+| Digital Monster Ver. 2 | `digimonv2` | `digimonv2.bin` | 16,384 bytes | `19a9e54e` |
+| Digital Monster Ver. 2 | `digimonv2` | `digimon.svg` | 158,040 bytes | `0a6ad374` |
+| Digital Monster Ver. 3 | `digimonv3` | `digimonv3.bin` | 16,384 bytes | `3000cf30` |
+| Digital Monster Ver. 3 | `digimonv3` | `digimon.svg` | 158,040 bytes | `0a6ad374` |
+| The Dimension | `dimension` | `nmc27c16q` | 2,048 bytes | `9123e684` |
+| Power Rangers Dino Thunder - Thunder Action | `dinothun` | `dinothunder.bin` | 4,194,304 bytes | `03e82604` |
+| Disney Game It! Classic Pals | `discpal` | `disneyhh.bin` | 4,194,304 bytes | `5fb7f32e` |
+| Disney Game It! Princess Pals | `disppal` | `vgpocketdisney.u3` | 4,194,304 bytes | `051bd073` |
+| Ditto | `ditto` | `mp1801` | 512 bytes | `cee6043b` |
+| Ditto | `ditto` | `tms1000_ditto_micro.pla` | 867 bytes | `2710d8ef` |
+| Ditto | `ditto` | `tms1000_ditto_output.pla` | 365 bytes | `2b708a27` |
+| Let's! TV Play Digital Monster Battle Junction | `dmbtjunc` | `battlejunction.u3` | 8,388,608 bytes | `31471c53` |
 | Dance Mat 4 Games in 1 (Mix Party 3 / Dance Mix 3) | `dancmix3` | `e28f008sa.u5` | 1,048,576 bytes | `faf6480c` |
 | DataMan | `dataman` | `tmc1982nl`, `tms0980_common1_instr.pla`, `tms0270_common2_micro.pla`, `tms1980_dataman_output.pla` | 4,096 / 1,246 / 2,127 / 525 bytes | `3521f53f`, `42db9a38`, `86737ac1`, `5fc6f451` |
 | Double Dance Mania - Techno Light Edition | `dbdancem` | `dancemania_29lv160bt_00c222a7.bin` | 2,097,152 bytes | `7250a837` |

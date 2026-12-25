@@ -8,6 +8,7 @@
 #include "cores/vt1682/vt1682.h"
 #include "cores/vc4000/vc4000.h"
 #include "cores/tama/tama.h"
+#include "cores/gpce4/gpce4.h"
 #include "cores/ocean/ocean.h"
 #include "cores/vt369/vt369.h"
 #include "cores/spg2xx/spg2xx.h"
@@ -145,6 +146,23 @@ Core* createCore(const std::string& id)
         c.variant = 1;
         c.osc3 = 1000000;
         return new TamaCore(c);
+    }
+    if (id == "digimon" || id == "digimonv2" || id == "digimonv3") {   // Bandai Digital Monster: E0C6S48 with a 1 MHz OSC3
+        TamaConfig c;
+        c.romName = id + ".bin";
+        c.romCrc = id == "digimon" ? 0x08ffac1b : id == "digimonv2" ? 0x19a9e54e : 0x3000cf30;
+        c.variant = 1;
+        c.osc3 = 1000000;
+        c.portIn[2] = 0xf;     // P20: the battle link on top, nothing plugged in
+        c.svgName = "digimon.svg";
+        return new TamaCore(c);
+    }
+    if (id == "digicolr") {   // Bandai Digimon Color (2022): GeneralPlus GPCE4064B, 8 MB flash, 96 x 96 colour LCD
+        Gpce4Config c;
+        c.internalName = "internal_rom_221017a.bin";
+        c.flashName = "dmc_v1_base.bin";
+        c.lcdY = 18; c.lcdW = 96; c.lcdH = 96;
+        return new Gpce4Core(c);
     }
     if (id == "alienfev") {  // Chibi Pachi: Alien Fever (Epoch, 1997): E0C6S46 on a 1 MHz OSC3, 39x16 LCD
         TamaConfig c;
@@ -401,6 +419,23 @@ Core* createCore(const std::string& id)
         c.i2cSave = id == "cybrtvbb";
         c.pal = false;
         c.decryptZeus = true;
+        return new Spg2xxCore(c);
+    }
+    if (id == "discpal" || id == "disppal") {   // Disney Game It! Classic Pals / Princess Pals (SPG24x, JungleTac, encrypted)
+        Spg2xxConfig c;
+        c.romName = id == "discpal" ? "disneyhh.bin" : "vgpocketdisney.u3";
+        c.romSize = 0x400000;
+        c.board = 3;
+        c.pal = false;
+        c.decryptZeus = true;
+        return new Spg2xxCore(c);
+    }
+    if (id == "dinothun" || id == "dmbtjunc") {   // Power Rangers Dino Thunder: Thunder Action, Let's! TV Play Digital Monster Battle Junction
+        Spg2xxConfig c;
+        c.romName = id == "dinothun" ? "dinothunder.bin" : "battlejunction.u3";
+        c.romSize = id == "dinothun" ? 0x400000 : 0x800000;
+        c.board = id == "dinothun" ? 16 : 15;
+        c.pal = false;
         return new Spg2xxCore(c);
     }
     if (id == "abltenni") {   // ABL Wireless Tennis (SPG24x, 60 Hz, motion racket on the buttons)

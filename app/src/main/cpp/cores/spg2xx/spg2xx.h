@@ -426,6 +426,8 @@ struct Spg2xxConfig {
                                   // 13 = Senario Double Dance Mania (ddmsup): mats on ports A and B, active high, and a
                                   //      6 Hz pulse on port A bit 13 that starts when bit 14 is written
                                   // 14 = pads on port A only, active high, as wired (ddr33v, decathln)
+                                  // 15 = active low on port A (input bits 0-15) and port B (16-31) (dmbtjunc)
+                                  // 16 = the same, with a blaster's light sensor on port A bit 2 (dinothun)
     bool i2cSave = false;
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
@@ -458,14 +460,20 @@ public:
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     // bits: Up, Down, Left, Right, Button 1, Button 2, Start
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.board == 16) m_saber = value != 0; }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
+    bool mediaInsert(int drive, const std::string& path, std::string& error) override;
+    bool mediaSave(int drive, const std::string& path) override;
     // achievements: main RAM, 16-bit words (u16[2 * address])
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", (const uint8_t*)m_ram, sizeof(m_ram) }); }
 
     // bus
     uint16_t read_word(uint32_t address) override;
     void write_word(uint32_t address, uint16_t data) override;
+    bool gunSees();
+    float m_gunX = -1, m_gunY = -1;
+    bool m_saber = false;
     uint16_t m_portcToggle = 0;
     std::vector<uint16_t> m_cart;
     // ClickStart (board 9): the keyboard and mouse send 7-byte packets to the UART at 320 bytes/s
@@ -544,12 +552,13 @@ public:
     uint32_t m_rxPrev = 0;
     bool m_rxStrobe = false, m_rxAcked = false, m_rxDrop = false, m_rxReady = false;
     uint8_t m_rxSwing = 0, m_rxMsg = 0, m_rxNext = 0, m_rxCode[8] = {}, m_rxBurst[8] = {};
-    void porta_w(uint16_t data);
+    void porta_w(uint16_t data, uint16_t dir);
     void portb_w(uint16_t data);
     void portc_w(uint16_t data, uint16_t mask);
     void switch_bank(uint32_t bank) { if ((int)bank != m_current_bank) m_current_bank = bank; }
     int m_current_bank = 0;
     I2cMem24C02 m_i2c24;
+    I2cMem24C08 m_i2c08;
     uint16_t m_prev_porta = 0, m_prev_portb = 0;
     bool m_toggle = false, m_toggle2 = false;
     emu_timer* m_pulse_timer = nullptr;

@@ -31,6 +31,8 @@ public:
     // buzzer output level (R43) and LCD
     int buzzer() const { return (m_port_r[4] >> 3 & 1) ? ((m_bz_pulse) ? 1 : 0) : 0; }
     int buzzerOut() const { return m_r43; }
+    const uint8_t* ram() const { return m_ram; }
+    size_t ramSize() const { return size_t(m_ramSize); }
     int lcdWidth() const { return m_vramSize * 4 / 8; }   // segments: 40 or 51
     // pixel at (com 0-15, seg), honouring the LCD control register
     int lcdPixel(int com, int seg) const;
@@ -44,6 +46,7 @@ public:
     // when set, called on each buzzer level change with the time (units)
     void (*onBuzzer)(void* ctx, uint64_t when, int level) = nullptr;
     void* buzzerCtx = nullptr;
+    uint8_t portIn[4] = {};      // what the board puts on the P ports while they are inputs
 
 private:
     int m_variant;

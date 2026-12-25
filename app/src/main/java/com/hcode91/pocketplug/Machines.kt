@@ -74,7 +74,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 
 /** Which shelf of the machine list a machine sits on. */
 val MachineDef.category: String
-    get() = when (skin) {
+    get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV -> "TV games"
         Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
         Skin.EGG_PET -> "Pets"
@@ -2214,6 +2214,173 @@ object Machines {
             year = "200x",
             roms = listOf(RomSpec("dgpnp50n1dgun853.bin", 0x800000L, 0x118f7286L)),
             skin = Skin.PAD_TV,
+        ),
+        MachineDef(
+            id = "digicolr",
+            title = "Bandai Digimon Color",
+            subtitle = "Colour-screen monster pet: raise it, train it and fight through the quest stages against the computer. It keeps its own clock and lives on while the app is closed. A: next, B: OK, C: back. In Japanese (MAME set: digicolr)",
+            chip = "GeneralPlus GPCE4064B (u'nSP 2.0), 8 MB flash",
+            region = "Japan",
+            year = "2022",
+            roms = listOf(
+                RomSpec("dmc_v1_base.bin", 0x800000L, 0x23227806L),
+                RomSpec("internal_rom_221017a.bin", 0x10000L, 0x10591b51L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Press B at the title, then set the clock: A the hour, B the minutes, C starts it. The egg hatches in under a minute.",
+                "A picks a picture, B opens it, C goes back.",
+                "The screen goes dark by itself after a while, as on the real one: any button wakes it.",
+                "Battle (the last picture on top): the first choice is the quest against the computer. The second is the link with another unit, which isn't emulated.",
+            ),
+        ),
+        MachineDef(
+            id = "digimon",
+            title = "Bandai Digital Monster (Ver. 1)",
+            subtitle = "1997 LCD pet that fights: feed, train, clean and cure your monster and see what it grows into (its choice depends on your care). Keeps its own clock and lives on while the app is closed. A: next, B: OK, C: back (MAME set: digimon)",
+            chip = "Epson E0C6S48",
+            region = "Japan",
+            year = "1997",
+            roms = listOf(
+                RomSpec("digimon.bin", 0x4000L, 0x08ffac1bL),
+                RomSpec("digimon.svg", 0x26958L, 0x0a6ad374L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "At first start the egg shows: press B for the clock. A sets the hour, B the minutes, C starts it.",
+                "Press B for the pet. The egg hatches after a few minutes; a grown-up monster takes days, as on the real one.",
+                "A picks a picture, B opens it, C goes back. A and C together turn the sound off and on.",
+                "Two units could be plugged together to fight. That link isn't emulated, so the battle picture needs the real thing.",
+            ),
+        ),
+        MachineDef(
+            id = "digimonv2",
+            title = "Bandai Digital Monster Ver. 2",
+            subtitle = "1998 LCD pet that fights: feed, train, clean and cure your monster and see what it grows into (its choice depends on your care). Keeps its own clock and lives on while the app is closed. A: next, B: OK, C: back (MAME set: digimonv2)",
+            chip = "Epson E0C6S48",
+            region = "Japan",
+            year = "1998",
+            roms = listOf(
+                RomSpec("digimonv2.bin", 0x4000L, 0x19a9e54eL),
+                RomSpec("digimon.svg", 0x26958L, 0x0a6ad374L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "At first start the egg shows: press B for the clock. A sets the hour, B the minutes, C starts it.",
+                "Press B for the pet. The egg hatches after a few minutes; a grown-up monster takes days, as on the real one.",
+                "A picks a picture, B opens it, C goes back. A and C together turn the sound off and on.",
+                "Two units could be plugged together to fight. That link isn't emulated, so the battle picture needs the real thing.",
+            ),
+        ),
+        MachineDef(
+            id = "digimonv3",
+            title = "Bandai Digital Monster Ver. 3",
+            subtitle = "1998 LCD pet that fights: feed, train, clean and cure your monster and see what it grows into (its choice depends on your care). Keeps its own clock and lives on while the app is closed. A: next, B: OK, C: back (MAME set: digimonv3)",
+            chip = "Epson E0C6S48",
+            region = "Japan",
+            year = "1998",
+            roms = listOf(
+                RomSpec("digimonv3.bin", 0x4000L, 0x3000cf30L),
+                RomSpec("digimon.svg", 0x26958L, 0x0a6ad374L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "At first start the egg shows: press B for the clock. A sets the hour, B the minutes, C starts it.",
+                "Press B for the pet. The egg hatches after a few minutes; a grown-up monster takes days, as on the real one.",
+                "A picks a picture, B opens it, C goes back. A and C together turn the sound off and on.",
+                "Two units could be plugged together to fight. That link isn't emulated, so the battle picture needs the real thing.",
+            ),
+        ),
+        MachineDef(
+            id = "dimension",
+            title = "South Carolina Applied Technology The Dimension",
+            subtitle = "1983 builder's calculator: works in feet, inches and sixteenths as well as decimals, with a memory, square roots and pi. It makes no sound (MAME set: dimension)",
+            chip = "National COP444L",
+            region = "USA",
+            year = "1983",
+            roms = listOf(
+                RomSpec("nmc27c16q", 0x800L, 0x9123e684L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "For 5 feet 6 and 4/16 inches press 5 . 6 . 4 (the point goes between the parts).",
+                "FDM turns an answer from feet and inches to decimal feet and back. STO and RCL are the memory, CE/C twice clears everything.",
+            ),
+        ),
+        MachineDef(
+            id = "dinothun",
+            title = "Toy Quest Power Rangers Dino Thunder - Thunder Action",
+            subtitle = "2004 blaster that folds out into a saber and plugs into the TV: five levels of five rounds. Tap the TV to shoot, cut to the sides with the saber (MAME set: dinothun)",
+            chip = "SunPlus SPG2xx (u'nSP), 4 MB",
+            region = "USA",
+            year = "2004",
+            roms = listOf(
+                RomSpec("dinothunder.bin", 0x400000L, 0x03e82604L),
+            ),
+            skin = Skin.PAD_TV,
+            setup = listOf(
+                "Tap the TV to shoot, press RELOAD when the magazine is empty. Don't hit the Rangers.",
+                "When the game asks for the saber, move the switch to SABER and use the two CUT arrows; back to GUN for the next round.",
+                "With a gamepad a stick aims, A or R1 fires, B or L1 reloads, X and Y (or the pad) cut.",
+            ),
+        ),
+        MachineDef(
+            id = "discpal",
+            title = "Performance Designed Products Disney Game It! Classic Pals",
+            subtitle = "Pocket console with 12 games on a farm and a tropical island, by JungleSoft (MAME set: discpal)",
+            chip = "SunPlus SPG2xx (u'nSP), 4 MB",
+            region = "USA",
+            year = "2006",
+            roms = listOf(
+                RomSpec("disneyhh.bin", 0x400000L, 0x5fb7f32eL),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "disppal",
+            title = "Performance Designed Products Disney Game It! Princess Pals",
+            subtitle = "Pocket console with 12 games from the worlds of Cinderella and The Little Mermaid, by JungleSoft (MAME set: disppal)",
+            chip = "SunPlus SPG2xx (u'nSP), 4 MB",
+            region = "USA",
+            year = "2006",
+            roms = listOf(
+                RomSpec("vgpocketdisney.u3", 0x400000L, 0x051bd073L),
+            ),
+            skin = Skin.HH,
+        ),
+        MachineDef(
+            id = "ditto",
+            title = "Tiger Electronics Ditto",
+            subtitle = "1981 pocket pattern game with four coloured buttons, also sold as the Tandy Pocket Repeat: watch the lights, listen to the notes and repeat them (MAME set: ditto)",
+            chip = "TI TMS1700",
+            region = "USA",
+            year = "1981",
+            roms = listOf(
+                RomSpec("mp1801", 0x200L, 0xcee6043bL),
+                RomSpec("tms1000_ditto_micro.pla", 0x363L, 0x2710d8efL),
+                RomSpec("tms1000_ditto_output.pla", 0x16dL, 0x2b708a27L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "After the lights have run past, press GAME 1 (yellow): it plays one note, you repeat it, and the pattern grows by one each time, up to 24.",
+            ),
+        ),
+        MachineDef(
+            id = "dmbtjunc",
+            title = "Bandai Let's! TV Play Digital Monster Battle Junction",
+            subtitle = "2006 plug-in TV game for one or two: a quest board, battles, mini games and a monster album, kept on its memory chip. In Japanese (MAME set: dmbtjunc)",
+            chip = "Sunplus SPG24x (u'nSP), 8 MB, 24C08 EEPROM",
+            region = "Japan",
+            year = "2006",
+            roms = listOf(
+                RomSpec("battlejunction.u3", 0x800000L, 0x31471c53L),
+            ),
+            skin = Skin.PAD_TV,
+            setup = listOf(
+                "Red picks, green and blue go left and right.",
+                "The menu: quest, battle, mini game, monster album, options, back.",
+                "On the real one a Digivice iC could be plugged in. That link isn't emulated.",
+            ),
         ),
         MachineDef(
             id = "dance555",

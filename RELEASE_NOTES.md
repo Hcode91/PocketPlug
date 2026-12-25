@@ -1,6 +1,6 @@
-**New in 1.22.0** (everything since 1.16.0)
+**New in 1.23.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, thirty-nine more machines, eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, forty-nine more machines, Digimon pets and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -29,6 +29,16 @@ The Fujitsu FM TOWNS, two cartridge consoles, thirty-nine more machines, eight d
 - **Subor Sports and Dance Fit Games Mat D-555**: Gogo Dancing and eight athletics events. In the sports, run on the two upper corner pads.
 - **Castle Toy Einstein** (1979) and **Name That Tune** (1980).
 
+**Digimon, Disney and Power Rangers**
+
+- **Bandai Digimon Color** (2022): the colour monster pet, with sound, training and the quest against the computer. MAME marks it not working. The screen goes dark after a while, as on the real one: any button wakes it.
+- **Bandai Digital Monster Ver. 1, 2 and 3** (1997-98): the original monster pets.
+- All four keep living while the app is closed (you can turn that off in the ≡ menu). Linking two units to fight isn't emulated.
+- **Let's! TV Play Digital Monster Battle Junction** (Bandai, 2006): quest, battles, mini games and a monster album for the TV, in Japanese. Your progress is kept.
+- **Power Rangers Dino Thunder - Thunder Action** (Toy Quest, 2004): a blaster and saber game. Tap the TV to shoot; for the saber rounds move the switch and use the two CUT arrows.
+- **Disney Game It! Classic Pals** and **Princess Pals**: twelve games each.
+- **Tiger Ditto** (1981), a pocket pattern game, and **The Dimension** (1983), a calculator that works in feet, inches and sixteenths.
+
 **dreamGEAR, My Arcade and Denver**
 
 - **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
@@ -48,19 +58,20 @@ The Fujitsu FM TOWNS, two cartridge consoles, thirty-nine more machines, eight d
 
 **Lists of games**
 
-- Thirty-five more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+- Thirty-seven more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
 
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1 and the 140-game My Arcade system are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and the Digimon, Disney, Power Rangers, Ditto and Dimension machines are drawn without photos of the real ones for now.
 
 **Fixed**
 
+- Barbie Cyber Arcade TV no longer loses part of its pictures (the hair in the make-up games, for one).
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.22.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.23.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

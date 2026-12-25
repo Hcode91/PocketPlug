@@ -81,7 +81,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/adam/*` | GPL-2.0-or-later | Port of MAME's coleco/adam.cpp and bus/adamnet (Curt Coder), BSD-3 |
 | `app/src/main/cpp/common/mcs48.*` | BSD-3-Clause | Port of MAME's MCS-48 core (Dan Boris, Mirko Buffoni, Aaron Giles, Chris Kirmse); UPI-41 data-bus opcodes and 8243 expander ops added following MAME's mcs48.cpp and i8243.cpp |
 | `app/src/main/cpp/common/cop410.*` | BSD-3-Clause | Port of MAME's COP400 core, COP410 subset (Curt Coder) |
-| `app/src/main/cpp/common/cop420.*` | BSD-3-Clause | Port of MAME's COP400 core for the COP420: its opcode bodies (cop400op.hxx) and COP420 tables (Curt Coder) |
+| `app/src/main/cpp/common/cop420.*` | BSD-3-Clause | Port of MAME's COP400 core for the COP420 and COP444L: its opcode bodies (cop400op.hxx) and COP420 tables (Curt Coder) |
 | `app/src/main/cpp/common/m58846.*` | BSD-3-Clause | Port of MAME's MELPS 4 core (melps4.cpp, melps4op.cpp, m58846.cpp; hap) for the M58846 |
 | `app/src/main/cpp/common/ht1130.*` | BSD-3-Clause | Port of MAME's cpu/ht1130 (David Haywood) |
 | `app/src/main/cpp/common/achievements.*`, `app/src/main/assets/achievements/*` | GPL-2.0-or-later | PocketPlug's own achievement rules and checker |
@@ -150,6 +150,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/mn1400.*`, `cores/hh/hh_mn1400.*` | BSD-3-Clause | Port of MAME's Matsushita MN1400 core and handheld driver (hap) |
 | `app/src/main/cpp/common/lh5801.*` | BSD-3-Clause | Port of MAME's Sharp LH5801 core (Peter Trauner) |
 | `app/src/main/cpp/cores/hh/hh_compmahj.*` | BSD-3-Clause | PocketPlug's Computer Mah-jong Yakuman, worked out from its program (hardware notes from MAME's skeleton driver) |
+| `app/src/main/cpp/cores/gpce4/*` | BSD-3-Clause | GeneralPlus GPCE4 handhelds, after MAME's `generalplus_gpce4*`, `st7735_lcdc` and `generic_spi_flash` (David Haywood); sound, sleep and catch-up are PocketPlug's |
 | `app/src/main/cpp/cores/spg2xx/spg110*` | BSD-3-Clause | Port of MAME's SPG110 video (David Haywood); the sound is PocketPlug's |
 | everything else | BSD-3-Clause | PocketPlug - `BSD-3-Clause-PocketPlug.txt` |
 
