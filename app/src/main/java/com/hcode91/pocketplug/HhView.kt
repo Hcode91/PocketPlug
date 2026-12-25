@@ -443,7 +443,18 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     else -> keyBit(code) and 0xF
                 }
             }
-            "cybar120", "d12power", "d9_500" -> when (code) {   // NES order: A, B, select, start, then the pad
+            "dgun2953" -> when (code) {   // up, down, left, right, A, B, start, sound
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x01
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x02
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x04
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x08
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x20
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
+                else -> 0
+            }
+            "cybar120", "d12power", "d9_500", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853" -> when (code) {   // NES order: A, B, select, start, then the pad
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x02
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04

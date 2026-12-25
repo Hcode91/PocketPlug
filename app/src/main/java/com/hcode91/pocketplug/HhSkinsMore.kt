@@ -55,6 +55,8 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "dataman" -> dataMan()
     "dancmix3", "dbdancem", "ddmmeg12", "ddmsup", "ddr33v", "ddrdismx", "ddrfammt", "ddrstraw", "decathln" -> danceMatSkin(id)
     "d9_500" -> tallPocket(0xFFD9D6CC, 0xFFB2AEA2, 0xFFA01E46)
+    "dgun2953" -> tallPocket(0xFFB9BAC0, 0xFF85878F, 0xFF6A3FA0, vt = false)
+    "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
     else -> null
 }
 
@@ -1332,15 +1334,15 @@ private fun cassetteVision(): HhSkin {
 }
 
 /** Upright pocket consoles with NES-style games: a big screen over the pad. No photo yet, so the case is a plain one. */
-private fun tallPocket(body: Long, edge: Long, accent: Long): HhSkin {
-    val b = pocketButtons(true); val acc = accent.toInt(); val txt = 0xFF50545C.toInt()
+private fun tallPocket(body: Long, edge: Long, accent: Long, vt: Boolean = true): HhSkin {
+    val b = pocketButtons(vt); val acc = accent.toInt(); val txt = 0xFF50545C.toInt()
     fun pill(x: Float, bit: Int, label: String) = Control(Kind.BUTTON, x, 1500f, 30f, color = 0xFF60646E.toInt(), bit = bit, bw = 130f, bh = 46f, form = Form.PILL, label = label, labelSize = 28f, labelColor = txt)
     return HhSkin(
         1000f, 1720f, 0xFF0B0814.toInt(), screen = RectF(105f, 130f, 895f, 871f), bezel = 0xFF101216.toInt(), bezelPad = 48f, menu = PointF(500f, 1640f),
         controls = listOf(
             Control(Kind.STICK, 260f, 1190f, 140f, color = 0xFF2A2C32.toInt(), base = 0xFF101114.toInt(), arrows = true, stickShift = b[0]),
             Control(Kind.BUTTON, 850f, 1120f, 82f, bw = 164f, bh = 164f, form = Form.PILL, color = acc, bit = b[1], face = "A", faceSize = 64f), Control(Kind.BUTTON, 660f, 1235f, 82f, bw = 164f, bh = 164f, form = Form.PILL, color = acc, bit = b[2], face = "B", faceSize = 64f),
-            pill(400f, b[4], "SELECT"), pill(600f, b[3], "START")),
+            if (vt) pill(400f, b[4], "SELECT") else pill(400f, 0x80, "SOUND"), pill(600f, b[3], "START")),
         drawBody = { c, p, s ->
             case(c, p, s, 24f, 20f, 976f, 1696f, 84f, body.toInt(), edge.toInt())
             s.color = 0x22000000; s.strokeWidth = 4f; c.drawLine(60f, 985f, 940f, 985f, s)

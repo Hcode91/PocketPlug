@@ -203,6 +203,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Power - Charging and playing games, D12 416-in-1 (SZDiiER) | `d12power` | VT369 | The menu and its first 60 or so games started. Achievements for two games |
 | D9 500 in 1 Handheld Game Console (2021) | `d9_500` | VT369 | MAME marks it not working; here the menu and its first 60 or so games started. Achievements for two games |
 | Sports and Dance Fit Games Mat D-555 (Subor) | `dance555` | VT1682 PAL with the scrambled 6502 and a shift-register pad | Gogo Dancing and all eight athletics events. Achievements for the records and the dance score |
+| Game Console GMP-240C 150-in-1 (Denver) | `denv150` | VT369 | MAME marks it not working; here its six menus and most of the 150 games were started. Achievements for three games |
+| Wireless Motion Control with 130 games, DGUN-2500 (dreamGEAR) | `dgun2500` | VT02/03 with the second sound generator and its samples, which MAME doesn't have; the handset answers on both pad ports | All nine sports play, with music and speech, and the 121 smaller games start. Achievements for four games |
+| My Arcade Portable Gaming System with 140 Games, DGUN-2561 (dreamGEAR, 2012) | `dgun2561` | VT369 with its internal ROM, 64 MB in two halves | The picture menu and games from its groups play. Achievements for three games |
+| My Arcade Gamer V, DGUN-2573 (dreamGEAR, 2015) | `dgun2573` | VT32: keyed opcodes, 4096 colours, 256-colour tiles, older cartridge modes | The menu and all 220 games were started and drew properly. Achievements for four games |
+| My Arcade Retro Micro Controller, 220 games, DGUN-2869 (dreamGEAR) | `dgun2869` | VT02/03 | The menu and most of its 220 games were started and drew properly. Achievements for two games |
+| My Arcade Gamer Mini 160-in-1, DGUN-2953 (dreamGEAR) | `dgun2953` | Sitronix ST2302U, ST7735 LCD, SPI flash (the Mini Arcade Console's core) | The menu and games from every part of the list play. Achievements for three games |
+| My Arcade 220 Game Retro Controller, DGUN-2959 (dreamGEAR) | `dgun2959` | VT02/03 PAL | The menu and all 220 games were started and drew properly. Achievements for three games |
+| Plug 'N' Play 25-in-1, DGUN-806 (dreamGEAR / JungleTac, 2004) | `dgun806` | SH6578 (the VT369 core) | MAME marks it not working; here the menu works and the games tried play. Achievements for two games |
+| Plug 'N' Play 30-in-1, DGUN-851 (dreamGEAR / JungleTac) | `dgun851` | VT02/03 with two opcode bits swapped | All 30 games were started. Achievements for four games |
+| Plug 'N' Play 50-in-1, DGUN-853 (dreamGEAR / JungleTac) | `dgun853` | VT02/03 with two opcode bits swapped | The menu and the games tried play. Achievements for five games |
 | Dance Mat 4 Games in 1, Mix Party 3 / Dance Mix 3 (Venom) | `dancmix3` | SH6578 PAL (the VT369 core) with a repeating scanline timer and readable DMA registers | MAME marks it not working; here all four games play: Family Party, Mouse Killer, Turtle Mania and Line-Up Chess. No music: a second chip held it and was never dumped. Achievements for three games |
 | DataMan (Texas Instruments, 1977) | `dataman` | TI TMS1980 (9-bit words, own instruction decoder), 9 x 8 vacuum display | Sums, Electro Flash, Wipe Out, Number Guesser, Force Out and the memory bank. No sound (the real one has none). Achievements for Electro Flash |
 | Double Dance Mania - Techno Light Edition (Senario, 2006) | `dbdancem` | VT03 (the VT369 core), two mats | All nine games: three dances and six arcade games. Achievements for eight |
@@ -399,6 +409,18 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | D12 Power 416-in-1 | `d12power` | `25q128.u2` | 16,777,216 bytes | `02650ad4` |
 | D9 500 in 1 | `d9_500` | `w25q128jv.u3` | 16,777,216 bytes | `66b137ce` |
 | Sports and Dance Fit Games Mat D-555 | `dance555` | `39vf6401.u3` | 8,388,608 bytes | `13b1ccef` |
+| Game Console GMP-240C 150-in-1 | `denv150` | `denver150in1.bin` | 16,777,216 bytes | `6b3819d7` |
+| Wireless Motion Control with 130 games (DGUN-2500) | `dgun2500` | `dgun2500.bin` | 33,554,432 bytes | `a2f963f3` |
+| My Arcade Portable Gaming System with 140 Games (DGUN-2561) | `dgun2561` | `dgun2561.bin` | 67,108,864 bytes | `a6e627b4` |
+| My Arcade Portable Gaming System with 140 Games (DGUN-2561) | `dgun2561` | `internal.bin` | 4,096 bytes | `da5850f0` |
+| My Arcade Gamer V (DGUN-2573) | `dgun2573` | `myarcadegamerportable_s29gl256p10tfi01_0001227e.bin` | 33,554,432 bytes | `8f8c8da7` |
+| My Arcade Retro Micro Controller (DGUN-2869) | `dgun2869` | `myarcaderetromicro_s29gl128p11tfiv1_0001227e.bin` | 16,777,216 bytes | `bd43b1ba` |
+| My Arcade Gamer Mini 160-in-1 (DGUN-2953) | `dgun2953` | `dg160_25x32v_ef3016.bin` | 4,194,304 bytes | `2e993bac` |
+| My Arcade Gamer Mini 160-in-1 (DGUN-2953) | `dgun2953` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |
+| My Arcade 220 Game Retro Controller (DGUN-2959) | `dgun2959` | `dgun2959.bin` | 16,777,216 bytes | `6e9b2f45` |
+| Plug 'N' Play 25-in-1 (DGUN-806) | `dgun806` | `dgpnpdgu806as29lv160be_000422c4.bin` | 2,097,152 bytes | `576d6caf` |
+| Plug 'N' Play 30-in-1 (DGUN-851) | `dgun851` | `dgun851.bin` | 4,194,304 bytes | `9d51c9fc` |
+| Plug 'N' Play 50-in-1 (DGUN-853) | `dgun853` | `dgpnp50n1dgun853.bin` | 8,388,608 bytes | `118f7286` |
 | Dance Mat 4 Games in 1 (Mix Party 3 / Dance Mix 3) | `dancmix3` | `e28f008sa.u5` | 1,048,576 bytes | `faf6480c` |
 | DataMan | `dataman` | `tmc1982nl`, `tms0980_common1_instr.pla`, `tms0270_common2_micro.pla`, `tms1980_dataman_output.pla` | 4,096 / 1,246 / 2,127 / 525 bytes | `3521f53f`, `42db9a38`, `86737ac1`, `5fc6f451` |
 | Double Dance Mania - Techno Light Edition | `dbdancem` | `dancemania_29lv160bt_00c222a7.bin` | 2,097,152 bytes | `7250a837` |
@@ -1262,7 +1284,7 @@ app/src/main/cpp/
                         8251, 6845 text video, WD2797 / WD1010 disk module
   cores/loopy/          Casio Loopy: LoopyMSE (GPL-3, SH-1 + VDP + uPD937) in mse/, glue in loopy.cpp
   cores/vdream/         VTech V.Smile / Baby / Motion: V.Dream's vdcore (GPL-3) in vd/, globals prefixed by vd_rename.h, glue in vdream.cpp
-  cores/vt369/          VT NES-on-a-chip family: VT02/03, VT "4FFx", VT369 (+ SH6578)
+  cores/vt369/          VT NES-on-a-chip family: VT02/03, VT09, VT32, VT "4FFx", VT369 (+ SH6578)
   cores/tm990/          TM 990/189: TMS9980A (tms9980.h), TMS9901s, TMS9918 (tms9918.h)
   cores/nixie4004/       Intel 4004 CPU (i4004.h) and the 4004 Nixie Clock board
   cores/acorn/          A7000 / A7000+: RPCEmu (GPL-2+) in rpcemu/, host side in rpcemu_glue.c, acorn.cpp

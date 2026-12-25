@@ -54,6 +54,9 @@ struct Vt369Config {
     int board = 0;
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
     uint8_t bank412c = 0;
+    bool vt32 = false;             // soc 2 + vt09: the VT32 (keyed opcodes, 8 KB of RAM, MMC1/UNROM/CNROM modes, packed 256-colour menu mode)
+    bool padBoth = false;          // soc 2: the one handset answers on both pad ports (DGUN-2500: its sports games only read the second)
+    bool bank4152 = false;         // soc 0: $4152 bit 0 picks the 32 MB half
     // boards with swapped address / data lines (MAME's init_ functions): run on the ROM after loading
     std::function<void(std::vector<uint8_t>&)> descramble;
 };
@@ -81,7 +84,7 @@ public:
     // board 5: stick 2 = where the gun points on the picture (0-1)
     void setAnalog(int stick, float x, float y) override { if (stick == 2) { m_gunX = x; m_gunY = y; } }
     // achievements: the SH6578's RAM (0000-1fff, then 5000-7fff)
-    void memory(std::vector<MemRegion>& out) override { if (m_cfg.soc == 3) { out.push_back({ "ram", m_sh.ram, sizeof(m_sh.ram) }); out.push_back({ "ram5", m_sh.ram5, sizeof(m_sh.ram5) }); }
+    void memory(std::vector<MemRegion>& out) override { if (m_cfg.soc == 3) { out.push_back({ "ram", m_sh.ram, sizeof(m_sh.ram) }); out.push_back({ "ram5", m_sh.ram5, sizeof(m_sh.ram5) }); out.push_back({ "bank", m_sh.bank, sizeof(m_sh.bank) }); }
         // "bank": 4100-410f, which a multi-cart's menu sets for each game (which game is running, for achievements)
         else { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); out.push_back({ "bank", m_s.r410x, sizeof(m_s.r410x) }); out.push_back({ "wram", m_s.ram6000, sizeof(m_s.ram6000) }); } }
     bool saveState(std::vector<uint8_t>& out) override;
@@ -123,6 +126,14 @@ private:
         int32_t timerCycles, timerCnt;              // free-running CPU-cycle timer (period, countdown), 0 = off
         uint32_t rng;
     } m_sh;
+    // VT32 (nes_vt32_soc.cpp / ppu_vt32_device), kept apart so that the other machines' save states stay as they are
+    struct V32 {
+        uint8_t ram1[0x1000];                       // 1000-1fff
+        uint8_t palette[0x200];                     // PPU 3e00-3fff as written, for the 256-colour mode
+        uint8_t chrScramble, r4132, r4134, mmc1Shift, mmc1Control, mmc1Prg, key, keyNext;
+    } m_v32;
+    void v32DrawBackground(uint8_t* lp);
+    void v32Mapper(uint16_t offset, uint8_t data);
     float m_gunX = 0.5f, m_gunY = 0.5f;
     int m_gunHold = 0; uint32_t m_gunHeld = 0;
     // SD card controller (4310-4328; worked out from the A6Plus menu code)
@@ -282,6 +293,17 @@ private:
         uint16_t protReadPos;
         uint8_t protInData, protInEnable, protInClock;
     } m_s;
+
+    // VT02+: a second sound generator at $4020-$4035, with 8-bit samples played by DMA (nesdev wiki, "VT02+ Sound"; not in MAME)
+    struct Apu2 {
+        State::Square squ[2];
+        State::Triangle tri;
+        State::Noise noi;
+        uint8_t ctrl;           // $4030: sample address bits 14-15 (inverted), outputs on/off, raw samples
+        uint8_t pcm;            // $4031
+    } m_apu2;
+    bool apu2() const { return m_cfg.soc == 2; }
+    void apuChannel(State::Square* squ, State::Triangle& tri, State::Noise& noi, int offset, uint8_t value);
 
     // ---------------- helpers ----------------
     uint32_t m_bitmapBuf[240 * (256 + 64)];

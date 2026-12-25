@@ -384,9 +384,13 @@ void Vt369Core::reset()
     m_s.lcdcNmiAt = m_s.oamDmaAt = -1;
     m_s.gpioWriteHistory[0] = m_s.gpioWriteHistory[1] = 0xff;
     socReset();
+    std::memset(&m_v32, 0, sizeof(m_v32));
+    m_cpu.keyed = m_cfg.vt32;
+    m_cpu.m_key = m_cpu.m_keyNext = 0;
     if (m_cfg.soc == 3) {
         std::memset(&m_sh, 0, sizeof(m_sh));
         for (int i = 0; i < 8; i++) m_sh.bank[i] = uint8_t(i);
+        if (m_cfg.board == 7) m_sh.cartBank = 1;
         m_sh.irqMask = 0xff;
         m_sh.timerLines = -1;
         std::memset(m_sh.nvram, 0xff, sizeof(m_sh.nvram));   // NVRAM default fill (all 1s)
@@ -436,6 +440,16 @@ uint32_t Vt369Core::getBanks(uint8_t bnk) const
 void Vt369Core::updateBanks()
 {
     uint8_t* r = m_s.r410x;
+    if (m_s.dpcm.enabled) apuSync();                 // a sample being played reads through the banks as they were
+    if (m_cfg.vt32 && (m_s.r411d & 3) == 1) {        // VT32: an MMC1
+        const uint8_t p = m_v32.mmc1Prg;
+        uint8_t b[4];
+        if (!(m_v32.mmc1Control & 8)) for (int i = 0; i < 4; i++) b[i] = uint8_t((p & 0x0e) << 1 | i);
+        else if (m_v32.mmc1Control & 4) { b[0] = uint8_t(p << 1); b[1] = uint8_t(p << 1 | 1); b[2] = 0xfe; b[3] = 0xff; }
+        else { b[0] = 0; b[1] = 1; b[2] = uint8_t(p << 1); b[3] = uint8_t(p << 1 | 1); }
+        for (int i = 0; i < 4; i++) m_s.bankaddr[i] = getBanks(b[i]);
+        return;
+    }
     uint8_t bank;
     if ((r[0xb] & 0x40) != 0 || (r[0x5] & 0x40) == 0) bank = (r[0x5] & 0x40) == 0 ? r[0x7] : r[0x9];
     else bank = 0xfe;
@@ -479,8 +493,44 @@ void Vt369Core::w410x(int offset, uint8_t data)
 }
 
 // MMC3 compatibility (no scrambling)
+// VT32: the older mappers it can stand in for ($411d)
+void Vt369Core::v32Mapper(uint16_t offset, uint8_t data)
+{
+    uint8_t* v = m_s.videobank0;
+    const int mode = m_s.r411d & 3;
+    if (mode == 3) {                                 // CNROM
+        v[4] = uint8_t(data * 8); v[5] = uint8_t(data * 8 + 2);
+        for (int i = 0; i < 4; i++) v[i] = uint8_t(data * 8 + 4 + i);
+    } else if (mode == 2) {                          // UNROM
+        m_s.r410x[7] = uint8_t((data & 0x0f) << 1);
+        m_s.r410x[8] = uint8_t(((data & 0x0f) << 1) + 1);
+        updateBanks();
+    } else if (data & 0x80) {                        // MMC1
+        m_v32.mmc1Shift = 0x10;
+        m_v32.mmc1Control |= 0x0c;
+        updateBanks();
+    } else {
+        const bool full = m_v32.mmc1Shift & 1;
+        uint8_t s = m_v32.mmc1Shift = uint8_t(m_v32.mmc1Shift >> 1 | (data & 1) << 4);
+        if (!full) return;
+        switch (offset & 0x6000) {
+        case 0x0000: m_s.r410x[6] = (s & 3) ^ 2; m_v32.mmc1Control = s; updateBanks(); break;
+        case 0x2000:
+            if (!(m_v32.mmc1Control & 0x10)) s &= 0x1e;
+            v[4] = uint8_t(s << 2); v[5] = uint8_t((s << 2) + 2);
+            if (m_v32.mmc1Control & 0x10) break;
+            s |= 1;
+            [[fallthrough]];
+        case 0x4000: for (int i = 0; i < 4; i++) v[i] = uint8_t((s << 2) + i); break;
+        case 0x6000: m_v32.mmc1Prg = s; updateBanks(); break;
+        }
+        m_v32.mmc1Shift = 0x10;
+    }
+}
+
 void Vt369Core::scrambled8000w(uint16_t offset, uint8_t data)
 {
+    if (m_cfg.vt32 && (m_s.r411d & 3)) { v32Mapper(offset, data); return; }
     const uint8_t* s8000 = m_cfg.scramble8000;
     offset &= 0x7fff;
     uint16_t addr = offset + 0x8000;
@@ -563,14 +613,31 @@ int Vt369Core::realVideoAddress(int addr, int readtype)
     return finaladdr;
 }
 
+// VT32 with $411e = c0: picture data comes out with its bits in another order
+static uint8_t v32Unscramble(uint8_t r)
+{
+    static const uint8_t from[8] = { 4, 2, 1, 7, 0, 6, 5, 3 };      // bitswap<8>(r, 3, 5, 6, 0, 7, 1, 2, 4), bit 0 first
+    uint8_t o = 0;
+    for (int i = 0; i < 8; i++) o |= uint8_t(((r >> from[i]) & 1) << i);
+    return o;
+}
+
 uint8_t Vt369Core::chrR(int offset)
 {
     if (m_cfg.board == 4) return m_s.afbVram[afbChrAddr(offset)];
+    if (m_cfg.vt32) {
+        if (m_s.r4242 & 1 || m_s.r411d & 4) return m_s.chrram[offset & 0x1fff];
+        if (m_v32.chrScramble) { uint8_t r = progRead(relative() + realVideoAddress(offset, 0)); return v32Unscramble(r); }
+    }
     return progRead(relative() + realVideoAddress(offset, 0));
 }
 uint8_t Vt369Core::sprR(int offset)
 {
     if (m_cfg.board == 4) return m_s.afbVram[afbChrAddr(offset)];
+    if (m_cfg.vt32) {
+        if (m_s.r4242 & 1 || m_s.r411d & 4) return m_s.chrram[offset & 0x1fff];
+        if (m_v32.chrScramble) { uint8_t r = progRead(relative() + realVideoAddress(offset, 1)); return v32Unscramble(r); }
+    }
     return progRead(relative() + realVideoAddress(offset, 1));
 }
 
@@ -835,6 +902,15 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
     if (m_cfg.soc != 0) {
         // nes_vt02_vt03_soc::nes_vt_map / vt4ffx_soc::vt369_map
         if (m_cfg.soc == 2) {
+            if (m_cfg.vt32) {
+                if (a >= 0x1000 && a < 0x2000) return m_v32.ram1[a & 0xfff];
+                if (a == 0x201c) return m_s.newvid1c;
+                if (a == 0x201d) return m_s.newvid1d;
+                if (a == 0x4119 || a == 0x412c || a == 0x412d) return 0;
+                if (a == 0x4132) return m_v32.r4132;
+                if (a == 0x4134) return m_v32.r4134;
+                if (a == 0x414a) return uint8_t(rand());
+            }
             if (a < 0x2000) return m_s.ram[m_cfg.vt09 && a < 0x1000 ? a : a & 0x7ff];
             if (a < 0x2100) {
                 int r = a & 0x1f;
@@ -854,6 +930,10 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
             return progRead(uint32_t(afbPrgBank((a >> 13) & 3)) * 0x2000 + (a & 0x1fff));
         }
         if (a >= 0x6000 && a < 0x8000 && m_cfg.soc == 2) return m_s.ram6000[a & 0x1fff];
+        if (a == 0x4035 && apu2()) {
+            apuSync();
+            return uint8_t((m_apu2.squ[0].vbl_length > 0 ? 1 : 0) | (m_apu2.squ[1].vbl_length > 0 ? 2 : 0) | (m_apu2.tri.vbl_length > 0 ? 4 : 0) | (m_apu2.noi.vbl_length > 0 ? 8 : 0));
+        }
         if (a >= 0x4020 && a < 0x6000 && !(a >= 0x4100 && a <= 0x410f) && a != 0x4119) return 0;
     }
     if (a < 0x1000) return m_s.ram[a];
@@ -981,6 +1061,24 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
 #endif
     if (m_cfg.soc != 0) {
         if (m_cfg.soc == 2) {
+            if (m_cfg.vt32) {
+                switch (a) {
+                case 0x201b: m_s.newvid1b = d; return;
+                case 0x201c: m_s.newvid1c = d; return;
+                case 0x201d: m_s.newvid1d = d; return;
+                case 0x411d: m_s.r411d = d; updateBanks(); return;
+                case 0x411e:                         // opcode key from the next JMP on
+                    m_v32.chrScramble = d == 0xc0;
+                    if (d == 0x05) m_cpu.m_keyNext = 0xa1;
+                    else if (d == 0x07) m_cpu.m_keyNext = 0x7e;
+                    else if (d == 0x00 || d == 0xc0) m_cpu.m_keyNext = 0;
+                    return;
+                case 0x4132: m_v32.r4132 = d; return;
+                case 0x4134: m_v32.r4134 = d; return;
+                case 0x4242: m_s.r4242 = d; return;
+                }
+                if (a >= 0x1000 && a < 0x2000) { m_v32.ram1[a & 0xfff] = d; return; }
+            }
             if (a < 0x2000) { m_s.ram[m_cfg.vt09 && a < 0x1000 ? a : a & 0x7ff] = d; return; }
             if (a < 0x2100) {
                 int r = a & 0x1f;
@@ -1000,6 +1098,14 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
             }
             if (a == 0x4138) { m_s.dir414x = d; return; }
             if (a == 0x4139) { m_s.data414a = d; return; }
+        }
+        if (apu2() && a >= 0x4020 && a <= 0x4035 && a != 0x4034) {
+            apuSync();
+            if (a < 0x4030) apuChannel(m_apu2.squ, m_apu2.tri, m_apu2.noi, a - 0x4020, d);
+            else if (a == 0x4030) m_apu2.ctrl = d;
+            else if (a == 0x4031) m_apu2.pcm = d;
+            else if (a == 0x4035) apuChannel(m_apu2.squ, m_apu2.tri, m_apu2.noi, 0x15, d);
+            return;
         }
         if (a >= 0x4020 && a < 0x6000 && !(a >= 0x4100 && a <= 0x410f) && a != 0x4112 && a != 0x411d && a != 0x4024 && a != 0x4034) return;
         if (m_cfg.soc == 2 && (a == 0x4112 || a == 0x411d || a == 0x4024)) return;
@@ -1056,7 +1162,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
             if (m_s.ppStrobe) { m_s.ppHi = uint8_t(m_s.ppNibble << 4); m_s.ppRefuse = m_s.ppMode == 3 && m_s.ppCount >= PP_FIFO_FULL; }
             else if (!m_s.ppRefuse) ppByte(uint8_t(m_s.ppHi | m_s.ppNibble));
         }
-        if ((d & 1) != (m_s.prevPort0 & 1) && (d & 1)) { m_s.latch0 = (uint8_t)m_inputs; m_s.latch1 = m_cfg.twoPads ? uint8_t(m_inputs >> 8) : 0; }
+        if ((d & 1) != (m_s.prevPort0 & 1) && (d & 1)) { m_s.latch0 = (uint8_t)m_inputs; m_s.latch1 = m_cfg.padBoth ? (uint8_t)m_inputs : m_cfg.twoPads ? uint8_t(m_inputs >> 8) : 0; }
         m_s.prevPort0 = d;
         return;
     case 0x4017: apuSync(); apuWrite(0x17, d); return;
@@ -1077,6 +1183,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
     case 0x4150: m_s.dir415x = d; return;
     case 0x4152:
         m_s.data4152 = d;
+        if (m_cfg.bank4152) m_s.ahigh = (d & 1) ? (1u << 25) : 0;
         if (!m_protRom.empty()) {   // gtct885_prot_w
             m_s.protInData = (d >> 5) & 1;
             protWriteEnable((d >> 4) & 1);
@@ -1373,6 +1480,7 @@ uint8_t Vt369Core::ppuReadbyte(uint32_t address)
     address &= 0x1ffff;
     if (address < 0x2000) return chrR(address);
     if (address < 0x3c00) return ntR(address - 0x2000);
+    if (m_cfg.vt32 && address >= 0x3e00 && address < 0x3f00) return m_v32.palette[address & 0x1ff];
     if (address < 0x4000) return vt3xxPaletteR(address - 0x3c00);
     return 0;
 }
@@ -1383,7 +1491,10 @@ void Vt369Core::ppuWritebyte(uint32_t address, uint8_t data)
     address &= 0x1ffff;
     if (address < 0x2000) chrW(address, data);
     else if (address < 0x3c00) ntW(address - 0x2000, data);
-    else if (address < 0x4000) vt3xxPaletteW(address - 0x3c00, data);
+    else if (address < 0x4000) {
+        if (m_cfg.vt32 && address >= 0x3e00) { m_v32.palette[address & 0x1ff] = data; if (address < 0x3f00) return; }
+        vt3xxPaletteW(address - 0x3c00, data);
+    }
 }
 
 // --- registers ---
@@ -1706,6 +1817,11 @@ void Vt369Core::drawTilePixelInner(uint8_t pen, uint32_t* dest)
         uint32_t palval = (m_s.paletteRam[pen & 0x7f] & 0x3f) | ((m_s.paletteRam[(pen & 0x7f) + 0x80] & 0x3f) << 6);
         palval |= ((m_s.regs[PPU_CONTROL1] & PPU_CONTROL1_COLOR_EMPHASIS) << 7);
         *dest = m_pens[YUV444_COLOR + (palval & 0x7fff)];
+    } else if (BIT(m_s.extModes, 7) && m_cfg.palMode == 2) {
+        // PAL_MODE_NEW_RGB12 (VT32)
+        uint32_t palval = (m_s.paletteRam[pen & 0x7f] & 0x3f) | ((m_s.paletteRam[(pen & 0x7f) + 0x80] & 0x3f) << 6);
+        palval |= ((m_s.regs[PPU_CONTROL1] & PPU_CONTROL1_COLOR_EMPHASIS) << 7);
+        *dest = m_rgb444[palval & 0x7fff];
     } else if (BIT(m_s.extModes, 7)) {
         // PAL_MODE_NEW_RGB
         uint32_t palval = (m_s.paletteRam[pen & 0x7f] & 0xff) | ((m_s.paletteRam[(pen & 0x7f) + 0x80] & 0x7f) << 8);
@@ -1780,9 +1896,38 @@ void Vt369Core::drawBackgroundBase(uint8_t* lp)
     }
 }
 
+// VT32: 16x16 tiles of packed 256-colour pixels read straight from the ROM (the menus)
+void Vt369Core::v32DrawBackground(uint8_t* lp)
+{
+    const uint8_t sxc = m_s.refreshData & 0x1f, syc = (m_s.refreshData & 0x03c0) >> 5, syf = (m_s.refreshData & 0x7000) >> 12;
+    const uint16_t nametable = (m_s.refreshData & 0x0c00) >> 1;
+    int x = sxc >> 1;
+    int tileIndex = (nametable | 0x2000) + syc * 16;
+    int startX = ((((sxc & 1) << 3) + m_s.xFine) ^ 0x0f) - 0x0f;
+    for (m_s.tilecount = 0; m_s.tilecount < 17; m_s.tilecount++) {
+        const int index1 = tileIndex + x * 2;
+        const int page2 = ppuReadbyte(index1) | (ppuReadbyte(index1 + 1) & 0x0f) << 8;
+        if (startX < W) {
+            const uint32_t at = uint32_t(page2 * 0x100 + m_s.videobank0[5] * 0x800 + m_s.videobank1 * 0x8000 + syf * 16 + ((m_s.refreshData & 0x20) >> 5) * 0x80);
+            for (int i = 0; i < 16; i++) {
+                const uint8_t p = progRead(at + i);
+                if (startX + i < 0 || startX + i >= W) continue;
+                const uint8_t* pal = m_v32.palette + ((p & 0x80) ? 0 : 0x100);
+                uint32_t v = (pal[p & 0x7f] & 0x3f) | (pal[(p & 0x7f) + 0x80] & 0x3f) << 6;
+                v |= (m_s.regs[PPU_CONTROL1] & PPU_CONTROL1_COLOR_EMPHASIS) << 7;
+                *pix(m_s.scanline, startX + i) = m_rgb444[v & 0x7fff];
+                if (p) lp[startX + i] |= 0x02;
+            }
+            startX += 16;
+            if (++x > 15) { x = 0; tileIndex ^= 0x200; }
+        }
+    }
+}
+
 void Vt369Core::drawBackground(uint8_t* lp)
 {
     if (m_cfg.soc == 3) { shDrawBackground(lp); return; }
+    if (m_cfg.vt32 && (m_s.newvid1c == 0x2e || m_s.newvid1c == 0x0a || m_s.newvid1c == 0x6e)) { v32DrawBackground(lp); return; }
     const bool names64 = (m_s.newvid1c == 0x12) && (m_s.newvid1d == 0x09) && (m_s.newvid1e == 0x0f)
         && BIT(m_s.tilebases[0], 4) && (m_s.tilebases[2] == 0x08);
     if (!names64) { drawBackgroundBase(lp); return; }
@@ -2070,6 +2215,8 @@ void Vt369Core::apuReset()
     m_s.frameIrqEnabled = 1;
     m_s.frameTimerAt = m_s.dot + FRAME_TIMER_DOTS;
     m_s.noi.lfsr = 1;
+    std::memset(&m_apu2, 0, sizeof(m_apu2));
+    m_apu2.noi.lfsr = 1;
     apuWrite(0x15, 0x00);
     m_s.tri.adder = 0;
 }
@@ -2155,8 +2302,8 @@ void Vt369Core::apuNoise(State::Noise* chan)
 
 void Vt369Core::dpcmReset(State::Dpcm* chan)
 {
-    chan->address = 0xc000 + (uint16_t)(chan->regs[2] << 6);
-    chan->length = (uint16_t)(chan->regs[3] << 4) + 1;
+    chan->address = ((m_apu2.ctrl & 3) ^ 3) << 14 | (uint16_t)(chan->regs[2] << 6);
+    chan->length = (uint16_t)(chan->regs[3] << 4) + ((m_apu2.ctrl & 0x20) ? 16 : 1);
     chan->bits_left = chan->length << 3;
     chan->enabled = 1;
 }
@@ -2173,13 +2320,21 @@ void Vt369Core::apuDpcm(State::Dpcm* chan)
                 if (chan->regs[0] & 0x40) dpcmReset(chan);
                 else { if (chan->regs[0] & 0x80) chan->irq_occurred = 1; break; }
             }
-            chan->bits_left--;
+            const bool raw = m_apu2.ctrl & 0x10;       // VT02+: 8-bit samples, one byte a clock
+            if (raw) chan->bits_left = (chan->bits_left - 1) & ~7;
+            else chan->bits_left--;
             int bit_pos = 7 - (chan->bits_left & 7);
             if (bit_pos == 7) {
-                chan->cur_byte = 0x00;      // apu_read_mem is a TODO in MAME's VT SoC
+                // (a TODO in MAME's VT SoC) read as the CPU sees it, without moving the clock
+                const bool inInst = m_inInst;
+                m_inInst = false;
+                chan->cur_byte = cpuRead(uint16_t(chan->address | 0x8000));
+                m_inInst = inInst;
+                if (raw) m_apu2.pcm = chan->cur_byte;
                 chan->address++;
                 chan->length--;
             }
+            if (raw) continue;
             if ((chan->cur_byte & (1 << bit_pos)) && (chan->vol <= 125)) chan->vol += 2;
             else if (chan->vol >= 2) chan->vol -= 2;
         }
@@ -2187,46 +2342,61 @@ void Vt369Core::apuDpcm(State::Dpcm* chan)
     chan->output = (uint8_t)chan->vol;
 }
 
-void Vt369Core::apuWrite(int offset, uint8_t value)
+// the four tone channels of one sound generator: registers 0-f, and 15 which turns them on and off
+void Vt369Core::apuChannel(State::Square* squ, State::Triangle& tri, State::Noise& noi, int offset, uint8_t value)
 {
-    State& s = m_s;
     int chan = BIT(offset, 2);
     switch (offset) {
-    case 0x00: case 0x04: s.squ[chan].regs[0] = value; break;
-    case 0x01: case 0x05: s.squ[chan].regs[1] = value; break;
+    case 0x00: case 0x04: squ[chan].regs[0] = value; break;
+    case 0x01: case 0x05: squ[chan].regs[1] = value; break;
     case 0x02: case 0x06:
-        s.squ[chan].regs[2] = value;
-        if (s.squ[chan].enabled) s.squ[chan].freq = ((((s.squ[chan].regs[3] & 7) << 8) + value) + 1) << 16;
+        squ[chan].regs[2] = value;
+        if (squ[chan].enabled) squ[chan].freq = ((((squ[chan].regs[3] & 7) << 8) + value) + 1) << 16;
         break;
     case 0x03: case 0x07:
-        s.squ[chan].regs[3] = value;
-        if (s.squ[chan].enabled) {
-            s.squ[chan].vbl_length = m_vblTimes[value >> 3];
-            s.squ[chan].env_vol = 0;
-            s.squ[chan].freq = ((((value & 7) << 8) + s.squ[chan].regs[2]) + 1) << 16;
+        squ[chan].regs[3] = value;
+        if (squ[chan].enabled) {
+            squ[chan].vbl_length = m_vblTimes[value >> 3];
+            squ[chan].env_vol = 0;
+            squ[chan].freq = ((((value & 7) << 8) + squ[chan].regs[2]) + 1) << 16;
         }
         break;
     case 0x08:
-        s.tri.regs[0] = value;
-        if (s.tri.enabled && !s.tri.counter_started) s.tri.linear_length = m_syncTimes2[value & 0x7f];
+        tri.regs[0] = value;
+        if (tri.enabled && !tri.counter_started) tri.linear_length = m_syncTimes2[value & 0x7f];
         break;
-    case 0x0a: s.tri.regs[2] = value; break;
+    case 0x0a: tri.regs[2] = value; break;
     case 0x0b:
-        s.tri.regs[3] = value;
-        s.tri.write_latency = (m_sampsPerSync + 239) / 240;
-        if (s.tri.enabled) {
-            s.tri.counter_started = 0;
-            s.tri.vbl_length = m_vblTimes[value >> 3];
-            s.tri.linear_length = m_syncTimes2[s.tri.regs[0] & 0x7f];
-            s.tri.linear_reload = 1;
+        tri.regs[3] = value;
+        tri.write_latency = (m_sampsPerSync + 239) / 240;
+        if (tri.enabled) {
+            tri.counter_started = 0;
+            tri.vbl_length = m_vblTimes[value >> 3];
+            tri.linear_length = m_syncTimes2[tri.regs[0] & 0x7f];
+            tri.linear_reload = 1;
         }
         break;
-    case 0x0c: s.noi.regs[0] = value; break;
-    case 0x0e: s.noi.regs[2] = value; break;
+    case 0x0c: noi.regs[0] = value; break;
+    case 0x0e: noi.regs[2] = value; break;
     case 0x0f:
-        s.noi.regs[3] = value;
-        if (s.noi.enabled) { s.noi.vbl_length = m_vblTimes[value >> 3]; s.noi.env_vol = 0; }
+        noi.regs[3] = value;
+        if (noi.enabled) { noi.vbl_length = m_vblTimes[value >> 3]; noi.env_vol = 0; }
         break;
+    case 0x15:
+        if (value & 1) squ[0].enabled = 1; else { squ[0].enabled = 0; squ[0].vbl_length = 0; }
+        if (value & 2) squ[1].enabled = 1; else { squ[1].enabled = 0; squ[1].vbl_length = 0; }
+        if (value & 4) tri.enabled = 1;
+        else { tri.enabled = 0; tri.vbl_length = 0; tri.linear_length = 0; tri.counter_started = 0; tri.write_latency = 0; }
+        if (value & 8) noi.enabled = 1; else { noi.enabled = 0; noi.vbl_length = 0; }
+        break;
+    }
+}
+
+void Vt369Core::apuWrite(int offset, uint8_t value)
+{
+    State& s = m_s;
+    if (offset < 0x10) { apuChannel(s.squ, s.tri, s.noi, offset, value); return; }
+    switch (offset) {
     case 0x10:
         s.dpcm.regs[0] = value;
         if (!(value & 0x80)) s.dpcm.irq_occurred = 0;
@@ -2241,11 +2411,7 @@ void Vt369Core::apuWrite(int offset, uint8_t value)
         else { s.frameIrqOccurred = 0; s.frameTimerAt = -1; }
         break;
     case 0x15:
-        if (value & 1) s.squ[0].enabled = 1; else { s.squ[0].enabled = 0; s.squ[0].vbl_length = 0; }
-        if (value & 2) s.squ[1].enabled = 1; else { s.squ[1].enabled = 0; s.squ[1].vbl_length = 0; }
-        if (value & 4) s.tri.enabled = 1;
-        else { s.tri.enabled = 0; s.tri.vbl_length = 0; s.tri.linear_length = 0; s.tri.counter_started = 0; s.tri.write_latency = 0; }
-        if (value & 8) s.noi.enabled = 1; else { s.noi.enabled = 0; s.noi.vbl_length = 0; }
+        apuChannel(s.squ, s.tri, s.noi, offset, value);
         if (value & 0x10) { if (!s.dpcm.enabled) { s.dpcm.enabled = 1; dpcmReset(&s.dpcm); } }
         else s.dpcm.enabled = 0;
         s.dpcm.irq_occurred = 0;
@@ -2274,8 +2440,19 @@ void Vt369Core::apuSample()
     apuTriangle(&m_s.tri);
     apuNoise(&m_s.noi);
     apuDpcm(&m_s.dpcm);
-    float acc = m_squareLut[m_s.squ[0].output + m_s.squ[1].output];
-    acc += m_tndLut[m_s.tri.output][m_s.noi.output][m_s.dpcm.output];
+    float acc = 0;
+    if (!(m_apu2.ctrl & 4)) {
+        acc = m_squareLut[m_s.squ[0].output + m_s.squ[1].output];
+        acc += m_tndLut[m_s.tri.output][m_s.noi.output][m_s.dpcm.output];
+    }
+    if (m_apu2.ctrl & 8) {
+        apuSquare(&m_apu2.squ[0]);
+        apuSquare(&m_apu2.squ[1]);
+        apuTriangle(&m_apu2.tri);
+        apuNoise(&m_apu2.noi);
+        acc += m_squareLut[m_apu2.squ[0].output + m_apu2.squ[1].output];
+        acc += m_tndLut[m_apu2.tri.output][m_apu2.noi.output][m_apu2.pcm >> 1];
+    }
     // sound CPU DACs: 0.2 each in MAME (our APU path is scaled by 0.6 below)
     acc += (m_s.dacOut[0] + m_s.dacOut[1]) * (0.2f / 0.6f / 32768.0f);
     if (m_cfg.soc == 3) acc += m_sh.r4027 * (0.5f / 255.0f);     // SH6578 8-bit DAC
@@ -2447,6 +2624,8 @@ bool Vt369Core::saveState(std::vector<uint8_t>& out)
     std::memcpy(out.data() + 4, &m_s, sizeof(m_s));
     put(m_bitmapBuf, sizeof(m_bitmapBuf));
     if (m_cfg.soc == 3) put(&m_sh, sizeof(m_sh));
+    if (apu2()) put(&m_apu2, sizeof(m_apu2));
+    if (m_cfg.vt32) { m_v32.key = m_cpu.m_key; m_v32.keyNext = m_cpu.m_keyNext; put(&m_v32, sizeof(m_v32)); }
     if (m_cfg.spiFlashWrites) {
         // the flash blocks the loader rewrote (the game copied from the card)
         put(m_flashDirty, sizeof(m_flashDirty));
@@ -2458,7 +2637,13 @@ bool Vt369Core::saveState(std::vector<uint8_t>& out)
 
 bool Vt369Core::loadState(const std::vector<uint8_t>& in)
 {
-    size_t need = 4 + sizeof(m_s) + 7 + 1 + sizeof(m_bitmapBuf) + (m_cfg.soc == 3 ? sizeof(m_sh) : 0);
+    size_t need = 4 + sizeof(m_s) + 7 + 1 + sizeof(m_bitmapBuf) + (m_cfg.soc == 3 ? sizeof(m_sh) : 0) + (m_cfg.vt32 ? sizeof(m_v32) : 0) + (apu2() ? sizeof(m_apu2) : 0);
+    // states from before the second sound generator was there: the same, without it
+    const bool oldApu = apu2() && in.size() == need - sizeof(m_apu2);
+    if (oldApu) need -= sizeof(m_apu2);
+    std::memset(&m_apu2, 0, sizeof(m_apu2));
+    m_apu2.noi.lfsr = 1;
+    if (apu2() && !oldApu && in.size() == need) memcpy(&m_apu2, in.data() + need - (m_cfg.vt32 ? sizeof(m_v32) : 0) - sizeof(m_apu2), sizeof(m_apu2));
     if (m_cfg.spiFlashWrites) {
         if (in.size() < need + sizeof(m_flashDirty)) return false;
         const uint8_t* mask = in.data() + need;
@@ -2471,6 +2656,7 @@ bool Vt369Core::loadState(const std::vector<uint8_t>& in)
         memcpy(m_flashDirty, mask, sizeof(m_flashDirty));
     } else if (in.size() != need) return false;
     if (m_cfg.soc == 3) memcpy(&m_sh, in.data() + need - sizeof(m_sh), sizeof(m_sh));
+    if (m_cfg.vt32) { memcpy(&m_v32, in.data() + need - sizeof(m_v32), sizeof(m_v32)); m_cpu.m_key = m_v32.key; m_cpu.m_keyNext = m_v32.keyNext; }
     uint32_t magic; memcpy(&magic, in.data(), 4);
     if (magic != 0x42335456) return false;
     const uint8_t* p = in.data() + 4;
@@ -2573,7 +2759,7 @@ void Vt369Core::shCpuWrite(uint16_t a, uint8_t d)
     case 0x4016:
         if (m_cfg.board == 5 && (d & 2) && !(m_sh.prevIo & 2)) m_sh.protPhase++;
         // the pads are latched on the falling edge, ignoring the plain 0-3 writes
-        if ((d > 3 || m_cfg.board == 3) && ((m_sh.prevIo & 1) != (d & 1)) && !(d & 1)) {
+        if ((d > 3 || m_cfg.board == 3 || m_cfg.board == 7) && ((m_sh.prevIo & 1) != (d & 1)) && !(d & 1)) {
             if (m_cfg.extProt) {
                 // TV Games Baseball: the d-pad, Select and Start come in on 4017; 4016 is the
                 // bat, a swing (bit 1) with its strength (bit 5 hard, bit 4 medium) - A and B
@@ -2602,6 +2788,7 @@ void Vt369Core::shCpuWrite(uint16_t a, uint8_t d)
             }
         }
         if (m_cfg.extProt && !(m_sh.extOut & 0x80) && (d & 0x80) && m_sh.protEdge == 8 && !m_sh.protPhase) m_sh.protPhase = 1;
+        if (m_cfg.board == 7) m_sh.cartBank = d >> 7;        // max10in1: which 1 MB half
         m_sh.extOut = d;
         return;
     case 0x4027: m_sh.r4027 = d; return;

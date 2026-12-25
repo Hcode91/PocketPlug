@@ -44,10 +44,10 @@ bool Bbl380Core::load(const std::vector<RomFile>& roms, std::string& error)
     m_flash.assign(0x800000, 0xff);
     for (auto& r : roms) {
         if (r.name == "st2x_internal_type1.bin" && r.data.size() == 0x2000) { std::memcpy(m_bios, r.data.data(), 0x2000); bios = true; }
-        else if (r.name == "25q40.bin" && r.data.size() <= 0x800000) { std::memcpy(m_flash.data(), r.data.data(), r.data.size()); spi = true; }
+        else if ((r.name == "25q40.bin" || r.name == "dg160_25x32v_ef3016.bin") && r.data.size() <= 0x800000) { std::memcpy(m_flash.data(), r.data.data(), r.data.size()); spi = true; }
     }
     if (!bios) { error = "Missing st2x_internal_type1.bin"; return false; }
-    if (!spi) { error = "Missing 25q40.bin"; return false; }
+    if (!spi) { error = "Missing the flash chip (25q40.bin or dg160_25x32v_ef3016.bin)"; return false; }
     reset();
     return true;
 }

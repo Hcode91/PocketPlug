@@ -297,6 +297,49 @@ Core* createCore(const std::string& id)
         c.twoPads = id == "dbdancem";
         return new Vt369Core(c);
     }
+    if (id == "dgun851" || id == "dgun853" || id == "dgun2500" || id == "dgun2869" || id == "dgun2959") {   // dreamGEAR / My Arcade plug and plays (VT02/03)
+        Vt369Config c;
+        c.romName = id == "dgun851" ? "dgun851.bin" : id == "dgun853" ? "dgpnp50n1dgun853.bin" : id == "dgun2500" ? "dgun2500.bin" : id == "dgun2869" ? "myarcaderetromicro_s29gl128p11tfiv1_0001227e.bin" : "dgun2959.bin";
+        c.romSize = id == "dgun851" ? 0x400000 : id == "dgun853" ? 0x800000 : 0x1000000;      // DGUN-2500's 32 MB dump is the same 16 MB twice
+        c.soc = 2;
+        c.palMode = 0;
+        c.ntscDmaBug = id != "dgun2959";
+        c.pal = id == "dgun2959";
+        c.padBoth = id == "dgun2500";
+        if (id == "dgun851" || id == "dgun853") c.crypt = 0;       // JungleTac: opcode bits 5 and 6 swapped
+        return new Vt369Core(c);
+    }
+    if (id == "dgun2573") {   // My Arcade Gamer V (VT32, 32 MB)
+        Vt369Config c;
+        c.romName = "myarcadegamerportable_s29gl256p10tfi01_0001227e.bin";
+        c.romSize = 0x2000000;
+        c.soc = 2;
+        c.vt09 = c.vt32 = true;
+        c.palMode = 2;
+        return new Vt369Core(c);
+    }
+    if (id == "dgun806") {    // dreamGEAR Plug 'N' Play 25-in-1 (SH6578, 2 MB in two halves picked by $4026 bit 7)
+        Vt369Config c;
+        c.romName = "dgpnpdgu806as29lv160be_000422c4.bin";
+        c.romSize = 0x200000;
+        c.soc = 3;
+        c.board = 7;
+        return new Vt369Core(c);
+    }
+    if (id == "denv150") {    // Denver GMP-240C 150-in-1 (VT369; the second 8 MB of the dump is unused)
+        Vt369Config c;
+        c.romName = "denver150in1.bin";
+        c.romSize = 0x800000;
+        return new Vt369Core(c);
+    }
+    if (id == "dgun2561") {   // My Arcade Portable Gaming System, 140 games (VT369, two 32 MB halves picked on $4152)
+        Vt369Config c;
+        c.romName = "dgun2561.bin";
+        c.romSize = 0x4000000;
+        c.bank4152 = true;
+        c.internalRomName = "internal.bin";
+        return new Vt369Core(c);
+    }
     if (id == "dancmix3") {   // Venom TV Dance Mat 4 Games in 1 (SH6578 PAL, 1 MB)
         Vt369Config c;
         c.romName = "e28f008sa.u5";
@@ -331,7 +374,7 @@ Core* createCore(const std::string& id)
         c.crypt = 3;
         return new Vt369Core(c);
     }
-    if (id == "arcade10")     // Fizz Creations Mini Arcade Console 10-in-1 (ST2302U + SPI flash)
+    if (id == "arcade10" || id == "dgun2953")     // Fizz Creations Mini Arcade Console 10-in-1, My Arcade Gamer Mini (ST2302U + SPI flash)
         return new Bbl380Core();
     if (id == "cutepet")      // Dream Cube Cute Pet Park (ST2302U + 4 MB parallel flash)
         return new Bbl380Core(true);

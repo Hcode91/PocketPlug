@@ -1,6 +1,6 @@
-**New in 1.21.0** (everything since 1.16.0)
+**New in 1.22.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, twenty-nine more machines, eight dance mats among them, light-gun and racket controls, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, thirty-nine more machines, eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -29,6 +29,14 @@ The Fujitsu FM TOWNS, two cartridge consoles, twenty-nine more machines, eight d
 - **Subor Sports and Dance Fit Games Mat D-555**: Gogo Dancing and eight athletics events. In the sports, run on the two upper corner pads.
 - **Castle Toy Einstein** (1979) and **Name That Tune** (1980).
 
+**dreamGEAR, My Arcade and Denver**
+
+- **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
+- **My Arcade Portable Gaming System** (140 games), **Gamer V** (220 games) and the palm-sized **Gamer Mini** (160 games).
+- **My Arcade Retro Micro Controller** and **220 Game Retro Controller**, with 220 games each.
+- **Plug 'N' Play 25-in-1**, **30-in-1** and **50-in-1**. MAME can't run the 25-in-1 yet.
+- **Denver GMP-240C 150-in-1**, which MAME can't run yet either.
+
 **Dance mats**
 
 - **Dance Dance Revolution Disney Mix**, **Strawberry Shortcake** and the Japanese **Family Mat**, **Dance Dance Party Mix** (15 songs), and three **Double Dance Mania** sets: **Techno Light** (nine games, a pinball among them), **Mega 12** (dances, athletics and arcade games) and **Supreme**.
@@ -40,18 +48,19 @@ The Fujitsu FM TOWNS, two cartridge consoles, twenty-nine more machines, eight d
 
 **Lists of games**
 
-- Twenty more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+- Thirty-five more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
 
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat and Decathlon's pad are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad and the ten dreamGEAR, My Arcade and Denver machines are drawn without photos of the real ones for now.
 
 **Fixed**
 
+- Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.20.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.22.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

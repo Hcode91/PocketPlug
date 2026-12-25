@@ -93,6 +93,7 @@ int M6502::step()
 
     uint8_t op = rd(pc++);
     if (m_optable) op = m_optable[op];
+    if (keyed) { op ^= m_key; if (op == 0x4c || op == 0x00 || op == 0x6c) m_key = m_keyNext; }
     if (extRead) { int c_ = stepSpu(op); if (c_) return c_; }
 
     int cyc = 2;

@@ -16,6 +16,9 @@ public:
 
     void setBus(void* ctx, ReadFn rd, WriteFn wr) { m_ctx = ctx; m_read = rd; m_write = wr; }
     void setOpcodeTable(const uint8_t* table) { m_optable = table; }
+    // VT32: opcodes XORed with a key; a new key is taken up at the next JMP or BRK (MAME's rp2a03_vtscr)
+    bool keyed = false;
+    uint8_t m_key = 0, m_keyNext = 0;
     bool decimalEnabled = true;   // false for the NES-style RP2A03 core
 
     void reset();               // runs the reset sequence (reads 0xFFFC)

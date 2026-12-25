@@ -1,0 +1,8 @@
+# My Arcade Gamer Mini 160-in-1 (ST2302U). Each game is told apart by where in the flash chip its data is read from (0x1cd-0x1d2).
+# Star Battle: hundreds of the score 0xf2, going down. Tank Attack: score 0xc0-0xc2. Frog Jump: score 0x1fe.
+star_1k | Battle Stations | Star Battle: score 1,000 points | 20 | u8[0x1d1]==1 && u8[0x1d2]==6 && dig[0xf0,0xf1,0xf2]>=10 && dig[0xf0,0xf1,0xf2]<=999 @10
+star_3k | Star Marshal | Star Battle: score 3,000 points | 50 | u8[0x1d1]==1 && u8[0x1d2]==6 && dig[0xf0,0xf1,0xf2]>=30 && dig[0xf0,0xf1,0xf2]<=999 @10
+tank_100 | Flak Jacket | Tank Attack: score 100 points | 15 | u8[0x1ce]==0xcb && u8[0x1cf]==5 && dig[0xc0,0xc1,0xc2]>=100 && dig[0xc0,0xc1,0xc2]<=999 @10
+tank_300 | Iron Rain | Tank Attack: score 300 points | 45 | u8[0x1ce]==0xcb && u8[0x1cf]==5 && dig[0xc0,0xc1,0xc2]>=300 && dig[0xc0,0xc1,0xc2]<=999 @10
+frog_20 | Leap of Faith | Frog Jump: score 20 points | 15 | u8[0x1ce]==0x96 && u8[0x1cf]==4 && u8[0x1d2]==4 && bcd[0x1fe]>=20 && bcd[0x1fe]<=99 @5
+frog_60 | Pond Life | Frog Jump: score 60 points | 45 | u8[0x1ce]==0x96 && u8[0x1cf]==4 && u8[0x1d2]==4 && bcd[0x1fe]>=60 && bcd[0x1fe]<=99 @5
