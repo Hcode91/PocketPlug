@@ -235,6 +235,12 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             HhSkin.Form.TRI_RIGHT -> c.drawPath(Path().apply { moveTo(r, (t + b) / 2); lineTo(l, t); lineTo(l, b); close() }, paint)
             HhSkin.Form.TAG -> c.drawPath(Path().apply { val d = k.bh * 0.3f
                 moveTo(l, (t + b) / 2); lineTo(l + d, t); lineTo(r - d * 0.4f, t); lineTo(r, t + d * 0.4f); lineTo(r, b - d * 0.4f); lineTo(r - d * 0.4f, b); lineTo(l + d, b); close() }, paint)
+            HhSkin.Form.KIDNEY -> c.drawPath(kidneyPath(l, t, r, b), paint)
+            HhSkin.Form.STAR -> c.drawPath(starPath(k.x, (t + b) / 2, k.bw / 2), paint)
+            HhSkin.Form.FLOWER -> { val q = k.bw / 2; val y = (t + b) / 2
+                for (i in 0 until 8) { val a = Math.toRadians(i * 45.0); c.drawCircle(k.x + q * 0.72f * Math.cos(a).toFloat(), y + q * 0.72f * Math.sin(a).toFloat(), q * 0.3f, paint) }
+                c.drawCircle(k.x, y, q * 0.76f, paint) }
+            HhSkin.Form.OVAL -> c.drawOval(l, t, r, b, paint)
             else -> c.drawRoundRect(l, t, r, b, rad, rad, paint)
         }
     }
@@ -805,7 +811,9 @@ class HhSkin(
     class ScreenPart(val srcTop: Float, val srcBottom: Float, val dst: RectF)
     enum class Kind { STICK, BUTTON, SWITCH }
     /** outlines of rectangular buttons: SQUARE has nearly sharp corners, TAG points to the left, TRI_... are triangles, ARROW_UL... point to the corners */
-    enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, TRI_UP, TRI_DOWN, TRI_LEFT, TRI_RIGHT, TAG, ARROW_UL, ARROW_UR, ARROW_DL, ARROW_DR }
+    enum class Form { SOFT, SQUARE, PILL, ARROW_UP, ARROW_DOWN, ARROW_LEFT, ARROW_RIGHT, TRI_UP, TRI_DOWN, TRI_LEFT, TRI_RIGHT, TAG, ARROW_UL, ARROW_UR, ARROW_DL, ARROW_DR,
+        /** a key hollowed out along its top, a five-pointed star with round tips, a flower with eight petals, an oval */
+        KIDNEY, STAR, FLOWER, OVAL }
     /** how a stick is drawn: a ball on a shaft, a cross, four wedges round a hub, four pointed keys, or a rocking disc */
     enum class Pad { BALL, CROSS, WEDGES, KEYS, DISC }
     enum class LedKind { ROUND, DIGIT, BAR, HBAR }

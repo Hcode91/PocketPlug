@@ -2411,7 +2411,7 @@ object Machines {
             skin = Skin.HH,
             setup = listOf(
                 "The set is 128 MB: give the import a moment.",
-                "A picks, B goes back to the list, MENU pauses a game.",
+                "A picks, B goes back to the list, START pauses a game. RESET starts the console again.",
             ),
         ),
         MachineDef(
@@ -2493,7 +2493,7 @@ object Machines {
             ),
             skin = Skin.HH,
             setup = listOf(
-                "Pick a game with up and down and press START.",
+                "Pick a game with up and down and press S/P (start and pause).",
                 "B goes back to the list from inside a game.",
             ),
         ),

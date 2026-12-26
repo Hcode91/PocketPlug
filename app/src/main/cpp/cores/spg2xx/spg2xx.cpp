@@ -508,10 +508,14 @@ uint16_t Spg2xxCore::porta_r()
     if (m_cfg.board == 18) {
         // Inputs 0-23: the keys, row by row; 24-31: the phone's stick (12-15) and port A bit 7, its handset lifted.
         // Option 0: 0 = on the TV (0060), 1 = on its own without a picture (0030)
+        // The globe's joystick is wired as the fifth row (up, left, right, down); its inputs come as the phone's do.
+        const bool phone = m_cfg.motionBase;
+        uint32_t keys = m_inputs & 0xffffff;
+        if (!phone) { const uint32_t j = m_inputs >> 24 & 0xf; keys |= ((j & 1) | (j >> 2 & 1) << 1 | (j >> 3 & 1) << 2 | (j >> 1 & 1) << 3) << 16; }
         uint16_t v = 0x000f;
-        for (int row = 0; row < 6; row++) if (!(m_prev_portb >> (row + 1) & 1)) v &= uint16_t(~(m_inputs >> (row * 4)) & 0xf);
+        for (int row = 0; row < 6; row++) if (!(m_prev_portb >> (row + 1) & 1)) v &= uint16_t(~(keys >> (row * 4)) & 0xf);
         v |= m_saber ? 0x0030 : 0x0060;
-        v |= 0xff00 & ~((m_inputs >> 24 & 0xf) << 12);
+        v |= 0xff00 & ~((phone ? m_inputs >> 24 & 0xf : 0) << 12);
         v &= uint16_t(~0x0100);       // the 60 Hz models
         if (m_cfg.motionBase ? (m_inputs >> 28 & 1) : 1) v |= 0x0080;      // the globe has no handset: high
         return v;
