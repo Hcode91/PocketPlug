@@ -1,0 +1,5 @@
+# Hasbro Dream Life Superstar (SPG24x). Word 0x96 (byte 0x12c) is the dollars you have (200 at the start), 0x97 the day (1 = 1 June).
+double | Double Up | Have 400 dollars | 10 | u16[0x12c]>=400 && u16[0x12c]<=20000 && u16[0x12e]>=1 && u16[0x12e]<=400 @60
+starter | Fast Starter | Have 600 dollars before the first two weeks are over | 30 | u16[0x12c]>=600 && u16[0x12c]<=20000 && u16[0x12e]>=1 && u16[0x12e]<=14 @60
+june | A Good June | Reach the first of July with 1,000 dollars | 40 | u16[0x12e]==31 && u16[0x12c]>=1000 && u16[0x12c]<=20000 @60
+superstar | Superstar Pay | Have 3,000 dollars | 50 | u16[0x12c]>=3000 && u16[0x12c]<=20000 && u16[0x12e]>=1 && u16[0x12e]<=400 @60

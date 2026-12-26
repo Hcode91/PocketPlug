@@ -58,6 +58,7 @@ void XavixCore::reset()
     m_snd.reset(0x80);
 
     std::memset(&m_cpu, 0, sizeof(m_cpu));
+    std::memset(&m_scan, 0, sizeof(m_scan));
     m_cpu.sstackpos = 0xff;
     m_cpu.s = 0xfd;
     m_cpu.p = 0x34;
@@ -208,8 +209,76 @@ uint8_t XavixCore::foodSense()
     return n >= 16 ? 0 : uint8_t(n & 1);
 }
 
+// ---------------------------------------------------------------- the card scanner
+
+void XavixCore::scanSetup()
+{
+    uint8_t driven = m_s.io0Data & m_s.io0Dir;
+    if ((driven & 0x80) && !(m_scan.setupBus & 0x80) && (m_scan.control & 1)) {
+        scanTo(m_cycle);
+        switch (driven & 0x70) {
+        case 0x10: m_scan.regSel = driven & 0x0f; break;
+        case 0x20: m_scan.regData = driven & 0x0f; break;
+        case 0x40: if (!m_scan.running) { m_scan.running = 1; m_scan.status = 0; m_scan.next = m_cycle + 2048; } break;
+        case 0x50: m_scan.running = m_scan.status = m_scan.pixel = m_scan.row = m_scan.column = 0; break;
+        }
+    }
+    m_scan.setupBus = driven;
+}
+
+void XavixCore::scanControl()
+{
+    uint8_t c = m_s.io1Data & m_s.io1Dir & 0x21;
+    if (c == m_scan.control) return;
+    scanTo(m_cycle);
+    if (!(c & 1) && (m_scan.control & 1)) m_scan.running = m_scan.status = m_scan.pixel = m_scan.row = m_scan.column = m_scan.regSel = m_scan.regData = 0;
+    m_scan.control = c;
+}
+
+void XavixCore::scanTo(int64_t cycle)
+{
+    // frame sync on bit 1, pixel clock on bit 2 (64 cycles low, 64 high), 33 pixels a row, 2048 cycles between frames
+    while (m_scan.running && m_scan.next <= cycle) {
+        if (!(m_scan.status & 2)) {
+            scanCapture();
+            m_scan.row = m_scan.column = 0;
+            m_scan.pixel = m_scan.image[0];
+            m_scan.status = 2;
+        } else if (!(m_scan.status & 4)) {
+            m_scan.pixel = m_scan.image[m_scan.row * 32 + std::min<int>(m_scan.column, 31)];
+            m_scan.status |= 4;
+        } else {
+            m_scan.status &= ~4;
+            if (++m_scan.column == 33) {
+                m_scan.column = 0;
+                if (++m_scan.row == 32) { m_scan.status = 0; m_scan.next += 2048; continue; }
+            }
+        }
+        m_scan.next += 64;
+    }
+}
+
+void XavixCore::scanCapture()
+{
+    uint8_t* im = m_scan.image;
+    if (!(m_scan.control & 0x20)) { std::memset(im, 0, 1024); return; }      // the slot is dark
+    if (m_card < 1 || m_card > 120) {
+        std::memset(im, 160, 1024);
+        static const uint8_t marks[4][2] = { { 8, 6 }, { 24, 6 }, { 8, 24 }, { 24, 24 } };
+        for (auto& k : marks) for (int y = k[1] - 1; y <= k[1] + 1; y++) for (int x = k[0] - 1; x <= k[0] + 1; x++) im[y * 32 + x] = 40;
+        return;
+    }
+    std::memset(im, 48, 1024);
+    im[0] = 1;
+    for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) {
+        int v = int8_t(rom(uint32_t(0x20000 + m_card * 64 + (y / 3) * 8 + x / 3)));
+        im[(y + 3) * 32 + x + 4] = uint8_t(std::max(17, std::min(55, int(std::floor(32 + 0.5 * v + 0.5)))));
+    }
+}
+
 void XavixCore::io1Lines()
 {
+    if (m_cfg.cardScanner) scanControl();
     if (m_cfg.foodSensor) {
         bool ex = m_s.io1Data & m_s.io1Dir & 1;
         if (ex != m_foodExcite) { m_foodExcite = ex; m_foodStart = ex ? -1 : m_cycle; }
@@ -229,13 +298,14 @@ void XavixCore::io1Lines()
 
 uint8_t XavixCore::ioRead(int port)
 {
-    uint8_t in = port ? uint8_t((m_inputs >> 8) | m_cfg.in1Default) : uint8_t(m_inputs);
+    uint8_t in = port ? uint8_t((m_inputs >> 8) | m_cfg.in1Default) : uint8_t(m_cfg.camPointer ? m_inputs & 0xe0 : m_inputs);   // (a camera sword's buttons are cuts)
     if (port && m_mat2) in |= 0x02;
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
     }
     if (port && m_cfg.camera && !m_cfg.camOnEx) in = uint8_t((in & ~0x06) | cameraClock());
+    if (port && m_cfg.cardScanner) { scanTo(m_cycle); in = uint8_t((in & ~0x06) | m_scan.status); }
     if (port && m_cfg.foodSensor) in = uint8_t((in & ~0x02) | (foodSense() << 1));
     if (port && m_cfg.drumSerial) in = uint8_t((in & ~0x01) | m_s.serLine);
     if (port && m_cfg.i2cSize) {
@@ -429,9 +499,9 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7981: case 0x7982: case 0x7983: m_s.dmaSrc[a - 0x7981] = d; break;
     case 0x7984: case 0x7985: m_s.dmaDst[a - 0x7984] = d; break;
     case 0x7986: case 0x7987: m_s.dmaLen[a - 0x7986] = d; break;
-    case 0x7a00: m_s.io0Data = d; break;
+    case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); break;
     case 0x7a01: m_s.io1Data = d; io1Lines(); break;
-    case 0x7a02: m_s.io0Dir = d; break;
+    case 0x7a02: m_s.io0Dir = d; if (m_cfg.cardScanner) scanSetup(); break;
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
     case 0x7a80:
         m_s.ioeventEnable = d;
@@ -449,6 +519,11 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
 #endif
         m_s.adcControl = d;
         m_s.adcLatch = 0;          // the analogue inputs are unused (0)
+        if (m_cfg.cardScanner) {      // channel 0 the sensor, 5 the batteries, 7 the reference
+            int ch = d & 7;
+            if (ch == 0) { scanTo(m_cycle); m_s.adcLatch = m_scan.pixel; }
+            else m_s.adcLatch = ch == 5 || ch == 7 ? 0xff : 0;
+        }
         if (m_cfg.camera && !(d & 0x13)) {
             // each row: one conversion to start, then 32 pixels
             uint32_t c = m_s.camCount++;
@@ -538,6 +613,7 @@ uint8_t XavixCore::cameraPixel(int row, int col, bool led)
     }
     for (int g = 0; g < m_cfg.camBlobs; g++) {
         float px = m_bx[g], py = m_by[g] - (m_cfg.camBlobs == 1 ? 0.0f : 0.6f) * m_reach[g];   // the arm reaches up and out
+        if (m_cfg.camPointer) { px *= -0.575f; py = py * 0.6f - 0.03f; }   // the camera faces the player and sees more than the picture
         float cx = 15.5f + px * 14.0f;
         float cy = 15.0f + py * 13.0f;
         // a sword sticker seen from across the room covers only a few pixels: Onmyou Taisenki
@@ -800,6 +876,44 @@ size_t XavixCore::readAudio(int16_t* out, size_t maxSamples)
 
 // ---------------------------------------------------------------- frame
 
+// Buttons for a camera sword: up, down, left and right cut that way (two at once: slantwise), the next one
+// means "go on". Without a button the sword is where the finger is.
+void XavixCore::swordCuts()
+{
+    if (!m_analogSet) { m_ax[0] = m_ay[0] = 4.0f; m_analogSet = true; }          // nobody holds the sword up yet
+    const uint32_t keys = m_inputs & 0x1f;
+    if (m_cutT < 0 && keys && !m_cutWas) { m_cutT = 0; m_cutKeys = 0; }
+    m_cutWas = keys;
+    if (m_inputs & 0x200 && m_cutT < 0 && std::fabs(m_ax[0]) > 1.5f) { m_bx[0] = m_by[0] = 0; return; }          // pointing straight ahead
+    if (m_cutT < 0) {
+        // the sticker comes into the camera's sight at once, it doesn't fly in from the edge
+        if (std::fabs(m_ax[0]) > 1.5f || std::fabs(m_bx[0]) > 1.5f) { m_bx[0] = m_ax[0]; m_by[0] = m_ay[0]; }
+        return;
+    }
+    if (m_cutT < 3) m_cutKeys |= keys;
+    if (m_cutT < 3) { m_bx[0] = m_by[0] = 4.0f; m_cutT++; return; }
+    if (m_cutKeys & 0x10) {
+        // Dragon Quest's speech window (0x2722: 2 = still writing, 3 = waits, 5 = the last page, or a caption in a menu) wants
+        // its button touched, everything else the cut that means "yes"
+        const uint8_t window = m_s.ram[0x2722];
+        if (m_cutT == 3 && window == 2) { m_cutT = -1; return; }
+        if ((m_cutT == 3 && window != 3 && window != 5) || (m_cutT == 24 && window == 5)) { m_cutKeys = 2; m_cutT = 3; }
+        else {
+            m_bx[0] = m_cutT < 15 ? 0.62f : 4.0f; m_by[0] = m_cutT < 15 ? 0.4f : 4.0f;
+            if (++m_cutT > 24) { m_cutT = -1; m_ax[0] = m_ay[0] = 4.0f; }
+            return;
+        }
+    }
+    float dx = float(m_cutKeys >> 3 & 1) - float(m_cutKeys >> 2 & 1), dy = float(m_cutKeys >> 1 & 1) - float(m_cutKeys & 1);
+    if (dx != 0 && dy != 0) { dx *= 0.9f; dy *= 0.9f; }
+    constexpr int AIM = 14;                                         // take aim, then cut in 8 frames
+    const float t = std::max(-1.0f, std::min(1.0f, float(m_cutT - AIM) / 4.0f - 1.0f));
+    if (m_cutT == 3) { m_bx[0] = -dx; m_by[0] = -dy; }
+    m_bx[0] += std::max(-0.31f, std::min(0.31f, dx * t - m_bx[0]));
+    m_by[0] += std::max(-0.31f, std::min(0.31f, dy * t - m_by[0]));
+    if (++m_cutT > AIM + 14 || (dx == 0 && dy == 0)) { m_cutT = -1; m_bx[0] = m_ax[0] = 4.0f; m_by[0] = m_ay[0] = 4.0f; }
+}
+
 void XavixCore::runFrame()
 {
 #ifdef XAVIX_DEBUG
@@ -816,10 +930,11 @@ void XavixCore::runFrame()
         if (m_reach[g] < target) m_reach[g] = std::min(target, m_reach[g] + 0.2f);
         else if (m_reach[g] > target) m_reach[g] = std::max(target, m_reach[g] - 0.2f);
         // a real sticker moves at arm speed: chase the finger at most ~2.5 camera pixels a frame
-        const float STEP = 0.18f;
+        const float STEP = m_cfg.camPointer ? 0.31f : 0.18f;
         m_bx[g] += std::max(-STEP, std::min(STEP, m_ax[g] - m_bx[g]));
         m_by[g] += std::max(-STEP, std::min(STEP, m_ay[g] - m_by[g]));
     }
+    if (m_cfg.camPointer) swordCuts();
     for (int line = 0; line < LINES; line++) {
         m_vpos = line;
         if (line == 240) {
@@ -863,23 +978,47 @@ void XavixCore::runFrame()
 
 // ---------------------------------------------------------------- save states
 
+bool XavixCore::mediaInsert(int slot, const std::string& path, std::string& error)
+{
+    if (slot != 0 || !m_cfg.i2cSize) { error = "No save memory"; return false; }
+    FILE* f = fopen(path.c_str(), "rb");
+    if (!f) { error = "Can't open the save"; return false; }
+    std::vector<uint8_t> d(size_t(m_cfg.i2cSize) + 1);
+    const size_t n = fread(d.data(), 1, d.size(), f); fclose(f);
+    if (n != size_t(m_cfg.i2cSize)) { error = "Not a save of this game"; return false; }
+    std::memcpy(m_s.i2c.data, d.data(), n);
+    m_eepromInit = true;
+    return true;
+}
+
+bool XavixCore::mediaSave(int slot, const std::string& path)
+{
+    if (slot != 0 || !m_cfg.i2cSize) return false;
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return false;
+    const bool ok = fwrite(m_s.i2c.data, 1, size_t(m_cfg.i2cSize), f) == size_t(m_cfg.i2cSize);
+    return fclose(f) == 0 && ok;
+}
+
 bool XavixCore::saveState(std::vector<uint8_t>& out)
 {
-    out.resize(sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s));
+    out.resize(sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s) + scanSize());
     uint8_t* p = out.data();
     std::memcpy(p, &m_s, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(p, &m_cpu, sizeof(m_cpu)); p += sizeof(m_cpu);
-    std::memcpy(p, &m_snd.s, sizeof(m_snd.s));
+    std::memcpy(p, &m_snd.s, sizeof(m_snd.s)); p += sizeof(m_snd.s);
+    if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
 
 bool XavixCore::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s)) return false;
+    if (in.size() != sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s) + scanSize()) return false;
     const uint8_t* p = in.data();
     std::memcpy(&m_s, p, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(&m_cpu, p, sizeof(m_cpu)); p += sizeof(m_cpu);
-    std::memcpy(&m_snd.s, p, sizeof(m_snd.s));
+    std::memcpy(&m_snd.s, p, sizeof(m_snd.s)); p += sizeof(m_snd.s);
+    if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();
     return true;

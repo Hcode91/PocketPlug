@@ -1,0 +1,5 @@
+# Drum Super Star (SPG28x), byte addresses. 0x1c96 counts the notes gone by, 0x1cfc the ones hit, 0x1caa is the song's clock (0 once it is over, but not when it failed), 0x1ce8 the fade out (39 = done), 0x1d1a/0x1d1c the score's ten and hundred thousands (the game itself starts again at 0 after 65,535 points).
+clear | You Rock | Get to the end of a song with 250 notes or more | 15 | u16[0x1c96]>=250 && u16[0x1c96]<=999 && u16[0x1caa]==0 && u16[0x1ce8]==39 && u16[0x1cfc]>=20 && u16[0x1cfc]<=u16[0x1c96] @20
+score40 | Forty Thousand | Score 40,000 points in one song | 20 | u16[0x1d1a]>=4 && u16[0x1d1a]<=9 && u16[0x1d1c]<=9 && u16[0x1cfc]>=60 && u16[0x1cfc]<=u16[0x1c96] && u16[0x1c96]<=999 @20
+score60 | Sixty Thousand | Score 60,000 points in one song | 40 | u16[0x1d1a]==6 && u16[0x1d1c]<=9 && u16[0x1cfc]>=60 && u16[0x1cfc]<=u16[0x1c96] && u16[0x1c96]<=999 @20
+perfect | Not One Missed | Finish a song without missing a note | 50 | u16[0x1c96]>=100 && u16[0x1cfc]==u16[0x1c96] && u16[0x1c96]<=999 && u16[0x1caa]==0 && u16[0x1ce8]==39 @20

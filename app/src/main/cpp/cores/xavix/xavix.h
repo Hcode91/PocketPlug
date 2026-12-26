@@ -32,10 +32,12 @@ public:
         bool drumSerial = false;   // drum unit: hits arrive as serial bytes on IN1 bit 0 (IO event 0 + timer sampling)
         bool foodSensor = false;   // Bistro Kids' chopping board: input bits 16-19 pick the food (1-9), read as a pulse train on IN1 bit 1
         int camBlobs = 2;
+        bool camPointer = false;  // the finger's place on the picture is where the game puts its cursor (Dragon Quest)
         bool camBar = false;       // two hands: one shape (a bar) when held together, two spots apart          // reflective stickers in view: two gloves / hands, or one sword
         bool camera = false;      // Bandai "Taikan" camera: 32x31 infrared image on ADC channel 0, clocked on IN1 bits 1-2;
                                   // IO1 bit 5 lights the LEDs, so reflective stickers show up in the difference
 
+        bool cardScanner = false;  // Duel Station: a 32x32 sensor over a card slot, set up over IO0, running on its own clock
         bool camOnEx = false;     // camera clock on EX1 bit 2 and LED on EX out 1 bit 5 (PreCure) instead of IN1 / IO1
         bool superXavix = false;  // SSD 2002: twice the clock, extended I/O ports, extra video registers
         uint8_t in1Default = 0;   // IN1 bits held high (MAME DIP defaults)
@@ -54,7 +56,10 @@ public:
     int sampleRate() const override { return 48000; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
-    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; }   // the Family Mat's second mat, plugged in
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; }   // the Family Mat's second mat, plugged in
+    // the memory chip as a file
+    bool mediaInsert(int slot, const std::string& path, std::string& error) override;
+    bool mediaSave(int slot, const std::string& path) override;
     void setAnalog(int stick, float x, float y) override { if (stick >= 0 && stick < 2) { m_ax[stick] = x; m_ay[stick] = y; m_analogSet = true; } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
@@ -170,6 +175,8 @@ private:
     bool m_eepromInit = false;
     float m_ax[2] = { -0.45f, 0.45f }, m_ay[2] = { 0.1f, 0.1f };
     float m_bx[2] = { -0.45f, 0.45f }, m_by[2] = { 0.1f, 0.1f };   // where the stickers are now, chasing m_ax / m_ay
+    void swordCuts();
+    int m_cutT = -1; uint32_t m_cutKeys = 0, m_cutWas = 0;         // the cut a button started
     float m_reach[2] = { 0, 0 };   // how far each glove has travelled into a punch, 0..1
     bool m_analogSet = false;
     uint8_t cameraPixel(int row, int col, bool led);
@@ -177,6 +184,22 @@ private:
     void drumFrame();
     void drumKick();
     uint8_t foodSense();
+    // Duel Station's card scanner (MAME tvgames/xavix_io_duelmast_scanner.cpp and xavix_io_image_sensor.cpp,
+    // MagikalUnicorn): option 1 is the card in the slot (0 = none, the white cover with its four marks); its
+    // picture is made from the ROM's own recognition data
+    struct Scan {
+        uint8_t image[32 * 32];
+        uint8_t setupBus, control, regSel, regData, status, pixel, row, column, running;
+        uint8_t pad[7];
+        int64_t next;            // CPU cycle of the next step
+        uint8_t ram[0x8000];     // at 40:8000
+    } m_scan = {};
+    int m_card = 0;
+    void scanSetup();
+    void scanControl();
+    void scanTo(int64_t cycle);
+    void scanCapture();
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

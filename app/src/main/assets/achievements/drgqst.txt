@@ -1,0 +1,7 @@
+# Kenshin Dragon Quest. 0x2814 is the combo on the screen, 0x1ba9 the experience, 0x2722 the text printer's state and 0x2728 the message it shows (0x272a: how far on).
+combo | Six in One Go | Make a combo of 6 | 15 | u8[0x2814]>=6 && u8[0x2814]<=99 && u8[0x2812]==u8[0x2814] && u16[0x1ba9]>=1 && u16[0x1ba9]<=60000
+exp300 | Seasoned | Gather 300 experience points | 20 | u16[0x1ba9]>=300 && u16[0x1ba9]<=60000 && u8[0x1bb8]<=60 && u8[0x1bb9]<=60 @30
+gira | Shrine of Fire | Get the fire spell from the shrine on the way to Galai | 15 | u8[0x2722]>=1 && u8[0x2722]<=5 && u16[0x2728]==0x2af7 && u16[0x272a]==0 @10
+dragon | The Princess's Guard | Beat the dragon that holds Princess Lora | 40 | u8[0x2722]>=1 && u8[0x2722]<=5 && u16[0x2728]==0x5253 && u16[0x272a]==0 @10
+rainbow | The Rainbow Drop | Bring the rain and the sun together | 50 | u8[0x2722]>=1 && u8[0x2722]<=5 && u16[0x2728]==0x9b28 && u16[0x272a]==0 @10
+peace | Peace Returns | Take the Ball of Light back from the Dragonlord | 80 | u8[0x2722]>=1 && u8[0x2722]<=5 && u16[0x2728]==0xaadb && u16[0x272a]==0 @10

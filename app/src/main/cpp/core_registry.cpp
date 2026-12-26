@@ -57,6 +57,7 @@
 #include "cores/hh/hh_sm510.h"
 #include "cores/hh/hh_ht11xx.h"
 #include "cores/hh/hh_cop400.h"
+#include "cores/hh/hh_kmart.h"
 #include "cores/hh/hh_melps4.h"
 #include "cores/hh/hh_mn1400.h"
 #include "cores/hh/hh_compmahj.h"
@@ -449,6 +450,52 @@ Core* createCore(const std::string& id)
         return new Spg2xxCore(c);
     }
     //E34
+    //B35
+    if (id == "dreamlif" || id == "dsgnwrld" || id == "dreamlss" || id == "drumsups") {   // Hasbro Dream Life, Designer's World, Dream Life Superstar; Senario Drum Super Star
+        Spg2xxConfig c;
+        c.romName = id == "dreamlif" ? "dreamlife.bin" : id == "dsgnwrld" ? "designersworld.bin" : id == "dreamlss" ? "dreamlifesuperstar.bin" : "drumsuperstar.bin";
+        c.romSize = id == "dreamlss" ? 0x1000000 : 0x800000;
+        c.board = id == "dreamlss" ? 22 : id == "drumsups" ? 23 : 21;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
+    if (id == "dturbogt") {   // dreamGEAR Turbo GT 50-in-1 (VT09, 8 MB)
+        Vt369Config c;
+        c.romName = "dgturbogt.bin";
+        c.romSize = 0x800000;
+        c.soc = 2;
+        c.vt09 = true;
+        c.palMode = 0;
+        c.ntscDmaBug = false;      // MAME force_bad_dma
+        return new Vt369Core(c);
+    }
+    if (id == "drgqst") {     // Kenshin Dragon Quest (SSD 2000, 8 MB, 24C08, the sword's camera)
+        XavixCore::Config c;
+        c.romName = "dragonquest.bin";
+        c.romSize = 0x800000;
+        c.cpu = 1;
+        c.i2cSize = 0x400;
+        c.i2cPage = 16;
+        c.camera = true;
+        c.camBlobs = 1;
+        c.camPointer = true;
+        return new XavixCore(c);
+    }
+    if (HhMm76Core::known(id)) return new HhMm76Core();         // Kmart Dunk 'n Sunk (Rockwell MM76EL)
+    if (HhPic1655Core::known(id)) return new HhPic1655Core();   // Kmart Dr. Dunk (GI PIC1655A)
+    if (id == "duelmast") {   // Takara Duel Masters: Duel Station (SSD 2000, 2 MB, 24C04, card scanner)
+        XavixCore::Config c;
+        c.romName = "duelmasters.u4";
+        c.romSize = 0x200000;
+        c.cpu = 1;
+        c.i2cSize = 0x200;
+        c.i2cPage = 16;
+        c.cardScanner = true;
+        return new XavixCore(c);
+    }
+    if (id == "dressmtv")     // Takara Tomy Disney Princess Dress Mania TV (GPL16220A, 8 MB)
+        return new Gpl162xxCore(Gpl162xxCore::DRESSMTV);
+    //E35
     if (id == "ctvboy")       // Gakken Compact Vision TV Boy (the CPU is in each cartridge)
         return new CtvBoyCore();
     if (id == "cassvisn")     // Epoch Cassette Vision (the CPU is in each cassette)

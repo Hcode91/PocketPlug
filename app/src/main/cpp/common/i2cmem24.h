@@ -1,4 +1,4 @@
-// PocketPlug - 24C02 / 24C08 serial EEPROMs (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
+// PocketPlug - 24C02 / 24C08 / 24C16 serial EEPROMs (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
@@ -108,3 +108,4 @@ template <int BYTES, int PAGEBYTES> struct I2cMem24 {
 
 using I2cMem24C02 = I2cMem24<0x100, 8>;
 using I2cMem24C08 = I2cMem24<0x400, 16>;      // two address bits in the device select byte
+using I2cMem24C16 = I2cMem24<0x800, 16>;      // three address bits there

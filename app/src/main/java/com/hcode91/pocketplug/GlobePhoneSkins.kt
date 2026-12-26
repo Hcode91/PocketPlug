@@ -32,7 +32,7 @@ internal fun globePhoneSkin(id: String): HhSkin? = when (id) {
     "dphh8630" -> pocketSystem(0xFF1E5AC8, 0xFF103478)
     "dphh8633" -> pocketSystem(0xFFF2F2EE, 0xFFB8BAC0, dark = false)
     "dphh8661" -> pocketSystem(0xFF24262C, 0xFF0C0D10)
-    else -> null
+    else -> cardAndToySkin(id)
 }
 
 private const val BACKDROP = 0xFF0B0814.toInt()

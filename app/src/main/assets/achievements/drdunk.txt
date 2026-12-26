@@ -1,0 +1,6 @@
+# Kmart Dr. Dunk (GI PIC1655A). RAM 0x17 and 0x18 are the two teams' points, 0x0e the quarters left (4 in the first); switch[0] is
+# the skill switch (0 = 1, 1 = 2)
+basket | House Call | Score your first basket with either team | 5 | u8[0x17]>=2 && u8[0x17]<=99 && u8[0x18]<=99 @30 || u8[0x18]>=2 && u8[0x18]<=99 && u8[0x17]<=99 @30
+quarter | Fast Relief | Take one team to 10 points before the first quarter ends | 25 | u8[0xe]==4 && u8[0x17]>=10 && u8[0x17]<=99 && u8[0x18]<=99 @30 || u8[0xe]==4 && u8[0x18]>=10 && u8[0x18]<=99 && u8[0x17]<=99 @30
+quarter2 | Second Opinion | The same on skill 2 | 45 | u8:switch[0]==1 && u8[0xe]==4 && u8[0x17]>=10 && u8[0x17]<=99 && u8[0x18]<=99 @30 || u8:switch[0]==1 && u8[0xe]==4 && u8[0x18]>=10 && u8[0x18]<=99 && u8[0x17]<=99 @30
+shutout | Clean Bill of Health | Lead 10 to nothing | 45 | u8[0x17]>=10 && u8[0x17]<=99 && u8[0x18]==0 @30 || u8[0x18]>=10 && u8[0x18]<=99 && u8[0x17]==0 @30

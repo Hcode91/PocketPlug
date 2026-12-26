@@ -1,6 +1,6 @@
-**New in 1.24.0** (everything since 1.16.0)
+**New in 1.25.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, fifty-nine more machines, Digimon pets and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Fujitsu FM TOWNS, two cartridge consoles, sixty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -48,6 +48,16 @@ The Fujitsu FM TOWNS, two cartridge consoles, fifty-nine more machines, Digimon 
 - **Sudoku: Do You Sudoku?** (SDW Games, 2005): builds its own puzzles at four levels, and keeps the ones you save. MAME marks it not working.
 - **Dance 2000 / Hot 2000** (SY-2000-04): a dance carpet with 18 songs, 8 medleys and a stepping game.
 
+**Cards, a sword, drums and dreams**
+
+- **Kenshin Dragon Quest** (Square Enix, 2003): the first Dragon Quest's story, played with a sword in front of a camera. Your finger on the TV is the sword, or cut with the pad. Tested through the first stages, not to the end.
+- **Duel Masters: Duel Station** (Takara, 2003): a console that reads trading cards. Tap the slot and choose one of the 120; one of them is misread for now. MAME marks it not working.
+- **Disney Princess Dress Mania TV** (Takara Tomy): dress up the princesses with cards, six different lessons, and a room of your own, with its speech and music. MAME marks it not working.
+- **Dream Life** (2005), **Dream Life Superstar** (2007) and **Designer's World** (2005), by Hasbro: they keep your progress.
+- **Drum Super Star** (Senario, 2007): five drum pads, songs at three levels.
+- **Turbo GT 50-in-1** (dreamGEAR): 14 races and 36 other games.
+- **Dunk 'n Sunk** and **Dr. Dunk** (Kmart, 1979): LED basketball, and a submarine hunt.
+
 **dreamGEAR, My Arcade and Denver**
 
 - **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
@@ -67,13 +77,14 @@ The Fujitsu FM TOWNS, two cartridge consoles, fifty-nine more machines, Digimon 
 
 **Lists of games**
 
-- Forty-two more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+- Forty-three more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
 
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
+- New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension and the Digital Pocket models 8630, 8633 and 8661, are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661 and the ten machines under "Cards, a sword, drums and dreams", are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -81,6 +92,6 @@ All of these have achievements except the FM TOWNS and Name That Tune, which kee
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.24.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.25.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -1,0 +1,6 @@
+# Hasbro Designer's World (SPG24x). Words: 0x102a cash, 0x1028 income each turn, 0x10ce the turn (from 1); before a game starts the turn is 0
+cash2 | In the Black | Have 2,000 dollars in cash | 10 | u16[0x102a]>=2000 && u16[0x102a]<=60000 && u16[0x1028]>=100 && u16[0x1028]<=20000 && u16[0x10ce]>=1 && u16[0x10ce]<=2000 @60
+income3 | Label on the Rise | Earn an income of 300 dollars a turn | 25 | u16[0x1028]>=300 && u16[0x1028]<=20000 && u16[0x102a]<=60000 && u16[0x10ce]>=1 && u16[0x10ce]<=2000 @60
+cash5 | Haute Couture | Have 5,000 dollars in cash | 30 | u16[0x102a]>=5000 && u16[0x102a]<=60000 && u16[0x1028]>=100 && u16[0x1028]<=20000 && u16[0x10ce]>=1 && u16[0x10ce]<=2000 @60
+fast5 | Overnight Sensation | Have 5,000 dollars in cash by turn 15 | 45 | u16[0x102a]>=5000 && u16[0x102a]<=60000 && u16[0x1028]>=100 && u16[0x1028]<=20000 && u16[0x10ce]>=1 && u16[0x10ce]<=15 @60
+income10 | Fashion Empire | Earn an income of 1,000 dollars a turn | 50 | u16[0x1028]>=1000 && u16[0x1028]<=20000 && u16[0x102a]<=60000 && u16[0x10ce]>=1 && u16[0x10ce]<=2000 @60

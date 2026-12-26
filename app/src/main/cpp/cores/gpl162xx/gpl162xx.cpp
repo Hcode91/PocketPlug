@@ -16,10 +16,11 @@
 
 static bool dbg() { static int d = getenv("GPLDBG") ? 1 : 0; return d; }
 
-Gpl162xxCore::Gpl162xxCore(Kind k) : m_kind(k)
+Gpl162xxCore::Gpl162xxCore(Kind k) : m_kind(k), m_csRom(k == BEIJUEHH || k == DRESSMTV)
 {
     m_cpuClock = (k == BEAMBOX) ? 48000000 : 96000000;
     if (k == SPISPI) m_ramTop = 0x7000;
+    if (k == DRESSMTV) { m_ramTop = 0x4000; m_video.set_ten_bit_sprites(); }
     m_mainspace.c = this;
     m_csspace.c = this;
     m_machine.m_icountptr = &m_cpu.m_core->m_icount;
@@ -48,6 +49,8 @@ Gpl162xxCore::Gpl162xxCore(Kind k) : m_kind(k)
         m_disable_timebase_interrupts = true;
         m_video.set_has_gpl162xx_b_features();
         m_video.set_legacy_video_mode();
+    } else if (k == DRESSMTV) {
+        // GPL16220A: none of the B series' extras
     } else {
         m_video.set_has_gpl162xx_b_features();
         m_video.set_has_vga_modes();
@@ -110,6 +113,15 @@ bool Gpl162xxCore::load(const std::vector<RomFile>& roms, std::string& error)
             if (m_map) { munmap(m_map, m_mapLen); m_map = nullptr; }
             m_rom = m_romCopy.data();
         }
+    } else if (m_kind == DRESSMTV) {
+        // the second and third 2 MB of the dump belong the other way round (MAME's ROM_CONTINUE order)
+        if (m_romWords < 0x400000) { error = "The ROM is too short"; return false; }
+        std::vector<uint16_t> fixed(0x400000);
+        for (int b = 0; b < 4; b++) memcpy(&fixed[size_t(b == 1 ? 2 : b == 2 ? 1 : b) << 20], &m_rom[size_t(b) << 20], 0x200000);
+        m_romCopy.swap(fixed);
+        if (m_map) { munmap(m_map, m_mapLen); m_map = nullptr; }
+        m_rom = m_romCopy.data();
+        m_romWords = 0x400000;
     } else {
         nandInit();
     }
@@ -134,6 +146,8 @@ void Gpl162xxCore::startDevices()
     m_video.device_start(m_machine);
     m_scheduler = m_machine.timer_alloc(TIMER(Gpl162xxCore, scheduler_cb), this);
     m_scheduler->adjust(attotime::never());
+    m_dacTimer = m_machine.timer_alloc([](void* c, int) { ((Gpl162xxCore*)c)->dacDone(); }, this); m_dacTimer->adjust(attotime::never());
+    for (auto& t : m_abTimer) { t = m_machine.timer_alloc(TIMER(Gpl162xxCore, dressTimer), this); t->adjust(attotime::never()); }
     for (int i = 0; i < 3; i++) {
         m_timebasetimer[i] = m_machine.timer_alloc([](void* c, int p) { ((Gpl162xxCore*)c)->timebase_cb(p); }, this);
         m_timebasetimer[i]->adjust(attotime::never(), i);
@@ -167,6 +181,8 @@ void Gpl162xxCore::reset()
     // driver machine_reset
     if (m_kind == BEIJUEHH) {
         m_portb_data = 0; m_portd_data = 0; m_bank = 0; m_upperbase = 0;
+        cs_callback(0, 0, 0, 0, 0);
+    } else if (m_kind == DRESSMTV) {
         cs_callback(0, 0, 0, 0, 0);
     } else if (m_kind == SPISPI) {
         cs_callback(0, 0, 0, 0, 0);
@@ -217,11 +233,30 @@ uint16_t Gpl162xxCore::read_word(uint32_t a)
     a &= 0x3fffff;
     if (a < m_ramTop) return m_mainram[a];
     if (a < 0x7000) return 0;
-    if (a < 0x8000) return m_kind == BEIJUEHH ? io_read_16218b(a) : io_read_16258vb(a);
-    if (a < 0x10000) return m_kind == BEIJUEHH ? cs_space_boot_mirror_r(a - 0x8000) : internalrom_lower32_r(a - 0x8000);
+    if (a < 0x8000) return m_csRom ? io_read_16218b(a) : io_read_16258vb(a);
+    if (a < 0x10000) return m_csRom ? cs_space_boot_mirror_r(a - 0x8000) : internalrom_lower32_r(a - 0x8000);
     if (a < 0x20000) return m_kind == BEIJUEHH ? 0 : 0;
-    if (a < 0x200000) return cs_space_r(a - 0x20000);
+    if (a < 0x200000) {
+        if (m_kind == DRESSMTV && (a == 0x8d89d || a == 0x8d8cf) && m_cpu.pc() == a && speech(a)) return 0x9a90;   // retf
+        return cs_space_r(a - 0x20000);
+    }
     return cs_bank_space_r(a - 0x200000);
+}
+
+// Dress Mania TV's speech decoder looks its tables up in the chip's internal ROM, which hasn't been dumped.
+// The stream is plain Siren 7, so the frame routine is done here: 0x61 input, 0x6f output, 0x2c6c words a frame.
+bool Gpl162xxCore::speech(uint32_t pc)
+{
+    if (pc == 0x8d8cf) { m_speech.reset(); return false; }
+    uint16_t in[32], n = m_mainram[0x2c6c], to = m_mainram[0x6f];
+    int16_t out[siren7::Decoder::Frame];
+    if (n == 0 || n > 32 || to + siren7::Decoder::Frame > 0x2800) return false;
+    for (int i = 0; i < n; i++) in[i] = m_mainram[(m_mainram[0x61] + i) & 0x3fff];
+    m_speech.decode(in, n, out);
+    for (int i = 0; i < siren7::Decoder::Frame; i++) m_mainram[to + i] = uint16_t(out[i]);
+    m_mainram[0x61] += n;
+    m_mainram[0x6f] += siren7::Decoder::Frame;
+    return true;
 }
 
 void Gpl162xxCore::write_word(uint32_t a, uint16_t d)
@@ -229,7 +264,7 @@ void Gpl162xxCore::write_word(uint32_t a, uint16_t d)
     a &= 0x3fffff;
     if (a < m_ramTop) { m_mainram[a] = d; return; }
     if (a < 0x7000) return;
-    if (a < 0x8000) { if (m_kind == BEIJUEHH) io_write_16218b(a, d); else io_write_16258vb(a, d); return; }
+    if (a < 0x8000) { if (m_csRom) io_write_16218b(a, d); else io_write_16258vb(a, d); return; }
     if (a < 0x20000) return;
     if (a < 0x200000) { cs_space_w(a - 0x20000, d); return; }
     cs_bank_space_w(a - 0x200000, d);
@@ -267,27 +302,28 @@ u16 Gpl162xxCore::cs0_r(offs_t offset)
         uint64_t i = (offset & 0x3fffff) + uint64_t(m_upperbase);
         return i < m_romWords ? m_rom[i] : 0;
     }
+    if (m_kind == DRESSMTV) return m_rom[offset & 0x3fffff];
     return m_sdram2[offset & 0xffff];
 }
 void Gpl162xxCore::cs0_w(offs_t offset, u16 data)
 {
-    if (m_kind != BEIJUEHH) m_sdram2[offset & 0xffff] = data;
+    if (!m_csRom) m_sdram2[offset & 0xffff] = data;
 }
 u16 Gpl162xxCore::cs1_r(offs_t offset)
 {
-    if (m_kind == BEIJUEHH) return 0;
+    if (m_csRom) return 0;
     return m_sdram[offset & (m_sdram.size() - 1)];
 }
 void Gpl162xxCore::cs1_w(offs_t offset, u16 data)
 {
-    if (m_kind != BEIJUEHH) m_sdram[offset & (m_sdram.size() - 1)] = data;
+    if (!m_csRom) m_sdram[offset & (m_sdram.size() - 1)] = data;
 }
 
 // ---------------------------------------------------------------------------------------------
 // ports
 
 // SPI type (bkrankp): buttons on port A bits 10-15 and port B bits 10-11, active high
-u16 Gpl162xxCore::porta_in() { return m_kind == SPISPI ? u16((m_inputs & 0x3f) << 10) : 0; }
+u16 Gpl162xxCore::porta_in() { if (m_kind == DRESSMTV) return u16((~m_inputs & ~0x280) | cardSwipe() << 7 | m_eep.read() << 9); return m_kind == SPISPI ? u16((m_inputs & 0x3f) << 10) : 0; }
 u16 Gpl162xxCore::portb_in() { return m_kind == SPISPI ? u16(((m_inputs >> 6) & 3) << 10) : 0; }
 u16 Gpl162xxCore::portc_in()
 {
@@ -305,7 +341,33 @@ u16 Gpl162xxCore::portd_in()
     for (int i = 0; i < 3; i++) if (m_inputs & (1u << (4 + i))) v &= u16(~(2 << i));
     return v;
 }
-void Gpl162xxCore::porta_out(u16) {}
+void Gpl162xxCore::porta_out(u16 data)
+{
+    if (m_kind != DRESSMTV) return;
+    m_eep.sda(data >> 9 & 1);
+    m_eep.scl_(data >> 8 & 1);
+}
+
+bool Gpl162xxCore::mediaInsert(int, const std::string& path, std::string& error)
+{
+    if (m_kind != DRESSMTV) { error = "No save memory"; return false; }
+    FILE* f = path.empty() ? nullptr : fopen(path.c_str(), "rb");
+    if (!f) return true;
+    uint8_t buf[I2cMem24C16::SIZE];
+    if (fread(buf, 1, sizeof(buf), f) == sizeof(buf)) memcpy(m_eep.data, buf, sizeof(buf));
+    fclose(f);
+    return true;
+}
+
+bool Gpl162xxCore::mediaSave(int, const std::string& path)
+{
+    if (m_kind != DRESSMTV) return false;
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return false;
+    bool ok = fwrite(m_eep.data, 1, sizeof(m_eep.data), f) == sizeof(m_eep.data);
+    fclose(f);
+    return ok;
+}
 void Gpl162xxCore::portc_out(u16) {}
 void Gpl162xxCore::portb_out(u16 data)
 {
@@ -340,6 +402,46 @@ attotime Gpl162xxCore::get_timer_period(int timer, int ctrlval)
     return attotime::never();
 }
 
+// Dress Mania's cards: a strip of dark and light bars pulled past an optical switch (port A bit 7, 1 = light), which the game
+// times with a tick per look. Worked out from its reader at $0201xx and the decoder at $00a14d: a dark guard bar and a wide
+// light one, then eight pairs. In the first six a dark bar wider than the light one after it is a 1, lowest bit first; the
+// seventh's light bar being narrower than the guard's tells which way the card went. Then nothing but light.
+int Gpl162xxCore::cardSwipe()
+{
+    if (m_swipe < 0) return 1;
+    int t = m_swipe++;
+    auto part = [&](int len) { t -= len; return t < 0; };
+    if (part(400)) return 1;                                      // the card is on its way
+    if (part(20)) return 0;
+    if (part(60)) return 1;
+    for (int i = 0; i < 8; i++) {
+        const bool wide = i < 6 && ((m_card - 1) >> i & 1);
+        if (part(wide ? 40 : i == 5 ? 12 : 20)) return 0;
+        if (part(wide || i > 5 ? 20 : 48)) return 1;
+    }
+    if (part(20)) return 0;
+    m_swipe = -1;
+    return 1;
+}
+
+void Gpl162xxCore::dressTimer(int t)
+{
+    m_timer_ctrl[t] |= 0x8000;
+    if (m_timer_ctrl[t] & 0x4000) m_cpu.set_state_unsynced(UNSP_IRQ4_LINE, ASSERT_LINE);
+}
+
+void Gpl162xxCore::dressTimerWrite(int t, u16 data)
+{
+    // sources A (bits 0-3) and B (bits 4-6) are ANDed: 3 = 8192 Hz, 6 = always high
+    const bool was = m_timer_ctrl[t] & 0x2000;
+    const u16 flag = m_timer_ctrl[t] & 0x8000 & ~data;
+    m_timer_ctrl[t] = u16((data & 0x7fff) | flag);
+    if (bool(data & 0x2000) == was) return;
+    attotime period = attotime::from_ticks(0x10000 - m_timer_preload[t], 8192);
+    if (data & 0x2000) m_abTimer[t]->adjust(period, t, period);
+    else m_abTimer[t]->adjust(attotime::never(), t);
+}
+
 void Gpl162xxCore::timebase_cb(int t)
 {
     m_timebase_ctrl[t] |= 0x8000;
@@ -360,6 +462,10 @@ void Gpl162xxCore::timebase_ctrl_w(int t, u16 data)
 
 void Gpl162xxCore::write_dma_params(int channel, int offset, u16 data)
 {
+    if (m_kind == DRESSMTV && channel == 3) {
+        if (offset == 1) m_dacSrc = m_dma_params[1][3];
+        if (offset == 0 && !(data & 1)) m_dacTimer->adjust(attotime::never());
+    }
     m_dma_params[offset][channel] = data;
     if (offset == 3) {
         m_dma_latched[channel] = true;
@@ -368,6 +474,19 @@ void Gpl162xxCore::write_dma_params(int channel, int offset, u16 data)
     if (offset == 0 && (data & 1)) {
         if (m_dma_latched[channel]) trigger_systemm_dma(channel);
     }
+}
+
+void Gpl162xxCore::dacBuffer(u32 source)
+{
+    if (m_dac.size() > 8000) m_dac.clear();
+    for (u32 i = 0; i < m_dma_params[3][3]; i++) m_dac.push_back(int16_t(read_space(source + i)));
+}
+
+void Gpl162xxCore::dacDone()
+{
+    dacBuffer(m_dma_params[1][3]);
+    m_dma_status |= 8;
+    m_cpu.set_state_unsynced(UNSP_IRQ3_LINE, ASSERT_LINE);
 }
 
 void Gpl162xxCore::trigger_systemm_dma(int channel)
@@ -383,6 +502,14 @@ void Gpl162xxCore::trigger_systemm_dma(int channel)
     else if ((mode & 0x50) == 0x10) destdelta = -1;
     source &= 0x0fffffff;
     length &= 0x0fffffff;
+    if (m_kind == DRESSMTV && channel == 3 && dest == 0x78f1) {
+        // Dress Mania's sound: the speech decoder's two buffers, fed to the DAC at 16 kHz one after the other. The registers
+        // hold the next buffer already while one plays; the first of the two written before the start is the one to begin with.
+        if (length < 16 || length > 0x1000) return;
+        dacBuffer(m_dacSrc);
+        m_dacTimer->adjust(attotime::from_ticks(int64_t(length), 16000), 0, attotime::from_ticks(int64_t(length), 16000));
+        return;
+    }
     for (u32 i = 0; i < length; i++) {
         u16 val;
         if (mode & 0x1000) { u16 lo = read_space(source) & 0xff; u16 hi = read_space(source); val = u16(lo | (hi << 8)); i++; }
@@ -525,6 +652,11 @@ void Gpl162xxCore::runFrame()
         m_machine.timeslice(attotime::never());
         m_machine.execute_timers();
     }
+    if (m_kind == DRESSMTV) for (int i = 0; i < 4; i++) {
+        const uint32_t s = i < 2 ? 0x7010 + i * 6 : 0x7000 + (i - 2) * 8, r = i < 2 ? s + 2 : s + 4;
+        const uint16_t v[6] = { read_word(r + 2), read_word(s), read_word(s + 1), read_word(r + 1), read_word(0x7020 + i + (i > 1)), read_word(0x702b + i + (i > 1)) };
+        std::copy(v, v + 6, m_maps[i]);
+    }
     auto& o = m_audio.m_out;
     for (size_t i = 0; i + 1 < o.size(); i += 2) {
         m_resampleSum += (o[i] + o[i + 1]) / 2;
@@ -537,6 +669,11 @@ void Gpl162xxCore::runFrame()
             double y = v - m_dcPrevIn + 0.995 * m_dcPrevOut;
             m_dcPrevIn = v; m_dcPrevOut = y;
             int s = int(y * 2.0);
+            if (m_kind == DRESSMTV) {
+                m_dacPhase += 16000.0 / 44100.0;
+                while (m_dacPhase >= 1.0) { m_dacPhase -= 1.0; m_dacA = m_dacB; m_dacB = 0; if (!m_dac.empty()) { m_dacB = m_dac.front(); m_dac.pop_front(); } }
+                s += int(m_dacA + (m_dacB - m_dacA) * m_dacPhase);
+            }
             m_samples.push_back(int16_t(std::max(-32768, std::min(32767, s))));
         }
     }

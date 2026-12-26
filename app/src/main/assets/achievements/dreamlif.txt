@@ -1,0 +1,5 @@
+# Hasbro Dream Life (SPG24x). Word 0x255c is the day (0 = day 1), 0x25d0 the dollars you have; 65520+ marks nothing.
+allowance | Allowance | Have 400 dollars | 10 | u16[0x25d0]>=400 && u16[0x25d0]<=9999 && u16[0x255c]<=400 @60
+week | Busy Week | Have 700 dollars before the first week is over | 30 | u16[0x25d0]>=700 && u16[0x25d0]<=9999 && u16[0x255c]<=6 @60
+grand | A Grand | Have 1,000 dollars | 25 | u16[0x25d0]>=1000 && u16[0x25d0]<=9999 && u16[0x255c]<=400 @60
+rich | Living the Dream | Have 2,500 dollars | 50 | u16[0x25d0]>=2500 && u16[0x25d0]<=9999 && u16[0x255c]<=400 @60

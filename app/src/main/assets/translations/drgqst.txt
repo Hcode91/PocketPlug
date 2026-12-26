@@ -1,0 +1,802 @@
+# Kenshin Dragon Quest (Square Enix / SSD, 2003): English, translated by AI. Format: cpp/common/translate.h
+# Places are spelled as on the game's own map; the codes given in capitals are what to enter as a password, in kana.
+script 2728
+# setting up the sword
+slot 26 183 250 217 12
+slot 26 88 250 137 12
+slot 60 167 97 183 12
+slot 188 167 225 183 12
+word 61e8bc96 Cut the ball in the middle/from top to bottom, in a big swing
+word 40d05afb Cut the ball in the middle/from side to side, in a big swing
+word dde8f8c7 Swing up and down, sideways/and slanting, in big swings
+word 6b54e992 Now stop swinging/the sword
+word fa3ec178 Did the sword cut/where you wanted it to?
+word b990a1ad To do this again, choose/sword setup from the menu
+word d63230f3 Yes
+word 19e0127c No
+page 0232 1 12 Enter a name
+page 0251 1 11 Enter a password
+page 026e 1 9 Is this all right?
+page 0287 1 13 Are you really sure?
+page 02a8 1 9 That password is wrong
+page 02c1 1 16 Enter your name
+page 02e8 1 8 Continue?
+page 02ff 1 11 Play through the story
+page 031c 1 6 The Hero Sets Out
+page 032f 1 5 Through the Forest
+page 0340 1 5 The Sorrowful Princess
+page 0351 1 5 Across the Mountains
+page 0362 1 4 The Maze of Ice
+page 0371 1 5 The Guardian
+page 0382 1 4 The Dragonlord's Castle
+page 0391 1 5 The Final Battle
+page 03a2 1 5 The World of Darkness
+page 03b3 1 11 Practise your special moves
+page 03d0 1 14 Say a password of revival
+page 03f3 1 12 Trade in your medals
+page 0412 1 10 You can't choose this yet
+page 042d 1 5 Still being made
+page 043e 1 12 Play the mini games
+page 045d 1 12 Load an Adventure Log
+page 047c 1 10 Erase an Adventure Log
+page 0497 1 12 Save and stop playing
+page 04b6 1 8 See how strong you are
+page 04cd 1 13 Adjust where the sword swings
+page 04ee 1 10 Back to the last screen
+page 0509 1 12 Slay 100 slimes!
+page 0528 1 16 Slash the metal slimes, and quickly!
+page 054f 1 16 Dodgeball with bomb boulders!
+page 0576 1 12 Bomb boulders for two!
+page 0595 1 11 Fight! Pretend heroes!
+page 05b2 1 8 Enter a password
+page 0652 1 14 You got the Sword of Loto!
+page 0675 1 13 Your strength has run out.
+page 0696 1 14 Your strength has run out.
+page 06b9 1 15 Use the Leaf of the World Tree?
+page 06de 1 13 You have come back to life!
+page 06ff 1 9 You cast Gira (Fire)!
+page 0718 1 11 You cast Begirama (Big Fire)!
+page 0735 1 10 You cast Hoimi (Heal)!
+page 0750 1 11 You cast Behoimi (Big Heal)!
+page 076d 1 10 You cast Behoma (Full Heal)!
+page 0788 1 11 You cast Sukuruto (Guard)!
+page 07a5 1 12 You cast Baikiruto (Double Power)!
+page 07c4 1 12 You cast Raidein (Lightning)!
+page 07e3 1 12 You cast Gigadein (Great Lightning)!
+page 0802 1 12 But you don't have enough MP!
+page 0821 1 10 Gira (Fire)  MP 1
+page 083c 1 10 Begirama (Big Fire)  MP 2
+page 0857 1 10 Hoimi (Heal)  MP 1
+page 0872 1 10 Behoimi (Big Heal)  MP 2
+page 088d 1 10 Behoma (Full Heal)  MP 3
+page 08a8 1 10 Sukuruto (Guard)  MP 1
+page 08c3 1 10 Baikiruto (Double Power)  MP 1
+page 08de 1 10 Raidein (Lightning)  MP 1
+page 08f9 1 10 Gigadein (Great Lightning)  MP 2
+page 0914 1 9 Not enough MP!
+page 092d 1 9 You can't use spells!
+page 0946 1 12 Falcon Slash
+page 0965 1 10 Triple Slash
+page 0980 1 11 Burst Slash
+page 099d 1 12 Sword Dance
+page 09bc 1 11 Scorching Flame Slash
+page 09d9 1 11 Vacuum Gale Slash
+page 09f6 1 11 Lightning Slash
+page 0a13 1 11 Demon Slash
+page 0a30 1 11 Grand Cross
+page 0a4d 1 11 Giga Slash
+page 0a6a 1 12 V Cutter
+page 0a89 1 12 Dragon Slash
+page 0aa8 1 13 W Impact
+page 0ac9 1 10 Madante
+page 0ae4 1 11 Gigospark
+page 0b01 1 11 Big Bang
+page 0b1e 3 13 A swift slash. / Cut any one of the balls and then the last one. / Any direction will do.
+page 0b77 3 13 Three slashes in a row. / Cut any two of the balls and then the last one. / Any direction will do.
+page 0bce 3 13 Four slashes in a row. / Cut any three of the balls and then the last one. / Any direction will do.
+page 0c25 3 13 Slash with graceful moves. / It works when you cut every ball. / Any direction will do.
+page 0c7c 2 12 A sword move wrapped in flames. / It burns plants to a crisp.
+page 0cb3 3 14 Makes a blade of vacuum and hurls it at the enemy. / Great damage to flying foes.
+page 0d06 3 15 A deadly sword move wrapped in fierce lightning. / It electrocutes iron armour.
+page 0d5b 3 13 Strike like a demon. / Its force splits even bodies of stone.
+page 0da8 2 14 Draws a holy cross and sends the enemy to heaven.
+page 0de5 3 14 The ultimate sword move, invented by the swordsman Gigash. / Even the Dragonlord is said to fear it.
+page 0e40 3 15 With a deadly spirit, cut a deep, wide V. / Just the thing against silver devils.
+page 0e9b 2 15 A secret sword move, invented to stand up to dragons.
+page 0ed2 3 14 A secret move: slash zigzag, as if writing a W. / The snowmen can't stand it.
+page 0f2d 4 13 Lets all your magic go for great damage. / Bring the flat of the sword close to the crest.
+page 0f86 4 14 Calls the thunder of hell. / Turn the flat of the sword forward and move it from bottom to top.
+page 0fdf 4 14 Sets off a terrible explosion. / Turn the flat of the sword forward and move it from top to bottom.
+page 1038 3 13 Slash any way you like! / You may come up with a new special move!
+page 108b 1 11 You used a medicinal herb!
+page 10a8 1 10 Your HP went up!
+page 10c3 2 10 Your HP and your MP went up!
+page 10f2 1 15 Go on to the next stage?
+page 1117 1 13 Momo-tan: Ouch, moja!!
+page 1138 1 14 Momo-tan: What are you doing, moja!!
+page 115b 1 10 Momo-tan: Mooo!!
+page 1176 1 14 Momo-tan: That hurts, moja!!
+page 1199 1 17 Berorin Man: Which one's the real one?
+page 11c2 1 11 Berorin Man: Ugh!
+page 11df 1 16 Berorin Man: Wrong one, that is!
+page 1206 1 16 Berorin Man: Here I come, that I do!
+page 122d 1 18 Berorin Man: You're not bad, that you're not!
+page 1258 1 17 Berorin Man: Not done yet, that I'm not!
+page 1281 1 15 Berorin Man: Now I'm cross, that I am!
+page 12a6 1 19 Berorin Man: That's it, I've had enough, that I have!!
+page 12d3 2 16 Rukani: your barrier has shrunk!
+page 1304 2 15 Mahoton: your spells have been sealed!
+page 1337 1 14 You can use spells again!
+page 135a 2 15 Poison: your sword's power has dropped!
+page 1387 2 14 You got a small medal!
+page 13b8 1 15 You got the Hoimi (Heal) orb!
+page 13dd 1 16 You got the Sukuruto (Guard) orb!
+page 1404 1 13 You beat the Momonja!
+page 1425 1 15 You beat the Dead Knight!
+page 144a 1 12 You beat the Skeleton!
+page 1469 1 14 You beat the Man-Faced Tree!
+page 148c 1 12 You beat the Dragon!
+page 14ab 1 15 You beat the Kith Dragon!
+page 14d0 1 11 You beat the Chimaera!
+page 14ed 1 15 You beat the King Slime!
+page 1512 1 15 You beat the Silver Devil!
+page 1537 1 14 You beat Berorin Man!
+page 155a 1 12 You beat the Golem!
+page 1579 1 14 You beat the Star Chimaera!
+page 159c 1 14 You beat the Gold Man!
+page 15bf 1 14 You beat the Stone Man!
+page 15e2 1 15 You beat the Death Knight!
+page 1607 1 15 You beat the Darth Dragon!
+page 162c 1 16 You beat the Evil Momonja!
+page 1653 1 14 You beat the Devil Knight!
+page 1676 1 15 You beat the Raging Demon!
+page 169b 1 12 You beat Momo-tan!
+page 16ba 1 14 You beat the Metal King!
+page 16dd 1 11 You beat Zoma!
+page 16fa 1 14 You beat the Stray Metal!
+page 171d 1 15 You found a spell orb!
+page 1742 1 13 Your highest HP went up by 10!
+page 1763 2 13 Hero... Can you hear my voice?
+page 1794 3 15 My name is Rubiss, the spirit. / You who carry Loto's blood... Look at what is in your hand.
+page 17f5 3 14 The sword that you hold is Loto's sword. It drives out the darkness and cuts a path to hope.
+page 1848 3 14 Now is the time to set out on your journey. / May the gods protect you...
+page 1893 3 14 King: Oh, you have come! Legendary hero, bearer of Loto's blood.
+page 18e3 3 17 King: Long ago, the gods gave the hero Loto the Ball of Light, to seal the monsters away...
+page 1945 3 15 King: But the Dragonlord, evil made flesh, came out of nowhere and stole it!
+page 199f 3 16 King: If nothing is done, darkness will swallow the world... and in time it will perish.
+page 19fd 3 16 King: Defeat the Dragonlord and take back the Ball of Light! We are counting on you, hero!!
+page 1a66 3 15 *: I teach the sword in this castle. Let me show you the basics too.
+page 1ac4 3 16 *: The way of the sword is long and hard. Even one of Loto's blood can't use a sword without training.
+page 1b24 3 15 *: When an enemy appears, swing your sword, whatever you do. Come on, give it a try!
+page 1b81 3 16 *: You will surely discover a great many moves. I expect much of you.
+page 1be1 3 17 *: The King didn't tell you, but monsters have carried off Princess Lora of this castle.
+page 1c43 3 14 *: You must rescue Princess Lora, whatever it takes.
+page 1c93 3 16 *: I hear that she was taken to the town of Galai. Go there at once!
+page 1cf5 3 17 *: To move on, point out your way with your sword. Now, off you go!
+page 1d54 3 17 *: In a fight with a strong enemy, you may get the chance for a special move.
+page 1db0 3 18 *: Five balls appear. Slash them with good timing, and don't miss the last one!
+page 1e12 3 17 *: The directions of your cuts and their order set off a special move! Go on, try it.
+page 1e7d 3 13 King: Oh, hero. Your journey will be long and hard...
+page 1ecb 3 17 King: If we let the Dragonlord be, darkness will swallow the world... and it will perish.
+page 1f33 3 16 King: Defeat the Dragonlord and take back the Ball of Light! We are counting on you, hero!!
+page 1f9c 3 16 *: I am the Dead Knight. Hero, your life is mine, here and now!
+page 1ff7 2 13 Before you stands a stone slab with letters on it...
+page 2031 3 17 "You who carry the legendary sword, show me your power." So it says.
+page 2096 3 17 *: Mo! What are you doing, moja! That's a precious thing the hero Loto left behind, moja!
+page 20fc 3 16 *: Moja? That sword, it can't be... the legendary sword of Loto? No, it may be a fake, moja...
+page 2160 3 16 *: I've heard that with the real one you can put up a sort of barrier with the sword, moja.
+page 21c2 2 17 *: Turn the flat of the sword towards me, moja!
+page 2203 3 17 *: Momomo, is it the real one, moja? But I still can't tell if you're the hero, moja.
+page 2269 3 14 *: If you're the real one, show me how strong you are, moja!!
+page 22c4 3 17 *: Such strength... There's no doubt about it, you're a human with the hero's blood!
+page 231e 3 14 *: I'm Momo-tan. I'm a monster, but I'm a Momonja who looks up to heroes!
+page 2376 3 17 Momo-tan: It says that to reach the Dragonlord you need three mysterious things, moja.
+page 23de 3 17 Momo-tan: Are you going to look for them, moja? Hey, hey, take me with you, moja!
+page 2443 3 17 Momo-tan: Mo, why not, moja? Come on, take me with you, moja!
+page 24a8 3 17 Momo-tan: Hurray! I get to travel with a hero. It was worth waiting here, moja!
+page 2515 1 17 Momo-tan has joined you!
+page 253e 2 17 Momo-tan: Nice to meet you! Well then, let's move on, moja!
+page 2589 2 16 *: Use the barrier and try to block my shots, moja.
+page 25ce 2 13 Before you stands a stone slab with letters on it...
+page 2608 3 15 "To go to the Dragonlord, you will need three mysterious things."
+page 2665 2 14 *: Your sword can't reach me here, moja.
+page 26a2 3 17 Momo-tan: Monsters come out ahead, it's dangerous, moja. I'm no good at fighting, moja...
+page 2708 3 17 Momo-tan: If monsters come, I'll hide, moja. The fighting is up to you, moja.
+page 276f 3 17 Momo-tan: Mo? A signpost, moja! It says "Shrine of Fire", moja.
+page 27c5 2 15 Momo-tan: I wonder what that is, moja. Hero, let's go, moja!
+page 280a 2 17 Momo-tan: That's a hero for you, moja! You were so cool, moja!
+page 2850 3 17 Momo-tan: We're nearly at the town of Galai, mo. Oh yes, let me tell you one thing, moja.
+page 28b0 3 16 Momo-tan: When you want to talk to people in town, just point your sword at them, moja!
+page 2915 3 17 Momo-tan: Mo? A signpost, moja! It says "Shrine of Fire", moja.
+page 296b 2 17 Momo-tan: I wonder what that is, moja. What shall we do? Take a look, moja?
+page 29b4 2 14 Momo-tan: Then let's drop in for a bit, moja.
+page 29f1 2 17 Momo-tan: Not dropping in, moja? Then let's move on, moja.
+page 2a38 3 16 *: Welcome to the Shrine of Fire. Hm, that sword of yours is the sword of the hero Loto!
+page 2a92 3 16 *: Did you set out to slay the Dragonlord, by any chance? Then take this.
+page 2af7 1 14 You got the Gira (Fire) orb!
+page 2b1a 3 15 *: It takes not only the sword but also spells to save the world.
+page 2b78 3 17 *: Let me teach you! Bring the flat of your sword right up to the crest.
+page 2be1 3 17 *: Spell orbs will appear. Point at one with your sword and give one swing.
+page 2c42 3 16 *: The Gira spell shoots flames from your sword. Point the sword at the enemy.
+page 2c9b 3 14 *: Hm, I sense something wicked! C-could it be one of the Dragonlord's men!?
+page 2cee 3 14 *: Now use the Gira spell! Enemies like the Skeleton can't stand fire!
+page 2d42 2 17 *: Do it the way I showed you and finish this fellow off!
+page 2d8d 3 17 *: Dear, dear. That Dragonlord... You must be quite a thorn in his side, hero.
+page 2def 3 15 *: Many dangers must be waiting for you. Do your best!
+page 2e42 3 14 *: Now use the Gira spell! Enemies like the Skeleton can't stand fire!
+page 2e99 3 16 *: Welcome to the Shrine of Fire. Hm, that sword of yours is the sword of the hero Loto!
+page 2ef3 2 16 *: Did you set out to slay the Dragonlord, by any chance?
+page 2f37 3 15 *: Many dangers must be waiting for you. Do your best!
+page 2f8a 1 12 You can see a cave...
+page 2fa9 1 11 Dragonlord: Im... impossible!
+page 2fc3 1 14 Dragonlord: How could I...!
+page 2fe6 3 16 *: They say the minstrel Galai built this town at the end of a hard journey.
+page 3049 3 16 *: An old man outside the town said that he's waiting for you.
+page 30a0 3 17 *: Did you know? If you keep hitting enemies in a row, your power goes up!
+page 3107 2 13 Momo-tan: Mo? Leave the town, moja?
+page 313a 3 17 *: They say there's an odd king somewhere who collects small medals!
+page 3199 3 16 *: Rumour has it that a hero of Loto's line has set out to defeat the Dragonlord.
+page 31f4 3 17 *: I... I saw it! The monster that took the princess flew off to the east.
+page 325b 3 12 Momo-tan: Mo! Off to a new adventure, moja?
+page 32a6 3 17 *: I hear the hero saved Princess Lora, safe and sound!
+page 330b 3 15 *: Oh, I have been waiting for you. You are the hero of Loto's blood.
+page 335f 3 17 *: My eyes don't deceive me. Follow me, there is something that I want to give you.
+page 33ca 3 16 *: I saw your fight with the Dead Knight, hero. Keep it up.
+page 3430 2 14 *: May light shine on you, bearer of the hero Loto's blood!
+page 3471 3 16 *: A gift from me! I give you the secret scroll of Galai!
+page 34ca 2 12 You got the scroll of the Scorching Flame Slash!
+page 34ff 3 17 *: With this scroll, you can use a sword move that is wrapped in flames.
+page 3565 3 13 *: Practise again and again until you can do it at any time.
+page 35b3 3 17 *: You can practise your moves as often as you like in the hall at Ladatorm. Do your best!
+page 3614 3 16 *: Oh yes, your name. I haven't heard it yet. Will you tell me?
+page 3670 3 15 *: Point your sword at the letters of your name, one at a time, and slash them.
+page 36cb 3 15 *: Hm, so that is your name. I see, quite a good name.
+page 371d 2 14 *: May light shine on you, bearer of the hero Loto's blood!
+page 375e 3 16 Momo-tan: Are we going to rescue Princess Lora, moja? In the east there's a village called Maira, moja!
+page 37c0 3 17 Momo-tan: Whoever took Princess Lora may have passed through Maira! Let's go and see, moja!
+page 3825 2 18 Momo-tan: Mo! I can see the forest of Maira, moja!
+page 3864 3 16 Momo-tan: In the east there's a village called Maira, moja! That's where we're going, moja.
+page 38bf 3 15 Momo-tan: Once we're through this forest, we'll be in Maira, moja. Let's do our best, moja!
+page 3920 3 18 Momo-tan: Mo? I can see a shrine over there, moja. I think someone's in there, moja!
+page 398a 2 16 Momo-tan: What shall we do, moja? Drop in at the shrine, moja?
+page 39cd 3 17 Momo-tan: We're nearly out of the forest, moja. Maira is right after that, hang on, moja!
+page 3a38 3 14 *: A traveller, in a place like this? How unusual... What do you want from me?
+page 3a8c 3 17 *: Hm, that sword is Loto's... So you are the hero of Loto's line.
+page 3af0 3 17 *: Then I must give you a spell. But not for nothing.
+page 3b58 3 15 *: You must pass my trial. It's quite simple, really.
+page 3bb0 3 17 *: Just beat 100 slimes that come one after another. How fast can you do it?
+page 3c1a 3 17 *: Do it within 1 minute 30 seconds and I'll give you the Hoimi (Heal) orb. Well, will you try?
+page 3c7f 2 14 *: I see... Then leave this place.
+page 3cb4 3 15 *: Good, then let the trial begin! Do your best.
+page 3d0b 3 17 *: Oho! That's a hero for you. Well done. As promised, here is the Hoimi (Heal) orb.
+page 3d78 2 14 You got the Hoimi (Heal) orb!
+page 3da9 3 16 *: Hoimi is a spell that restores your strength. Use it when you're in danger.
+page 3e05 3 16 *: I'll pray for a safe journey. Farewell!
+page 3e48 3 15 *: You have a long way to go... I can't give you the Hoimi orb like this.
+page 3ea6 3 18 *: Let me tell you something. Don't slash the red slimes. They call the King Slime.
+page 3f0e 3 17 *: Well, what will you do? Try once more? Can you do it within 1 minute 30 seconds?
+page 3f73 2 16 *: Hm, what's this, you again?
+page 3fad 2 16 *: Now that you're here, will you take the trial again?
+page 3fef 3 17 *: Just beat 100 slimes that come one after another. How fast can you do it?
+page 4059 3 16 *: Do it within 1 minute 15 seconds and I'll give you a small medal. Well, will you try?
+page 40bc 3 16 *: Oho! That's a hero for you. Well done. As promised, here is a small medal.
+page 4125 3 16 *: I have nothing more to give you. Farewell, hero.
+page 4182 3 15 *: You have a long way to go... I can't give you a small medal like this.
+page 41e0 3 17 *: I'll give you one more chance. Remember, the goal is 1 minute 15 seconds.
+page 423c 3 14 *: Well, what will you do? Try my trial once more?
+page 4295 3 16 *: Hm, what's this, you again? I have nothing more to give you.
+page 42ef 2 14 *: You want to take my trial all the same?
+page 432e 3 15 *: You must have time on your hands... Oh well, let the trial begin!
+page 4387 3 18 *: Hm, you cleared it. Not bad at all. If you have time, come again.
+page 43f0 3 17 *: When you beat enemies, they sometimes drop MP balls, herbs and other things!
+page 4457 3 16 *: Traveller, listen!? Never, ever go near the hot spring!
+page 44b6 3 17 *: Please listen! The sacred tree at the hot spring has turned into a monster!
+page 4515 2 12 Momo-tan: Shall we go to the hot spring, moja?
+page 454a 3 17 *: Um... I saw a beautiful lady in a cave by the southern seaside...
+page 45a7 3 13 *: They say the huge monster called Golem can't stand the sound of a flute.
+page 45fa 3 14 *: Thank you for saving the sacred tree, hero!
+page 464f 2 12 Momo-tan: Mo? Time to go, moja?
+page 4680 3 17 *: I hear the beautiful lady in the cave was Princess Lora. What a surprise!
+page 46eb 3 16 Momo-tan: Mo? There are no monsters here, moja. That's strange, moja...
+page 4744 3 17 Momo-tan: Mooo! This tree was the monster, moja. It's up to you, moja!!
+page 47a3 2 14 *: I... I am... Maira's... guardian... god...
+page 47db 3 17 *: A voice echoes in my head. If I don't beat the hero, it will destroy Maira...
+page 483d 1 10 *: The hero must be...
+page 4858 1 10 *: You!
+page 4873 3 14 *: ...The Dragonlord's curse seems to have made me lose my mind...
+page 48c5 3 17 *: Hero of Loto. Thanks to you, I have woken up. Thank you...
+page 491c 3 17 Momo-tan: Mo, what's this, moja? It looks like a branch of the tree... I'll pick it up anyway, moja.
+page 4986 3 17 Momo-tan: Mo? It looks a bit like a flute too, moja. I'll keep it for you, moja.
+page 49ed 3 17 Momo-tan: Let's rest in this village and then go on, moja! We have to look for Princess Lora, moja.
+page 4a54 3 14 Momo-tan: Has this tree turned into a monster again, moja?
+page 4aab 3 16 Momo-tan: Mooo! I knew it, moja. It's up to you, moja!!
+page 4b08 3 17 *: ...Once again the Dragonlord's curse made me lose my mind...
+page 4b66 3 17 *: Hero of Loto. Thanks to you, I have woken up. Thank you...
+page 4bbd 2 17 Momo-tan: Dear, dear, moja. Let's have a rest and then go on, moja!
+page 4c02 3 16 Momo-tan: There was a beautiful lady in a cave by the southern seaside. Could that be...
+page 4c66 2 16 Momo-tan: We just have to go and see, moja!
+page 4ca3 3 17 Momo-tan: Let's go to the cave by the southern seaside again, moja. I wonder if something's there, mo.
+page 4d04 2 16 Momo-tan: Mo? From here on it's a poison swamp, moja.
+page 4d3e 3 16 Momo-tan: Just walking makes you weaker and weaker, so be careful, moja!
+page 4da7 3 16 Momo-tan: I can see the mouth of the cave, moja. In this cave...
+page 4dff 3 16 Momo-tan: I've heard that a really scary monster lives there, moja.
+page 4e64 2 17 Momo-tan: Mo? The path splits in two, moja.
+page 4ea4 3 16 Momo-tan: On the left path I can sense a really scary monster, moja.
+page 4f03 2 16 Momo-tan: Mo, treasure chests. Hurray, moja! Lucky!
+page 4f47 3 15 Momo-tan: There are two. Which one will you open, moja? Hit it with your sword to open it, moja.
+page 4fa6 2 17 Momo-tan: Mo, a treasure chest. Hurray, moja, lucky, moja.
+page 4fee 3 15 Momo-tan: There are two. Which one will you open, moja? Hit it with your sword to open it, moja.
+page 504d 3 17 Momo-tan: Behind this door I can sense a human and a scary monster, moja!
+page 50b6 3 17 Momo-tan: Behind this door I can sense a scary monster, moja!
+page 5113 3 17 *: Oh! That someone should come to rescue me!
+page 515f 2 13 *: I am Lora, the princess of Ladatorm.
+page 519a 1 12 *: Graaaaaahhh!
+page 51b9 3 16 Lora: Oh no! The dragon that guards me has come back!
+page 5218 2 15 *: Grrrrr... I won't let you have Princess Lora!
+page 5253 3 17 Lora: You beat that dragon! How very strong you are.
+page 52bb 3 16 Lora: If you hadn't come, I would have become the Dragonlord's wife.
+page 5317 2 16 Lora: Oh, just thinking of it frightens me...
+page 5357 3 16 Lora: Hero... Will you take me back to the castle?
+page 53b0 1 14 Lora: Oh, how cruel...
+page 53d0 3 16 Lora: Hero... Will you take me back to the castle?
+page 5429 3 14 Lora: Oh, hero. I'm so happy. *blush*...
+page 5478 3 16 Momo-tan: Hurray, mo, we rescued Princess Lora, safe and sound, moja!
+page 54d2 3 16 Momo-tan: We should take Princess Lora back to the castle right away, moja!
+page 552b 2 15 Momo-tan: Mo? There doesn't seem to be anything here, moja...
+page 556c 3 17 Momo-tan: Mooo! That growl, is it a dragon, mo!?
+page 55c1 2 13 *: Grrrrr... Give Princess Lora back!!
+page 55f8 3 17 Momo-tan: Moo, dragons are scary every time I see one, moja. You're amazing, mo.
+page 565a 3 17 Momo-tan: We're tired, so I think we should go back to the castle and rest, moja.
+page 56c1 3 14 King: Oh, hero! You have saved the princess from the monsters!
+page 5711 3 15 King: I thank you from my heart! I shall never forget this day as long as I live.
+page 576b 2 14 King: Now only the Dragonlord is left. We are counting on you, hero!
+page 57ac 3 15 King: Oh, hero! Your journey seems to be going well!
+page 57f8 2 16 King: I believe that you can save the world!!
+page 583f 3 16 King: They say that a wise man lives alone on the mountain of Rimuldar. He may...
+page 589f 3 17 King: He may know the way across to the Dragonlord's island. Go, hero!
+page 590a 3 17 Lora: Please wait. I would like to give you something.
+page 596c 3 16 Lora: My heart, which loves you... Please accept it.
+page 59c9 2 12 You received the Princess's Love!
+page 59f6 3 17 Momo-tan: Beyond the cave with the dragon there's a town called Rimuldar, moja.
+page 5a5a 3 16 Momo-tan: If we go there, we may hear something about that wise man, moja.
+page 5abd 3 16 King: A wise man lives alone on the mountain of Rimuldar. You must have met him by now...
+page 5b21 3 17 King: If not, go and see him. Now, set out, hero!
+page 5b7c 3 16 Momo-tan: We're through the dragon's cave, moja. Let's move on, moja.
+page 5bd3 3 17 Momo-tan: Mo? A signpost, moja. Left to the town of Rimuldar, straight on to the mountain, moja.
+page 5c37 3 16 Momo-tan: Which way shall we go, moja? We could stop in town for a rest, moja.
+page 5c9c 3 15 Momo-tan: Mo! We're nearly at the mountain, moja! Let's go, moja!
+page 5ce9 3 17 *: The Hoimi Slime uses the Hoimi (Heal) spell, just as its name says!
+page 5d40 3 16 *: An old tale says that Loto put a rainbow bridge at the western end of this land.
+page 5da3 3 16 *: Visit the holy shrine. The shrine where the rain and the sun meet.
+page 5dfa 1 11 *: Leave the town, moja?
+page 5e17 3 16 *: Ooh! Are you by any chance the young one on a journey to defeat the Dragonlord!
+page 5e79 3 16 *: No need to answer. I can tell. Come over here!
+page 5ed6 3 15 *: Well then, I'll have you take the trial that I set for you.
+page 5f30 3 16 *: Metal slimes appear and dash away. How many of them can you beat!
+page 5f8c 3 16 *: Score 300 points or more and you'll get the Sukuruto (Guard) orb. Well, will you try?
+page 5fef 3 13 *: What! You won't do it? What a pity...
+page 603a 3 17 Momo-tan: That's right, moja. We've no time to waste, moja. Let's leave the town, moja.
+page 60a1 3 17 *: Oh, you'll do it! Good, let the trial begin! Heh heh, let's see how far you get.
+page 6108 3 18 *: What! I never thought you'd score that much. Not bad at all!
+page 616c 3 14 *: Then, as promised, I give you this Sukuruto (Guard) orb!
+page 61c7 2 15 You got the Sukuruto (Guard) orb!
+page 61fa 3 17 *: Sukuruto makes your barrier bigger and guards you better. It's sure to help!
+page 625c 3 16 *: From here on, the monsters will hit harder. Make good use of it!
+page 62c3 3 17 Momo-tan: That's a pretty good thing we got, moja. Now let's leave the town, moja.
+page 6322 2 18 *: What, only that few points? How disappointing.
+page 6366 3 14 *: Do you feel like trying again? Heh heh heh.
+page 63b2 3 16 *: Score 300 points or more and you'll get the Sukuruto (Guard) orb. Well, will you try?
+page 6415 3 16 Momo-tan: From here it's a steep mountain path, moja. Let's give it all we've got, moja!
+page 6476 2 16 Momo-tan: Mo! That's a Chimaera, moja!
+page 64ac 3 16 Momo-tan: Chimaeras spit fireballs from far away, moja. Slash them to hit them back, moja!
+page 6515 2 14 Momo-tan: Mo! The Chimaera is diving at us, moja!
+page 6556 2 15 Momo-tan: Mo!? H-help me, mojaaa!
+page 6591 3 16 Momo-tan: Thank you. That was close, moja. That's a hero for you, moja!!
+page 65ef 3 17 Momo-tan: I'm so touched that I'll give you something special, moja!!
+page 6652 2 14 You got a Seed of Life!
+page 6683 3 18 Momo-tan: Mo? We're nearly at the top of the mountain, moja. Keep going, moja.
+page 66e4 3 17 Momo-tan: Thank you. I got away somehow, moja. It did hurt a bit, though, moja.
+page 674e 3 18 Momo-tan: Mo? We're nearly at the top of the mountain, moja. Keep going, moja.
+page 67af 3 16 Momo-tan: It was nearly you who finished me off and not the Chimaera, moja.
+page 680f 3 14 Momo-tan: But I have a big heart, so I'll forgive you, moja.
+page 6865 3 17 Momo-tan: Mo? We're nearly at the top of the mountain, moja. Keep going, moja.
+page 68c4 3 14 Momo-tan: Ouch, mo! Please beat it without hitting me, moja!!
+page 691f 3 15 Momo-tan: That Chimaera has been staring at us for a while, moja...
+page 6980 2 16 Momo-tan: Moo, we're finally at the top of the mountain, moja.
+page 69c5 2 16 Momo-tan: Mo!? I sense something wicked!
+page 6a02 2 17 Momo-tan: Slimes that join together, I've never seen that before, moja.
+page 6a48 3 17 Momo-tan: Mo, there seems to be a shrine nearby, moja. Let's go right away, moja.
+page 6aaf 3 17 Momo-tan: What a stingy old man, moja. And we came all this way... What's the Mark of Loto, moja?
+page 6b1a 2 17 Momo-tan: Momomo!? Something wicked, again!
+page 6b5b 3 17 *: Heh heh heh, I've found you, hero. The Dragonlord has ordered me to destroy you here!
+page 6bc8 3 17 Momo-tan: Moo, it looks like all sorts of monsters will come after you from now on, moja.
+page 6c2c 3 17 Momo-tan: We have to beat the Dragonlord soon, moja. Shall we go back to the castle, moja?
+page 6c93 3 13 Momo-tan: Moo, nothing much seems to have changed, moja.
+page 6ce6 3 17 Momo-tan: When you hit back the blue balls, it seems to heal, moja!
+page 6d4a 2 17 Momo-tan: You have to hit back only the red balls, or we're in trouble, mo!
+page 6d97 2 16 *: When the rain and the sun meet, a rainbow will appear.
+page 6dd7 3 16 *: What are the rain and the sun? Find out with your own hands. And then...
+page 6e33 3 15 *: If you are the true hero of Loto's blood, you must have the mark.
+page 6e8f 3 15 *: Those without the mark have no right to raise the rainbow. Leave this place.
+page 6eea 2 16 *: When the rain and the sun meet, a rainbow will appear.
+page 6f2a 3 15 *: Beyond the rainbow lives the Dragonlord. Go with care...
+page 6f89 3 17 King: ...Hm, the rain and the sun. I heard something about the sun from the last king.
+page 6fe9 3 15 King: "From bottom to top... when the sword flies up three times, the sun rises from our castle."
+page 7047 3 17 King: Under the castle there's a door that doesn't open. I think that must be the place.
+page 70ab 2 13 King: Hero, go to the castle's cellar.
+page 70e4 3 16 King: Oh, you have found the Sun Stone! One step closer to the Dragonlord!
+page 7136 3 16 King: Now for the rain... Hmm, I have no idea...
+page 7189 3 16 Lora: I've heard that to the northwest of Maira there's a place called the Shrine of Rain.
+page 71e7 2 17 Lora: Why don't you go there, hero?
+page 7230 2 17 Momo-tan: That sounds like the place, moja. We just have to go, moja.
+page 7279 3 16 Momo-tan: So this is the door that doesn't open, moja. Mo?
+page 72cc 2 12 A voice comes out of nowhere...
+page 72ff 3 17 *: You who carry the legendary sword, make the sun fly up into the sky once more with that sword!
+page 735c 3 16 Momo-tan: From bottom to top... when the sword flies up three times, the sun rises from our castle...
+page 73be 3 17 Momo-tan: That must be the hint, moja. Let's try once more, moja!
+page 7421 3 16 Momo-tan: Mo! The door has opened, moja. Let's go in, moja.
+page 747c 3 16 Momo-tan: Mo, a treasure chest. Hurray, moja! Lucky! Hit it with your sword to open it, moja!
+page 74e5 2 14 You got the Sun Stone!
+page 7516 3 16 Momo-tan: Moo, we found the Sun Stone, moja. Let's go back to the King, moja.
+page 757d 2 13 King: Oh, hero. It is good to see you back.
+page 75b3 3 17 King: The journey to save the world may be long and hard, but we are counting on you, hero!
+page 7614 3 16 Lora: I am praying for your safety...
+page 766f 2 14 *: The Shrine of Rain? That's to the northwest of this village.
+page 76ae 3 14 *: When it snows, more monsters come out. Be careful!
+page 7701 3 14 *: There's nothing better than a hot spring while you watch the snow!
+page 775c 2 18 Momo-tan: I don't like the cold, moja, but... shall we go, moja?
+page 779b 3 16 *: To the northwest of this village is the so-called Shrine of Rain. Why don't you go there?
+page 77f8 3 17 Momo-tan: Moo, it's started to snow, moja. I'm freezing, moja.
+page 7853 3 17 Momo-tan: Moo, aren't we at the Shrine of Rain yet, moja... Brrr... shiver shiver.
+page 78c0 3 16 Momo-tan: Mo, stop, moja! I have a feeling that something is lurking there, moja!!
+page 7925 3 16 *: My name's Berorin Man. If you want to get through here, you have to fight me.
+page 7987 3 16 *: It's a snowball fight. Swing your sword and hit back the balls I throw.
+page 79ec 3 17 *: Hmm, you're a hero, but you're not up to much. Even I could beat you, I think.
+page 7a54 3 17 *: Next time we meet, it's your turn to lose. I can't wait.
+page 7abd 3 15 *: Hmm, I don't believe it! So many of my snowballs hit back!
+page 7b17 2 17 *: I'm so cross! Darn it, I won't forget this!
+page 7b58 3 17 Momo-tan: Dear, dear, we drove him off somehow, moja. Hm, he dropped something, moja.
+page 7bbb 2 16 You got the Baikiruto (Double Power) orb!
+page 7bf0 3 16 Momo-tan: Oh, it was the Baikiruto orb, moja. What a good find, moja.
+page 7c4e 3 16 Momo-tan: Baikiruto is a great spell that makes your sword stronger, moja.
+page 7ca9 3 15 Momo-tan: Dear, dear, we drove him off somehow, moja. Now let's move on, moja.
+page 7d08 3 16 Momo-tan: Moo, the Shrine of Rain is beyond this cave, moja. Let's hurry, moja.
+page 7d6d 2 17 Momo-tan: Mo? The path splits in two, moja.
+page 7dad 3 17 Momo-tan: Which way, moja? I leave the choice of path to you, moja.
+page 7e0e 2 17 Momo-tan: Mo, a treasure chest. Hurray, moja, lucky, moja.
+page 7e56 3 15 Momo-tan: There are two. Which one will you open, moja? Hit it with your sword to open it, moja.
+page 7eb5 3 13 *: Here you are, hero. The Shrine of Rain is right ahead.
+page 7efd 3 17 *: But if you want to go on, this time you really have to beat me!
+page 7f66 3 17 Momo-tan: Copies of himself, that's cheating, moja. But you're really something, moja.
+page 7fc0 3 17 Momo-tan: Mo, that looks like the way out of the cave, moja. I can see the Shrine of Rain, moja.
+page 8027 3 16 Momo-tan: Mo? There's something written on it, moja. Let me see...
+page 8080 3 17 Momo-tan: "MAJIN NO IKARI, the demon's wrath, smashes everything in this world. Learn this move."
+page 80e5 3 16 Momo-tan: Moo, I have no idea what it means, moja. Shall we go back, moja...
+page 8148 2 16 *: Hero, I have waited a long time for you.
+page 8184 3 17 *: For a young one like you to appear. Now, take this.
+page 81e1 2 14 You got the Rain Cloud Staff!
+page 8212 3 17 *: If darkness covers the world, people's hearts will grow wild too.
+page 8274 3 14 *: That must be stopped at any price. Go, hero.
+page 82c8 2 15 *: Go to the place where the rain and the sun meet!
+page 8301 2 17 Momo-tan: I see, mo. The rain was the Rain Cloud Staff, moja.
+page 8349 2 16 Momo-tan: Let's go back to Ladatorm and show it to the King, moja.
+page 8392 2 16 *: Hero, I have waited a long time for you.
+page 83ce 2 13 *: For a young one like you to appear.
+page 8404 3 17 *: If darkness covers the world, people's hearts will grow wild too.
+page 8466 3 14 *: That must be stopped at any price. Go, hero.
+page 84bd 3 16 Momo-tan: Shall we go back to Ladatorm now, moja? I can't stand the cold, moja.
+page 851c 3 15 King: Oh, hero. You have the Rain Cloud Staff, I see!
+page 8576 3 17 King: Now only the Mark of Loto... Far in the south, beyond the desert of death, lies the town of Melchidor.
+page 85e2 3 15 King: I have heard that someone lives there who is linked to Loto!
+page 8635 3 16 Lora: I love you, hero. Please take care...
+page 869a 3 17 Momo-tan: Well then, off to the town of Melchidor, moja. Let's go, moja!
+page 86f9 3 15 King: Oh, hero. You have become quite strong!
+page 874f 3 17 King: I believe that you will surely destroy the Dragonlord!
+page 87ac 3 16 Momo-tan: Shall we go to the town of Melchidor again, moja? Then let's go, moja!
+page 880d 2 14 Momo-tan: From here on it's desert, moja.
+page 8843 3 17 Momo-tan: The enemies in the desert are really tough, moja. Give it all you've got, moja.
+page 88a4 2 16 Momo-tan: Th-that silver slime just now, that was a metal slime!
+page 88e6 3 15 Momo-tan: If you can beat one, you get an unbelievable amount of experience, moja!
+page 8947 3 12 Momo-tan: I can see the mountains of Melchidor, moja! Keep going, moja!
+page 8996 3 17 Momo-tan: From here it's a mountain path, moja. Melchidor is on the other side, moja.
+page 89f8 3 16 Momo-tan: The mountain path is tricky and it's easy to get lost, moja. I'm counting on you, moja.
+page 8a59 3 15 Momo-tan: Mo? A dead end? Hmm, we'll just have to go back, moja.
+page 8ab0 3 17 Momo-tan: Mo? A treasure chest, here, moja! Hit it with your sword to open it, moja.
+page 8b19 3 15 Momo-tan: Mo? A dead end? ...Momomo, I sense something here, moja.
+page 8b7a 3 16 Momo-tan: Moo, you beat a Stray Metal, lucky! I'm over the moon, moja.
+page 8bd8 3 17 Momo-tan: But this looks like a dead end, so let's go back to the path, moja.
+page 8c37 3 15 Momo-tan: Moo, we met a Stray Metal at last and let it get away, moja.
+page 8c95 3 17 Momo-tan: They give you so much experience, moja. Let's go back crying, moja...
+page 8d04 3 17 Momo-tan: We're nearly at the town of Melchidor, moja. Mo, what's that, moja!
+page 8d65 3 17 *: I am the Golem that guards the town of Melchidor... No one may pass.
+page 8dca 3 16 Momo-tan: There's no end to it, moja... Mo, oh yes, moja. We have this, moja!
+page 8e27 2 14 Momo-tan took out the Fairy Flute!
+page 8e58 1 15 The Golem has fallen asleep!
+page 8e7d 3 15 Momo-tan: Now, moja. Finish the Golem off while it sleeps, moja!
+page 8ed8 2 15 Momo-tan: Now let's go into the town of Melchidor, moja.
+page 8f15 3 12 Momo-tan: One more push to the top, moja. Hang on, moja!
+page 8f66 3 15 Momo-tan: We're nearly at the town of Melchidor, moja. Mo, that can't be!
+page 8fc1 2 18 Momo-tan: Mo? A cave, moja. It looks suspicious, moja...
+page 9001 3 17 Momo-tan: Which way, moja? I leave the choice of path to you, moja.
+page 9062 3 17 Momo-tan: Another cave, moja. I leave the choice of path to you, moja.
+page 90c3 2 17 Momo-tan: Mo, a cave, moja. Choose a path, moja
+page 910e 3 13 Momo-tan: We're back where we were, moja. Let's move on, moja!
+page 9163 2 18 Momo-tan: We're out of the cave, moja. Let's go, moja!
+page 91a2 1 16 Momo-tan: On and on we go, moja!
+page 91c9 3 17 *: I've heard that all sorts of good things happen when you get a password of revival!
+page 9226 3 17 *: The town is built inside a fort, because it would be dangerous if monsters came.
+page 928b 3 15 *: If you want to fight the Dragonlord, you should enter BUKIYAYUKINOFU as a password!
+page 92e8 1 14 *: Shall we go outside, moja?
+page 930b 2 15 *: You are the hero who seeks the Mark of Loto, I see.
+page 934b 3 15 *: Let me test whether you have the right to receive the Mark of Loto.
+page 93ac 2 15 *: May the gods protect the hero who carries the Mark of Loto.
+page 93e8 3 16 *: This is a gift from me. Please take it.
+page 943f 2 14 You received a small medal!
+page 9470 3 16 Momo-tan: Mo, it was worth coming, moja. Now let's go home, moja.
+page 94cf 3 16 *: Everything is the love of people. Is there someone you love and who loves you?
+page 9532 3 17 *: Think it over well. Is there someone you love and who loves you?
+page 959b 2 16 *: Then show me the proof of that love.
+page 95e2 2 12 You showed the sage the Princess's Love.
+page 9617 3 17 *: I see, the love of the Princess. Then you will let me have it, won't you?
+page 967e 3 17 *: Do you really mean it? You would give me the love that was given to you?
+page 96e9 3 16 *: ...Very well. I accept you as the hero and give you this.
+page 9746 2 14 You got the Mark of Loto!
+page 9775 3 16 Momo-tan: Now we can put the Sun Stone and the Rain Cloud Staff together, moja!
+page 97cf 3 15 Momo-tan: Moo, now let's go straight to the holy shrine, moja!
+page 982a 3 17 *: And one more thing. For you, who go into fierce battle, there is this...
+page 9889 2 12 You got the scroll of the Lightning Slash!
+page 98c2 3 16 *: It's a deadly sword move wrapped in fierce lightning. I hope it helps you.
+page 992b 3 13 *: Now go. May the gods protect you...
+page 9980 2 15 *: Bearer of the great hero Loto's blood!
+page 99b8 2 14 *: Now is the time for the rain and the sun to meet!
+page 99f0 2 13 *: Come, the Rain Cloud Staff and the Sun Stone!
+page 9a27 3 16 You handed the Rain Cloud Staff and the Sun Stone to the priest.
+page 9a74 3 16 *: O gods! With the power of rain and sun, bring forth the rainbow!!
+page 9acd 3 14 *: This is the Rainbow Drop! Hero, take it with you!!
+page 9b28 2 14 You got the Rainbow Drop!
+page 9b57 3 15 Momo-tan: So this is the Rainbow Drop, moja. It's beautiful, moja.
+page 9bad 3 17 Momo-tan: Can we get to the Dragonlord's castle with this, moja?
+page 9c10 3 15 King: Oh, hero. At last you are going to the Dragonlord's castle!
+page 9c6c 3 13 King: The Dragonlord must be terribly strong. Go with care.
+page 9cc5 2 13 Lora: Hero... Please come back safely...
+page 9d02 3 16 Momo-tan: Come on! Let's storm the Dragonlord's castle, moja!
+page 9d51 3 17 Momo-tan: That's the castle where the Dragonlord lives, moja... We can't get any further like this, mo.
+page 9db7 3 16 Momo-tan: I wonder what happens when you use the Rainbow Drop, moja...
+page 9e18 2 13 You sprinkled the Rainbow Drop up into the sky!
+page 9e55 3 17 Momo-tan: Moo, amazing, moja. A rainbow bridge, moja! Now we can go to the Dragonlord's castle, moja!
+page 9ec2 2 16 Momo-tan: That's the castle where the Dragonlord lives, moja...
+page 9f04 3 16 Momo-tan: I can't stop shaking somehow, moja. But I'm going, moja!
+page 9f63 3 15 Momo-tan: Now we're going to face the Dragonlord, moja... Give it all you've got, moja!
+page 9fc6 3 17 Momo-tan: Mo... a Mage Chimaera is looking at us, moja. C-could it be...
+page a023 2 14 Momo-tan: Mo! I knew it, it's diving at us, moja!
+page a064 3 16 Momo-tan: Mo!? C-caught again, moja! Help me, moja!
+page a0b9 2 15 Momo-tan: Moooooo. I'm being carried ooooff!
+page a0fc 3 17 *: Gyagyagyah! You won't get any further, gya. Prepare yourself, gyah!!
+page a155 3 15 *: Rumble... Those who harm the Dragonlord... I won't forgive. Be smashed...
+page a1b8 3 15 *: So you are the hero. You did well to come this far. But this is the end!!
+page a215 1 9 *: Grrrrr...
+page a22e 3 14 *: Mo, hero... It's me, Momo-tan, moja. But...
+page a27a 3 17 Momo-tan: I can't be myself any more, moja...
+page a2df 3 15 Momo-tan: I'm turning into something that isn't me, moja. Mo... momomo...
+page a339 3 17 Momo-tan: ...Foolish human who defies the Dragonlord. Die here, moja!
+page a3a0 3 16 Momo-tan: ...Hah! What was I doing, moja...? My heart went dark all of a sudden... Ugh!
+page a400 3 17 Momo-tan: ...I'm so sorry. I wanted to go with you to the end... moja...
+page a462 3 16 Momo-tan: ...Instead, let me tell you a secret... that I know, moja.
+page a4c4 3 17 Momo-tan: The one who knows the ultimate sword move is called GIGASSHU. Revive... that name...
+page a533 3 16 Momo-tan has vanished. Deep sorrow and anger well up in you.
+page a587 2 15 You feel a faint breeze from behind the throne!!
+page a5c0 2 14 You got the scroll of the Grand Cross!
+page a5fd 2 14 You got a Leaf of the World Tree!!
+page a630 1 16 What's this? You found a staircase!
+page a657 3 13 *: So you have come, hero. I am the king of kings, the Dragonlord.
+page a6a1 3 16 Dragonlord: I have been waiting for a young one like you to appear...
+page a6fd 3 17 Dragonlord: If you join me, I will give you half of the world.
+page a74f 2 13 Dragonlord: Well? Will you join me?
+page a786 3 17 Dragonlord: Very good. Then take my gift!
+page a7d8 2 16 Dragonlord: I give you half of the world: the world of darkness!
+page a81c 2 17 Dragonlord: Wah, ha, ha, ha! Wah, ha, ha, ha, ha.
+page a869 2 18 Dragonlord: So you will fight me whatever I say!
+page a8ad 2 12 Dragonlord: You fool! You will be sorry!
+page a8e6 2 14 The Dragonlord slowly fades from sight...
+page a91d 3 17 Dragonlord: Very good. Then take my gift!
+page a96f 2 16 Dragonlord: I give you half of the world: the world of darkness!
+page a9b3 3 17 Dragonlord: Live quietly, wrapped in YAMI NO KOROMO, the robe of darkness... Wah, ha, ha, ha, ha.
+page aa22 2 16 What's this! The Dragonlord has shown his true form!
+page aa53 2 16 You took the Ball of Light back from the Dragonlord!
+page aa90 3 15 When you hold up the Ball of Light, dazzling light streams out all around...
+page aadb 1 15 Peace has returned to the world!
+page ab00 3 16 King: Oh, hero! It was all just as the old tale says!
+page ab52 2 16 King: You are truly the one with the blood of the hero Loto!
+page ab92 3 13 King: You are the young one who deserves to rule this world!
+page abe0 3 17 King: Well? Will you rule this country in my place?
+page ac33 1 15 But you said:
+page ac58 2 17 "No. If there is a country for me to rule...
+page ac9a 2 14 ...I want to find it myself."
+page acd5 2 14 King: I see. If that is so, I won't stop you.
+page ad09 2 16 King: Hero, take care on your journey.
+page ad42 1 12 *: Please wait!
+page ad61 1 12 Lora: Oh, how cruel.
+page ad7d 3 13 Lora: I would like to go with you on your journey.
+page adc9 2 16 Lora: Will you take me with you?
+page ae06 1 15 Lora: I'm so happy.
+page ae2b 3 17 King: Very well, hero. Join forces with Lora and set out on a new journey!
+page ae8e 3 13 Lora: I would like to go with you on your journey.
+page aeda 2 16 Lora: Will you take me with you?
+page af17 3 17 Medal King: Welcome! I collect the small medals that are scattered all over the world.
+page af79 3 17 Medal King: Bring medals to me and I'll trade them for splendid items!
+page afd5 3 17 Medal King: Is there anything in my collection that you'd like to trade for?
+page b02c 3 17 Medal King: Welcome! I collect the small medals that are scattered all over the world.
+page b08e 3 17 Medal King: Is there anything in my collection that you'd like to trade for?
+page b0e5 3 17 Medal King: Hm. No trade is fine too. Come again.
+page b20f 3 16 Medal King: Is there anything else in my collection that you'd like to trade for?
+page b299 2 9 Your HP went up by 10!
+page b2c2 2 9 Your MP went up by 1!
+page b2e9 3 11 You got the password of revival!
+page b320 3 13 You read the scroll with the password of revival!
+page b360 3 11 Inside it says "PAFUPAFU MUSUME"...
+page b39b 3 17 Medal King: With this, you can come back to life on the spot when your strength runs out.
+page b402 3 17 Medal King: You already have a Leaf of the World Tree. When it's gone, trade for another.
+page b46f 3 10 You can now play the new mini game, "Bomb Dodge"!
+page b4b6 3 16 Medal King: Get this and you can use a new special move!
+page b519 3 17 Medal King: This item makes your strength grow! I have a few of them left.
+page b58a 3 17 Medal King: This item makes your magic grow! I have a few of them left.
+page b5fb 3 16 Medal King: Get this and you can play a new mini game.
+page b654 3 16 Medal King: Get this and you can use a new spell!
+page b6b3 3 14 Medal King: To tell the truth, it's a mysterious code that even I don't understand.
+page b704 3 12 Medal King: That item is gone, I'm afraid. I'm so sorry.
+page b74f 3 13 Medal King: You don't seem able to use this item yet.
+page b7a0 3 12 Medal King: You don't seem to have enough medals to trade for that item.
+page b7f1 3 17 Medal King: The password said PAFUPAFU MUSUME, it seems. Hoho!
+page b858 3 15 *: Welcome to the training hall! Here you can practise your special moves.
+page b8a4 2 18 *: When you want a move explained, or want to stop...
+page b8e6 2 16 *: ...bring the flat of your sword right up close.
+page b923 3 12 *: So you're done. When you want to practise, come any time!
+page b974 3 13 A huge, crumbling stone statue stands silently before you...
+page b9c7 3 16 *: Who disturbs my sleep... Your sin is grave...
+page ba1d 2 15 *: Pay for it with your life!!
+page ba5c 3 15 *: ...You took my wrath and threw it back. How strong you are...
+page bab4 3 16 *: In honour of your strength, I will teach you my deadly move...
+page bb0f 2 12 You got the scroll of the Demon Slash!
+page bb46 3 15 *: Farewell... I will go back to sleep...
+page bb9f 3 15 *: ...You took my wrath and threw it back. How strong you are...
+page bbf7 3 16 *: In honour of your strength, I give you this small medal...
+page bc56 3 15 *: I am the Devil Knight. Was it you who called the name of Yukinofu the weaponsmith?
+page bcb0 3 15 *: A promise to Yukinofu. If you beat me, I'll give you something good.
+page bd0c 3 16 *: I'm strong, you know. Well, will you fight me here and now?
+page bd61 3 17 *: Hm, I have no use for cowards like you. Leave!
+page bdbc 3 17 *: Well said! Then show me that you can beat me!!
+page be11 3 16 *: ...Ugh, splendid. I didn't know there was anyone as strong as you...
+page be67 3 15 *: As promised, I give you this Raidein (Lightning) orb.
+page bec0 2 16 You got the Raidein (Lightning) orb!
+page bef5 3 16 *: ...Ugh, splendid. I didn't know there was anyone as strong as you...
+page bf4b 3 15 *: As promised, I give you this small medal.
+page bfa0 3 16 *: Raidein is a spell that sends lightning all around and does damage.
+page bff8 3 16 *: Now my promise to Yukinofu is kept... I'll go to sleep.
+page c059 3 14 *: Oh, it's you. ...What? A lost sword move?
+page c0a5 3 14 *: Gigash!? Oh, that is the name of a swordsman of old.
+page c0f7 3 17 *: The ultimate sword move that Gigash invented... is called the Giga Slash.
+page c15d 3 17 *: But after Gigash left this world, no one appeared who could take it over.
+page c1c1 3 15 *: That's how hard and dangerous it is... Do you still want to know it?
+page c222 2 15 *: It's better that way. That move is too dangerous.
+page c258 3 14 *: It is true that it's so mighty that even the Dragonlord fears it...
+page c2b3 3 16 *: ...Then take this scroll. The rest is up to you.
+page c310 2 14 You got the scroll of the Giga Slash!
+page c34d 3 15 *: You won't master the Giga Slash with a half-hearted effort.
+page c3a7 3 14 *: You must train and train. I expect much of you!
+page c3fa 2 17 *: Have you mastered the Giga Slash?
+page c443 3 16 *: ...Hm. It seems you need more training. Try harder.
+page c4aa 3 14 *: Oh! I was sure that you would master it.
+page c4fc 3 17 *: Now you will be known as the greatest swordsman of all!
+page c555 3 13 Momo-tan: Moo. Did you call my name, moja?
+page c59d 3 16 Momo-tan: Don't worry, I'm always at your side, moja.
+page c5fd 3 16 Momo-tan: ... Will you listen to a selfish wish of mine, moja?
+page c659 3 17 Momo-tan: Just once I'd like to have a real fight with you, moja.
+page c6b9 3 17 Momo-tan: We'd both fight in earnest, of course, moja. Will you do it, moja?
+page c71e 2 17 Momo-tan: I see, moja... Sorry for saying something strange, moja.
+page c762 3 14 Momo-tan: ... From now on we'll always, always be together, moja!
+page c7b7 3 12 Momo-tan: Thank yoo. Then let's start right away, moja.
+page c803 3 17 Momo-tan: I'll be serious, so don't go easy on me, moja.
+page c862 3 14 Momo-tan: Momomo, you really are very strong, moja.
+page c8b4 3 17 Momo-tan: That's a hero for you, moja. I'm glad that I met you, moja.
+page c916 3 14 Momo-tan: ... From now on we'll always, always be together, moja!
+page c96b 3 17 *: ...We metal slimes get chased and bullied by everyone...
+page c9cb 2 17 *: I don't know why... Are you going to bully me too?
+page ca18 2 16 *: I see, then it's all right. You're kind.
+page ca5a 2 15 *: Well, I'm going home. Goodbye.
+page ca93 2 16 *: Oh, I knew it. Everybody, heeelp!
+page cada 2 16 *: Waah, you got meee!! I've had enough!
+page cb19 3 16 *: What, you're not really that strong. Uhahaha!
+page cb6f 3 16 *: You're not worth our time, so we're going home. Bye-bye!
+page cbc6 1 14 *: ...Would you like a puff-puff?
+page cbe9 2 14 *: ...You really would like a puff-puff, wouldn't you?
+page cc24 3 16 *: ...You can be honest. You want a puff-puff, don't you?
+page cc81 3 16 Lora: Oh, I believed in you. I'm deeply touched.
+page ccdd 3 15 Lora: Hero, please take this.
+page cd2c 3 15 Lora: I'll love you for ever, hero. *blush*
+page cd8d 2 15 *: ...I see, you want a puff-puff that much...
+page cdca 2 17 Lora: You're disgusting! Disgusting, hero!
+page ce0a 3 16 Lora: And I loved you so much!
+page ce5e 2 16 Lora: Stupid, stupid, stupiiiid!!
+page ce9f 3 16 Lora: Oh, I believed in you. I'm deeply touched.
+page cefb 3 15 Lora: I'll love you for ever, hero. *blush*
+page cf5c 2 15 *: ...I see, you want a puff-puff that much...
+page cf99 3 17 Lora: Not once, but again and again! Disgusting, disgusting!!
+page cff7 3 15 Lora: I don't care any more! Now I'm really angry!!
+page d054 3 14 *: Hero! You did well to come to my altar of sacrifice!
+page d09a 3 14 *: I am the one who destroys everything! My name is Zoma...
+page d0e8 3 17 Zoma: Ruin is my joy. The dying are beautiful. Don't you think so?
+page d147 3 14 Zoma: Oho, so you too see the beauty of death. Heh heh heh...
+page d195 3 16 Zoma: I'm in a good mood tonight. I'll let you go. Leave this place.
+page d1f4 3 17 Zoma: A human can't see it, I suppose. It can't be helped. Foolish thing...
+page d254 3 17 Zoma: I will make every life my sacrifice and cover the world with despair!
+page d2b4 2 16 Zoma: Come, you too shall breathe your last in my arms!
+page d2f9 2 15 Zoma: Hero... You have defeated me.
+page d335 2 14 Zoma: But as long as there is light, there will also be darkness...
+page d371 3 16 Zoma: I can see it. Something will come out of the darkness once more...
+page d3d1 3 17 Zoma: But by then you will be old and no longer alive. Wahahaha... ugh!
+page d436 3 8 You came up with the V Cutter!
+page d467 3 9 You came up with the W Impact!
+page d49a 3 9 You came up with the Dragon Slash!
+page d4cd 3 7 You came up with the Gigospark!
+page d4fc 3 6 You came up with the Big Bang!
+page d529 2 14 You got the scroll of the V Cutter!
+page d566 2 15 You got the scroll of the W Impact!
+page d5a5 2 15 You got the scroll of the Dragon Slash!
+page d5e4 2 13 You got the scroll of the Gigospark!
+page d61f 2 12 You got the scroll of the Big Bang!
+page d658 3 6 You came up with the Madante!
+page d683 2 12 You got the scroll of the Madante!
+page d6ba 2 16 The training hall and the Medal King's castle are now open on the stage menu!
+page d6fb 2 14 "See how strong you are" is now open on the mode menu!
+page d730 2 17 The mini game Slime 100 is now open on the mode menu!
+page d773 2 16 The metal slime game is now open in the mini games!
+page d7ac 2 16 The password of revival is now open on the stage menu!
+page d7e5 2 12 Your adventure will be saved in the Adventure Log.
+page d812 3 13 To save, put the Adventure Log into the slot.
+page d85d 3 13 To save, put the Adventure Log into the slot.
+page d8a8 2 14 Go on to the next stage without saving?
+page d8e7 3 16 This Adventure Log already holds this data. Overwrite it?
+page d93e 2 15 Do you really want to overwrite it?
+page d96b 1 13 Saved in the Adventure Log.
+page d98c 1 16 Saving in the Adventure Log failed.
+page d9b3 2 16 You learned a new special move. It will be saved in the Adventure Log.
+page d9f4 2 12 Quit without saving?
+page da25 3 12 You got a new item. It will be saved in the Adventure Log.
+page da68 2 12 A high score! It will be saved in the Adventure Log.
+page da9f 3 17 This data is loaded already. Load other data?
+page daf0 2 11 There's no Adventure Log in the slot.
+page db21 2 11 There's no data in this Adventure Log.
+page db52 2 8 Load this Adventure Log?
+page db7b 2 11 The Adventure Log has been loaded.
+page dba8 2 11 Loading the Adventure Log failed.
+page dbd5 2 14 Put the Adventure Log to load into the slot.
+page dc16 2 10 Do you want to erase this data?
+page dc41 2 13 Erasing the Adventure Log's data failed.
+page dc76 1 16 The Adventure Log's data has been erased.
+page dc9d 3 16 Put the Adventure Log that you want to erase into the slot.
+page dcee 3 16 Checking the Adventure Log. Don't take it out.
+page dd3f 3 14 Loading the data. Don't take the Adventure Log out.
+page dd8c 3 13 Saving the data. Don't take the Adventure Log out.
+page ddd7 1 13 The Adventure Log was taken out.
+page ddf8 3 12 Sadly, the data in this Adventure Log is gone.
+page de35 2 16 The data is damaged and couldn't be loaded.
+page de76 2 14 The changed reel will be saved in the Adventure Log.
+page deb3 3 14 Put player 1's Adventure Log into the slot.
+page defa 2 13 Put the opponent's Adventure Log into the slot.
+page df33 3 13 This Adventure Log's data is the same player's, so it can't be used for a match.
+page e073 3 14 Put the Adventure Log whose reel you want to change into the slot.
+page e0bc 2 11 Do you really want to erase this data?
+page e0ef 2 15 The Adventure Log's data will be erased. Is that all right?
+page e126 2 14 Save and end the adventure?
+page e15b 2 15 Thank you for playing. You can switch the power off now.
+page e196 2 17 End the game without saving?
+page e1d1 1 11 Go back to the menu?
+page e1ee 2 13 Go back to the menu without saving?
+page e229 1 10 Saving failed.
+page e244 3 17 Loading the data of both players. Use only one sword and keep the other away from the screen.
+page e2ab 3 15 Going back to the menu. Use only one sword and keep the other away from the screen.
+page e306 5 17 Mo! So many slimes, moja! How fast can you beat 100 of them, moja? Be careful not to slash the red slimes, moja!
+page e393 4 18 Mo! Metal slimes, moja! Swing your sword at the right moment and beat them, moja! Several in a row score more, moja!
+page e420 5 15 Bomb boulders come rolling. Slash them downwards or they go boom, moja! The other side always hits them back, so keep at it, moja!
+page e4b9 5 17 Mo! Two heroes!? Settle it with Bomb Dodge, mo! Play with two swords, moja! Slash the bomb boulders downwards to hit them back, moja!
+page e552 5 17 A match with swords, mo! The roulette decides the moves and who goes first, mo. The bigger number goes first, moja. You can change what's on the roulette, moja!

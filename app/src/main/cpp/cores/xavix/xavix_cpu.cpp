@@ -40,6 +40,7 @@ uint8_t XavixCore::readFull(uint8_t bank, uint16_t a)
         if (a == 0xff) return m_cpu.databank;
         return lowRead(a);
     }
+    if (m_cfg.cardScanner && bank == 0x40) return m_scan.ram[a & 0x7fff];
     return rom((uint32_t(bank) << 16) | a);
 }
 
@@ -50,7 +51,8 @@ void XavixCore::writeFull(uint8_t bank, uint16_t a, uint8_t d)
         if (a == 0xff) { m_cpu.databank = d; return; }
         lowWrite(a, d);
     }
-    // writes to the external bus (ROM) go nowhere
+    if (m_cfg.cardScanner && bank == 0x40 && a >= 0x8000) m_scan.ram[a & 0x7fff] = d;
+    // other writes to the external bus (ROM) go nowhere
 }
 
 uint8_t XavixCore::rdD(uint16_t a) { return readFull(m_cpu.databank, a); }

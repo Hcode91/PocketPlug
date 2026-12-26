@@ -22,6 +22,7 @@ public:
 
 	void set_video_space(address_space* s) { m_cpuspace = s; m_renderer->set_video_space(s); }
 	void set_cs_video_space(address_space* s, u32 csbase) { m_cs_space = s; m_csbase = csbase; m_renderer->set_cs_video_space(s, csbase); }
+	void set_ten_bit_sprites() { m_renderer->m_ten_bit_sprites = true; }
 
 	u32 screen_update(bitmap_rgb32 &bitmap, const rectangle &cliprect);
 	void vblank(int state);

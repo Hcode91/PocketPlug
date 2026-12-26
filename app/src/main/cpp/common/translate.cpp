@@ -13,6 +13,7 @@ inline uint32_t rgb(uint32_t p) { return p & 0xffffff; }
 inline bool grey(uint32_t p) { int r = p >> 16 & 255, g = p >> 8 & 255, b = p & 255; return std::max({ r, g, b }) - std::min({ r, g, b }) <= 12; }
 inline bool brown(uint32_t p) { return int(p >> 16 & 255) > int(p >> 8 & 255) + 10; }   // what lies on a board, not its text
 inline void hash(uint32_t& h, uint32_t v) { h = (h ^ v) * 16777619u; }
+const uint16_t BLANK = 0xfffe, NAME = 0xfffd;       // in a 'msg'
 std::string trim(const std::string& s) { size_t a = s.find_first_not_of(" \t\r"), b = s.find_last_not_of(" \t\r"); return a == std::string::npos ? "" : s.substr(a, b - a + 1); }
 std::vector<std::string> split(const std::string& s)
 {
@@ -51,12 +52,54 @@ bool Translator::parse(const std::string& text, std::string& error)
             std::string a, rest; ok = bool(s >> a); std::getline(s, rest); rest = trim(rest);
             m_words[uint32_t(strtoul(a.c_str(), nullptr, 16))] = rest; ok = ok && !rest.empty();
         }
+        else if (key == "script") { std::string a; ok = bool(s >> a); m_script = int(strtol(a.c_str(), nullptr, 16)); ok = ok && m_script >= 6; }
+        else if (key == "page") {
+            std::string a, rest; Page g{}; ok = bool(s >> a >> g.lines >> g.wide); std::getline(s, rest); g.text = trim(rest);
+            m_pages[uint16_t(strtol(a.c_str(), nullptr, 16))] = g; ok = ok && !g.text.empty();
+        }
+        else if (key == "tiles") {
+            std::string a, b, c; ok = bool(s >> a >> b >> m_tiles.pitch >> c >> m_tiles.c0 >> m_tiles.c1 >> m_tiles.r0 >> m_tiles.r1) && m_tiles.c0 > 0;
+            m_tiles.lo = int(strtol(a.c_str(), nullptr, 16)); m_tiles.hi = int(strtol(b.c_str(), nullptr, 16)); m_tiles.base = int(strtol(c.c_str(), nullptr, 16));
+        } else if (key == "icon" || key == "label" || key == "name" || key == "talk") {
+            std::string k, a, rest; ok = key != "name" || bool(s >> k); ok = ok && bool(s >> a); std::getline(s, rest); rest = trim(rest);
+            Codes c; for (size_t i = 0; i + 2 < a.size(); i += 3) c.push_back(a[i] == '*' ? uint16_t(0x8000 | uint8_t(a[i + 1])) : uint16_t(strtol(a.substr(i, 3).c_str(), nullptr, 16)));
+            if (key == "icon") m_icons = c; else ok = ok && !rest.empty() && !c.empty();
+            if (key == "label") m_labels.push_back({ c, rest });
+            if (key == "name") m_names[k[0]].push_back({ c, rest });
+            if (key == "talk") m_talks.push_back({ c, rest });
+        }
+        else if (key == "mark") {
+            Mark m{}; std::string a, p, e; ok = bool(s >> m.x0 >> m.y0 >> m.x1 >> m.y1 >> a); m.paper = m.edge = -1;
+            std::stringstream l(a); while (std::getline(l, p, ',')) m.inks.push_back(uint32_t(strtoul(p.c_str(), nullptr, 16)));
+            if (s >> p >> e) { m.paper = int64_t(strtoul(p.c_str(), nullptr, 16)); m.edge = int64_t(strtoul(e.c_str(), nullptr, 16)); }
+            ok = ok && !m.inks.empty() && m.x0 >= 0 && m.y0 >= 0; m_marks.push_back(m);
+        } else if (key == "sign") {
+            std::string a, rest; ok = bool(s >> a); std::getline(s, rest); rest = trim(rest);
+            m_signs[uint32_t(strtoul(a.c_str(), nullptr, 16))] = rest; ok = ok && !rest.empty();
+        }
+        else if (key == "tile") { std::string a; ok = bool(s >> a); m_msgTiles.push_back(uint32_t(strtoul(a.c_str(), nullptr, 16))); }
+        else if (key == "msg") {
+            std::string jp, en; ok = bool(s >> jp); std::getline(s, en); en = trim(en);
+            Msg m{ {}, en }; m.lines.emplace_back();
+            for (auto& l : letters(jp)) {
+                if (l == "\\") { m.lines.emplace_back(); continue; }
+                if (l == "_") { m.lines.back().push_back(BLANK); continue; }
+                if (l == "%") { m.lines.back().push_back(NAME); continue; }
+                auto c = m_code.find(l); if (c == m_code.end()) { ok = false; break; }
+                m.lines.back().push_back(uint16_t(c->second));
+            }
+            auto first = [](const Codes& l) { size_t i = 0; while (i < l.size() && l[i] == BLANK) i++; return i < l.size() ? int(l[i]) : -1; };
+            ok = ok && !en.empty() && first(m.lines[0]) >= 0;
+            // (a box with fewer rows than the message has lines shows the later ones on their own)
+            if (ok) for (size_t k = 0; k < std::min<size_t>(m.lines.size(), 4); k++) { int c = first(m.lines[k]); if (c >= 0) m_msgBy[c].push_back({ int(m_msgs.size()), int(k) }); }
+            if (ok) m_msgs.push_back(m);
+        }
         else if (key == "line") {
             std::string a; ok = bool(s >> a >> m_line.n >> m_line.x0 >> m_line.y0 >> m_line.x1 >> m_line.y1) && m_line.n > 0 && m_line.n <= 64;
             m_line.addr = int(strtol(a.c_str(), nullptr, 16));
         } else if (key == "chars") {
             std::string a, t; ok = bool(s >> a >> t); int c = int(strtol(a.c_str(), nullptr, 16));
-            for (auto& l : letters(t)) m_chars[c++] = l == "_" ? " " : l;
+            for (auto& l : letters(t)) { m_code.emplace(l, c); m_chars[c++] = l == "_" ? " " : l; }
         } else if (key == "say") {
             std::string jp, en; ok = bool(s >> jp); std::getline(s, en); en = trim(en);
             std::vector<uint8_t> codes;
@@ -218,6 +261,305 @@ void Translator::word(const Fb& f, const Slot& s)
     }
 }
 
+// words into lines, at the largest size that fits
+void Translator::block(const Fb& f, const std::string& text, int x0, int y0, int x1, int y1, uint32_t ink, int lines, int pitch, bool centre, int most)
+{
+    std::vector<std::string> out; int z = 0, step = 0;
+    for (;; z++) {
+        if (TF_SIZE[z] > most && z + 1 < TF_SIZES) continue;
+        step = TF_CAP[z] + (TF_CAP[z] < 7 ? 4 : 5); out.clear();
+        for (auto& part : split(text)) {
+            std::stringstream ss(part); std::string w, l;
+            while (ss >> w) { if (!l.empty() && width(l + " " + w, z) > x1 - x0 - 3) { out.push_back(l); l = w; } else l += (l.empty() ? "" : " ") + w; }
+            out.push_back(l);
+        }
+        if (z + 1 >= TF_SIZES || int(out.size()) * step + 1 <= y1 - y0) break;
+    }
+    // a short text stands where the original's lines were
+    if (int(out.size()) <= lines && pitch > step) step = pitch;
+    int y = y0 + std::max(0, (y1 - y0 - int(out.size()) * step) / 2) + (step + TF_CAP[z]) / 2;
+    for (auto& l : out) { draw(f, l, z, centre ? std::max(x0 + 1, (x0 + x1 - width(l, z)) / 2) : x0 + 1, y, ink); y += step; }
+}
+
+// 2 = the whole talk stands there, 1 = the start of it, 0 = something else; got collects the names
+int Translator::match(const Codes& t, size_t i, const Codes& s, size_t j, std::string& got) const
+{
+    for (; i < t.size(); i++) {
+        if (j >= s.size()) return 1;
+        if (!(t[i] & 0x8000)) { if (t[i] != s[j++]) return 0; continue; }
+        auto it = m_names.find(t[i] & 0xff); if (it == m_names.end()) return 0;
+        int best = 0;
+        for (auto& n : it->second) {
+            size_t k = 0; while (k < n.first.size() && j + k < s.size() && n.first[k] == s[j + k]) k++;
+            if (j + k == s.size() && k < n.first.size()) { best = std::max(best, 1); continue; }
+            if (k < n.first.size()) continue;
+            std::string g; int r = match(t, i + 1, s, j + k, g);
+            if (r > best) { best = r; got = std::string(1, char(t[i])) + n.second + "\n" + g; }
+            if (r == 2) return 2;
+        }
+        return best;
+    }
+    return j == s.size() ? 2 : 0;
+}
+
+// A window of letter tiles: the message it shows is looked up as a whole, its buttons one by one.
+void Translator::window(const Fb& f, const std::vector<MemRegion>& mem)
+{
+    auto& w = m_tiles; const uint8_t* r = mem[0].ptr;
+    if (size_t(w.hi + w.pitch * (w.r1 + 1)) > mem[0].size) return;
+    auto code = [&](int c, int y) { int t = r[w.lo + y * w.pitch + c] | r[w.hi + y * w.pitch + c] << 8; return t < w.base || t >= w.base + 0x1d00 || (t & 15) ? -1 : (t - w.base) >> 4; };
+    auto icon = [&](int c) { return std::find(m_icons.begin(), m_icons.end(), uint16_t(c)) != m_icons.end(); };
+    Codes s; int top = -1, bot = -1, keys = -1;
+    for (int y = w.r0; y <= w.r1; y++) {
+        bool k = false; for (int c = w.c0; c <= w.c1; c++) k |= code(c, y) >= 0 && icon(code(c, y));
+        if (k) { keys = y; continue; }
+        for (int c = w.c0; c <= w.c1; c++) { int v = code(c, y); if (v < 0) continue; s.push_back(uint16_t(v)); if (top < 0) top = y; bot = y; }
+    }
+    if (s.size() < 2) { m_talkWas = s; m_talkHit = -1; return; }
+    if (s != m_talkWas) {
+        m_talkWas = s; m_talkHit = -1; bool start = false; std::string got;
+        for (size_t i = 0; i < m_talks.size() && m_talkHit < 0; i++) {
+            got.clear(); int q = match(m_talks[i].codes, 0, s, 0, got);
+            if (q == 2) { m_talkHit = int(i); break; }
+            start |= q == 1 && s.size() >= 3;
+        }
+        // the later lines of a long one, scrolled up
+        for (size_t i = 0; i < m_talks.size() && m_talkHit < 0 && !start && s.size() >= 8; i++) for (size_t j = 1; j + 8 < m_talks[i].codes.size(); j++) {
+            if (m_talks[i].codes[j] != s[0]) continue;
+            got.clear(); if (match(m_talks[i].codes, j, s, 0, got)) { m_talkHit = int(i); break; }
+        }
+        if (m_talkHit >= 0) {
+            m_talkText = m_talks[size_t(m_talkHit)].text;
+            std::stringstream ss(got); std::string l;
+            while (std::getline(ss, l)) { size_t p = m_talkText.find(std::string("<") + l[0] + ">"); if (p != std::string::npos) m_talkText.replace(p, 3, l.substr(1)); }
+            for (size_t p; (p = m_talkText.find('<')) != std::string::npos && p + 2 < m_talkText.size() && m_talkText[p + 2] == '>';) m_talkText.erase(p, 3);
+        } else if (start) m_talkHit = -2;                       // still being written
+    }
+    if (m_talkHit == -1) return;
+    int x0 = w.c0 * 16, x1 = std::min(f.w, w.c1 * 16 + 16);
+    if (keys < 0) bot = w.r1;
+    int y0 = top * 16, y1 = std::min(f.h, bot * 16 + 16);
+    uint32_t bg = rgb(f.p[y0 * f.w + x0 - 1]); int lb = lum(bg);
+    auto clear = [&](int a, int b, int c, int d) { uint32_t ink = bg; int best = 0;
+        for (int y = b; y < d; y++) for (int x = a; x < c; x++) { uint32_t& p = f.p[y * f.w + x]; int e = abs(lum(p) - lb); if (e > best) { best = e; ink = rgb(p); } p = 0xff000000u | bg; }
+        return ink; };
+    uint32_t ink = clear(x0, y0, x1, y1);
+    if (m_talkHit >= 0) block(f, m_talkText, x0, y0, x1, y1, ink, bot - top + 1, 16);
+    if (keys < 0) return;
+    for (int c = w.c0; c <= w.c1;) {
+        int v = code(c, keys); if (v < 0 || icon(v)) { c++; continue; }
+        int e = c; Codes l; while (e <= w.c1 && (v = code(e, keys)) >= 0 && !icon(v)) { l.push_back(uint16_t(v)); e++; }
+        for (auto& n : m_labels) if (n.first == l) {
+            uint32_t i = clear(c * 16, keys * 16, e * 16, keys * 16 + 16);
+            int z = fit(n.second, (e - c) * 16, 16, 12); draw(f, n.second, z, c * 16 + 1, keys * 16 + (16 + TF_CAP[z]) / 2, i);
+        }
+        c = e;
+    }
+}
+
+// A page of the script goes over the Japanese one, in as large letters as fit the plain ground round it.
+void Translator::page(const Fb& f, const uint8_t* p)
+{
+    if (!p[-6]) return;
+    auto it = m_pages.find(uint16_t((p[0] | p[1] << 8) + (p[2] | p[3] << 8)));
+    if (it == m_pages.end()) return;
+    const Page& g = it->second;
+    int pitch = p[13], x0 = 24 + int8_t(p[10] - 0xa0), y0 = 199 - int8_t(p[11] - 0xa0);
+    if (pitch < 12 || pitch > 24) return;
+    int x1 = std::min(f.w, x0 + g.wide * p[12]), y1 = std::min(f.h, y0 + (g.lines - 1) * pitch + 12);
+    if (x0 < 3 || y0 < 2 || x1 <= x0 || y1 <= y0) return;
+    auto at = [&](int x, int y) -> uint32_t& { return f.p[y * f.w + x]; };
+    uint32_t bg = rgb(at(x0 - 2, y0 + 6)), ink = bg; int lb = lum(bg), best = 0, plain = 0;
+    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
+        uint32_t q = rgb(at(x, y)); if (q == bg) plain++;
+        int d = abs(lum(q) - lb); if (d > best && grey(q)) { best = d; ink = q; }
+    }
+    if (best < 10) return;
+    if (plain * 2 < (x1 - x0) * (y1 - y0)) {            // over a picture: on a panel of its own
+        bg = 0; if (lum(ink) < 90) return;
+        x0 -= 2; y0 -= 2; x1 = std::min(f.w, x1 + 2); y1 = std::min(f.h, y1 + 2);
+    } else {                                            // the plain ground goes on to the right and further down
+        auto col = [&](int x) { for (int y = y0; y < y1; y++) if (rgb(at(x, y)) != bg) return false; return true; };
+        auto row = [&](int y) { for (int x = x0; x < x1; x++) if (rgb(at(x, y)) != bg) return false; return true; };
+        while (x1 < f.w - 4 && col(x1)) x1++;
+        while (y1 < f.h - 2 && y1 - y0 < 58 && row(y1)) y1++;
+        while (y0 > 2 && y1 - y0 < 58 && row(y0 - 1)) y0--;
+    }
+    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) at(x, y) = 0xff000000u | bg;
+    block(f, g.text, x0, y0, x1, y1, ink, g.lines, pitch);
+}
+
+// A drawn sign: found by the exact colour of its letters, known by their shape. Something small in front of it (a
+// sparkle) doesn't matter once it has been recognised.
+void Translator::sign(const Fb& f, Mark& m)
+{
+    if (m.x1 > f.w || m.y1 > f.h) return;
+    auto at = [&](int i) { return rgb(f.p[i]); };
+    uint32_t ink = 0; int n = 0;
+    for (uint32_t c : m.inks) { int k = 0; for (int y = m.y0; y < m.y1; y++) for (int x = m.x0; x < m.x1; x++) k += at(y * f.w + x) == c; if (k > n) { n = k; ink = c; } }
+    if (n < 24) { m.dots.clear(); return; }
+    int same = 0; for (int i : m.dots) same += at(i) == ink;
+    if (m.dots.empty() || same * 10 < int(m.dots.size()) * 8 || n * 10 > int(m.dots.size()) * 12) {
+        m.dots.clear(); m.bx0 = m.x1; m.by0 = m.y1; m.bx1 = m.by1 = 0;
+        for (int y = m.y0; y < m.y1; y++) for (int x = m.x0; x < m.x1; x++) if (at(y * f.w + x) == ink) {
+            m.dots.push_back(y * f.w + x); m.bx0 = std::min(m.bx0, x); m.bx1 = std::max(m.bx1, x + 1); m.by0 = std::min(m.by0, y); m.by1 = std::max(m.by1, y + 1); }
+        uint32_t h = 2166136261u; for (int i : m.dots) hash(h, uint32_t((i / f.w - m.by0) << 9 | (i % f.w - m.bx0)));
+        auto it = m_signs.find(h);
+        if (it == m_signs.end()) { m.dots.clear(); return; }
+        m.text = it->second;
+    }
+    int x0 = m.bx0 - 3, y0 = m.by0 - 3, x1 = m.bx1 + 3, y1 = m.by1 + 3;
+    auto lines = split(m.text);
+    if (m.paper >= 0) {                                 // as wide as the English needs
+        int z = 0; for (auto& l : lines) z = std::max(z, fit(l, m.x1 - m.x0 - 10, (y1 - y0) / int(lines.size()), 17));
+        int w = 0; for (auto& l : lines) w = std::max(w, width(l, z)); w += 12;
+        if (w > x1 - x0) { int mid = (x0 + x1) / 2; x0 = mid - w / 2; x1 = x0 + w; }
+        x0 -= 2; x1 += 2;
+        if (x0 < m.x0) { x1 += m.x0 - x0; x0 = m.x0; }
+        x1 = std::min(x1, m.x1);
+    }
+    x0 = std::max(0, x0); y0 = std::max(0, y0); x1 = std::min(f.w, x1); y1 = std::min(f.h, y1);
+    uint32_t bg = uint32_t(m.paper);
+    if (m.paper < 0) { std::unordered_map<uint32_t, int> c; int top = 0; for (int y = m.by0; y < m.by1; y++) for (int x = m.bx0; x < m.bx1; x++) { uint32_t p = at(y * f.w + x); if (p != ink && ++c[p] > top) { top = c[p]; bg = p; } } }
+    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
+        const int dx = std::min(x - x0, x1 - 1 - x), dy = std::min(y - y0, y1 - 1 - y), r = m.paper < 0 ? 0 : 6;
+        if (dx < r && dy < r && (r - dx) * (r - dx) + (r - dy) * (r - dy) > r * r + 6) continue;
+        const bool rim = m.edge >= 0 && (dx < 2 || dy < 2 || (dx < r && dy < r && (r - dx) * (r - dx) + (r - dy) * (r - dy) > 16));
+        f.p[y * f.w + x] = 0xff000000u | (rim ? uint32_t(m.edge) : bg);
+    }
+    int z = 0; for (auto& l : lines) z = std::max(z, fit(l, x1 - x0 - (m.edge >= 0 ? 8 : 2), (y1 - y0) / int(lines.size()), 17));
+    for (size_t i = 0; i < lines.size(); i++) {
+        int cy = y0 + (y1 - y0) * int(2 * i + 1) / int(2 * lines.size());
+        draw(f, lines[i], z, (x0 + x1 - width(lines[i], z) + 1) / 2, cy + (TF_CAP[z] + 1) / 2, ink);
+    }
+}
+
+// Matches one line of a message from cell c on: 2 = all of it, 1 = its start with nothing behind (part), 0 = no.
+int Translator::row(const Codes& t, size_t i, const uint16_t* cells, int c, bool part, int& end, std::string& name) const
+{
+    for (; i < t.size(); i++, c++) {
+        if (t[i] == NAME) {
+            int best = 0;
+            for (int n = 0; n <= 10 && c + n < 32 && (!n || m_chars.count(cells[c + n - 1])); n++) {
+                int e = 0; int r = row(t, i + 1, cells, c + n, part, e, name);
+                if (r > best) { best = r; end = e; name = romaji(cells + c, n); }
+                if (r == 2) break;
+            }
+            return best;
+        }
+        bool letter = c < 32 && m_chars.count(cells[c]);
+        if (t[i] == BLANK) { if (letter) return 0; continue; }
+        if (c >= 32) return 0;
+        if (cells[c] != t[i]) {
+            if (letter || !part) return 0;
+            for (int k = c; k < 32 && k < c + 4; k++) if (m_chars.count(cells[k])) return 0;
+            end = c; return 1;
+        }
+        end = c + 1;
+    }
+    return c < 32 && m_chars.count(cells[c]) ? 0 : 2;
+}
+
+// a name typed in kana, in English letters
+std::string Translator::romaji(const uint16_t* cells, int n) const
+{
+    static const char* const K[] = { "a","i","u","e","o","ka","ki","ku","ke","ko","sa","shi","su","se","so","ta","chi","tsu","te","to","na","ni","nu","ne","no",
+        "ha","hi","fu","he","ho","ma","mi","mu","me","mo","ya","yu","yo","ra","ri","ru","re","ro","wa","o","n","ga","gi","gu","ge","go","za","ji","zu","ze","zo",
+        "da","ji","zu","de","do","ba","bi","bu","be","bo","pa","pi","pu","pe","po","a","i","u","e","o","ya","yu","yo","" };
+    static const std::string kana = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっ";
+    std::string o; bool twice = false;
+    for (int i = 0; i < n; i++) {
+        auto it = m_chars.find(cells[i]); if (it == m_chars.end()) continue;
+        std::string l = it->second;
+        if (l.size() == 1) { o += l; continue; }
+        if (l.size() != 3) continue;
+        unsigned u = unsigned((l[0] & 15) << 12 | (l[1] & 63) << 6 | (l[2] & 63));
+        if (u >= 0x30a1 && u <= 0x30f3) { u -= 0x60; l = { char(0xe0 | u >> 12), char(0x80 | (u >> 6 & 63)), char(0x80 | (u & 63)) }; }
+        size_t p = kana.find(l); if (p == std::string::npos) continue;
+        p /= 3; std::string r = K[p];
+        if (r.empty()) { twice = true; continue; }
+        if (p >= 74 && p < 77 && o.size() > 1 && o.back() == 'i') { o.pop_back(); if (o.back() == 'h' || o.back() == 'j') r = r.substr(1); }   // shi + ya = sha
+        else if (p >= 69 && p < 74 && !o.empty()) o.pop_back();                                                                                // fu + a = fa
+        if (twice) { o += r[0]; twice = false; }
+        o += r;
+    }
+    if (!o.empty() && o[0] >= 'a' && o[0] <= 'z') o[0] = char(o[0] - 32);
+    return o;
+}
+
+// Whole messages on the tile maps. One that is still being written is left blank until it's all there.
+void Translator::maps(const Fb& f, const std::vector<MemRegion>& mem)
+{
+    auto word = [](const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); };
+    for (int n = 0; n < 4; n++) {
+        const uint8_t* q = mem[1].ptr + n * 12; auto& s = m_maps[n];
+        const size_t at = size_t(word(q)) * 2;
+        int sx = word(q + 2) & 511, sy = word(q + 4) & 255;
+        const uint32_t tiles = uint32_t(word(q + 10) & 0x7fff) << 16 | word(q + 8);
+        if (!(word(q + 6) & 8) || at + 1024 > mem[0].size || (!m_msgTiles.empty() && std::find(m_msgTiles.begin(), m_msgTiles.end(), tiles) == m_msgTiles.end())) { s.cells.clear(); s.found.clear(); continue; }
+        std::vector<uint16_t> now(512); for (size_t i = 0; i < 512; i++) now[i] = word(mem[0].ptr + at + i * 2);
+        s.still = now == s.cells ? s.still + 1 : 0;
+        if (s.still == 0 || s.still == 40) {
+            s.cells = now; s.found.clear();
+            std::vector<uint8_t> used(512, 0);
+            for (int r = 0; r < 16; r++) for (int c = 0; c < 32; c++) {
+                const uint16_t* row0 = &now[size_t(r * 32)];
+                if (used[size_t(r * 32 + c)] || !m_chars.count(row0[c]) || (c && m_chars.count(row0[c - 1]))) continue;
+                int hit = -1, most = -1; Found w{};
+                // whole ones first, then those whose first lines fill the box, then those still being written
+                for (int pass = 0; pass < (s.still < 40 ? 3 : 2) && hit < 0; pass++) for (int key : { int(row0[c]), int(NAME) }) {
+                    auto it = m_msgBy.find(key); if (it == m_msgBy.end()) continue;
+                    if (pass == 1 && s.still < 40) continue;
+                    for (auto& q : it->second) {
+                        const Msg& g = m_msgs[size_t(q.first)]; const size_t k0 = size_t(q.second), rows = g.lines.size() - k0;
+                        int lead = 0; while (g.lines[k0][size_t(lead)] == BLANK) lead++;
+                        const int c0 = c - lead; if (c0 < 0 || r + int(rows) > 16) continue;
+                        int c1 = c, r1 = r, letters = 0; bool over = false, cut = false, ok = true; std::string name;
+                        for (size_t l = 0; l < rows && ok; l++) {
+                            const uint16_t* t = &now[size_t((r + int(l)) * 32)]; int e = c0;
+                            if (over) { for (int k = c0; k < std::min(32, c0 + 4); k++) if (m_chars.count(t[k])) ok = false; continue; }
+                            std::string nm; int v = row(g.lines[k0 + l], 0, t, c0, pass > 0, e, nm);
+                            if (!nm.empty()) name = nm;
+                            if (v == 1) { over = true; if (e > c0 + int(l ? 0 : lead)) cut = true; }
+                            if (!v) ok = false;
+                            else if (e > c0) { c1 = std::max(c1, e); r1 = r + int(l); letters += e - c0; }
+                        }
+                        if (!ok || (over && pass == 0) || (cut && pass == 1) || (k0 && letters < 3)) continue;
+                        letters = letters * 2 - (k0 ? 1 : 0);
+                        if (letters <= most) continue;
+                        most = letters; hit = q.first; w = { pass == 2 ? -1 : hit, r, c0, r1 + 1, c1, name };
+                    }
+                }
+                if (hit < 0) continue;
+                for (int y = w.r; y < w.r1; y++) for (int x = w.c; x < w.c1; x++) used[size_t(y * 32 + x)] = 1;
+                s.found.push_back(w);
+            }
+        }
+        for (auto& w : s.found) {
+            // room: the blank cells to the right, and to the left of a centred line
+            auto blank = [&](int c) { if (c < 0 || c > 31) return false; for (int y = w.r; y < w.r1; y++) if (now[size_t(y * 32 + c)] != 0xdf) return false; return true; };
+            bool centre = false; int c0 = w.c, c1 = w.c1;
+            if (w.msg >= 0) { auto& g = m_msgs[size_t(w.msg)].lines; centre = g[0][0] == BLANK && (g.size() == 1 || g[0][1] == BLANK); }
+            while (blank(c1)) c1++;
+            if (centre) while (blank(c0 - 1)) c0--;
+            int r1 = w.r1; if (w.msg >= 0) for (; r1 < 16; r1++) { bool b = true; for (int c = c0; c < c1; c++) b &= now[size_t(r1 * 32 + c)] == 0xdf; if (!b) break; }
+            if (c0 * 16 - sx <= -256) sx -= 512;
+            if (w.r * 16 - sy <= -128) sy -= 256;
+            int x0 = std::max(0, c0 * 16 - sx), x1 = std::min(f.w, c1 * 16 - sx), y0 = std::max(0, w.r * 16 - sy), y1 = std::min(f.h, r1 * 16 - sy);
+            if (x1 - x0 < 8 || y1 - y0 < 8) continue;
+            std::unordered_map<uint32_t, int> hist; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) hist[rgb(f.p[y * f.w + x])]++;
+            uint32_t bg = 0; int top = 0; for (auto& h : hist) if (h.second > top) { top = h.second; bg = h.first; }
+            if (top * 10 < (x1 - x0) * (y1 - y0) * 3) continue;                 // no plain ground (yet)
+            uint32_t ink = bg; int best = 0;
+            for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { uint32_t& p = f.p[y * f.w + x]; int d = abs(lum(p) - lum(bg)); if (d > best) { best = d; ink = rgb(p); } p = 0xff000000u | bg; }
+            if (w.msg < 0) continue;
+            std::string t = m_msgs[size_t(w.msg)].text; size_t p = t.find('%'); if (p != std::string::npos) t.replace(p, 1, w.name);
+            if (!t.empty() && t[0] == ',') t = t.substr(2);
+            block(f, t, x0, y0, x1, y1, ink, w.r1 - w.r, 16, centre, 16);
+        }
+    }
+}
+
 void Translator::apply(uint32_t* fb, int w, int h, const std::vector<MemRegion>& mem)
 {
     Fb f{ fb, w, h };
@@ -226,5 +568,9 @@ void Translator::apply(uint32_t* fb, int w, int h, const std::vector<MemRegion>&
         for (auto& b : m_boards) caption(f, b, a);
     }
     for (auto& s : m_slots) word(f, s);
+    for (auto& s : m_marks) sign(f, s);
+    if (!m_msgs.empty() && mem.size() > 1 && mem[1].name == "maps") maps(f, mem);
+    if (m_tiles.lo >= 0 && !mem.empty()) window(f, mem);
+    if (m_script >= 0 && !mem.empty() && size_t(m_script) + 14 <= mem[0].size) page(f, mem[0].ptr + m_script);
     if (m_line.addr >= 0 && !mem.empty() && size_t(m_line.addr + m_line.n) <= mem[0].size) textLine(f, mem[0].ptr + m_line.addr);
 }

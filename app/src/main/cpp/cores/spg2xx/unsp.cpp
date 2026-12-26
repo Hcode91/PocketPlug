@@ -87,7 +87,7 @@ void unsp_device::trigger_fiq()
 		return;
 
 	standard_irq_callback(UNSP_FIQ_LINE, m_core->m_r[REG_PC]);
-	m_core->m_fiq = 1;
+	m_core->m_fiq = 1 | m_core->m_sb << 4;	// and the shift buffer: normal, IRQ and FIQ code have one each
 
 	push(m_core->m_r[REG_PC], &m_core->m_r[REG_SP]);
 	push(m_core->m_r[REG_SR], &m_core->m_r[REG_SP]);
@@ -97,11 +97,11 @@ void unsp_device::trigger_fiq()
 
 void unsp_device::trigger_irq(int line)
 {
-	if ((m_core->m_ine == 0 && m_core->m_irq == 1) || m_core->m_pri <= line || !m_core->m_enable_irq)
+	if ((m_core->m_ine == 0 && (m_core->m_irq & 1)) || m_core->m_pri <= line || !m_core->m_enable_irq)
 		return;
 
 	standard_irq_callback(UNSP_IRQ0_LINE+line, m_core->m_r[REG_PC]);
-	m_core->m_irq = 1;
+	m_core->m_irq = 1 | m_core->m_sb << 4;
 
 	push(m_core->m_r[REG_PC], &m_core->m_r[REG_SP]);
 	push(m_core->m_r[REG_SR], &m_core->m_r[REG_SP]);
@@ -448,10 +448,12 @@ void unsp_device::execute_remaining(const uint16_t op)
 
 			if (m_core->m_fiq)
 			{
+				m_core->m_sb = m_core->m_fiq >> 4;
 				m_core->m_fiq = 0;
 			}
 			else if (m_core->m_irq)
 			{
+				if (!m_core->m_ine) m_core->m_sb = m_core->m_irq >> 4;
 				m_core->m_irq = 0;
 			}
 			return;

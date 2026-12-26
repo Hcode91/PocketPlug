@@ -1,0 +1,674 @@
+# Duel Masters: Duel Station (Takara, 2003): English, translated by AI. Format: cpp/common/translate.h
+# The cards have their official English names.
+tiles f00 1000 16 c000 1 8 1 4
+icon 06906a06b06c06d06e06f0700710720a1
+name z 0c50c6 deck
+name y 0c50c6 deck
+name z 0c70c6 hand
+name y 0c70c6 hand
+name z 0c80af0c30c90500bb battle zone
+name y 0c80af0c30c90500bb battle zone
+name z 0ca0cb0c90500bb mana zone
+name y 0ca0cb0c90500bb mana zone
+name z 0cc0cd graveyard
+name y 0cc0cd graveyard
+name z 0c20500c30b8 shields
+name y 0c20500c30b8 shields
+name s 0c20500c30b805f shield A
+name t 0c20500c30b805f shield A
+name s 0c20500c30b8060 shield B
+name t 0c20500c30b8060 shield B
+name s 0c20500c30b8061 shield C
+name t 0c20500c30b8061 shield C
+name s 0c20500c30b8062 shield D
+name t 0c20500c30b8062 shield D
+name s 0c20500c30b8063 shield E
+name t 0c20500c30b8063 shield E
+name o 0560ce0cf018 your 1st  
+name o 0570ce0cf018 your 2nd  
+name o 0580ce0cf018 your 3rd  
+name o 0590ce0cf018 your 4th  
+name o 0b70500b8 your 1st  
+name n 055 0
+name n 056 1
+name n 057 2
+name n 058 3
+name n 059 4
+name n 05a 5
+name n 05b 6
+name n 05c 7
+name n 05d 8
+name n 05e 9
+name k 0d00d10b70500b8 spell cards
+name k 0d20c40500d30ba050 creatures
+name k 0a60d40d500b01200102a0d20c40500d30ba050 tapped creatures
+name k 0d60bb0a60d40d500b01200102a0d20c40500d30ba050 untapped creatures
+name k 0d70d10d80180d20c40500d30ba050 light creatures
+name k 0d90d10d80180d20c40500d30ba050 water creatures
+name k 0da0d10d80180d20c40500d30ba050 darkness creatures
+name k 0db0d10d80180d20c40500d30ba050 fire creatures
+name k 0dc0dd0d10d80180d20c40500d30ba050 nature creatures
+name k 0de0df0d40b7050 blockers
+name k 0e00e10500560550550550e20e30180d20c40500d30ba050 creatures with power 1000 or less
+name k 0e00e10500570550550550e20e30180d20c40500d30ba050 creatures with power 2000 or less
+name k 0e00e10500580550550550e20e30180d20c40500d30ba050 creatures with power 3000 or less
+name k 0e00e10500590550550550e20e30180d20c40500d30ba050 creatures with power 4000 or less
+name k 0e00e105005a0550550550e20e30180d20c40500d30ba050 creatures with power 5000 or less
+name k 0e00e105005b0550550550e20e30180d20c40500d30ba050 creatures with power 6000 or less
+name k 0e00e105005c0550550550e20e30180d20c40500d30ba050 creatures with power 7000 or less
+name k 0e00e105005d0550550550e20e30180d20c40500d30ba050 creatures with power 8000 or less
+name k 0e00e105005e0550550550e20e30180d20c40500d30ba050 creatures with power 9000 or less
+name c 1960c30b70e50b80bb Super Explosive Volcanodon
+name t 1960c30b70e50b80bb Super Explosive Volcanodon
+name c 0de0ff0e615c0e70d20df050 Deadly Fighter Braid Claw
+name t 0de0ff0e615c0e70d20df050 Deadly Fighter Braid Claw
+name c 0b80c00fc0c00e60b8 Draglide
+name t 0b80c00fc0c00e60b8 Draglide
+name c 1960c30c20ba0d40d20e70b80c00e40bb Bolshack Dragon
+name t 1960c30c20ba0d40d20e70b80c00e40bb Bolshack Dragon
+name c 1971981990a60e60c0050 Brawler Zyler
+name t 1971981990a60e60c0050 Brawler Zyler
+name c 19a19b0ef0f80c0 Artisan Picora
+name t 19a19b0ef0f80c0 Artisan Picora
+name c 0ae0af0500bb19c0f30c30ae Stonesaur
+name t 0ae0af0500bb19c0f30c30ae Stonesaur
+name c 0af0df0ef0f8 Tropico
+name t 0af0df0ef0f8 Tropico
+name c 0d60d20d60e717a0c30f60ba050 Aqua Soldier
+name t 0d60d20d60e717a0c30f60ba050 Aqua Soldier
+name c 0d60d20d60e70ea0500d20c3 Aqua Vehicle
+name t 0d60d20d60e70ea0500d20c3 Aqua Vehicle
+name c 17a0500ee05019d0d40b80e70c20ba0500d2 Saucer-Head Shark
+name t 17a0500ee05019d0d40b80e70c20ba0500d2 Saucer-Head Shark
+name c 0d20c40ae0a60c30e70fa0fd0c4050 Crystal Memory
+name t 0d20c40ae0a60c30e70fa0fd0c4050 Crystal Memory
+name c 19e0f50f80500bb0e70eb0f10d40c20e9 Unicorn Fish
+name t 19e0f50f80500bb0e70eb0f10d40c20e9 Unicorn Fish
+name c 0b90bb0fc0e719f1010e60b80bb King Ripped-Hide
+name t 0b90bb0fc0e719f1010e60b80bb King Ripped-Hide
+name c 17c17d17e0b70ad0f10e5 Iocant, the Oracle
+name t 17c17d17e0b70ad0f10e5 Iocant, the Oracle
+name c 1861a00181251a10df0500d2 Lok, Vizier of Hunting
+name t 1861a00181251a10df0500d2 Lok, Vizier of Hunting
+name c 1a21a30181251a10eb0ff0e6 Frei, Vizier of Air
+name t 1a21a30181251a10eb0ff0e6 Frei, Vizier of Air
+name c 0c00e70f30c00e71a40f4 La Ura Giga, Sky Guardian
+name t 0c00e70f30c00e71a40f4 La Ura Giga, Sky Guardian
+name c 1a51a60181a71a81a90c0050 Lah, Purification Enforcer
+name t 1a51a60181a71a81a90c0050 Lah, Purification Enforcer
+name c 1aa0aa0181ab1ac0f30c30ae Urth, Purifying Elemental
+name t 1aa0aa0181ab1ac0f30c30ae Urth, Purifying Elemental
+name c 0c30ea0500e70fc0c00ae Ruby Grass
+name t 0c30ea0500e70fc0c00ae Ruby Grass
+name c 0ae1ad0c30af0bb17a0c30f60ba050 Skeleton Soldier, the Defiled
+name t 0ae1ad0c30af0bb17a0c30f60ba050 Skeleton Soldier, the Defiled
+name c 0de0ff0e60bb0e70e60500a6050 Wandering Braineater
+name t 0de0ff0e60bb0e70e60500a6050 Wandering Braineater
+name c 0de0c00d40d20e70eb0f719c050 Black Feather, Shadow of Rage
+name t 0de0c00d40d20e70eb0f719c050 Black Feather, Shadow of Rage
+name c 1a40f40f60500c3 Gigagiele
+name t 1a40f40f60500c3 Gigagiele
+name c 1231240181ae1af19c0f40500bb Zagaan, Knight of Darkness
+name t 1231240181ae1af19c0f40500bb Zagaan, Knight of Darkness
+name c 0ae0e10bb0d50e10500fe Swamp Worm
+name t 0ae0e10bb0d50e10500fe Swamp Worm
+name c 0de0c00d40a50f10e70e60ed0c40bb0fc Bloody Squito
+name t 0de0c00d40a50f10e70e60ed0c40bb0fc Bloody Squito
+name c 0c20c30c80500e70eb0ec0bb0fc Fear Fang
+name t 0c20c30c80500e70eb0ec0bb0fc Fear Fang
+name c 0c80500f50bb0fc0e719d0d6050 Burning Mane
+name t 0c80500f50bb0fc0e719d0d6050 Burning Mane
+name c 0ff0d40b80d60e60e70ae0f80500ef17b0bb Red-Eye Scorpion
+name t 0ff0d40b80d60e60e70ae0f80500ef17b0bb Red-Eye Scorpion
+name c 0df0bb0fc0e71020500bb Stampeding Longhorn
+name t 0df0bb0fc0e71020500bb Stampeding Longhorn
+name c 0c20ea0ff0d60c20fb1ad Poisonous Mushroom
+name t 0c20ea0ff0d60c20fb1ad Poisonous Mushroom
+name c 19e0500b70500bb Explosive Fighter Ucarn
+name t 19e0500b70500bb Explosive Fighter Ucarn
+name c 1a40f40bb0af0ae Onslaughter Triceps
+name t 1a40f40bb0af0ae Onslaughter Triceps
+name c 0d60d20d60e70cb0e60af Aqua Knight
+name t 0d60d20d60e70cb0e60af Aqua Knight
+name c 0d60d20d60e70f40500b8 Aqua Guard
+name t 0d60d20d60e70f40500b8 Aqua Guard
+name c 1b00d70181251a110c0500c3 Miele, Vizier of Lightning
+name t 1b00d70181251a110c0500c3 Miele, Vizier of Lightning
+name c 1b11b20181251a10e60500ff Iere, Vizier of Bullets
+name t 1b11b20181251a10e60500ff Iere, Vizier of Bullets
+name c 1960500bb0e70fc0500c3 Writhing Bone Ghoul
+name t 1960500bb0e70fc0500c3 Writhing Bone Ghoul
+name c 0d60e60d60bb0e71430bb0ca050 Steel Smasher
+name t 0d60e60d60bb0e71430bb0ca050 Steel Smasher
+name c 0e40500c30a50bb0e70f30e60bb0fc Golden Wing Striker
+name t 0e40500c30a50bb0e70f30e60bb0fc Golden Wing Striker
+name c 10c0c00500f60e90e70ca0500fa0e60b8 Illusionary Merfolk
+name t 10c0c00500f60e90e70ca0500fa0e60b8 Illusionary Merfolk
+name c 0eb0ec0bb0af0fe0e70eb0f10d40c20e9 Phantom Fish
+name t 0eb0ec0bb0af0fe0e70eb0f10d40c20e9 Phantom Fish
+name c 1430bb0a60500e70eb0f10d40c20e9 Hunter Fish
+name t 1430bb0a60500e70eb0f10d40c20e9 Hunter Fish
+name c 0c20500de0ae0e70b90500bb Szubs Kin, Twilight Guardian
+name t 0c20500de0ae0e70b90500bb Szubs Kin, Twilight Guardian
+name c 0fb0c40d6 Poisonous Dahlia
+name t 0fb0c40d6 Poisonous Dahlia
+name c 0eb1000ff0ae0af0e71020501b30d40af Forest Hornet
+name t 0eb1000ff0ae0af0e71020501b30d40af Forest Hornet
+name c 0a50f117b0c00e617b0ae Rothus, the Traveler
+name t 0a50f117b0c00e617b0ae Rothus, the Traveler
+name c 0f40af0c40bb0fc0e70e10e60c80500bb Gatling Skyterror
+name t 0f40af0c40bb0fc0e70e10e60c80500bb Gatling Skyterror
+name c 0fc0c00bb0e71a40e90500ff Gran Gure, Space Guardian
+name t 0fc0c00bb0e71a40e90500ff Gran Gure, Space Guardian
+name c 0ae0ad0f10bb0f40500e10500fe Stinger Worm
+name t 0ae0ad0f10bb0f40500e10500fe Stinger Worm
+name c 1a40f41b40df0ae Gigaberos
+name t 1a40f41b40df0ae Gigaberos
+name c 0af0f01b500b0ca0bb0b80c0 Thorny Mandra
+name t 0af0f01b500b0ca0bb0b80c0 Thorny Mandra
+name c 0a50ae0de0ff0500b80e70ea0500af0c3 Deathblade Beetle
+name t 0a50ae0de0ff0500b80e70ea0500af0c3 Deathblade Beetle
+name c 0c20f70c30e70b80500fe Dome Shell
+name t 0c20f70c30e70b80500fe Dome Shell
+name c 0c80500f50bb0fc0e719d0c3 Fire Sweeper Burning Hellion
+name t 0c80500f50bb0fc0e719d0c3 Fire Sweeper Burning Hellion
+name c 0d20c40fe0c90bb0e70e10e60c80500bb Scarlet Skyterror
+name t 0d20c40fe0c90bb0e70e10e60c80500bb Scarlet Skyterror
+name c 0d60d20d60e71430c30b70ae Aqua Hulcus
+name t 0d60d20d60e71430c30b70ae Aqua Hulcus
+name c 1b61b70181251a10af0500c3 Toel, Vizier of Hope
+name t 1b61b70181251a10af0500c3 Toel, Vizier of Hope
+name c 1960500bb0e70ae0e00e60fb050 Bone Spider
+name t 1960500bb0e70ae0e00e60fb050 Bone Spider
+name c 0ca0ae0d20b80e71020c0050 Masked Horror, Shadow of Scorn
+name t 0ca0ae0d20b80e71020c0050 Masked Horror, Shadow of Scorn
+name c 0c20f70c30e70a60e1050 Tower Shell
+name t 0c20f70c30e70a60e1050 Tower Shell
+name c 1a40f40c30e40bb Gigargon
+name t 1a40f40c30e40bb Gigargon
+name c 0c20500ca0e60bb Seamine
+name t 0c20500ca0e60bb Seamine
+name c 0a50f10d60e70e50500d2 Dia Nork, Moonlight Guardian
+name t 0a50f10d60e70e50500d2 Dia Nork, Moonlight Guardian
+name c 0fa0ad17b0e70b80c00e40bb Astrocomet Dragon
+name t 0fa0ad17b0e70b80c00e40bb Astrocomet Dragon
+name c 0b90bb0fc0e717b0c417b0bb King Depthcon
+name t 0b90bb0fc0e717b0c417b0bb King Depthcon
+name c 0d71b80181ab1ac0c20ba0f30cb Hanusa, Radiance Elemental
+name t 0d71b80181ab1ac0c20ba0f30cb Hanusa, Radiance Elemental
+name c 1b91ba0181bb1bc0a50ae0c00e60f4050 Deathliger, Lion of Chaos
+name t 1b91ba0181bb1bc0a50ae0c00e60f4050 Deathliger, Lion of Chaos
+name c 1bd1be00c02a0fc0ff0500af0e71020500bb Roaring Great-Horn
+name t 1bd1be00c02a0fc0ff0500af0e71020500bb Roaring Great-Horn
+name c 0fb0500d20e70d20c00f30bb Dark Clown
+name t 0fb0500d20e70d20c00f30bb Dark Clown
+name c 0c20f70c30e70ae0af0500fe Storm Shell
+name t 0c20f70c30e70ae0af0500fe Storm Shell
+name c 0b90ba0bb0a50f10e70b80df0d40d5 Candy Drop
+name t 0b90ba0bb0a50f10e70b80df0d40d5 Candy Drop
+name c 1bf1c00c20c30eb0f1 Vampire Silphy
+name t 1bf1c00c20c30eb0f1 Vampire Silphy
+name c 0e40500ae0af0e70a60d40d3 Ghost Touch
+name t 0e40500ae0af0e70a60d40d3 Ghost Touch
+name c 0cb0e60af0e70ca0ae0a6050 Night Master, Shadow of Decay
+name t 0cb0e60af0e70ca0ae0a6050 Night Master, Shadow of Decay
+name c 0af0c00e60e71020500bb Tri-horn Shepherd
+name t 0af0c00e60e71020500bb Tri-horn Shepherd
+name c 1c112815e1c21c31960500fc Immortal Baron, Vorg
+name t 1c112815e1c21c31960500fc Immortal Baron, Vorg
+name c 13f14b1291c40181020500c80ae Fatal Attacker Horvath
+name t 13f14b1291c40181020500c80ae Fatal Attacker Horvath
+name c 17c17d17e0c40e90c90c3 Reusol, the Oracle
+name t 17c17d17e0c40e90c90c3 Reusol, the Oracle
+name c 1c51c60181c717e0f60500f61c8 Nomad Hero Gigio
+name t 1c51c60181c717e0f60500f61c8 Nomad Hero Gigio
+name c 0fa0ad17b19c0f30c30ae Meteosaur
+name t 0fa0ad17b19c0f30c30ae Meteosaur
+name c 0f60f70e60b80e70f90c4050 Senatine Jade Tree
+name t 0f60f70e60b80e70f90c4050 Senatine Jade Tree
+name c 0bf0fa0c00c30b80e70fc0c00ae Emerald Grass
+name t 0bf0fa0c00c30b80e70fc0c00ae Emerald Grass
+name c 00502801f0b715c0c0 Coiling Vines
+name t 00502801f0b715c0c0 Coiling Vines
+name c 0ae0e00e60c00c30e70f00500af Spiral Gate
+name t 0ae0e00e60c00c30e70f00500af Spiral Gate
+name c 0bf0ff0fa0bb0a60c30e70af0c00d40d5 Virtual Tripwire
+name t 0bf0ff0fa0bb0a60c30e70af0c00d40d5 Virtual Tripwire
+name c 0c80500f50bb0fc0e70e00e1050 Burning Power
+name t 0c80500f50bb0fc0e70e00e1050 Burning Power
+name c 17b0500c00e70de0c00ae0a6050 Aura Blast
+name t 17b0500c00e70de0c00ae0a6050 Aura Blast
+name c 0a50ae0e70ae0fd0500d2 Death Smoke
+name t 0a50ae0e70ae0fd0500d2 Death Smoke
+name c 0af0c31b30500b80e70eb0ff0500fe Tornado Flame
+name t 0af0c31b30500b80e70eb0ff0500fe Tornado Flame
+name c 0cb0d30e90c00c30e70af0c00d40d5 Natural Snare
+name t 0cb0d30e90c00c30e70af0c00d40d5 Natural Snare
+name c 17a0500c00500e70ff0e6 Solar Ray
+name t 17a0500c00500e70ff0e6 Solar Ray
+name c 1020500c40500e70ae0e00500d2 Holy Awe
+name t 1020500c40500e70ae0e00500d2 Holy Awe
+name c 1311c90181a71a81a90ff0e60500c0 Rayla, Truth Enforcer
+name t 1311c90181a71a81a90ff0e60500c0 Rayla, Truth Enforcer
+name c 17c17d17e0b90c40d60ae Chilias, the Oracle
+name t 17c17d17e0b90c40d60ae Chilias, the Oracle
+name c 0eb0f70d60c40500e70d30ba0e60c30b8 Faerie Child
+name t 0eb0f70d60c40500e70d30ba0e60c30b8 Faerie Child
+name c 0c41960c30c80500e70eb0f10d40c20e9 Revolver Fish
+name t 0c41960c30c80500e70eb0f10d40c20e9 Revolver Fish
+name c 0d60d20d60e70ae0cb0e60e0050 Aqua Sniper
+name t 0d60d20d60e70ae0cb0e60e0050 Aqua Sniper
+name c 0b90bb0fc0e70d20c00501ad0bb King Coral
+name t 0b90bb0fc0e70d20c00501ad0bb King Coral
+name c 0fb0500d20e70ff0e60de0bb Dark Raven, Shadow of Grief
+name t 0fb0500d20e70ff0e60de0bb Dark Raven, Shadow of Grief
+name c 1960500bb0e70d60ee0c20bb Bone Assassin, the Ripper
+name t 1960500bb0e70d60ee0c20bb Bone Assassin, the Ripper
+name c 0f30c319d0c417b0bb Armored Walker Urherion
+name t 0f30c319d0c417b0bb Armored Walker Urherion
+name c 0de0df0bb15c0e70d60500fe0e70af0c00e60de Bronze-Arm Tribe
+name t 0de0df0bb15c0e70d60500fe0e70af0c00e60de Bronze-Arm Tribe
+name c 0ca0e60ad0f10e70c20ba0f30a6050 Mighty Shouter
+name t 0ca0e60ad0f10e70c20ba0f30a6050 Mighty Shouter
+name c 0a50f10fa0bb0f61c80bb0e70f00500af Dimension Gate
+name t 0a50f10fa0bb0f61c80bb0e70f00500af Dimension Gate
+name c 0f40e60d615c0e717a0bb0fc Pangaea's Song
+name t 0f40e60d615c0e717a0bb0fc Pangaea's Song
+name c 0d60c30ad0f10fa0d40af0e70eb1000500ae Ultimate Force
+name t 0d60c30ad0f10fa0d40af0e70eb1000500ae Ultimate Force
+name c 0ca0fc0ca0e70f00e619c050 Magma Gazer
+name t 0ca0fc0ca0e70f00e619c050 Magma Gazer
+name c 0d20c40fe0c90bb0e71430bb0ca050 Crimson Hammer
+name t 0d20c40fe0c90bb0e71430bb0ca050 Crimson Hammer
+name c 0b717b0ae0e70ae0af0c00e60d2 Chaos Strike
+name t 0b717b0ae0e70ae0af0c00e60d2 Chaos Strike
+name c 0a50500fd0bb0e71430bb0b8 Terror Pit
+name t 0a50500fd0bb0e71430bb0b8 Terror Pit
+name c 0fb0500d20e70c40c80500ae Dark Reversal
+name t 0fb0500d20e70c40c80500ae Dark Reversal
+name c 0de0c00d40d20e70ae0ff0e60ed050 Creeping Plague
+name t 0de0c00d40d20e70ae0ff0e60ed050 Creeping Plague
+name c 0fe0500bb0c00e60af0e70eb0c00d40c20e9 Moonlight Flash
+name t 0fe0500bb0c00e60af0e70eb0c00d40c20e9 Moonlight Flash
+name c 17a0f50d40d20e70f30e60bb0fc Sonic Wing
+name t 17a0f50d40d20e70f30e60bb0fc Sonic Wing
+name c 0ff05019c0500e70f30e60bb0fc Laser Wing
+name t 0ff05019c0500e70f30e60bb0fc Laser Wing
+name c 0ad0ff19f0500ad0500c21c80bb Teleportation
+name t 0ad0ff19f0500ad0500c21c80bb Teleportation
+name c 0ee0e60c80500e70de0ff0e60bb Cyber Brain
+name t 0ee0e60c80500e70de0ff0e60bb Cyber Brain
+label 0ab0ac OK
+label 0b00b1 Use it
+label 163162 Go on
+label 00c02a Yes
+label 00b014001 No
+label 16e16f Stop
+label 0b20b3 Choose
+label 091092093 Cancel
+label 1780b20b3 Again
+label 00002a Yes
+label 014001 No
+label 0dc171 Mine
+label 1790c7 Rival
+label 16102a Send
+label 07e07f No
+label 082083084 Scan
+label 09b09c09d09e Cancel
+talk 10f0191100c611111206510f0370a50e90bf0c302e11300301202302a03f066 I'm Shobu Kirifuda. I'll teach you how to duel!
+talk 02d00101911411511611711802306611911a01411b00b01211101202a01d0450a50e90bf0c3019000022002014001065 I'm Kintaro Naniwa! You can't win a duel just by messing about.
+talk 11c01911d11e11f12011806512112201811c01511101202a005014067 I'm Gyujiro Yabuhara. Think you can beat a genius like me?
+talk 1231240a50d40b90181250010c71241261271281180410650090180a50e90bf0c312903e10f037111011066 I'm Kyoshiro Kokujo, master of the darkness deck. I'll win this duel, whatever it takes!
+talk 11c01812a01912b12c06500a0120b910c0180b012d02e12e00d012022028004002066 My name is Hakuoh. Now, show me what you can do!
+talk 12f1300191311321111330660c713413500b01400103f065 This time it's for real! I won't go easy on you.
+talk 12f13001913113211113300b02700203f066 Let's have a serious match this time!
+talk 00a00c03702301406500902f01400402202c0010a50e90bf0c301a00a00b048029023065 Not bad at all. It's been ages since I had such a fun duel.
+talk 00e02f01406800901812112211f12011800a01e03706813300802a01402f0120e70e70e7 No way, the genius Gyujiro, beaten...
+talk 00703506600901810f03713300802a0130190e70e70e70e70e70e7065 Damn! I can't believe that I lost...
+talk 0b910c01913600106501302201513713802e0cf13900e002065 You're strong. Let's aim for the top of the world together.
+talk 00601f01301813a13b01913c13d04103f06501e00f0a50e90bf0c302302c002065 Playing you is the best. Let's duel again.
+talk 0c50c603713e00701402a01402f012066 My deck has run out!
+talk 02d0010180c50c60370c113e00701402a02301402f012065 My deck ran out first, would you believe it.
+talk 0c50c611002b04413300802a01301906811c0180a50d40b903d0320140e70e70e7065 Losing because my deck ran out, that's not like me...
+talk 0c50c603713e00701402a01301906810f01300b00f009013037066 My deck has run out, how could that happen to me!
+talk 0c50c603713e00701402a01301911c01300b00f0090130370e70e70e7065 My deck has run out, how could that happen to me...
+talk 0c50c60370c101513e00701403501202213300801402f041027065 You also lose when your deck runs out first.
+talk 01e04101e04104101406502200213f1300a50d40b902e12e14000b01201f027002065 Not good enough yet. Have another look at your deck.
+talk 01e04101e0410230140650a50e90bf0c30190ca0cb0370b90fd01402f023065 Not good enough yet. In a duel, mana is the key.
+talk 04114101901906604100502800103500f02c06804a007019121122041035012066 Hahaha! I told you, I'm a genius!
+talk 13c1420191360010220180371110510110660e80ba143143143143066066 The strong one wins in the end! Hyahahaha!!
+talk 0b910c01812d01900e02f0140220180050e70e70e70e7065 Is that all you can do...
+talk 01e04101e0411440b10371450290140010140650b910c01902203501313600701402b02a01903e00a066 You need more training. You can get much stronger!
+talk 01405002f0230c50c611002b0050010140650c50c612e01214614701100502d014065 Out of cards already? Keep an eye on your deck when you use effects.
+talk 0411410190190660c50c611000500106611c02702914800713e00701402a013019066 Hahaha! Out of cards! Your deck ran out before mine!
+talk 0c50c603713e00701402a01301906813e1490410140660e80ba143143143143066066 Out of cards, how pathetic! Hyahahahaha!!
+talk 0c50c602e13e00700c01402f0120b910c01812d01900e02f0140220180050e70e70e7065 Running out of cards, is that all you can do...
+talk 0c50c603713e00701402a01402f01201e04101e041041014065 Running out of cards, you have a lot to learn.
+talk *o_*c_02e14a14b00c02a03f066 I attack <o> <c>!
+talk *o_*c_02e14a14b00c02a044026065 I attack <o> <c>!
+talk *o_*c_02e14a14b041027066 I attack <o> <c>!
+talk *o_*c_02e14a14b041066 I attack <o> <c>!
+talk *o_*c_02e14a14b00b01e00c065 I attack <o> <c>!
+talk *s_02e0de0ff0e60d200c02a03f065 I break <s>.
+talk *s_02e0de0ff0e60d2023065 I break <s>.
+talk *s_02e0de0ff0e60d200c02a027065 I break <s>.
+talk *s_02e0de0ff0e60d2041066 I break <s>.
+talk *s_02e0de0ff0e60d200b01e00c065 I break <s>.
+talk *s_02e0de0ff0e60d2041065 I break <s>.
+talk *t_02e14a14b00c02a03f066 I attack <t>!
+talk *t_02e14a14b00c02a044026065 I attack <t>!
+talk *t_02e14a14b041027066 I attack <t>!
+talk *t_02e14a14b041066 I attack <t>!
+talk *t_02e14a14b00b01e00c065 I attack <t>!
+talk 10f0180a60500bb041066 It's my turn!
+talk *t_0180a60500bb041066 <t>'s turn!
+talk *c_02e14c14d00c02a03f065 I summon <c>.
+talk *c_02e14c14d00c02a044026065 I summon <c>.
+talk *c_02e14c14d041027065 I summon <c>.
+talk *c_02e14c14d041065 I summon <c>.
+talk *c_02e14c14d00b01e00c065 I summon <c>.
+talk *c_02e14e00302a03f065 I cast <c>.
+talk *c_02e14e00302a044026065 I cast <c>.
+talk *c_02e14e00302a027065 I cast <c>.
+talk *c_02e14e00302a065 I cast <c>.
+talk *c_02e14e00301e00c065 I cast <c>.
+talk *o_*c_02e14f0aa00a00d02a03f065 I evolve <o> <c>.
+talk *o_*c_02e14f0aa00a00d02a044026065 I evolve <o> <c>.
+talk *o_*c_02e14f0aa00a00d02a027065 I evolve <o> <c>.
+talk *o_*c_02e14f0aa041065 I evolve <o> <c>.
+talk *o_*c_02e14f0aa00a00d01e00c065 I evolve <o> <c>.
+talk 04a007018*c_03706606701402f012017065 My <c>!? Just kidding.
+talk *c_02e0cc0cd01515000702f041065 Put <c> into your graveyard.
+talk *c_02e0cc0cd01515000702f023065 Put <c> into your graveyard.
+talk *c_02e0cc0cd015150008065 Put <c> into your graveyard.
+talk *o_*c_0440de0df0d40d200c02a03f065 I block with <o> <c>.
+talk *o_*c_0440de0df0d40d2023065 I block with <o> <c>.
+talk *o_*c_0440de0df0d40d2041027065 I block with <o> <c>.
+talk *o_*c_0440de0df0d40d2066 I block with <o> <c>.
+talk *o_*c_0440de0df0d40d200b01e00c065 I block with <o> <c>.
+talk 1510e70af0c40f40500660d00d102e14e00302a03f065 Shield trigger! I cast a spell.
+talk 1510e70af0c40f40500230660d00d102e14e00302a044026065 Shield trigger! I cast a spell.
+talk 15215301815415502e00702800202f0410651510e70af0c40f40500410270660d00d102e14e00302a040065 Here's my iron defence. Shield trigger! I cast a spell.
+talk 00500503500f0140651510e70af0c40f4050156157 You walked right into it. Shield trigger, go!
+talk 13f15801810c0ae0140180410270651510e70af0c40f40500660d00d102e14e00301e00c065 A moment's mistake. Shield trigger! I cast a spell.
+talk 0c80af0c30c90500bb01500002a0b910c0180d20c40500d30ba05002e0b202f0440ae0b90ba0bb00c02a02f041065 Choose one of your creatures in the battle zone and scan it.
+talk 0c80af0c30c90500bb01500002a00002f00f0180d20c40500d30ba05002e0b202f0440ae0b90ba0bb00c02a02f023065 Choose one of your creatures in the battle zone and scan it.
+talk 0c80af0c30c90500bb01500002a0b910c0180d20c40500d30ba05002e0b202f0440ae0b90ba0bb00b014065 Choose one of your creatures in the battle zone and scan it.
+talk 0c80af0c30c90500bb01500002a0041590180d20c40500d30ba05002e0b20470ae0b90ba0bb00b02c065 Choose one of your creatures in the battle zone and scan it.
+talk 0b910c00502812e01215a005028*n_0bd0cf0180c70c602e0ae0b90ba0bb00c02a02f041 Scan card <n> of your hand, counted from your right.
+talk 00002f00f00502812e01215a005028*n_0bd0cf0180c70c602e0ae0b90ba0bb023066 Scan card <n> of your hand, counted from your right.
+talk 0b910c00502812e01215a005028*n_0bd0cf0180c70c602e0ae0b90ba0bb00b014065 Scan card <n> of your hand, counted from your right.
+talk 00415900502812e01215a005028*n_0bd0cf0180c70c602e0ae0b90ba0bb00b02c065 Scan card <n> of your hand, counted from your right.
+talk 0b910c00502812e01215a005028*n_0bd0cf0180c70c602e0ae0b90ba0bb00c02a02f041065 Scan card <n> of your hand, counted from your right.
+talk 0b70500b802e0b80df05000c02a03f065 I draw a card.
+talk 0b70500b802e0b80df05000c02a044026065 I draw a card.
+talk 0b70500b802e0b80df05000c02a027065 I draw a card.
+talk 0b70500b802e0b80df05000b01e00c065 I draw a card.
+talk *z_01500002a10f018*c_02e0c70c601515b00c03f065 I return my <c> from the <z> to my hand.
+talk *z_01500002a02d001018*c_02e0c70c601515b00c044026065 I return my <c> from the <z> to my hand.
+talk *z_01500002a11c018*c_02e0c70c601515b00c027065 I return my <c> from the <z> to my hand.
+talk *z_01500002a10f018*c_02e0c70c601515b00c065 I return my <c> from the <z> to my hand.
+talk *z_01500002a11c018*c_02e0c70c601515b00b01e00c065 I return my <c> from the <z> to my hand.
+talk *z_01500002a10f01800502801f0b715c0c002e0ca0cb01515b00c03f065 I return my Entangling Vine from the <z> to my mana.
+talk *z_01500002a02d00101800502801f0b715c0c002e0ca0cb01515b00c044026065 I return my Entangling Vine from the <z> to my mana.
+talk *z_01500002a11c01800502801f0b715c0c002e0ca0cb01515b00c027065 I return my Entangling Vine from the <z> to my mana.
+talk *z_01500002a10f01800502801f0b715c0c002e0ca0cb01515b00c065 I return my Entangling Vine from the <z> to my mana.
+talk *z_01500002a11c01800502801f0b715c0c002e0ca0cb01515b00b01e00c065 I return my Entangling Vine from the <z> to my mana.
+talk *z_01500002a10f0180ca0f30ad0f10e70c20ba0f30a605002e0ca0cb01515b00c03f065 I return my Mighty Shouter from the <z> to my mana.
+talk *z_01500002a02d0010180ca0f30ad0f10e70c20ba0f30a605002e0ca0cb01515b00c044026065 I return my Mighty Shouter from the <z> to my mana.
+talk *z_01500002a11c0180ca0f30ad0f10e70c20ba0f30a605002e0ca0cb01515b00c027065 I return my Mighty Shouter from the <z> to my mana.
+talk *z_01500002a10f0180ca0f30ad0f10e70c20ba0f30a605002e0ca0cb01515b00c065 I return my Mighty Shouter from the <z> to my mana.
+talk *z_01500002a11c0180ca0f30ad0f10e70c20ba0f30a605002e0ca0cb01515b00b01e00c065 I return my Mighty Shouter from the <z> to my mana.
+talk *z_01500002a0b910c018*o_*c_02e0c70c601515b00c02f041065 Return <o> <c> from your <z> to your hand.
+talk *z_01500002a0b910c018*o_*c_02e0c70c601515b00c02f023065 Return <o> <c> from your <z> to your hand.
+talk *z_01500002a0b910c018*o_*c_02e0c70c601515b00b014065 Return <o> <c> from your <z> to your hand.
+talk *z_01500002a004159018*o_*c_02e0c70c601515b00d065 Return <o> <c> from your <z> to your hand.
+talk *z_01500002a0b910c018*o_*c_02e0c70c601515b00b01200704100a001065 Return <o> <c> from your <z> to your hand.
+talk *z_01500002a10f018*c_02e*y_01515000703f065 I put my <c> from the <z> into the <y>.
+talk *z_01500002a02d001018*c_02e*y_015150007044026065 I put my <c> from the <z> into the <y>.
+talk *z_01500002a11c018*c_02e*y_015150007040065 I put my <c> from the <z> into the <y>.
+talk *z_01500002a10f018*c_02e*y_015150007065 I put my <c> from the <z> into the <y>.
+talk *z_01500002a11c018*c_02e*y_01515000601e00c065 I put my <c> from the <z> into the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01515000702f041065 Put <o> <c> from your <z> into the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01515000702f023065 Put <o> <c> from your <z> into the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_015150006014065 Put <o> <c> from your <z> into the <y>.
+talk *z_01500002a004159018*o_*c_02e*y_015150008065 Put <o> <c> from your <z> into the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01515000101200704100a001065 Put <o> <c> from your <z> into the <y>.
+talk 12f06811c0370b20b300b00f0b70500b802e*y_01515000702f041065 Put the card that I just chose into the <y>.
+talk 12f06802d0010370b20b300b00f0b70500b802e*y_01515000702f023065 Put the card that I just chose into the <y>.
+talk 12f06811c0370b20b300b00f0b70500b802e*y_01515000702f041027065 Put the card that I just chose into the <y>.
+talk 12f06810f0370b20b300b00f0b70500b802e*y_015150008065 Put the card that I just chose into the <y>.
+talk 12f06811c0370b20b300b00f0b70500b802e*y_01515000101200704100a001065 Put the card that I just chose into the <y>.
+talk *c_02e*y_01515000702f041065 Put <c> into the <y>.
+talk *c_02e*y_01515000702f023065 Put <c> into the <y>.
+talk *c_02e*y_01515000702f041027065 Put <c> into the <y>.
+talk *c_02e*y_015150008065 Put <c> into the <y>.
+talk *c_02e*y_01515000101200704100a001065 Put <c> into the <y>.
+talk 0b910c01800c0490120180d20c415d0d30ba15d02e0a60d40d50660a60d40d500a02b00f0d20c415d0d30ba0500190d60bb0a60d40d500c02a01e044125003014001040 Tap all of your creatures! A tapped creature can't be used until you untap it.
+talk 0b910c01800c0490120180d20c415d0d30ba15d02e0a60d40d5023066 Tap all of your creatures!
+talk 0b910c01800c0490120180d20c415d0d30ba15d02e0a60d40d500b014065 Tap all of your creatures!
+talk 00415901800c0490120180d20c415d0d30ba15d02e0a60d40d500b02c065 Tap all of your creatures!
+talk 0b910c01800c0490120180d20c415d0d30ba15d02e0a60d40d500b01200704100a001065 Tap all of your creatures!
+talk 0b910c01800c0490120180d20c415d0d30ba15d02e0a60d40d5066 Tap all of your creatures!
+talk *z_01500002a0b910c0180e00e10500570550550550e20e30180b70500b802e00c049012*y_01515b00c02f041065 Put all of your cards in the <z> with power 2000 or less back into the <y>.
+talk *z_01500002a00002f00f0180e00e10500570550550550e20e30180b70500b802e00c049012*y_01515b00c02f023065 Put all of your cards in the <z> with power 2000 or less back into the <y>.
+talk *z_01500002a0b910c0180e00e10500570550550550e20e30180b70500b802e00c049012*y_01515b00b014065 Put all of your cards in the <z> with power 2000 or less back into the <y>.
+talk *z_01500002a0041590180e00e10500570550550550e20e30180b70500b802e00c049012*y_01515b00d065 Put all of your cards in the <z> with power 2000 or less back into the <y>.
+talk 0c80af0c30c90500bb01500002a10f0180e00e10500570550550550e20e30180b70500b802e00c0490120c70c601515b00c03f065 I return all of my cards in the battle zone with power 2000 or less to my hand.
+talk 0c80af0c30c90500bb01500002a02d0010180e00e10500570550550550e20e30180b70500b802e00c0490120c70c601515b00c02d065 I return all of my cards in the battle zone with power 2000 or less to my hand.
+talk 0c80af0c30c90500bb01500002a11c0180e00e10500570550550550e20e30180b70500b802e00c0490120c70c601515b00c027065 I return all of my cards in the battle zone with power 2000 or less to my hand.
+talk 0c80af0c30c90500bb01500002a10f0180e00e10500570550550550e20e30180b70500b802e00c0490120c70c601515b00c065 I return all of my cards in the battle zone with power 2000 or less to my hand.
+talk 0c80af0c30c90500bb01500002a11c0180e00e10500570550550550e20e30180b70500b802e00c0490120c70c601515b00b01e00c065 I return all of my cards in the battle zone with power 2000 or less to my hand.
+talk *z_01500002a10f018*c_02e*y_01513400302a03f065 I add my <c> from the <z> to the <y>.
+talk *z_01500002a02d001018*c_02e*y_01513400302a044026065 I add my <c> from the <z> to the <y>.
+talk *z_01500002a11c018*c_02e*y_01513400302a027065 I add my <c> from the <z> to the <y>.
+talk *z_01500002a10f018*c_02e*y_01513400302a065 I add my <c> from the <z> to the <y>.
+talk *z_01500002a11c018*c_02e*y_01513400301e00c065 I add my <c> from the <z> to the <y>.
+talk *z_01500002a0b910c018*k_02e00c049012*y_01515000702f041065 Put all of your <k> in the <z> into the <y>.
+talk *z_01500002a0b910c018*k_02e00c049012*y_01515000702f023065 Put all of your <k> in the <z> into the <y>.
+talk *z_01500002a0b910c018*k_02e00c049012*y_015150006014065 Put all of your <k> in the <z> into the <y>.
+talk *z_01500002a0b910c018*k_02e00c049012*y_015150008065 Put all of your <k> in the <z> into the <y>.
+talk *z_01500002a0b910c018*k_02e00c049012*y_01515000101200704100a001065 Put all of your <k> in the <z> into the <y>.
+talk *z_01500002a10f018*c_02e0d60bb0a60d40d500c02a03f065 I untap my <c> in the <z>.
+talk *z_01500002a02d001018*c_02e0d60bb0a60d40d500c02a044026065 I untap my <c> in the <z>.
+talk *z_01500002a11c018*c_02e0d60bb0a60d40d500c02a065 I untap my <c> in the <z>.
+talk *z_01500002a11c018*c_02e0d60bb0a60d40d500b01e00c065 I untap my <c> in the <z>.
+talk 01d03501d02f013002015066 R-really!
+talk *c_0150d00d102e14e00302a03f065 I cast a spell on <c>.
+talk *c_0150d00d102e14e00302a044026065 I cast a spell on <c>.
+talk *c_0150d00d102e14e00302a027065 I cast a spell on <c>.
+talk 15615706606610f018*c_0150d00d102e14e00302a03f066066 Yeah!! I cast a spell on my <c>!!
+talk *c_0150d00d102e14e00301e00c065 I cast a spell on <c>.
+talk *z_01500002a11c018*c_02e*y_015150007027065 I put my <c> from the <z> into the <y>.
+talk *c_02e*y_01515000703f065 I put <c> into the <y>.
+talk *c_02e*y_015150007044026065 I put <c> into the <y>.
+talk *c_02e*y_015150007027065 I put <c> into the <y>.
+talk *c_02e*y_015150007065 I put <c> into the <y>.
+talk *c_02e*y_01515000601e00c065 I put <c> into the <y>.
+talk *c_0dc15e02e*y_01515000703f065 I put <c> itself into the <y>.
+talk *c_0dc15e02e*y_015150007044026065 I put <c> itself into the <y>.
+talk *c_0dc15e02e*y_015150007027065 I put <c> itself into the <y>.
+talk *c_0dc15e02e*y_015150007065 I put <c> itself into the <y>.
+talk *c_0dc15e02e*y_01515000601e00c065 I put <c> itself into the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01513400302a02f041065 Add <o> <c> from your <z> to the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01513400302a02f023065 Add <o> <c> from your <z> to the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_015134003014065 Add <o> <c> from your <z> to the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01513400302c065 Add <o> <c> from your <z> to the <y>.
+talk *z_01500002a0b910c018*o_*c_02e*y_01513400301200704100a001065 Add <o> <c> from your <z> to the <y>.
+talk *z_01500002a0b910c018*o_*c_02e0a60d40d500c02a02f0410650a60d40d500a02b00f0d20c40500d30ba0500190d60bb0a60d40d500c02a01e044125003014001040065 Tap <o> <c> in your <z>. A tapped creature can't be used until you untap it.
+talk *z_01500002a0b910c018*o_*c_02e0a60d40d500c02a02f023065 Tap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0a60d40d500b014065 Tap <o> <c> in your <z>.
+talk *z_01500002a004159018*o_*c_02e0a60d40d500b02c065 Tap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0a60d40d500b01200704100a001065 Tap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0a60d40d500c02a02f041065 Tap <o> <c> in your <z>.
+talk *z_01500002a10f018*k_02e00c049012*y_01515000703f065 I put all of my <k> in the <z> into the <y>.
+talk *z_01500002a02d001018*k_02e00c049012*y_015150007044026065 I put all of my <k> in the <z> into the <y>.
+talk *z_01500002a11c018*k_02e00c049012*y_015150007027065 I put all of my <k> in the <z> into the <y>.
+talk *z_01500002a10f018*k_02e00c049012*y_015150007065 I put all of my <k> in the <z> into the <y>.
+talk *z_01500002a11c018*k_02e00c049012*y_01515000601e00c065 I put all of my <k> in the <z> into the <y>.
+talk *z_01500002a10f018*k_02e00c0490120c70c601515b00c03f065 I return all of my <k> in the <z> to my hand.
+talk *z_01500002a02d001018*k_02e00c0490120c70c601515b00c044026065 I return all of my <k> in the <z> to my hand.
+talk *z_01500002a11c018*k_02e00c0490120c70c601515b00c027065 I return all of my <k> in the <z> to my hand.
+talk *z_01500002a10f018*k_02e00c0490120c70c601515b00c065 I return all of my <k> in the <z> to my hand.
+talk *z_01500002a11c018*k_02e00c0490120c70c601502204500b01e00c065 I return all of my <k> in the <z> to my hand.
+talk *z_01500002a0b910c018*k_02e00c0490120c70c601515b00c02f041065 Return all of your <k> in the <z> to your hand.
+talk *z_01500002a0b910c018*k_02e00c0490120c70c601515b00c02f023065 Return all of your <k> in the <z> to your hand.
+talk *z_01500002a0b910c018*k_02e00c0490120c70c601515b00b014065 Return all of your <k> in the <z> to your hand.
+talk *z_01500002a0b910c018*k_02e00c0490120c70c601515b00d065 Return all of your <k> in the <z> to your hand.
+talk *z_01500002a0b910c018*k_02e00c0490120c70c601515b00b01200704100a001065 Return all of your <k> in the <z> to your hand.
+talk *z_01500002a10f018*c_02e0a60d40d500c02a03f065 I tap my <c> in the <z>.
+talk *z_01500002a02d001018*c_02e0a60d40d500c02a044026065 I tap my <c> in the <z>.
+talk *z_01500002a11c018*c_02e0a60d40d500c02a040065 I tap my <c> in the <z>.
+talk *z_01500002a10f018*c_02e0a60d40d500c02a065 I tap my <c> in the <z>.
+talk *z_01500002a11c018*c_02e0a60d40d500b01e00c065 I tap my <c> in the <z>.
+talk *z_01500002a0b910c018*o_*c_02e0d60bb0a60d40d500c02a02f041065 Untap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0d60bb0a60d40d500c02a02f023065 Untap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0d60bb0a60d40d500b014065 Untap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0d60bb0a60d40d500b02c065 Untap <o> <c> in your <z>.
+talk *z_01500002a0b910c018*o_*c_02e0d60bb0a60d40d500b01200704100a001065 Untap <o> <c> in your <z>.
+talk *z_01500002a0b910c0180a70120180d20c40500d30ba05002e0d60bb0a60d40d500c02a03f065 I untap all of your creatures in the <z>.
+talk *z_01500002a00002f00f0180a70120180d20c40500d30ba05002e0d60bb0a60d40d500c02a044026065 I untap all of your creatures in the <z>.
+talk *z_01500002a0b910c0180a70120180d20c40500d30ba05002e0d60bb0a60d40d500c02a040065 I untap all of your creatures in the <z>.
+talk *z_01500002a0041590180a70120180d20c40500d30ba05002e0d60bb0a60d40d500c02a065 I untap all of your creatures in the <z>.
+talk *z_01500002a0b910c0180a70120180d20c40500d30ba05002e0d60bb0a60d40d500b01e00c065 I untap all of your creatures in the <z>.
+talk 0b910c018*s_02e12e00d01202202800203f065*s_02e0ae0b90ba0bb00c02a02f041065 Show me <s>. Scan <s>.
+talk 0b910c018*s_02e12e00d012022028002044026065*s_02e0ae0b90ba0bb00c02a02f023065 Show me <s>. Scan <s>.
+talk 0b910c018*s_02e12e00d012022028002027065*s_02e0ae0b90ba0bb00c02a02f041065 Show me <s>. Scan <s>.
+talk *s_12e00d01202202800203f065*s_02e0ae0b90ba0bb00b02c065 Show me <s>. Scan <s>.
+talk 0b910c018*s_12e00d01202202800101e00c065*s_02e0ae0b90ba0bb00b01200704100a001065 Show me <s>. Scan <s>.
+talk 0b910c018*o_*c_0150d00d102e14e00302a03f065 I cast a spell on your <o> <c>.
+talk 0b910c018*o_*c_0150d00d102e14e00302a044026065 I cast a spell on your <o> <c>.
+talk 0b910c018*o_*c_0150d00d102e14e00302a027065 I cast a spell on your <o> <c>.
+talk 156157066066*o_*c_0150d00d1041066066 Yeah!! A spell on <o> <c>!!
+talk 0b910c018*o_*c_0150d00d102e14e00301e00c065 I cast a spell on your <o> <c>.
+talk *z_005028*y_01513400302a03f065 I add it from the <z> to the <y>.
+talk *z_005028*y_01513400302a044026065 I add it from the <z> to the <y>.
+talk *z_005028*y_02e13400302a027065 I add it from the <z> to the <y>.
+talk *z_005028*y_02e13400302a065 I add it from the <z> to the <y>.
+talk *z_01500002a0b910c0180e00e10500580550550550e20e30180b70500b802e00c049012*y_01515000702f041065 Put all of your cards in the <z> with power 3000 or less into the <y>.
+talk *z_01500002a0b910c0180e00e10500580550550550e20e30180b70500b802e00c049012*y_01515000702f023065 Put all of your cards in the <z> with power 3000 or less into the <y>.
+talk *z_01500002a0b910c0180e00e10500580550550550e20e30180b70500b802e00c049012*y_015150006014065 Put all of your cards in the <z> with power 3000 or less into the <y>.
+talk *z_01500002a0b910c0180e00e10500580550550550e20e30180b70500b802e00c049012*y_015150008065 Put all of your cards in the <z> with power 3000 or less into the <y>.
+talk 00002a0b910c0180e00e10500580550550550e20e30180b70500b802e00c049012*y_01515000702f041065 Put all of your cards there with power 3000 or less into the <y>.
+talk *z_01500002a0b910c0180de0df0d40b705002e00c049012*y_01515000702f041065 Put all of your blockers in the <z> into the <y>.
+talk *z_01500002a00002f00f0180de0df0d40b705002e00c049012*y_01515000702f023065 Put all of your blockers in the <z> into the <y>.
+talk *z_01500002a0b910c0180de0df0d40b705002e00c049012*y_015150006014065 Put all of your blockers in the <z> into the <y>.
+talk *z_01500002a0041590180de0df0d40b705002e00c049012*y_015150008065 Put all of your blockers in the <z> into the <y>.
+talk 11c0180de0df0d40b7050037066067 My blockers!?
+talk 15f0670660de0df0d40b705002e0a71600cc0cd161029041013066067 What?! All of my blockers go to the graveyard!?
+talk 11c0180de0df0d40b705000f0100370e70e70e7065 My blockers...
+talk 0090180b70500b801814614702e0b00b100c02a005001067 Do you want to use this card's effect?
+talk 0090180b70500b801814614702e0b00b100b01e00c005067 Use this card's effect?
+talk 0090180b70500b801814614702e16200802a005001067 Do you want to go on with this card's effect?
+talk 0090180b70500b801814614702e16200801e00c005067 Go on with this card's effect?
+talk 1641651661671680660a60d40d50b70500b802e0bc01515b00e002066 Untap! Turn your tapped cards back upright!
+talk 16416516616716800b01200704100a001066 Untap your cards!
+talk 16916a16b0660c50c601813f0bd16c0180b70500b802e0c70c601513400302a02f041065 Draw! Take the top card of your deck into your hand.
+talk 0b70500b802e16916a16b00b01200704100a001066 Draw a card!
+talk 0ca0cb02e0d30ba0500f600c02a067 Do you want to charge mana?
+talk 0ca0cb02e16d00b01e00c005067 Put a card into mana?
+talk 0ca0cb01516d00c0b70500b802e0ae0b90ba0bb00c02a02f041065 Scan the card that you want to put into mana.
+talk 0b70500b802e1500010120ae0b90ba0bb066 Put the card in place and scan!
+talk 0d00d10e714c14d00c02a067 Do you want to cast or summon?
+talk 0d00d10e714c14d00b01e00c005067 Cast a spell or summon?
+talk 1291700140ca0cb0f80ae0af1710180ca0cb0c90500bb0180b70500b802e16616716800b0270020650d00d10e714c14d00c02a0b70500b802e0ae0b90ba0bb00c02a02f041065 Tap as many cards in the mana zone as it costs. Then scan the card to cast or summon.
+talk 14a14b00c02a005001067 Do you want to attack?
+talk 14a14b00b01e00c005067 Attack?
+talk 14a14b00a00d02a0b70500b802e0ae0b90ba0bb00c02a02f041065 Scan the card that attacks.
+talk 10f0180450180b70500b801500c02a067 Which of my cards?
+talk 14a14b0cf17202e0b202f04400704100a001066 Choose what to attack!
+talk 0090180b70500b802e14a14b044001001005001067 Attack this card, right?
+talk 0090180b70500b802e14a14b04400100104400c005067 Attack this card, is that right?
+talk 10f02e14a14b00c02a067 Do you attack me?
+talk 14a14b00b01e00c065 You attack.
+talk 15f02e14a14b00c02a067 What do you attack?
+talk 15f02e14a14b067 Attack what?
+talk 0de0df0d40d200c02a0b70500b802e0ae0b90ba0bb00c02a02f041065 Scan the card that blocks.
+talk 0de0df0d40d200c02a0b70500b802e0ae0b90ba0bb066 Scan the card that blocks!
+talk 1510e70af0c40f405002e17315700a00d02a005001067 Do you want to use the shield trigger?
+talk 17417517617702e12500101e00c005067 Use the shield trigger?
+talk 1510e70af0c40f40500180b70500b802e0ae0b90ba0bb00c02a02f041065 Scan the shield trigger card.
+talk 17417517617701807807902e082083084066 Scan the shield trigger card!
+talk 0220020560ce0c20500c30b802e0b202f04400702b066 Choose one more shield!
+talk 0220020560ce08508608702e0b202f04400704100a001066 Choose one more shield!
+talk 0090180b70500b80440b20b3044001001005001067 Choose this card, right?
+talk 0090180b70500b802e0b20b304400100104400c005067 Choose this card, is that right?
+talk 0cc0cd0151500070b70500b802e0ae0b90ba0bb066 Scan the card that goes to the graveyard!
+talk 0cc0cd0151500070b70500b802e0ae0b90ba0bb00c02a02f041066 Scan the card that goes to the graveyard!
+talk 0cc0cd0151500070b70500b803700002901e00c005067 Is there a card for the graveyard?
+talk 0cc0cd0151500070b70500b801900002a005001067 Is there a card for the graveyard?
+talk 0450100280180b70500b802e0b20b3067 Which card do you choose?
+talk 0b70500b802e0b20b300b01200704100a001065 Choose a card.
+talk 0c50c602e0c20ba0d40eb0c300b01200704100a001065 Shuffle your deck.
+talk 0c50c602e0c20ba0d40eb0c300c02a02f041065 Shuffle your deck.
+talk 0d60d20d60e717a0c30f60ba05002e0c70c601515b00c065 Return Aqua Soldier to your hand.
+talk 0ff0d40b80d60e60e70ae0f80500ef17b0bb02e0ca0cb015150007065 Put Red-Eye Scorpion into mana.
+talk 0d60d20d60e70cb0e60af02e0c70c601515b00c065 Return Aqua Knight to your hand.
+talk 00502801f0b715c0c002e0ca0cb015150007065 Put Entangling Vine into mana.
+talk 17c17d17e0b90c40d60ae02e0c70c601515b00c065 Return Chilias, the Oracle to your hand.
+talk 0ca0e60ad0f10e70c20ba0f30a605002e0ca0cb015150007065 Put Mighty Shouter into mana.
+talk 0c50c60050280ca0cb0151500070b70500b802e0ae0b90ba0bb00c02a02f041065 Scan the card that goes from your deck into mana.
+talk 0c50c60050280ca0cb0151500070b70500b802e0ae0b90ba0bb00c02a02f023065 Scan the card that goes from your deck into mana.
+talk 0c50c60050280ca0cb0151500070b70500b802e0ae0b90ba0bb00b014065 Scan the card that goes from your deck into mana.
+talk 0c50c60050280ca0cb0151500070b70500b802e0ae0b90ba0bb00b02c066 Scan the card that goes from your deck into mana.
+talk 0c50c60050280ca0cb0151500070b70500b802e0ae0b90ba0bb00b01200704100a001066 Scan the card that goes from your deck into mana.
+talk 0b20b300c02a0b70500b802e0ae0b90ba0bb066 Scan the card that you choose!
+talk 0b20b300c02a0ca0cb07807902e0ae0b90ba0bb066 Scan the mana card that you choose!
+talk 0b20b300c02a0d00d107807902e0ae0b90ba0bb066 Scan the spell card that you choose!
+talk 0b20b300c02a0d20c40500d30ba05007807902e082083084 Scan the creature card that you choose
+talk 0a701201807209f0a002e0cc0cd01515000101200704100a001065 Put all blockers into the graveyard.
+talk 14c14d00b00f0a70120180de0df0d40b705002e0cc0cd01515000702f041065 Put all of the blockers that you summoned into the graveyard.
+talk *c_02e*y_015150006014065 Put <c> into the <y>.
+talk 0c70c601515b00c0b70500b802e0ae0b90ba0bb066 Scan the card that goes back to your hand!
+talk 0d60bb0a60d40d500b01e00c005067 Untap it?
+talk 0e00e105017f1800e20e301818118218318402e0a70120cc0cd01c All creatures with power 3000 or less go to the graveyard
+talk 0e00e10500580550550550e20e30180d20c40500d30ba05002e0a70120cc0cd01c15000702f041065 Put all creatures with power 3000 or less into the graveyard.
+talk 0c50c60050280b70500b802e18500101200704100a001065 Draw a card from your deck.
+talk 13400300f07807902e0ae0b90ba0bb066 Scan the card that you added!
+talk 18613400c02a0ca0cb07807902e0ae0b90ba0bb066 Scan the mana card that you add!
+talk 0cc0cd0050280ca0cb01515000707807902e082083084066 Scan the card that goes from the graveyard into mana!
+talk 0c70c601518613400c02a07807902e082083084066 Scan the card that you add to your hand!
+talk 0c70c602e0b20b300b01200704100a001065 Choose from the hand.
+talk 0b20b300c02a085086087 Choose a shield
+talk 0cc0cd0150b70500b802e16102a067 Send a card to the graveyard?
+talk 0e00e10500570550550550e20e30180d20c40500d30ba05002e0a70120c70c601c All creatures with power 2000 or less go back to the hand
+talk 0e00e10500570550550550e20e30180d20c40500d30ba05002e0a70120c70c601515b00c02f041065 Return all creatures with power 2000 or less to the hand.
+talk 0c80af0c30c90500bb01500002a0de0df0d40b705002e0a70120cc0cd01c All blockers in the battle zone go to the graveyard
+talk 0c80af0c30c90500bb01500002a0a70120180de0df0d40b705002e0cc0cd01c15000702f041065 Put all blockers in the battle zone into the graveyard.
+talk 00e0180b70500b801900902b04405a0ce0cf04103f066 That's the fifth of that card!
+talk 18713f0b70500b805a0ce0cf04400c065 This is the fifth of the same card.
+talk 02200213f1300b70500b802e1500010120ae0b90ba0bb00b02700203f066 Put the card in place once more and scan it!
+talk 02200213f1300b70500b802e1500010120ae0b90ba0bb066 Put the card in place once more and scan!
+talk 00e0180b70500b802e1250020150190ca0cb03714502901400103f065 You don't have enough mana for that card.
+talk 0ca0cb03714502901e00d02f065 Not enough mana.
+talk 18703d1880180ca0cb03713c18905618a12917004103f065 You need at least one mana of the same colour.
+talk 18713f1880ca0cb03700002901e00d02f065 You have no mana of the same colour.
+talk 00e0180b70500b801912f12503501202214614701400103f065 That card has no effect right now.
+talk 00901807807901914614702e0b00b104400601e00d02f065 This card's effect can't be used.
+talk 00e0180b70500b80190b20b304400601400103f065 You can't choose that card.
+talk 00e0180b70500b80190b20b304400601e00d02f065 You can't choose that card.
+talk 00e0180b70500b80190c80af0c30c90500bb01501400103f066 That card isn't in the battle zone!
+talk 0090180780790190c80af0c30c90500bb01500002901e00d02f065 This card isn't in the battle zone.
+talk 00e0180b70500b80190b20b304400601400103f066 You can't choose that card!
+talk 00e0180b70500b80190de0df0d40b705004401901400103f066 That card isn't a blocker!
+talk 00901807807901918b18c18d18e04401900002901e00d02f065 This card isn't a blocker.
+talk 00e0180b70500b80191510e70af0c40f405003d03201400103f066 That card has no shield trigger!
+talk 17417517617707807904401900002901e00d02f065 This card has no shield trigger.
+talk 00e0180b70500b804101318f19001516d19101400103f066066 You can't sacrifice that card!!
+talk 00901807807901918f19001504400601e00d02f065 This card can't be sacrificed.
+talk 14f0aa04400602a0b70500b803701400103f066066 You have no card that can evolve!!
+talk 14f0aa04400602a07807903700002901e00d02f065 There's no card that can evolve.
+talk 00e0180b70500b801914c14d19200116e04103f066 That card was only just summoned!
+talk 00901807807901914c14d19200116e04400c065 This card was only just summoned.
+talk 14a14b04400602a0d20c40500d30ba05003700101400103f066 You have no creature that can attack!
+talk 14a14b04400602a0d20c40500d30ba05003700101e00d02f065 There's no creature that can attack.
+talk 00e0180b70500b80190e00e105003704400500103f066 That card's power is too big!
+talk 00901807807901919319402e19500f00b01200101e00d02f065 This card doesn't meet the conditions.
+talk 00e0180b70500b80190d00d10b70500b804103f066 That's a spell card!
+talk 0d00d10780790190b204901e00d02f065 You can't choose spell cards.
+talk 00e0180b70500b80190d20c40500d30ba05004103f066 That's a creature!
+talk 0d20c40500d30ba0500780790190b204901e00d02f065 You can't choose creature cards.
+talk 00e0180b70500b80190ca0cb0c90500bb01501400103f066 That card isn't in the mana zone!
+talk 0090180780790190ca0cb0c90500bb01500002901e00d02f065 This card isn't in the mana zone.
+talk 0a50500a602e0a70120a80a90aa00b01e00c06502702c00b00104400c005067 All data will be erased. Is that all right?
+talk 0a80a90aa00b01e00b00f065 The data has been erased.

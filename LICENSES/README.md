@@ -38,6 +38,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/astrocde/*` | GPL-2.0-or-later | Port of MAME's bally/astrohome.cpp and astrocde_v.cpp (Nicola Salmoria, Mike Coates, Frank Palazzolo, Aaron Giles) and sound/astrocde.cpp (Aaron Giles, Frank Palazzolo), BSD-3 |
 | `app/src/main/cpp/cores/apf/*` | BSD-3-Clause | MAME `src/mame/apf/apf.cpp` (Robbbert) and `src/devices/bus/apf` (Fabio Priuli) |
 | `app/src/main/cpp/cores/ctvboy/*` | BSD-3-Clause | MAME `src/mame/misc/ctvboy.cpp` (hap); the MC6801U4 timers in `common/m6801` follow MAME's `cpu/m6800/m6801.cpp` |
+| `app/src/main/cpp/common/siren7.h` | LGPL-2.1-or-later | Siren 7 / G.722.1 speech decoder after FFmpeg's `libavcodec/siren.c` (Youness Alaoui, Paul B Mahol, Lynne); used here under the GPL as the LGPL allows |
+| `app/src/main/cpp/cores/hh/hh_kmart.*`, `app/src/main/cpp/common/mm76.h`, `app/src/main/cpp/common/pic1655.h` | BSD-3-Clause | after MAME's hh_pps41, hh_pic16, mm76 and pic16c5x (hap, Tony La Porta and others) |
 | `app/src/main/cpp/cores/cassvisn/pd777/*` | MIT | uPD777 emulator by W88DodPECuThLOl (https://github.com/W88DodPECuThLOl/PD777) - `cores/cassvisn/pd777/LICENSE`; built without its disassembler and its game data |
 | `app/src/main/cpp/cores/cassvisn/cassvisn.*` | BSD-3-Clause | PocketPlug; the way the sound dies away and the control wiring follow PD777 |
 | `app/src/main/cpp/common/mc6847*` | BSD-3-Clause | MAME `src/devices/video/mc6847.cpp` 0.264 (Nathan Woods), fonts included |

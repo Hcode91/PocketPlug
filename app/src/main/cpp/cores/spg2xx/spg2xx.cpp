@@ -26,7 +26,7 @@ uint32_t spg2xx_io_device::clock() { return m_soc->m_cpuClock; }   // derived fr
 uint16_t spg_renderer_device::read_word(uint32_t a) { return m_soc->read_word(a); }
 
 void spg2xx_io_device::m_porta_out(int, uint16_t data, uint16_t) { m_soc->porta_w(data, m_io_regs[3]); }
-void spg2xx_io_device::m_portb_out(int, uint16_t data, uint16_t) { m_soc->portb_w(data); }
+void spg2xx_io_device::m_portb_out(int, uint16_t data, uint16_t dir) { m_soc->portb_w(data, dir); }
 void spg2xx_io_device::m_portc_out(int, uint16_t data, uint16_t mask) { m_soc->portc_w(data, mask); }
 uint16_t spg2xx_io_device::m_porta_in(int, uint16_t) { return m_soc->porta_r(); }
 uint16_t spg2xx_io_device::m_portb_in(int, uint16_t)
@@ -103,7 +103,7 @@ void spg2xx_video_device::screen_update(int min_y, int max_y, uint32_t* bitmap)
         {
             m_renderer->draw_page(scanline, i, page1_addr, page1_scroll, page1_regs, m_paletteram, m_scrollram, 0);
             m_renderer->draw_page(scanline, i, page2_addr, page2_scroll, page2_regs, m_paletteram, m_scrollram, 1);
-            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() == 9 || m_soc->board() == 10 ? 64 : 256);   // the SPG28x draws 64 sprites
+            m_renderer->draw_sprites(scanline, i, sprite_addr, m_paletteram, m_spriteram, m_soc->board() == 9 || m_soc->board() == 10 || m_soc->board() == 23 ? 64 : 256);   // the SPG28x draws 64 sprites
         }
         m_renderer->apply_saturation_and_fade(bitmap + scanline * 320);
     }
@@ -504,7 +504,8 @@ uint16_t Spg2xxCore::porta_r()
 {
     if (m_cfg.board == 11) return 0;
     if (m_cfg.board == 13) return uint16_t((m_inputs & 0x3ff) | (m_toggle ? 0x2000 : 0));
-    if (m_cfg.board == 14) return uint16_t(m_inputs);
+    if (m_cfg.board == 14 || m_cfg.board == 21 || m_cfg.board == 23) return uint16_t(m_inputs);
+    if (m_cfg.board == 22) return uint16_t((m_inputs & 0xefff) | (m_prev_porta & 0x1000));      // the bank reads back
     if (m_cfg.board == 18) {
         // Inputs 0-23: the keys, row by row; 24-31: the phone's stick (12-15) and port A bit 7, its handset lifted.
         // Option 0: 0 = on the TV (0060), 1 = on its own without a picture (0030)
@@ -602,7 +603,9 @@ uint16_t Spg2xxCore::portb_r()
         uint32_t i = m_inputs;
         return uint16_t((i >> 5 & 1) << 1 | (i >> 4 & 1) << 2 | (i >> 3 & 1) << 4 | (i >> 1 & 1) << 5 | (i >> 2 & 1) << 6 | (i & 1) << 7);
     }
-    if (m_cfg.board == 9 || m_cfg.board == 14) return 0;
+    if (m_cfg.board == 9 || m_cfg.board == 14 || m_cfg.board == 23) return 0;
+    if (m_cfg.board == 21) return uint16_t(m_eeprom.doRead() << 3);
+    if (m_cfg.board == 22) return uint16_t((m_prev_portb & 0xfffe) | m_i2c08.read());
     if (m_cfg.board == 13) return uint16_t(m_inputs >> 16 & 0xff);      // the second mat
     if (m_cfg.board == 10) {
         // spg2xx_game_comil_state::portb_r: port A bits 0-7 low select a row (OR of the selected ones).
@@ -718,7 +721,7 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 12) return uint16_t((0xff7f & ~((m_inputs >> 7) & 3)) | m_i2c24.read() << 7);   // cybrtvbb: the 24C02's data line
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
-    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14 || m_cfg.board == 19) return 0;
+    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14 || m_cfg.board == 19 || (m_cfg.board >= 21 && m_cfg.board <= 23)) return 0;
     if (m_cfg.board == 15) return 0xfeff;     // bit 8 low: the batteries are fine
     return 0xffff;     // board 8: "P3" is all DIPs left high
 }
@@ -751,6 +754,7 @@ void Spg2xxCore::porta_w(uint16_t data, uint16_t dir)
         return;
     }
     if (m_cfg.board == 10 || m_cfg.board == 11) m_prev_porta = data;
+    if (m_cfg.board == 22) { m_prev_porta = data; switch_bank(data >> 12 & 1); return; }
     if (m_cfg.board == 17) {      // denver_200in1_state::porta_w
         if (m_cpu.pc() >= 0x10000) return;
         int b = m_current_bank;
@@ -776,9 +780,21 @@ void Spg2xxCore::porta_w(uint16_t data, uint16_t dir)
     m_prev_porta = data;
 }
 
-void Spg2xxCore::portb_w(uint16_t data)
+void Spg2xxCore::portb_w(uint16_t data, uint16_t dir)
 {
     if (m_cfg.board == 18) { m_prev_portb = data; return; }
+    if (m_cfg.board == 21) {
+        m_eeprom.di = data >> 2 & 1;
+        m_eeprom.csWrite(data & 1);
+        m_eeprom.clkWrite(data >> 1 & 1);
+        return;
+    }
+    if (m_cfg.board == 22) {
+        if (dir & 2) m_i2c08.scl_(data >> 1 & 1);
+        if (dir & 1) m_i2c08.sda(data & 1);
+        m_prev_portb = data;
+        return;
+    }
     if (m_cfg.board == 12) { switch_bank(data & 7); return; }    // spg2xx_cybrtvfe_game_state::portb_w
     if (m_cfg.board != 0 && (data & 0x40) && m_rxStrobe && !m_rxDrop) m_rxAcked = true;
     if (m_cfg.board != 0) return;
@@ -1022,7 +1038,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
 #undef PUTX
     if (m_v110) { w.raw(&m_v110->s, sizeof(m_v110->s)); w.put(m_conyPrev); w.put(m_conyByte); w.put(m_conyHold); }
     if (m_cfg.i2cSave) w.put(m_i2c24);
-    if (m_cfg.board == 15) w.put(m_i2c08);
+    if (m_cfg.board == 15 || m_cfg.board == 22) w.put(m_i2c08);
     if (m_cfg.board == 20) w.put(m_eep16);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
@@ -1040,7 +1056,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
 #undef GETX
     if (m_v110) { r.raw(&m_v110->s, sizeof(m_v110->s)); r.get(m_conyPrev); r.get(m_conyByte); r.get(m_conyHold); m_v110->rebuildPalette(); }
     if (m_cfg.i2cSave) r.get(m_i2c24);
-    if (m_cfg.board == 15) r.get(m_i2c08);
+    if (m_cfg.board == 15 || m_cfg.board == 22) r.get(m_i2c08);
     if (m_cfg.board == 20) r.get(m_eep16);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);

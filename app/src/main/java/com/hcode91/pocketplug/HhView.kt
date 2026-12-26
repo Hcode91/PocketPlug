@@ -249,7 +249,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         text.textSize = k.labelSize
         when (k.kind) {
             HhSkin.Kind.STICK -> {
-                val dir = (mask shr k.stickShift) and 0xF
+                val dir = if (k.dirs == null) (mask shr k.stickShift) and 0xF else (0..3).sumOf { if (mask and k.dirs[it] != 0) 1 shl it else 0 }
                 val dx = (if (dir and 8 != 0) 1 else 0) - (if (dir and 4 != 0) 1 else 0)
                 val dy = (if (dir and 2 != 0) 1 else 0) - (if (dir and 1 != 0) 1 else 0)
                 if (k.pad != HhSkin.Pad.BALL) { drawPad(c, k, dir, dx, dy); return }
@@ -435,7 +435,8 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         var m = 0
         for ((p, i) in pointers) {
             val k = skin.controls[i]
-            m = m or if (k.kind == HhSkin.Kind.STICK) ((stickDir[p] ?: 0) shl k.stickShift) else k.bit
+            val d = stickDir[p] ?: 0
+            m = m or if (k.kind != HhSkin.Kind.STICK) k.bit else if (k.dirs == null) d shl k.stickShift else (0..3).sumOf { if (d shr it and 1 != 0) k.dirs[it] else 0 }
         }
         if (m != touchMask) {
             if (m and touchMask.inv() != 0) performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
@@ -530,7 +531,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
                 else -> 0
             }
-            "cybar120", "d12power", "d9_500", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853" -> when (code) {   // NES order: A, B, select, start, then the pad
+            "cybar120", "d12power", "d9_500", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853", "dturbogt" -> when (code) {   // NES order: A, B, select, start, then the pad
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x02
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04
@@ -680,6 +681,52 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_G -> 1 shl 12
                 else -> 0
             }
+            "dreamlif", "dreamlss", "dsgnwrld" -> when (code) {   // left, right, up, down, SELECT, then A B C / CANCEL MENU
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x01
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x02
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x04
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x08
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_Z -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_X -> 0x40
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> if (id == "dsgnwrld") 0x40 else 0x80
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_P -> if (id == "dreamlss") 0x80 else 0x800
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_Y -> if (id == "dreamlif") 0x100 else 0
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_N -> if (id == "dreamlif") 0x200 else 0
+                else -> 0
+            }
+            "drumsups" -> when (code) {                           // red and green also move through the menus
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_W -> 0x2000
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_S -> 0x4000
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_A -> 0x40
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE -> 0x80
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_D -> 0x200
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x20
+                else -> 0
+            }
+            "duelmast" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x04
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x08
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x10
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x20
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x01
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> 0x02
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_P -> 0x40
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_C -> CARD_SLOT
+                else -> 0
+            }
+            "dressmtv" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x10
+                KeyEvent.KEYCODE_ESCAPE -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_C -> CARD_SLOT
+                else -> keyBit(code) and 0x3F
+            }
+            "drgqst" -> when (code) {                             // the pad cuts, A goes on, B points the sword ahead
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_X -> 0x200
+                else -> keyBit(code) and 0xF
+            }
+            "dunksunk", "drdunk" -> if (code == KeyEvent.KEYCODE_BUTTON_B || code == KeyEvent.KEYCODE_BUTTON_START || code == KeyEvent.KEYCODE_ENTER) 0x10 else keyBit(code) and 0x1F
             "dinothun" -> when (code) {                           // trigger / start, music, reload, a cut to either side
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_M -> 2
@@ -836,6 +883,8 @@ class HhSkin(
         val vertical: Boolean = false, val labelLeft: Boolean = false,
         /** sticks: where their up / down / left / right bits go (12: the second stick) */
         val stickShift: Int = 0,
+        /** sticks whose bits lie in another order: up, down, left, right */
+        val dirs: IntArray? = null,
         // text printed on the button itself
         val face: String = "", val faceColor: Int = Color.WHITE, val faceSize: Float = 30f, val shine: Boolean = true,
         val form: Form = Form.SOFT,

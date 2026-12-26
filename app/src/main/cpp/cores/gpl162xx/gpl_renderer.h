@@ -12,6 +12,7 @@ namespace gpl {
 class gpl_renderer_device
 {
 public:
+	bool m_ten_bit_sprites = false;
 
 	void set_video_space(address_space* s) { m_cpuspace = s; }
 	void set_cs_video_space(address_space* s, uint32_t csbase) { m_cs_space = s; m_csbase = csbase; }

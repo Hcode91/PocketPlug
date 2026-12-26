@@ -202,7 +202,7 @@ class EmulatorActivity : Activity() {
         tv = TvView(this, width, height).apply {
             scanlines = prefs.getBoolean("scanlines", true)
             onMenu = { showMenu() }
-            if (lightGun) onAim = ::aimGun
+            if (lightGun || cameraSword) onAim = ::aimGun
         }
 
         when (machine.skin) {
@@ -489,7 +489,7 @@ class EmulatorActivity : Activity() {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val sk = HhSkin.forMachine(machine.id)!!
                 val m = HhView(this, sk, 8, 8).apply {
-                    onInput = { setTouch(0, it) }
+                    onInput = { setTouch(0, it and CARD_SLOT.inv()); if (it and CARD_SLOT != 0) pickCard() }
                     onOption = { id, value -> synchronized(coreLock) { Native.setOption(handle, id, value) } }
                     onMenu = { showMenu() }
                     onReset = { synchronized(coreLock) { Native.reset(handle) } }
@@ -1217,7 +1217,38 @@ class EmulatorActivity : Activity() {
     // Big Sports 12 has shooting games: tapping the TV is the gun, everything else is on the pad
     private val cassetteGun get() = machine.id == "cassvisn" && cartFile != null && title.toString().contains("Big Sports", ignoreCase = true)
 
+    /** the finger is the sword: the camera sees it only while it's on the picture */
+    private val cameraSword get() = machine.id == "drgqst"
+
+    /** Consoles that read cards: choose one, and it goes through the reader (a second time too). */
+    private fun pickCard() {
+        val groups = ScanCards.forMachine(machine.id)
+        if (groups.isEmpty() || paused) return
+        paused = true
+        fun insert(card: Int) {
+            paused = false
+            synchronized(coreLock) { Native.setOption(handle, 1, 0) }
+            tv.postDelayed({ if (handle != 0L) synchronized(coreLock) { Native.setOption(handle, 1, card) } }, 80)
+            // the duel station reads the card in its slot when SCAN is pressed
+            if (machine.id == "duelmast" && card > 0) { tv.postDelayed({ setTouch(1, 1) }, 320); tv.postDelayed({ setTouch(1, 0) }, 520) }
+        }
+        fun cards(g: ScanCards.Group) {
+            AlertDialog.Builder(this).setTitle(g.name)
+                .setItems(g.cards.map { it.first }.toTypedArray()) { _, w -> insert(g.cards[w].second) }
+                .setNegativeButton("Back") { _, _ -> paused = false; pickCard() }
+                .setOnCancelListener { paused = false }.show()
+        }
+        val names = groups.map { g -> if (g.name.length > 1) g.name else g.name + "   " + g.cards.joinToString(", ") { it.first.substringBefore(',') } }
+        AlertDialog.Builder(this).setTitle("Choose a card")
+            .setItems((names + "Take the card out").toTypedArray()) { _, w -> if (w < groups.size) cards(groups[w]) else insert(0) }
+            .setOnCancelListener { paused = false }.show()
+    }
+
     private fun aimGun(down: Boolean, x: Float, y: Float) {
+        if (cameraSword) {
+            if (handle != 0L) Native.setAnalog(handle, 0, if (down) 2 * x - 1 else 4f, if (down) 2 * y - 1 else 4f)
+            return
+        }
         tv.cross = null; picture?.cross = null; secondPicture?.cross = null
         if (handle != 0L) Native.setAnalog(handle, 2, x, y)
         setTouch(1, if (!down) 0 else if (cassetteGun) 0x2000 else 1)
@@ -1234,7 +1265,9 @@ class EmulatorActivity : Activity() {
     private val livePet get() = machine.id == "digimon" || machine.id == "digimonv2" || machine.id == "digimonv3" || machine.id == "digicolr"
 
     /** plug-in games whose own memory chip keeps their save */
-    private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud"
+    private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud" ||
+        machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
+        machine.id == "drgqst" || machine.id == "duelmast"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2969,7 +3002,7 @@ class EmulatorActivity : Activity() {
         return PictureView(this, fw, fh).apply {
             aspect = PictureView.defaultAspect(fw, fh)
             onTap = { showMenu() }
-            if (lightGun) onAim = ::aimGun
+            if (lightGun || cameraSword) onAim = ::aimGun
         }
     }
 
@@ -3185,6 +3218,7 @@ class EmulatorActivity : Activity() {
                 stopToyCamera(); startToyCamera()
             }
         }
+        if (ScanCards.forMachine(machine.id).isNotEmpty()) items += "Choose a card to scan..." to { paused = false; pickCard() }
         if (racketGame) items += (if (swingOn()) "Swing the phone to hit: on" else "Swing the phone to hit: off") to {
             val on = !swingOn()
             getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("swing_${machine.id}", on).apply()
@@ -4382,6 +4416,7 @@ class EmulatorActivity : Activity() {
         if (b == 0) return super.onKeyDown(keyCode, event)
         if (machine.skin == Skin.APVS_1292 && event.repeatCount == 0 && (b and (ApvsBits.START or ApvsBits.SELECT)) != 0)
             Native.tapInputs(handle, b)
+        if (b == CARD_SLOT) { if (event.repeatCount == 0) pickCard(); return true }
         keyInputs = keyInputs or b
         mat?.externalMask = keyInputs
         pet?.externalMask = keyInputs

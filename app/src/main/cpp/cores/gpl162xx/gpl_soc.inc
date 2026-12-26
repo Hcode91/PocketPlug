@@ -455,6 +455,7 @@ void Gpl162xxCore::ioe_attrib_w(u16 data)
 u16 Gpl162xxCore::int_status1_r()
 {
 	
+	if (m_kind == DRESSMTV) return m_dma_status & 8 ? 4 : 0;      // the DAC's DMA channel is through a buffer
 	return 0x0000;// rand();
 }
 
@@ -498,6 +499,10 @@ u16 Gpl162xxCore::int_status2_r()
 
 	if (timebase_irq_flag(2))
 		ret |= 0x0400;
+
+	// GPL16220A: timers A and B (their flags drive IRQ4)
+	if (m_kind == DRESSMTV)
+		ret |= (m_timer_ctrl[0] & 0x8000 ? 0x1000 : 0) | (m_timer_ctrl[1] & 0x8000 ? 0x2000 : 0);
 
 	return ret;
 }
@@ -671,6 +676,7 @@ void Gpl162xxCore::timer_ctrl_w(u16 data)
 {
 	// SPI type: TM*IF is write-1-to-clear (the timers themselves aren't run, so it never sets)
 	if (m_kind == SPISPI) { m_timer_ctrl[Timer] = u16((data & 0x7fff) | (m_timer_ctrl[Timer] & 0x8000 & ~data)); return; }
+	if (m_kind == DRESSMTV && Timer < 2) { dressTimerWrite(Timer, data); return; }
 	m_timer_ctrl[Timer] = data;
 }
 

@@ -361,6 +361,14 @@ void gpl_renderer_device::draw_sprite(bool read_from_csspace, int extended_sprit
 		y = ((screenheight/2) - y) - (tile_h / 2);
 	}
 
+	// the coordinates have ten bits: what Dress Mania parks at 512 and further right is out of sight, not at the left edge
+	if (m_ten_bit_sprites && !highres)
+	{
+		const int wx = x & 0x3ff, wy = y & 0x3ff;
+		if ((wx >= 320 && wx <= 1024 - int(tile_w)) || (wy >= 256 && wy <= 1024 - int(tile_h)))
+			return;
+	}
+
 	x &= xmask;
 	y &= ymask;
 

@@ -435,6 +435,9 @@ struct Spg2xxConfig {
                                   //      read on port A bits 0-3; bits 4-15 are switches (doraphon, doraglob)
                                   // 19 = Conny Pocket Dream Console, one 8 MB bank (dorapdc): active high, pad on port B
                                   // 20 = Do You Sudoku? (doyousud): board 15's inputs, a 24C16
+                                  // 21 = Hasbro pads on port A, active high, and a 93LC66 on port B (dreamlif, dsgnwrld)
+                                  // 22 = Dream Life Superstar: the same pad, port A bit 12 picks the 8 MB half, a 24C08 on port B
+                                  // 23 = pads on port A as wired, on an SPG28x (drumsups)
     bool i2cSave = false;
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
@@ -566,7 +569,7 @@ public:
     bool m_rxStrobe = false, m_rxAcked = false, m_rxDrop = false, m_rxReady = false;
     uint8_t m_rxSwing = 0, m_rxMsg = 0, m_rxNext = 0, m_rxCode[8] = {}, m_rxBurst[8] = {};
     void porta_w(uint16_t data, uint16_t dir);
-    void portb_w(uint16_t data);
+    void portb_w(uint16_t data, uint16_t dir);
     void portc_w(uint16_t data, uint16_t mask);
     void switch_bank(uint32_t bank) { if ((int)bank != m_current_bank) m_current_bank = bank; }
     int m_current_bank = 0;
@@ -575,8 +578,9 @@ public:
     uint8_t m_eep16[0x800] = {};
     uint8_t* saveChip(size_t& n)
     {
-        n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : m_cfg.board == 15 ? sizeof(m_i2c08.data) : sizeof(m_eep16);
-        return m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 ? m_i2c08.data : m_cfg.board == 20 ? m_eep16 : nullptr;
+        if (m_cfg.board == 21) { n = sizeof(m_eeprom.mem); return reinterpret_cast<uint8_t*>(m_eeprom.mem); }
+        n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : m_cfg.board == 15 || m_cfg.board == 22 ? sizeof(m_i2c08.data) : sizeof(m_eep16);
+        return m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 || m_cfg.board == 22 ? m_i2c08.data : m_cfg.board == 20 ? m_eep16 : nullptr;
     }
     uint16_t m_prev_porta = 0, m_prev_portb = 0;
     bool m_toggle = false, m_toggle2 = false;

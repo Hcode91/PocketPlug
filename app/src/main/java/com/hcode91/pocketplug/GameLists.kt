@@ -4812,6 +4812,58 @@ FIND THE MOST HEAVY
 PERCUSSION
 WHAT IS THE MOST
 """), "Pick a group with left and right, A to go in.", numbered = false)
+        "dturbogt" -> Entry(lines("""
+Big Racing
+V R Racing
+Fast Race
+GP Race
+Bump Car
+Dump Lorry Race
+Excel Racing
+Road Star
+Gear Race
+Motor Rally
+Road Bumper
+Runner Car
+Speedy Way- X
+Truck Race
+Aero Engine
+Birdie Nest
+Bolt Fighter
+Build up Road
+Catch the Egg
+Challenge 100
+Crazy Hit
+Dart Champion
+Dragon Fire
+Elfland
+Fire Fighter
+Fish Catcher
+Golden Arrow
+Grass Cutter
+Insect Chase
+Jewel Master
+Jumping Ball
+Last Cabra
+Loop Tennis
+Move Fun
+Ocean Quest
+Paint Master
+Pet Shop
+Pinball Track
+Push the Ball
+Racing Boat
+Sea War
+Smart Escape
+Space Castle
+Spin Ball
+Star Ally
+Super Surfing
+Ultra Doggy
+Valiant Rescue
+Wison
+Zero Tiger
+"""), "The races come first, the other games from 15 on.")
         "doraphon" -> Entry(lines("""
 Ice Cream Truck
 Noisy Forest

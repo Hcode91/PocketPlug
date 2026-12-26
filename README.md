@@ -229,6 +229,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Pocket Dream Console, Dora l'exploratrice (Conny / VideoJet, 2013) | `dorapdc` | Sunplus SPG2xx | The four levels and the four small games were started and played. Achievements |
 | Dora TV Explorer Phone, Boots's Special Day (VTech, 2006) | `doraphon` | Sunplus SPG2xx, 24 keys, joystick and handset | The adventure was played to its end and all ten games of Quick Play start. Achievements |
 | Sudoku: Do You Sudoku? (SDW Games, 2005) | `doyousud` | Sunplus SPG2xx, 24C16 memory on its serial port | MAME marks it not working; here puzzles of all four levels were solved, and saved ones are kept. Achievements |
+| Dr. Dunk (Kmart, 1979) | `drdunk` | General Instrument PIC1655A | Games at both skill levels play. Achievements |
+| Dream Life (Hasbro, 2005) | `dreamlif` | Sunplus SPG2xx, memory chip on its serial port | The first days were played and are kept. Achievements |
+| Dream Life Superstar (Hasbro / Tiger Electronics, 2007) | `dreamlss` | Sunplus SPG2xx, 16 MB, memory chip | The start, the town and its first places were played. Achievements |
+| Disney Princess Dress Mania TV (Takara Tomy, Japan) | `dressmtv` | Generalplus GPL16250 (u'nSP 2.0), card reader, 24C16. Its speech is Siren 7; the tables for it are in the chip's own ROM, which isn't dumped, so that one step runs natively | MAME marks it not working; here dressing up with cards, all six lessons and My Room play with speech and music. All 26 dress, 11 arrange and 3 outing cards are read. English option. Achievements |
+| Kenshin Dragon Quest: Yomigaerishi Densetsu no Ken (Square Enix / SSD, Japan, 2003) | `drgqst` | SSD 2000 (XaviX), camera, 24C08 | The story's beginning was played: castle, training, field and cave. English option. Achievements |
+| Drum Super Star (Senario, 2007) | `drumsups` | Sunplus SPG2xx, five pads | Songs were drummed without a miss at the hard level. Achievements |
+| Designer's World (Hasbro / Tiger Electronics, 2005) | `dsgnwrld` | Sunplus SPG2xx, memory chip | Its first turns were played. Achievements |
+| Turbo GT 50-in-1 (dreamGEAR) | `dturbogt` | VT09 (the VT369 core), 8 MB | All 50 games were started. Achievements for three |
+| Duel Masters: Duel Station (Takara, Japan, 2003) | `duelmast` | SSD 2000 (XaviX), 32 x 32 image sensor over a card slot, 24C04 | MAME marks it not working; here 119 of its 120 cards were read at the first try and duels play. English option. Achievements |
+| Dunk 'n Sunk (Kmart, 1979) | `dunksunk` | Rockwell MM76EL | Basketball and submarines, three skill levels. Achievements |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -464,6 +474,17 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech Dora TV Explorer Phone (Boots's Special Day) | `doraphon` | `doraphone.bin` | 8,388,608 bytes | `a79c154b` |
 | SDW Games Sudoku: Do You Sudoku? | `doyousud` | `doyousudoku.bin` | 1,048,576 bytes | `83cafebb` |
 | SDW Games Sudoku: Do You Sudoku? | `doyousud` | `at24c16a.u3` | 2,048 bytes | `414ea94d` |
+| Kmart Dr. Dunk | `drdunk` | `pic_1655a-051` | 1,024 bytes | `92534b40` |
+| Hasbro Dream Life | `dreamlif` | `dreamlife.bin` | 8,388,608 bytes | `632e0237` |
+| Hasbro / Tiger Electronics Dream Life Superstar | `dreamlss` | `dreamlifesuperstar.bin` | 16,777,216 bytes | `aefad2c3` |
+| Takara Tomy Disney Princess Dress Mania TV | `dressmtv` | `dressmaniatv.bin` | 8,388,608 bytes | `66702103` |
+| Square Enix / SSD Kenshin Dragon Quest: Yomigaerishi Densetsu no Ken | `drgqst` | `dragonquest.bin` | 8,388,608 bytes | `3d24413f` |
+| Senario Drum Super Star | `drumsups` | `drumsuperstar.bin` | 8,388,608 bytes | `f3d5fd6d` |
+| Hasbro / Tiger Electronics Designer's World | `dsgnwrld` | `designersworld.bin` | 8,388,608 bytes | `b3987161` |
+| dreamGEAR Turbo GT 50-in-1 | `dturbogt` | `dgturbogt.bin` | 8,388,608 bytes | `9532fb78` |
+| Takara Duel Masters: Duel Station | `duelmast` | `duelmasters.u4` | 2,097,152 bytes | `2f11fcd7` |
+| Kmart Dunk 'n Sunk | `dunksunk` | `ge-e_1v2280` | 1,024 bytes | `90f17191` |
+| Kmart Dunk 'n Sunk | `dunksunk` | `mm76_dunksunk_output.pla` | 314 bytes | `410fa6d7` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

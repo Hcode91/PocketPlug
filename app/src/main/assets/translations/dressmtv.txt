@@ -1,0 +1,648 @@
+# Disney Princess Dress Mania TV (Takara Tomy): English, translated by AI. Format: cpp/common/translate.h
+tile 97c24
+tile 9c73f
+mark 40 8 280 48 f7009c,f70094,ef008c ffffff ffde00
+mark 60 14 270 66 ef0094 ffffff ffde30
+mark 44 100 106 146 bd8bbd
+mark 125 100 190 146 f78bbd
+mark 200 100 284 146 7aa5de
+mark 75 167 140 198 ef8bc6,ef008c
+mark 168 167 232 198 ef8bc6,ef008c
+mark 62 8 258 46 c683c6,f76aad,00bdf7,7ab5de,f78b51,83ce9b ffffff ffde51
+mark 118 188 202 208 632894,c6306b,9c0039,0f427b,7b2800,598420
+mark 100 90 220 122 ef008c ffffff fff700
+mark 76 126 154 164 ef2094,f76aad
+mark 176 126 252 164 ef2094,f76aad
+mark 70 124 150 150 ef008c
+mark 172 124 250 150 f76aad
+mark 222 192 280 222 ff2051
+mark 255 200 312 224 5173bd
+mark 66 120 136 160 0073b5,acdef7
+mark 188 120 258 160 0073b5,acdef7
+mark 132 86 230 128 0073b5,acdef7
+mark 66 154 136 194 0073b5,acdef7
+mark 190 154 260 194 0073b5,acdef7
+mark 34 182 106 206 ef008c,f79bc6
+mark 122 182 204 206 ef008c,f79bc6
+mark 236 182 302 206 ef008c,f79bc6
+mark 252 186 306 216 ef008c
+mark 60 16 260 38 d6178c ffffff ffe77a
+mark 36 28 284 60 ad62ad ffffff ffe76a
+mark 110 26 212 60 f783bd ffffff ffc628
+mark 120 192 208 218 f76aad
+mark 14 90 94 118 f76aad,e7b4ce
+mark 112 90 192 118 f76aad,e7b4ce
+mark 212 90 292 118 f76aad,e7b4ce
+mark 14 156 94 184 f76aad,e7b4ce
+mark 112 156 192 184 f76aad,e7b4ce
+mark 212 156 292 184 f76aad,e7b4ce
+mark 100 104 210 130 008cd6 ffffff c5def7
+sign 1256d8a9 Save/book
+sign 13f4afe8 Lesson 3
+sign 19a58d74 Start
+sign 1aceb64c Making a bouquet
+sign 1fc1e123 Start!
+sign 25409c10 Snow White
+sign 26b75063 OK
+sign 28591423 Aurora
+sign 2a39e5ff Scan an arrange card!
+sign 2dbee9ef Easy
+sign 2e178044 Lesson 1
+sign 2f5643b8 Cinderella
+sign 334622df Outing photos
+sign 37992047 Data/clear
+sign 3e11dcd6 Choose a princess!
+sign 41f4255a Cake decoration
+sign 4478902d Make-up
+sign 493a093 Scan an outing card!
+sign 4abfccb0 It's settled!
+sign 4f9663c5 Dress design
+sign 571bdb82 Steps you got right
+sign 5d41f4f5 Done
+sign 63674ade Interior/design
+sign 676e7ef Cake/decoration
+sign 6b66873d Dress up/with cards
+sign 6d89f5a6 Scan failed
+sign 6ddcc24c OK
+sign 7af0ad1d OK
+sign 7e156542 Design things
+sign 869ca85e Tell us your name!
+sign 8a02e83f What do you want to see?
+sign 8f05c9d2 Design things
+sign 8f9bf300 Data/clear
+sign 94f3bc74 Lesson 2
+sign 96c872e6 Dress design
+sign 976adf9d Princess's room
+sign 99f378b5 Saved dress designs
+sign 9a07b69f Choose a princess!
+sign 9a49ebbc Saved bouquets
+sign 9a5d9b5e Saved design things
+sign 9ae2b991 No
+sign 9cf9ff65 Done
+sign a11fc0eb Saved room things
+sign a14055d9 Cake/decoration
+sign a494bc6c OK
+sign a995b096 Princess/room
+sign ade7f50f Dress design
+sign ae5b6be0 Jasmine
+sign b078ae35 Hard
+sign b3dfbfa0 Ariel
+sign b766a553 Saved outing photos
+sign b83d6908 Stop
+sign ba977fbf Concert under the sea
+sign c5c639c6 Dance at the castle
+sign c7706043 What will you play?/Choose a mode!
+sign da6f10c Ready!
+sign ddbc8824 Room things
+sign df526fcc The end!
+sign e26d8f67 Save/book
+sign e654e5d6 Bouquets
+sign e76c81dc Yes
+sign eda43245 My/room
+sign ee0bcc2e Again
+sign eedb0f94 Princess/lesson
+sign f17e1e63 Hard
+sign f1ee9c61 Belle
+sign f222e822 Bouquets
+sign f4188e3c Room things
+sign f4503c11 Dress up/with cards
+sign f598133c Manners lesson
+sign fbe7b7d3 Saved cake decorations
+sign fd41ef3a Outing photos
+sign ff79397b Scan a dress card!
+sign 2849fc22 What do you want to see?
+sign 95e0f199 Saved outing photos
+sign b95f63b8 Saved dress designs
+sign 7c8a3632 Saved cake decorations
+sign bd468e5d Saved design things
+sign 4d07b079 Saved room things
+sign bcb28210 Saved bouquets
+chars 0 0123456789あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポァィゥェォャュョッABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
+chars de ヴ
+chars e1 !?＿、。ー…～・☆♪♡♥☀▌✧✌①②③
+chars 104 #「」:
+msg %ちゃん %
+msg %ちゃん\こんにちは! Hello, %!
+msg タカラトミー Takara Tomy
+msg ちゅうい\くらいところでは\あそばないでね! Please be careful:/don't play in a dark room!
+msg なにしてあそぶ?\モードをえらんでね! What will you play?/Choose a mode!
+msg ジャスミンとアラジンがデートにでかけるの! Jasmine is going on a date with Aladdin!
+msg ジャスミンのメイクをてつだってあげてね! Help Jasmine with her make-up!
+msg まずはアイシャドーをぬってね! First, the eye shadow!
+msg つぎはチーク。かおがいきいきするわ! Next the blusher. It makes her face glow!
+msg しあげはルージュよ!\にあういろをさがしてね! Lipstick to finish! Find a colour that suits her!
+msg ヘアアクセサリーはどれがいいかしら? Which hair accessory would be nice?
+msg イヤリングをえらんでね! Choose some earrings!
+msg さぁ、\さいごにネックレスをきめてね! And now, last of all, pick a necklace!
+msg しゅうりょうね! All done!
+msg これからおしろのぶとうかいが\あるんですって! There's a ball at the castle tonight!
+msg たのしいダンスをしましょう! Let's enjoy the dance!
+msg ちゅうおうのピンクのバラが\あかくなったら、 When a pink rose in the middle turns red,
+msg ______ようい! Ready!
+msg ______スタート! Start!
+msg ______おしまい! The end!
+msg ______せいこう! Well done!
+msg しらゆきひめが、みんなで\ケーキパーティーをするみたい。 Snow White and friends are having a cake party.
+msg ケーキデコレーションの\おてつだいをしてね! Help them decorate the cake!
+msg クリームのいろをきめてね! Choose the colour of the cream!
+msg スポンジケーキのかたちをえらんでね。 Choose the shape of the sponge.
+msg スポンジケーキぜんたいに\クリームをぬってね。 Spread cream all over the sponge.
+msg さあ、\クリームでデコレーションしましょう! Now, let's decorate it with cream!
+msg トッピングをしましょう! Let's add the toppings!
+msg できあがり! All done!
+msg みんなとってもうれしそう! Everybody looks so happy!
+msg すてきなパーティーになりそうね! It's going to be a lovely party!
+msg トッピングのいろは\どれにしようかしら? Which colour shall the toppings be?
+msg プリンセスをすてきにドレスアップさせてね! Dress the princess up beautifully!
+msg _プリンセスのおへやを\コーディネートしましょう! Let's decorate the princess's room!
+msg ___かぐをへんこうできるよ! You can change the furniture!
+msg ______できあがり! All done!
+msg _まあ!とってもすてきなおへやね! Oh, what a lovely room!
+msg プリンセスにすてきなドレスを\_デザインしてあげましょう! Let's design a lovely dress for the princess!
+msg すてきなドレスをデザインしましょう! Let's design a lovely dress!
+msg ______ジャスミンへ To Jasmine
+msg ______オーロラへ To Aurora
+msg ______アリエルへ To Ariel
+msg ______シンデレラへ To Cinderella
+msg _______ベルへ To Belle
+msg ______しらゆきへ To Snow White
+msg プリンセスをすてきに\ドレスアップさせてね! Dress the princess up beautifully!
+msg _ドレスカードをスキャンしてね! Scan a dress card!
+msg _おでかけカードをスキャンしてね! Scan an outing card!
+msg ____じかんぎれだよ!\__プリンセスをけっていする? Time's up!/Choose this princess?
+msg しっぱい!もういちどスキャンしてね! It didn't work! Scan it once more!
+msg _ここではつかえないカードだよ! You can't use that card here!
+msg _アレンジカードをスキャンしてね! Scan an arrange card!
+msg ____じかんぎれだよ! Time's up!
+msg ____しゃしんをとるわよ! Let's take a photo!
+msg ___ブーケをほぞんしますか? Save the bouquet?
+msg ___ケーキをほぞんしますか? Save the cake?
+msg __しゃしんをほぞんしますか? Save the photo?
+msg _ドレスデザインをほぞんしますか? Save the dress design?
+msg ___ブーケをほぞんしました。 Bouquet saved.
+msg ___ケーキをほぞんしました。 Cake saved.
+msg __しゃしんをほぞんしました。 Photo saved.
+msg _ドレスデザインをほぞんしました。 Dress design saved.
+msg __データをほぞんしています。\__スイッチをきらないでね! Saving your data./Don't switch off!
+msg _ほぞんボックスがいっぱいです。\__うわがきほぞんしますか? The save box is full./Save over an old one?
+msg おわり End
+msg _プリンセスがかえってきたみたい! The princess seems to be back!
+msg ___おようふくけっていね! Your outfit is chosen!
+msg ______けってい! Chosen!
+msg ____じかんぎれだよ!\____けっていする? Time's up!/Choose this?
+msg きょうは\うみのえんそうかい! There's a concert under the sea today!
+msg あなたは______________\ピアノのたんとうよ! You will play the piano!
+msg ____レベルをえらんでね。 Choose a level.
+msg やさしい Easy
+msg むずかしい Hard
+msg あおくひかった\けんばんにむかって、\フランダーをうごかしてね。 Move Flounder to the key that lights up blue.
+msg けんばんが\あおくひかっているあいだに\けっていボタンをおしてね。 Press the OK button while the key is lit blue.
+msg ようい Ready
+msg スタート! Start!
+msg おしまい! The end!
+msg おんぷのかず Notes hit
+msg ド\だよ♪ It's/do♪
+msg ド#\だよ♪ It's/do#♪
+msg レ\だよ♪ It's/re♪
+msg レ#\だよ♪ It's/re#♪
+msg ミ\だよ♪ It's/mi♪
+msg ファ\だよ♪ It's/fa♪
+msg ファ#\だよ♪ It's/fa#♪
+msg ソ\だよ♪ It's/so♪
+msg ソ#\だよ♪ It's/so#♪
+msg ラ\だよ♪ It's/la♪
+msg ラ#\だよ♪ It's/la#♪
+msg シ\だよ♪ It's/ti♪
+msg ざん\ねん Too/bad
+msg アリエルと\おそろいのカチューシャを\しましょう!\アリエルがおてほんよ! Let's put on a hairband just like Ariel's! Ariel will show you how!
+msg あなたも\アレンジしてみてね! Try your own style too!
+msg メイクで\イメージチェンジして\みましょう! Let's change your look with make-up!
+msg うすいいろのチークとルージュに\さわやかないろのアイシャドーが\ぴったりね! Pale blusher and lipstick go well with a fresh eye shadow!
+msg ローズいろのチークに\ピンクけいのルージュ、\アイシャドーがいいわ! With rosy blusher, pink lipstick and eye shadow look good!
+msg オレンジいろのチークに\みどりやきいろのアイシャドーで\げんきよく! Orange blusher with green or yellow eye shadow: full of energy!
+msg ちゃいろのチークに\むらさきいろのアイシャドーや\ルージュがすてき! With brown blusher, purple eye shadow or lipstick is lovely!
+msg あかいアイシャドーやルージュを\あわせるの。\とてもゴージャスだわ! Red eye shadow and lipstick together: so gorgeous!
+msg すてきなプリンセスになるために\マナーレッスンをしましょう! Let's have a lesson in manners, to become a lovely princess!
+msg おうえんしているわ!がんばってね! I'm cheering for you! Good luck!
+msg ざんねんだったわね。\つぎはがんばりましょう! What a pity. Do your best next time!
+msg なかなかいいわ。\もうひとがんばりね! Quite good. Just a little more!
+msg すごいわ!\すてきなプリンセスになれそうよ! Wonderful! You'll make a lovely princess!
+msg ______かんぺきだわ! It's perfect!
+msg またいっしょに\レッスンしましょうね。 Let's have another lesson together soon.
+msg ナイフとフォークの\ただしいつかいかたはどちらかしら? Which is the right way to use the knives and forks?
+msg そとがわから\じゅんばんに\つかう Start from the outside
+msg うちがわから\じゅんばんに\つかう Start from the inside
+msg そとがわからじゅんばんに\つかいましょうね! Let's start from the outside!
+msg パンの\ただしいたべかたはどちらかしら? Which is the right way to eat bread?
+msg くちにはいるおおきさにして\たべる Eat it in small pieces
+msg そのままがぶりと\かじりつく Take a big bite of it
+msg くちにはいるおおきさにして\たべましょうね! Let's eat it in small pieces!
+msg てをあらったあとの\ぬれたてはどうしたらよいかしら? After you wash your hands, what do you do with the wet ones?
+msg ___ハンカチでふく Dry them with a hanky
+msg __てをふってかわかす Shake them dry
+msg ぬれたてはハンカチで\きれいにふきましょうね Let's dry our wet hands nicely with a hanky.
+msg しょくじがおわったときの\サインはどちらかしら? What is the sign that you have finished eating?
+msg フォークと\ナイフを\そろえておく Fork and knife side by side
+msg フォークと\ナイフを\ハのじにおく Fork and knife in a V shape
+msg フォークとナイフを\そろえておきます。\ハのじは_おしょくじちゅうの\サインよ! Lay the fork and knife side by side. A V shape means you're still eating!
+msg ほんをよむときは\どんなばしょがいいかしら? Where is a good place to read a book?
+msg あかるいところ A bright place
+msg くらいところ A dark place
+msg めをわるくしないように\あかるいところでよみましょうね。 Read in a bright place, so you don't hurt your eyes.
+msg よりエレガントなあいさつは\どちらかしら? Which greeting is more elegant?
+msg スカートの\はしをつまんで\おじぎをする Hold your skirt and curtsy
+msg てをうしろに\くんだまま\おじぎをする Bow with your hands behind you
+msg スカートのはしをつまんで\おじぎします。\えがおもわすれずにね! Hold the hem of your skirt and curtsy. Don't forget to smile!
+msg しょくじがおわったときの\あいさつはどちらかしら? What do you say when you have finished eating?
+msg 「ごちそうさまでした!」 "Thank you for the meal!"
+msg 「おなかいっぱい!」 "I'm stuffed!"
+msg 「ごちそうさまでした」と\プリンセスのように\ほほえんでいいましょう! Say "Thank you for the meal!" with a smile, like a princess!
+msg ただしいドアのしめかたは\どちらかしら? Which is the right way to close a door?
+msg おとをたてずに\しずかにしめる Quietly, without a sound
+msg いきおいよく\バタンと\しめる Slam it hard
+msg ドアをしめるときはあわてず、\しずかにしめましょうね。 Close doors quietly, without hurrying.
+msg とびらをあけるときのマナーは\どちらかしら? What are good manners when you open a door?
+msg かるく\ノックをする Knock lightly
+msg そのままあける Just open it
+msg ドアをあけるときは、かならず\ノックをしましょうね。 Always knock before you open a door.
+msg ただしいこうちゃののみかたは\どちらかしら? Which is the right way to drink tea?
+msg おとをたてずにのむ Without a sound
+msg おとをたててのむ Slurp it loudly
+msg のみものをいただくときは、\おとをたてずに\しずかにのみましょうね。 Drink quietly, without making a sound.
+msg はじめてあったひとには\どうしたらよいかしら? What should you do when you meet somebody new?
+msg じぶんのなまえを\しょうかいする Tell them your name
+msg あいてのなまえをきく Ask them their name
+msg はじめてのひとには\まずはじぶんからおなまえを\しょうかいしましょうね。 With somebody new, tell them your own name first.
+msg あそんだあとに\かならずしなくちゃならないことは? What must you always do after playing?
+msg ___おかたづけ Tidy up
+msg __そのままだしておく Leave it all out
+msg あそんだあとは\きちんとおかたづけしましょうね! After playing, tidy everything away!
+msg こうちゃのアレンジに\ぴったりなのはどちら? Which goes well with tea?
+msg _レモン、ミルク、ジャム Lemon, milk, jam
+msg __しお、ケチャップ、\___マヨネーズ Salt, ketchup, mayonnaise
+msg レモン、ミルク、ジャムは\こうちゃにぴったりなの。 Lemon, milk and jam are just right for tea.
+msg レモンティーのレモンをつかい\おわったらどうすればよいかしら? What do you do with the slice of lemon from your lemon tea?
+msg ティーカップの\むこうがわに\おく Put it behind the cup
+msg かわごと\たべる Eat it, peel and all
+msg ティーカップの\むこうがわにおくのがマナーよ。 Good manners is to put it behind the cup.
+msg あさのごあいさつは\なんていうかしら? What do you say in the morning?
+msg __「おはよう!」 "Good morning!"
+msg _「おやすみなさい」 "Good night!"
+msg 「おはよう!」と\おおきなこえでいいましょう!\とってもすてきな\いちにちのはじまりよ! Say "Good morning!" in a big voice! It's the start of a lovely day!
+msg ぬいだコートは\どうすればよいかしら? What do you do with the coat you took off?
+msg _ハンガーに\__かける Put it on a hanger
+msg _ゆかにおく Leave it on the floor
+msg ハンガーにきちんとかけましょうね。 Put it neatly on a hanger.
+msg おともだちのおうちに\あそびにいったらなんていうかしら? What do you say when you visit a friend's home?
+msg 「おじゃまします」 "May I come in?"
+msg げんかんでおおきなこえで\「おじゃまします」を\いいましょうね。 Say "May I come in?" in a big voice at the door.
+msg くつをぬいだときのマナーは\どちらかしら? What are good manners when you take off your shoes?
+msg きちんと\そろえる Put them neatly together
+msg ぬいだままに\しておく Leave them as they fell
+msg おうちにあがったら、\かならずくつをそろえましょう。 When you go inside, always put your shoes neatly together.
+msg どちらがプリンセスらしい\しせいかしら? Which is how a princess would stand?
+msg せすじを\まっすぐにして\たつ With a straight back
+msg まえかがみに\たつ Leaning forward
+msg せすじをまっすぐのばすと、\プリンセスらしくて\とてもうつくしいわ。 With a straight back you look beautiful, like a princess.
+msg おれいのことばは\どちらかしら? Which words say thanks?
+msg __「ありがとう。」 "Thank you."
+msg __「うん、いいよ。」 "Yeah, okay."
+msg なにかしてもらったら\かならず「ありがとう」と\おれいをいいましょうね。 When somebody does something for you, always say "Thank you".
+msg ____メールがきたみたい! You've got mail!
+msg ____でんわがきたみたい! The phone is ringing!
+msg ____しょうたいじょうよ! It's an invitation!
+msg わあ!_うれしいな!\なにをきていこうかしら。 Wow! I'm so happy! What shall I wear?
+msg おしゃれをしていこう!\ようふくをえらんでね! Let's dress up! Choose some clothes!
+msg バッチリおしゃれしたよ!\さあ!_しゅっぱつ! Perfectly dressed! Now, off we go!
+msg ______こんにちは! Hello!
+msg _____あいたかったよ! I missed you!
+msg こんにちは!\さあ、おしごとたいけん\がんばりましょう! Hello! Let's do our best at work today!
+msg ____ようこそ! Welcome!
+msg ▌\%_ちゃん\▌\いっしょにがっこうへ\▌\いこうよ!✌ %, let's go to school together!
+msg ▌\%_ちゃん\▌\バレエのおけいこに\▌\いこうよ!✧ %, let's go to ballet class!
+msg ▌\%_ちゃん\▌\だいすきなアイドルの\▌\コンサートに\▌\いこうよ!② %, let's go to a concert of our favourite pop idol!
+msg ▌\%_ちゃん\▌\アイスやさんで\▌\おしゃべりしようよ!③ %, let's have a chat at the ice cream shop!
+msg ▌\%_ちゃん\▌\おうちでパーティをやるの。\▌\ぜひさんかしてね♡ %, we're having a party at home. Please come!
+msg ▌\%_ちゃん\▌\ショッピングモールに\▌\いこうよ!\▌\おようふくをかおうね① %, let's go to the shopping mall! Let's buy some clothes!
+msg ▌\%_ちゃん\▌\やきゅうのしあいの\▌\おうえんに\▌\きてくれるかな?✌ %, will you come and cheer at the baseball game?
+msg ▌\%_ちゃん\▌\うみにいってあそぼうよ!☀ %, let's go and play at the seaside!
+msg ▌\%_ちゃん\▌\どうぶつえんにペンギンを\▌\みにいこうよ!☆ %, let's go and see the penguins at the zoo!
+msg ▌\%_ちゃん\▌\おまつりにいこうよ!☀ %, let's go to the festival!
+msg ▌\%_ちゃん\▌\ゆうえんちで\▌\ジェットコースターに\▌\のろうよ!✧ %, let's ride the roller coaster at the fun fair!
+msg ▌\%_ちゃん\▌\こっちはゆきがふってるよ!\▌\あそびにおいでよ!✌ %, it's snowing here! Come and play!
+msg ▌\%_ちゃん\▌\かんごしのしごとを\▌\たいけんしてみませんか? %, would you like to try being a nurse?
+msg ▌\%_ちゃん\▌\アイスクリームやさんで\▌\おてつだいをしてくれますか? %, will you help at the ice cream shop?
+msg ▌\%_ちゃん\▌\だいにんきのクレープやさんで\▌\はたらいてみませんか? %, would you like to work at the popular crepe shop?
+msg ▌\%_ちゃん\▌\おはなやさんのしごとを\▌\たいけんしてみませんか? %, would you like to try working at the flower shop?
+msg ▌\%_ちゃん\▌\ケーキやさんで\▌\アルバイトしてみませんか? %, would you like a job at the cake shop?
+msg ▌\%_ちゃん\▌\ゆうえんちで\▌\アルバイトしてみませんか? %, would you like a job at the fun fair?
+msg ▌\%_ちゃん\▌\アイドルデビューして\▌\みませんか? %, would you like to make your debut as a pop idol?
+msg ▌\%_ちゃん\▌\おようふくやさんで\▌\はんばいいんをしませんか? %, would you like to sell clothes at the clothes shop?
+msg ▌\%_ちゃん\▌\ファッションモデルとして\▌\ざっしにでてください! %, please be a fashion model in our magazine!
+msg ▌\%_ちゃん\▌\どうぶつのおいしゃさんの\▌\おしごとをならって\▌\みませんか? %, would you like to learn how to be an animal doctor?
+msg %_さま\バレエのはっぴょうかいで\おどってください。 Dear %,/please dance at the ballet recital.
+msg %_さま\ピアノのはっぴょうかいで\えんそうしてください。 Dear %,/please play at the piano recital.
+msg %_さま\ハロウィンパーティーに\ごしょうたいいたします。 Dear %,/you are invited to a Halloween party.
+msg %_さま\クリスマスパーティーに\ごしょうたいいたします。 Dear %,/you are invited to a Christmas party.
+msg %_さま\サーカスのショーに\さんかしてみませんか? Dear %,/would you like to be in the circus show?
+msg %_さま\みなみのくにりょこうへ\ごしょうたいいたします。 Dear %,/you are invited on a trip to a southern island.
+msg %_さま\プリンセスアカデミーに\ごしょうたいいたします。 Dear %,/you are invited to the princess academy.
+msg %_さま\フィギュアスケートの\はっぴょうかいに\でてください。 Dear %,/please skate at the figure skating show.
+msg %_さま\おしろのダンスパーティーに\ごしょうたいいたします。 Dear %,/you are invited to a ball at the castle.
+msg いどうちゅう・・・ On the way...
+msg うーん…\ちょっとまちがえちゃったのかな…。 Hmm... Maybe that wasn't quite right...
+msg うん、なかなかいいんじゃない? Yes, that's quite nice!
+msg わぁ!すてき!\きょうもかわいいようふくだね! Wow! Lovely! Your clothes are cute today too!
+msg ん…。つぎはおでかけさきに\あったようふくをきようね。 Hm... Next time, wear clothes that suit the place.
+msg あっ!そういうふくもにあうんだね! Oh! Clothes like that look good on you too!
+msg すごい!\きょうもほんとうにおしゃれだね!! Amazing! You're really stylish again today!!
+msg ____あぁ!だいしっぱい! Oh no! A big mistake!
+msg ___おしゃれしてよかった! I'm glad I dressed up!
+msg ____やったね!カンペキ! I did it! Perfect!
+msg ちょっと…このばしょには\ふさわしくないですね…。 Well... that isn't quite right for this place...
+msg がんばりましたね。\なかなかいいですよ! You did your best. Quite good!
+msg なんてすばらしい\ファッションセンス! What a wonderful sense of fashion!
+msg こんにちは!\%_ちゃん\わたしはジャスミンよ。 Hello, %!/I'm Jasmine.
+msg こんにちは!\%_ちゃん\わたしはオーロラよ。 Hello, %!/I'm Aurora.
+msg こんにちは!\%_ちゃん\わたしはアリエルよ。 Hello, %!/I'm Ariel.
+msg こんにちは!\%_ちゃん\わたしはシンデレラよ。 Hello, %!/I'm Cinderella.
+msg こんにちは!\%_ちゃん\わたしはベルよ。 Hello, %!/I'm Belle.
+msg こんにちは!\%_ちゃん\わたしはしらゆきよ。 Hello, %!/I'm Snow White.
+msg プリンセスからのプレゼントよ! A present from the princess!
+msg プリンセスから\プレゼントがとどいたわ! A present has arrived from the princess!
+msg ________ちゃんへ To you
+msg すてきなプレゼントが\あるの。\うけとってね。 I have a lovely present for you. Please take it.
+msg ___あたらしいおようふくが\_____もらえたわ! You got new clothes!
+msg ____インテリアグッズが\_____もらえたわ! You got something for your room!
+msg ____デザイングッズが\_____もらえたわ! You got something for designing!
+msg データをほぞんしています。スイッチをきらないでね! Saving your data. Don't switch off!
+msg ______おようふくを\_____ほぞんしました。 Your clothes are saved.
+msg ____インテリアグッズを\_____ほぞんしました。 Your room things are saved.
+msg ____デザイングッズを\_____ほぞんしました。 Your design things are saved.
+msg %_ちゃんに、\プレゼントがとどいたわ! %, a present has arrived!
+msg スタンダード「デフォルト」 Standard "default"
+msg てんしのちょうちょドレス Angel butterfly dress
+msg アイスローリードレス Ice lolly dress
+msg ふりふりひめドレス Frilly princess dress
+msg ウェディングドレス Wedding dress
+msg ピンクのあじさいドレス Pink hydrangea dress
+msg クリスマスパーティードレス Christmas party dress
+msg ___ストリートカジュアルを\______もらったよ! You got casual street clothes!
+msg ____カジュアルジャージを\______もらったよ! You got a casual tracksuit!
+msg ____ガーリーカジュアルを\______もらったよ! You got a girly casual outfit!
+msg ____よそゆきワンピースを\______もらったよ! You got a smart dress!
+msg ____レッスンレオタードを\______もらったよ! You got a dance leotard!
+msg ______ふりそでを\______もらったよ! You got a long-sleeved kimono!
+msg _____スイムウェアを\______もらったよ! You got swimwear!
+msg __うさぎちゃんのキグルミだよ☆ It's a bunny costume!
+msg フライトアテンダントスタイルだよ! It's a flight attendant's outfit!
+msg __かんごふさんのようふくだよ! It's a nurse's uniform!
+msg __ウェイトレスのようふくだよ! It's a waitress outfit!
+msg ___バレリーナのいしょうを\______もらったよ! You got a ballerina's costume!
+msg ____スケートのいしょうを\______もらったよ! You got a skating costume!
+msg __ハロウィンにぴったりなふくを\______もらったよ! You got just the thing for Halloween!
+msg ____がっこうのせいふくを\______もらったよ! You got a school uniform!
+msg ______せいかいよ! That's right!
+msg ____ちがったみたいね。 That's not it.
+msg _____パーフェクト!! Perfect!!
+msg ______せいかいすう Right answers
+msg %_ちゃんへ To %
+msg メールがとどいたわよ。 You've got mail.
+msg ____♪ガボット ♪Gavotte
+msg ____♪メヌエット ♪Minuet
+msg __♪アンダー・ザ・シー ♪Under the Sea
+msg プリンセスから\%_ちゃんに\プレゼントよ! A present for % from the princess!
+msg %ちゃんに、\プレゼントよ! %, a present for you!
+msg %_ちゃん %
+msg %_さま! Dear %!
+msg プリンセスから\%_ちゃんに\メールがとどいたわ! Mail for % from the princess!
+msg プリンセスから\%_ちゃんに\プレゼントがとどいたわ! A present has arrived for % from the princess!
+msg ベルに、はなのプレゼントが\したいんだ。 I'd like to give Belle a present of flowers.
+msg んんん・・・。\どのはながいいだろう? Hmm... Which flowers would be nice?
+msg そうだ! I know!
+msg きみもいっしょに\つくってくれないか? Will you help me make a bouquet?
+msg ブーケのかたちをえらんでね! Choose the shape of the bouquet!
+msg メインのおはなをえらんでね! Choose the main flower!
+msg おはなのいろをえらんでね! Choose the colour of the flower!
+msg まわりにおはなをかざってね! Put flowers all around it!
+msg ラッピングのいろをえらんでね! Choose the colour of the wrapping!
+msg おはなのばしょをきめてね! Choose where the flower goes!
+msg おはなをラッピングしましょう! Let's wrap the flowers!
+msg さいごのしあげにリボンをつけてね! Tie on a ribbon to finish!
+msg リボンのいろをえらんでね! Choose the colour of the ribbon!
+msg ___ブーケをほぞんしています。\___スイッチをきらないでね! Saving the bouquet./Don't switch off!
+msg ___ケーキをほぞんしています。\___スイッチをきらないでね! Saving the cake./Don't switch off!
+msg さあ、あなたもすてきなプリンセスになるためにマナーレッスンしましょう! Let's have a lesson in manners, so you can be a lovely princess too!
+msg シンデレラもおうえんしているわ! Cinderella is cheering for you too!
+msg すごいわ!\ステキなプリンセスになれそうよ! Wonderful! You'll make a lovely princess!
+msg まあすばらしい!\まるでプリンセスみたいよ! Oh, marvellous! You're just like a princess!
+msg またいっしょにレッスンしましょう! Let's have another lesson together!
+msg ほぞんブックがいっぱいです。\ケーキをかきかえますか? The save book is full. Save over an old cake?
+msg ケーキをかきかえています。\スイッチをきらないでね! Saving over the old cake. Don't switch off!
+msg ケーキをかきかえました。 The new cake is saved.
+msg ほぞんブックがいっぱいです。\ブーケをかきかえますか? The save book is full. Save over an old bouquet?
+msg ブーケをかきかえています。\スイッチをきらないでね! Saving over the old bouquet. Don't switch off!
+msg ブーケをかきかえました。 The new bouquet is saved.
+msg すべてのデータをけしますか? Delete all your data?
+msg ほんとうにけしますか? Really delete it?
+msg データをけしています!\スイッチをきらないでね! Deleting your data! Don't switch off!
+msg すべてのデータをけしました! All data deleted!
+msg トッピングのばしょをきめてね! Choose where the topping goes!
+msg デコレーションのばしょをきめてね! Choose where the decoration goes!
+msg このブーケをけしますか? Delete this bouquet?
+msg このケーキをけしますか? Delete this cake?
+msg でんちをこうかんしてね! Please change the batteries!
+msg このフォトをけしますか? Delete this photo?
+msg このドレスをけしますか? Delete this dress?
+msg すきないろのハートをえらんで、\けっていボタンをおしてね! Choose a heart in a colour you like and press the OK button!
+msg ダンスがはじまるわよ! The dance is about to begin!
+msg そのほうこうのボタンをおしてね! press the button in that direction!
+msg ♪はなのワルツ ♪Waltz of the Flowers
+msg ♪はるのこえ ♪Voices of Spring
+msg ♪ねむれるもりのびじょ ♪The Sleeping Beauty
+msg きょくをえらんでね! Choose a tune!
+msg あたらしいでんちに\こうかんしてください。 Please put in new batteries.
+msg げんき_いっぱいで、\こうきしん_あふれる\にんぎょの_プリンセス。 A mermaid princess full of energy and curiosity.
+msg おうじさまに\こいをして、にんげんの\せかいへ_いきます。 She falls in love with a prince and goes to the human world.
+msg みたいものをえらんでね! Choose what you want to see!
+msg プリンセスから From the princess
+msg %_ちゃんに For %
+msg ____メールがとどいたわ! You've got mail!
+msg __おへんじメールがとどいたわ! You've got a reply!
+msg _こんにちは!\_わたしはしらゆきよ。\\_なにをつかって、\_おそうじしようかしら? Hello! I'm Snow White. What shall I use for the cleaning?
+msg _こんにちは!\_わたしはしらゆきよ。\\_あなたはどちらの\_パイがすきなのかしら? Hello! I'm Snow White. Which pie do you like?
+msg _こんにちは!\_わたしはしらゆきよ。\\_あなたはどんな\_うたがすきかしら? Hello! I'm Snow White. What kind of song do you like?
+msg _こんにちは!\_わたしはしらゆきよ。\\_これからもりへ\_おさんぽにいくの。\_なにをもって\_いこうかしら? Hello! I'm Snow White. I'm off for a walk in the woods. What shall I take?
+msg _こんにちは!\_わたしはオーロラよ。\\_あなたはどんな\_ゆめをみて\_ねむりたい? Hello! I'm Aurora. What would you like to dream about?
+msg _こんにちは!\_わたしはオーロラよ。\\_こんやのぶとうかいの\_ドレスはどちらが\_いいかしら? Hello! I'm Aurora. Which dress should I wear to the ball tonight?
+msg _こんにちは!\_わたしはオーロラよ。\\_あなたはどんな\_おはながすきかしら? Hello! I'm Aurora. Which flowers do you like?
+msg _こんにちは!\_わたしはオーロラよ。\\_ようせいに_ねがいを\_かなえてもらうなら、\_なにをおねがいする? Hello! I'm Aurora. If a fairy could grant you a wish, what would you ask for?
+msg _こんにちは!\_わたしはシンデレラよ。\\_こんやの\_ぶとうかいには\_どんなアクセサリーが\_いいかしら? Hello! I'm Cinderella. Which accessory should I wear to the ball tonight?
+msg _こんにちは!\_わたしはシンデレラよ。\\_おでかけするときは\_どんな_おしゃれを\_するのかしら? Hello! I'm Cinderella. How do you dress up when you go out?
+msg _こんにちは!\_わたしはシンデレラよ。\\_あなたは_おそうじは\_とくいかしら? Hello! I'm Cinderella. Are you good at cleaning?
+msg _こんにちは!\_わたしはシンデレラよ。\\_あなたは_どんな\_どうぶつが\_すきかしら? Hello! I'm Cinderella. What kind of animals do you like?
+msg _こんにちは!\_わたしはアリエルよ。\\_このまえ_うみで\_すてきなものを\_みつけたの!\_なんだとおもう? Hello! I'm Ariel. The other day I found something lovely in the sea! What do you think it was?
+msg _こんにちは!\_わたしはアリエルよ。\\_あなたも_およぐのは\_すきかしら? Hello! I'm Ariel. Do you like swimming too?
+msg _こんにちは!\_わたしはアリエルよ。\\_こんどの\_おんがくかいには\_どんなうたをうたおう\_かしら? Hello! I'm Ariel. What kind of song shall I sing at the next concert?
+msg _こんにちは!\_わたしはアリエルよ。\\_エリックへの\_プレゼントは\_なにがいいかしら? Hello! I'm Ariel. What would be a good present for Eric?
+msg _こんにちは!\_わたしはベルよ。\\_あなたは\_どんなものがたりが\_すきかしら? Hello! I'm Belle. What kind of stories do you like?
+msg _こんにちは!\_わたしはベルよ。\\_こんどの\_ティーパーティーの\_おかしはなにが\_いいかしら? Hello! I'm Belle. Which sweets should we have at the next tea party?
+msg _こんにちは!\_わたしはベルよ。\\_みんなでピクニックに\_いくの!\_ランチにはなにが\_いいかしら? Hello! I'm Belle. We're all going on a picnic! What would be nice for lunch?
+msg _こんにちは!\_わたしはベルよ。\\_ぶとうかいに\_しょうたい_されたわ!\_アクセサリーは_なにを\_つけようかしら。 Hello! I'm Belle. I'm invited to a ball! Which accessory shall I wear?
+msg _こんにちは!\_わたしはジャスミンよ。\\_アラジンとデートなの。\_どんなかおりの\_こうすいがいいかしら? Hello! I'm Jasmine. I have a date with Aladdin. Which perfume would be nice?
+msg _こんにちは!\_わたしはジャスミンよ。\\_あなたは、まほうの\_じゅうたんに_のって\_どこにいきたい? Hello! I'm Jasmine. Where would you like to go on the magic carpet?
+msg _こんにちは!\_わたしはジャスミンよ。\\_アラジンの\_おたんじょうびかい\_には_どんな\_くちべにを\_つけようかしら。 Hello! I'm Jasmine. Which lipstick shall I wear to Aladdin's birthday party?
+msg _こんにちは!\_わたしはジャスミンよ。\\_わたしのくには\_まいにち_なつのように\_あついのよ。\_あなたはなつとふゆ、\_どちらがすき? Hello! I'm Jasmine. My country is as hot as summer every day. Which do you like, summer or winter?
+msg ほうきを\つかうよ! Use a broom!
+msg はたきを\つかうよ! Use a duster!
+msg りんごのパイ\がすき! I like apple pie!
+msg いちごのパイ\がいいな! Strawberry pie, please!
+msg かわいらしい\こいのうたが\すき! I like a sweet love song!
+msg とっても\げんきな\こびとのうた\が_すき! I like a lively dwarf song!
+msg おきにいりの\ティーポット\とカップ\だよ! My favourite teapot and cups!
+msg かごいっぱい\のフルーツ\だよ! A basket full of fruit!
+msg おうじさまと\ダンス\するゆめ Dancing with a prince
+msg どうぶつ\たちと、\パーティーを\するゆめ A party with the animals
+msg バラのような\あかい\ドレスが\すてき! A dress as red as a rose!
+msg ユリのような\しろい\ドレスが\いいよ! A dress as white as a lily!
+msg あかいバラ\がいい! Red roses!
+msg チューリップ\がすき! I like tulips!
+msg そらを\とんで\みたい! I'd like to fly!
+msg すてきな\ドレスが\ほしい! I'd like a lovely dress!
+msg ダイヤモンド\がはいった\ティアラ A tiara with diamonds
+msg ピンクの\キラキラ\イヤリング Sparkly pink earrings
+msg おきにいりの\ワンピースを\きるわ! I wear my favourite dress!
+msg リボンで\かみを\キュートに\まとめるの! I tie my hair up with a cute ribbon!
+msg おそうじは\とっても\じょうず\だよ! I'm very good at cleaning!
+msg すこし\にがて\なの…。 I'm not so good at it...
+msg ねこがすき! I like cats!
+msg いぬがすき! I like dogs!
+msg エメラルド\グリーンの\さんご An emerald green coral
+msg にじいろの\しんじゅ A rainbow pearl
+msg だいすきよ! I love it!
+msg ちょっと\にがてなの…。 I'm not so good at it...
+msg ロマンチック\な\こいのうた A romantic love song
+msg とびきり\げんきな\うみのなか\のうた A lively song of the sea
+msg まっしろな\ながいマント A long pure white cloak
+msg ぎんのかざり\が_ついた\ブーツ Boots with silver trim
+msg わくわくする\ような\ぼうけん\ものがたり Exciting adventure stories
+msg ロマンティック\な\こいの\ものがたり Romantic love stories
+msg アーモンドが\はいった\クッキー Cookies with almonds
+msg こうちゃの\ふかふか\シフォン\ケーキ Fluffy tea chiffon cake
+msg やさい\たっぷりの\サンドイッチ Sandwiches full of salad
+msg はちみつ\バターの\ドーナッツ Honey butter doughnuts
+msg バラの\かたちの\ペンダント A pendant like a rose
+msg ちょうちょ\モチーフの\かみかざり A butterfly hair clip
+msg あまい\おはなの\かおり A sweet flower scent
+msg さわやかな\せっけんの\かおり A fresh soap scent
+msg カラフルな\はながさく\みなみのしま A southern island of flowers
+msg みずうみの\ほとりの\おおきな\おしろ A big castle by a lake
+msg かわいい\ピンクいろ A cute pink
+msg ステキな\ローズいろ A lovely rose
+msg なつがすき! I like summer!
+msg ふゆがすき! I like winter!
+msg _そうね!ほうきで\_おにわをきれいに\_しましょう! Yes! Let's sweep the garden with a broom!
+msg _そうしましょう!\_ほんだなのほこりを\_はらわなくちゃ! Let's do that! I must dust the bookshelf!
+msg _さわやかなあまみが\_とっても\_おいしいわね! It's fresh and sweet, and so tasty!
+msg _あまくてとっても\_おいしいわよね。\_みためもかわいいわ! Sweet and very tasty. And it looks cute too!
+msg _すてきなこいが\_はじまりそうだわ! It sounds like a lovely romance is about to begin!
+msg _たのしそうね!\_わたしも_いっしょに\_うたいたいわ! That sounds fun! I'd like to sing along!
+msg _おがわのほとりで\_ティータイムね!\_すてきだわ! Tea by the brook! How lovely!
+msg _そうね!\_おはなをつみながら\_ことりさんたちと\_たべましょう! Yes! Let's pick flowers and eat with the little birds!
+msg _きっとすてきな\_おうじさまが\_あらわれるわ! I'm sure a charming prince will appear!
+msg _とてもにぎやかな\_パーティーに\_なりそうね! That will be a very lively party!
+msg _きっとすてきな\_ダンスがおどれるわ! I'm sure I'll dance beautifully!
+msg _まあ!\_きっとフィリップも\_きにいるわ! Oh! I'm sure Phillip will like it too!
+msg _わたしもバラが\_だいすきよ!\_たくさんおへやに\_かざりたいわ! I love roses too! I want lots of them in my room!
+msg _たくさんの_いろがあって\_とても_かわいらしい\_おはなよね。 They come in so many colours, and they're such cute flowers.
+msg _すてき!わたしも\_ことりさんのように\_そらをとんで\_みたいわ! Lovely! I'd like to fly like a little bird too!
+msg _あなたが\_ドレスをきたら\_きっとかわいい\_プリンセスに\_なれるわね! In a dress you'd be such a cute princess!
+msg _とてもステキね!\_みんなに\_ちゅうもくされるわ! How lovely! Everybody will look at me!
+msg _ダンスのときも\_キラキラ\_ひかってとっても\_エレガントね! They'll sparkle when I dance. So elegant!
+msg _みだしなみに\_きをつかっているのね。\_すばらしいわ! You take care of how you look. Wonderful!
+msg _まとめがみはとても\_かわいらしく_みえる\_かみがたよね! Hair tied up looks really cute!
+msg _すばらしいわ!\_おへやは_いつも\_きれいに\_しておきましょうね! Wonderful! Let's always keep our rooms clean!
+msg _あなたなら\_だいじょうぶよ。\_きっとできる\_はずだわ!\_がんばって! You'll be fine. I'm sure you can do it! Good luck!
+msg _ねこは\_じゆうきままで\_とっても\_かわいいわよね。 Cats do as they please, and they're so cute.
+msg _いぬは\_かしこくて\_とっても_なかよく\_なれるわよね。 Dogs are clever, and they make such good friends.
+msg _そうなの!\_とってもきれいだから\_みんなには\_ないしょにしているの。 That's right! It's so pretty that I keep it a secret from everybody.
+msg _せいかいよ!\_そのしんじゅで\_かみかざりを\_つくるの! That's right! I'll make a hair clip with that pearl!
+msg _うれしいわ!\_こんどいっしょに\_およげたら\_いいわね! I'm so happy! I hope we can swim together soon!
+msg _だいじょうぶ、\_こわがらずに\_たのしめばいいのよ! Don't worry. Don't be afraid, just enjoy it!
+msg _うっとりするような\_こいのうたを、こころを\_こめてうたうわ! I'll sing a dreamy love song with all my heart!
+msg _まあすてき!\_うみのすばらしさを\_げんきよくうたうわ! Oh, lovely! I'll sing about how wonderful the sea is!
+msg _そうしましょう!\_とてもにあうはずだわ! Let's do that! It will suit him so well!
+msg _とてもすてきだわ!\_なんだかうきうき\_しちゃう! How lovely! It makes me so cheerful!
+msg _まあ!\_わたしもだいすきよ!\_むねがたかなるわね! Oh! I love them too! They make my heart beat fast!
+msg _すてきね!\_ゆめのような\_きぶんになるわ! How lovely! It feels like a dream!
+msg _とてもおいしそう!\_クッキーは\_やきたてがいいわね! That looks so tasty! Cookies are best fresh from the oven!
+msg _すてき!\_クリームとミントも\_そえておしゃれに\_しましょう! Lovely! Let's add some cream and mint to make it pretty!
+msg _おいしそうね!\_いろいろな_おやさいを\_たべましょう! That looks tasty! Let's eat all kinds of vegetables!
+msg _こうちゃにも\_ぴったりね!\_さっそく\_つくらなくちゃ! Just right with tea! I must make some at once!
+msg _すてきね!\_ドレスに_とっても\_あいそうね! How lovely! It will go so well with my dress!
+msg _ちょうちょのように\_かろやかな\_ダンスができそうよ! I'll dance as lightly as a butterfly!
+msg _いいわね!\_きっとアラジンも\_きにいってくれるわ! That's nice! I'm sure Aladdin will like it too!
+msg _すてきね!\_デートがもっと\_たのしくなるわ! How lovely! Our date will be even more fun!
+msg _まあすてき!\_おはなをつんで\_かみかざりを\_つくりたいわ! Oh, lovely! I'd like to pick flowers and make a hair clip!
+msg _きっとおしろには\_すてきなひみつが\_あるのよ! I'm sure the castle has a lovely secret!
+msg _そうね!\_アラジンも\_きっと_よろこんで\_くれるわ!! Yes! I'm sure it will make Aladdin happy too!
+msg _すてき!おへやに\_かざるおはなも\_おそろいにしましょう! Lovely! Let's get flowers for my room to match!
+msg _わたしもだいすきよ!\_まいにちげんき\_いっぱいに\_すごせるの! I love it too! Every day is full of energy!
+msg _わたしはゆきに\_あこがれるわ!\_アグラバーにも\_ふればいいのに! I long for snow! I wish it would fall in Agrabah too!
+msg おへんじをだしましょ! Let's send a reply!
+msg このしゃしんをけしますか? Delete this photo?
+msg しゃしんがありません。 There are no photos.
+msg ドレスがありません。 There are no dresses.
+msg おはながありません。 There are no flowers.
+msg ケーキがありません。 There are no cakes.
+msg トップス Tops
+msg スカート Skirt
+msg レース Lace
+msg モチーフ Motif
+msg かみかざり Hair
+msg アクセサリー Jewels
+msg ドレッサー Dresser
+msg シャンデリア Chandelier
+msg ベッド Bed
+msg カーペット Carpet
+msg テーブル Table
+msg クローゼット Wardrobe
+msg カーテン Curtains
+msg てづくりケーキ Cakes
+msg フラワー Flowers
+msg ドレスデザイン Dress design
+msg カードでドレスアップ Card dress-up
+msg つよい_いしを_\もった_____\かしこくて___\ゆうかんな___\おひめさま。 A clever, brave princess with a strong will.
+msg しゅつえんさく:\アラジン____\________\おうじさま:__\アラジン From:/Aladdin//Prince:/Aladdin
+msg だれからも___\あいされ____\いつも_やさしく\ほほえんでいる_\ゆめみる____\おひめさま。 A dreamy princess, always kind and smiling, loved by all.
+msg しゅつえんさく:\ねむれる_もりの\びじょ_____\________\おうじさま:__\フィリップおうじ From:/Sleeping Beauty//Prince:/Prince Phillip
+msg うみのなかを__\たんけん____\することが___\だいすきな___\げんきで____\かわいい____\おひめさま。 A lively, cute princess who loves to explore the sea.
+msg しゅつえんさく:\リトル・____\マーメイド___\________\おうじさま:__\エリックおうじ From:/The Little Mermaid//Prince:/Prince Eric
+msg ゆめは_____\いつか_かなうと\しんじる、___\あかるく____\まえむきな___\おひめさま。 A cheerful princess who believes that dreams come true.
+msg しゅつえんさく:\シンデレラ___\________\おうじさま:__\プリンス・___\チャーミング From:/Cinderella//Prince:/Prince Charming
+msg ほんを_____\よむことが___\だいすきな___\ちてきで____\そうぞうりょくが\ゆたかな____\おひめさま。 A bright princess who loves to read, with a rich imagination.
+msg しゅつえんさく:\びじょとやじゅう\________\おうじさま:__\やじゅう From:/Beauty and the Beast//Prince:/The Beast
+msg バラの_ように_\あかい_____\くちびるが___\キュートな___\すなおで____\あいらしい___\おひめさま。 A sweet, gentle princess with lips as red as roses.
+msg しゅつえんさく:\しらゆきひめ__\________\おうじさま:__\おうじ From:/Snow White//Prince:/The Prince
+msg ヘアメイク Hair and make-up
+msg ダンス Dance
+msg クッキング Cooking
+msg デザイン Design
+msg スタディ Study
+msg あいじょう Love
+msg マスター! Master!
+msg ヘアメイクをマスターしたよ! You mastered hair and make-up!
+msg ダンスを\マスター\したよ! You mastered dancing!
+msg クッキングをマスターしたよ! You mastered cooking!
+msg じゅうたんにのって On the magic carpet
+msg しゅっぱつよ! off we go!
+msg さあ\いこう! Let's/go!
+msg ハートをとって Collect the hearts
+msg すすみま\しょう! as we/go!
+msg とっても\たのしかったわ! That was/so much fun!
+msg もうすこしいっしょに I wish we had
+msg いたかったわ。 more time together.
+msg また\いっしょに Let's play
+msg あそびま\しょうね! together/again!
+msg おきがえしよ♥ Let's change clothes!
+msg おきにいりにする? Make it a favourite?

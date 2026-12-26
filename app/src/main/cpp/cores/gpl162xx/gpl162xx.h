@@ -12,6 +12,8 @@
 // from SPI flash, generalplus_gpl16250_spi.cpp: the first copy is simulated as MAME does).
 
 #pragma once
+#include "../../common/siren7.h"
+#include "../../common/i2cmem24.h"
 #include "../../core_api.h"
 #include "../spg2xx/spg2xx.h"
 #include "gpl_video.h"
@@ -35,7 +37,7 @@ public:
 class Gpl162xxCore : public Core, public unsp_device::Bus, public SpgAudioHost
 {
 public:
-    enum Kind { BEIJUEHH, BEAMBOX, SPISPI };
+    enum Kind { BEIJUEHH, BEAMBOX, SPISPI, DRESSMTV };
     explicit Gpl162xxCore(Kind k);
     ~Gpl162xxCore() override;
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
@@ -49,6 +51,11 @@ public:
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override {
+        if (m_kind == DRESSMTV) {
+            // up, down, left, right, 1, 2 -> port A bits 2, 4, 3, 5, 0, 1 (active low)
+            m_inputs = (pressed & 1) << 2 | (pressed >> 1 & 1) << 4 | (pressed >> 2 & 1) << 3 | (pressed >> 3 & 1) << 5 | (pressed >> 4 & 3);
+            return;
+        }
         if (m_kind != SPISPI) { m_inputs = pressed; return; }
         // HandheldView bits -> PA10-15 / PB10-11 (raw bits 0-7): Start = row jump (PA10),
         // Down / Up = next / previous letter (PA12 / PA13), Right / Left = input mode (PA14 / PA15),
@@ -63,6 +70,14 @@ public:
         if (pressed & 0x20) r |= 0x80;
         m_inputs = r;
     }
+    bool mediaInsert(int drive, const std::string& path, std::string& error) override;
+    bool mediaSave(int drive, const std::string& path) override;
+    // option 1: pull card 1-64 through the slot
+    void setOption(int id, int value) override { if (id == 1 && m_kind == DRESSMTV) { m_card = value; m_swipe = value > 0 ? 0 : -1; } }
+    void memory(std::vector<MemRegion>& out) override {
+        out.push_back({ "ram", reinterpret_cast<uint8_t*>(m_mainram), size_t(m_ramTop) * 2 });
+        if (m_kind == DRESSMTV) out.push_back({ "maps", reinterpret_cast<uint8_t*>(m_maps), sizeof m_maps });   // for common/translate
+    }
     bool saveState(std::vector<uint8_t>&) override { return false; }
     bool loadState(const std::vector<uint8_t>&) override { return false; }
 
@@ -73,8 +88,9 @@ public:
     uint16_t audio_read_word(uint32_t a) override { return read_space(a); }
     // MAME leaves the sound interrupts unconnected; the beat interrupt drives the games' music
     // players, so it goes to IRQ4 (acknowledged by irq_vector_cb) and channel IRQs to FIQ, as on the SPG2xx
-    void audio_irq(int s) override { m_cpu.set_state_unsynced(UNSP_IRQ4_LINE, s); }
-    void audio_ch_irq(int s) override { m_cpu.set_state_unsynced(UNSP_FIQ_LINE, s); }
+    // (Dress Mania TV's music player sits on FIQ)
+    void audio_irq(int s) override { m_cpu.set_state_unsynced(m_kind == DRESSMTV ? UNSP_FIQ_LINE : UNSP_IRQ4_LINE, s); }
+    void audio_ch_irq(int s) override { if (m_kind != DRESSMTV) m_cpu.set_state_unsynced(UNSP_FIQ_LINE, s); }
     SpgMachine& audio_machine() override { return m_machine; }
 
     // ---- the SoC (generalplus_gpl162xx_base_device) ----
@@ -210,6 +226,21 @@ public:
     u16 m_nand_addr_low = 0, m_nand_addr_high = 0, m_nand_dma_ctrl = 0, m_nand_ctrl = 0;
     u16 m_nand_ecc_cpckr_lb = 0, m_nand_ecc_lpr_ckh_lb = 0, m_nand_ecc_lpr_ckl_lb = 0, m_nand_bch_ctrl = 0, m_nand_ecc_ctrl = 0;
     emu_timer* m_scheduler = nullptr;
+    // DRESSMTV: timers A and B (not in MAME). Both count its 8192 Hz source up from the preload;
+    // an overflow sets bit 15 and raises IRQ4, writing bit 15 clears it.
+    emu_timer* m_abTimer[2] = {};
+    emu_timer* m_dacTimer = nullptr;
+    std::deque<int16_t> m_dac;
+    u16 m_dacSrc = 0;
+    int m_dacA = 0, m_dacB = 0;
+    double m_dacPhase = 0;
+    void dacBuffer(u32 source);
+    void dacDone();
+    I2cMem24C16 m_eep;          // its 24C16 on port A: clock on bit 8, data on bit 9
+    int m_card = 0, m_swipe = -1;
+    int cardSwipe();
+    void dressTimer(int t);
+    void dressTimerWrite(int t, u16 data);
     bool m_disable_timebase_interrupts = false;
     int m_boot_mode = 1;
 
@@ -251,12 +282,16 @@ public:
     void system_dma_params_channel2_w(offs_t o, u16 d) { write_dma_params(2, o, d); }
     void system_dma_params_channel3_w(offs_t o, u16 d) { write_dma_params(3, o, d); }
     u16 system_dma_status_r() { return m_dma_status; }
-    void system_dma_status_w(u16 d) { m_dma_status &= ~d; }
+    bool speech(uint32_t pc);
+    uint16_t m_maps[4][6] = {};     // the four tile maps of the last picture: address, scroll x, y, control, tiles' address
+    siren7::Decoder m_speech;
+    void system_dma_status_w(u16 d) { m_dma_status &= ~d; if (m_kind == DRESSMTV && (d & 8)) m_cpu.set_state_unsynced(UNSP_IRQ3_LINE, CLEAR_LINE); }
     u16 system_dma_memtype_r() { return m_system_dma_memtype; }
     void system_dma_memtype_w(u16 d) { m_system_dma_memtype = d; }
 
 public:
     Kind m_kind;
+    bool m_csRom;               // runs from a parallel ROM on the first chip select
     uint32_t m_cpuClock;
     // ROM / NAND image (mapped)
     uint16_t* m_rom = nullptr;

@@ -1,0 +1,5 @@
+# Disney Princess Dress Mania TV. u16[0x7a4e] / u16[0x7a50] point at what the text printer writes next, 0x5f58 counts right answers.
+manners | Perfect Manners | Get every question of one of Cinderella's lessons right | 15 | u16[0x7a50]==3 && u16[0x7a4e]>=0x0db3 && u16[0x7a4e]<=0x0dbf && u16[0x5f58]==3 @5
+gift | A Present from the Princess | Earn a present: clothes, room things or design things | 20 | u16[0x7a50]==3 && u16[0x7a4e]>=0x1ad7 && u16[0x7a4e]<=0x1b21 @5
+friends | Best Dressed of the Day | Turn up for an outing in just the right clothes | 25 | u16[0x7a50]==3 && u16[0x7a4e]>=0x199b && u16[0x7a4e]<=0x19a7 @5
+formal | Fit for the Ball | Be praised for a wonderful sense of fashion at an invitation | 40 | u16[0x7a50]==3 && u16[0x7a4e]>=0x19d9 && u16[0x7a4e]<=0x19ea @5
