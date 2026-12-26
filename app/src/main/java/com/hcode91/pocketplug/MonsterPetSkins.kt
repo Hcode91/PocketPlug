@@ -17,17 +17,17 @@ import com.hcode91.pocketplug.HhSkin.LedKind
 import com.hcode91.pocketplug.HhSkin.Pad
 
 /*
- * Skins of the monster-raising pets and the other machines added with them. None of them had a photo to go by yet: the
- * layouts (which button is where, and its colour) follow descriptions and MAME's layouts, the cases are our own.
+ * Skins of the monster-raising pets and the other machines added with them. From photos: the four pets and the pink heart-shaped
+ * console. The others had none to go by yet: their layouts follow descriptions and MAME's, the cases are our own.
  * No makers' names, game logos or characters.
  */
 internal fun monsterPetSkin(id: String): HhSkin? = when (id) {
-    "digimon" -> cagePet(0xFF7C4A2E, 0xFF4E2C1A, 0xFFC9A56A, 0xFFE8B83A)
-    "digimonv2" -> cagePet(0xFF4A4E58, 0xFF24262C, 0xFFB9BEC8, 0xFFD8DCE4)
-    "digimonv3" -> cagePet(0xFF2348A8, 0xFF122660, 0xFFF0C82A, 0xFFF0C82A)
-    "digicolr" -> cagePet(0xFF8E9298, 0xFF585C64, 0xFFD8DCE2, 0xFFD8443A, colour = true)
+    "digimon" -> cagePet(0xFF8A2C2C, 0xFF4E1414, 0xFF3A302E, 0xFF221E20)
+    "digimonv2" -> cagePet(0xFFE0DED2, 0xFF9C9A8C, 0xFF2C2624, 0xFF1C1C20)
+    "digimonv3" -> cagePet(0xFFF06A18, 0xFFA03C04, 0xFF2024A4, 0xFF22B464)
+    "digicolr" -> cagePet(0xFF56758E, 0xFF2E4558, 0xFF2E2C2C, 0xFF1E1E22, colour = true)
     "discpal" -> friendsPocket(0xFFD8262C, 0xFF8E1016, 0xFF17181C, 0xFFF6C62A, "A", "B")
-    "disppal" -> friendsPocket(0xFFF08CC0, 0xFFB85A90, 0xFF8A5AB4, 0xFFFFF0FA, "\u2605", "\u2665")
+    "disppal" -> heartPocket()
     "dinothun" -> blasterSaber()
     "dmbtjunc" -> junctionConsole()
     "ditto" -> fourCorners()
@@ -45,38 +45,82 @@ private fun moulded(c: Canvas, p: Paint, s: Paint, o: Path, top: Float, bottom: 
     s.color = edge; s.strokeWidth = 6f; c.drawPath(o, s)
 }
 
-/** The monster pets: a wide little case built like a brick cage, the window in the middle and the keys A, B and C under
- *  each other on its right. */
+/** The monster pets, from a photo: a wide little case of stone bricks, a cage door with a lock over the window on the left, and
+ *  the keys A, B and C under each other on the right with the reset hole beside them (only drawn: it would wipe the pet). */
 private fun cagePet(body: Long, edge: Long, bars: Long, key: Long, colour: Boolean = false): HhSkin {
     val e = edge.toInt(); val b = bars.toInt()
-    val screen = if (colour) RectF(262f, 142f, 742f, 622f) else RectF(262f, 149f, 742f, 615f)
-    val at = listOf(205f, 370f, 535f)
+    val screen = if (colour) RectF(104f, 142f, 564f, 602f) else RectF(104f, 149f, 564f, 595f)
+    val at = listOf(196f, 372f, 548f)
     return HhSkin(
-        1000f, 760f, 0xFF15121C.toInt(), screen = screen, bezel = 0xFF121214.toInt(), bezelPad = 14f, menu = PointF(120f, 122f),
-        controls = at.mapIndexed { i, y -> Control(Kind.BUTTON, 872f, y, 54f, color = key.toInt(), base = e, bit = 1 shl i, label = "ABC"[i].toString(), labelSize = 34f, labelColor = b) },
+        1000f, 750f, 0xFF15121C.toInt(), screen = screen, bezel = 0xFF0E1012.toInt(), bezelPad = 12f, menu = PointF(684f, 372f),
+        controls = at.mapIndexed { i, y -> Control(Kind.BUTTON, 846f, y, 50f, color = key.toInt(), base = e, bit = 1 shl i) },
         drawBody = { c, p, s ->
-            val o = Path().apply { addRoundRect(18f, 40f, 982f, 730f, 70f, 70f, Path.Direction.CW)
-                op(Path().apply { addRoundRect(200f, 14f, 800f, 90f, 24f, 24f, Path.Direction.CW) }, Path.Op.UNION) }
-            moulded(c, p, s, o, 14f, 730f, body.toInt(), e)
-            // the brickwork
-            c.save(); c.clipPath(o); s.color = e; s.strokeWidth = 5f
-            for (r in 0 until 10) { val y = 50f + r * 70f; c.drawLine(0f, y, 1000f, y, s)
-                for (k in 0 until 9) { val x = (if (r % 2 == 0) 0f else 62f) + k * 125f; c.drawLine(x, y, x, y + 70f, s) } }
+            val o = Path().apply { moveTo(48f, 18f); lineTo(918f, 18f); lineTo(962f, 58f); lineTo(962f, 560f); lineTo(992f, 640f); quadTo(996f, 676f, 962f, 672f); lineTo(962f, 690f); lineTo(918f, 732f); lineTo(48f, 732f); lineTo(14f, 700f); lineTo(14f, 52f); close() }
+            moulded(c, p, s, o, 18f, 732f, body.toInt(), e)
+            // the stones: every joint is a groove with a lit edge, a little crooked
+            fun joint(vararg q: Float) { for ((d, col) in listOf(0f to e, 4f to 0x60FFFFFF)) { s.color = col; s.strokeWidth = if (d == 0f) 5f else 3f
+                c.drawPath(Path().apply { moveTo(q[0] + d, q[1] + d); for (k in 2 until q.size step 2) lineTo(q[k] + d, q[k + 1] + d) }, s) } }
+            c.save(); c.clipPath(o)
+            joint(14f, 62f, 180f, 58f, 330f, 66f, 520f, 60f, 700f, 66f, 962f, 60f); joint(14f, 688f, 200f, 692f, 420f, 684f, 640f, 692f, 962f, 686f)
+            joint(130f, 62f, 122f, 104f); joint(372f, 62f, 384f, 104f); joint(612f, 62f, 606f, 240f); joint(230f, 648f, 224f, 688f); joint(480f, 648f, 492f, 688f)
+            joint(606f, 240f, 962f, 236f); joint(730f, 240f, 736f, 460f); joint(736f, 460f, 962f, 456f); joint(724f, 460f, 730f, 690f); joint(640f, 560f, 730f, 556f); joint(730f, 640f, 962f, 636f)
+            joint(640f, 180f, 690f, 128f); joint(662f, 212f, 640f, 236f); joint(760f, 520f, 744f, 560f); joint(930f, 300f, 962f, 330f); joint(900f, 62f, 912f, 110f, 962f, 122f); joint(780f, 640f, 770f, 688f)
             c.restore()
-            // the frame round the window with the bars of the cage either side of it
-            p.color = e; c.drawRoundRect(212f, 92f, 792f, 672f, 34f, 34f, p)
-            s.color = b; s.strokeWidth = 7f; c.drawRoundRect(212f, 92f, 792f, 672f, 34f, 34f, s)
-            p.color = e; c.drawRoundRect(808f, 128f, 936f, 652f, 40f, 40f, p)
-            p.color = e; c.drawRoundRect(66f, 176f, 190f, 640f, 30f, 30f, p)
-            for (i in 0 until 3) { val x = 88f + i * 32f; p.color = b; c.drawRoundRect(x, 190f, x + 16f, 626f, 8f, 8f, p); p.color = 0x50000000; c.drawRect(x + 10f, 194f, x + 16f, 622f, p) }
-            // the loop of the ball chain and the two contacts it links up with
-            s.color = b; s.strokeWidth = 12f; c.drawCircle(120f, 122f, 34f, s)
-            for (x in listOf(440f, 520f)) { p.color = 0xFFC8A040.toInt(); c.drawRoundRect(x, 6f, x + 40f, 30f, 5f, 5f, p) }
+            // the window's well and the cage door: four bars, four teeth, the lock
+            p.color = 0x40000000; c.drawRect(60f, 112f, 640f, 636f, p); p.color = body.toInt(); c.drawRect(72f, 124f, 610f, 620f, p); p.color = 0x18000000; c.drawRect(72f, 124f, 610f, 620f, p)
+            fun bar(l: Float, t: Float, r: Float, d: Float, round: Float = 6f) { p.color = 0x50000000; c.drawRoundRect(l + 6f, t + 8f, r + 6f, d + 8f, round, round, p); p.color = b; c.drawRoundRect(l, t, r, d, round, round, p)
+                p.color = 0x30FFFFFF; c.drawRoundRect(l + 3f, t + 3f, r - 3f, t + 9f, 3f, 3f, p) }
+            bar(20f, 86f, 68f, 658f); bar(604f, 86f, 652f, 658f); bar(12f, 86f, 660f, 128f); bar(12f, 616f, 660f, 658f)
+            bar(612f, 288f, 736f, 456f, 22f); s.color = 0x50000000; s.strokeWidth = 5f; c.drawRoundRect(630f, 306f, 718f, 438f, 12f, 12f, s)
+            // the wells of the keys, with their letters, and the reset hole
+            for ((i, y) in at.withIndex()) { p.color = body.toInt(); c.drawCircle(846f, y, 74f, p); s.color = e; s.strokeWidth = 5f; c.drawCircle(846f, y, 74f, s); p.color = 0x28000000; c.drawCircle(846f, y, 70f, p)
+                c.drawText("ABC"[i].toString(), 938f, y + 12f, print(34f, if (Color.red(body.toInt()) > 200 && Color.blue(body.toInt()) > 150) 0xFF5A584E.toInt() else 0xD0FFFFFF.toInt())) }
+            p.color = 0xFF101012.toInt(); c.drawCircle(766f, 462f, 15f, p)
         },
     )
 }
 
-/** The two pocket consoles with twelve games and a colour screen: a stick on the left, two buttons on the right, a pause key. */
+/** The princesses' pocket console, from a photo: a broad pink heart with a small tiara, a white flower for a stick, a clear
+ *  button with a star and one above it (the games call it the heart), and a white oval either side of the screen. */
+private fun heartPocket(): HhSkin {
+    val pale = 0xFFF0A8CC.toInt(); val rim = 0xFFC46C9C.toInt(); val rose = 0xFFE4649C.toInt(); val deep = 0xFFD03C86.toInt(); val white = 0xFFF8F4F8.toInt()
+    fun gem(x: Float, y: Float, bit: Int, t: String, col: Int) = Control(Kind.BUTTON, x, y, 68f, bw = 136f, bh = 136f, form = Form.OVAL, color = 0xFFEFE6EE.toInt(), bit = bit, face = t, faceSize = 96f, faceColor = col)
+    fun heart(d: Float) = Path().apply { val m = 822f
+        for (g in listOf(-1f, 1f)) { val h = Path().apply { moveTo(m, 150f + d); cubicTo(m + g * 150f, 60f + d, m + g * 480f, 30f + d, m + g * (650f - d * 0.6f), 160f + d * 0.6f)
+            cubicTo(m + g * (840f - d), 290f + d * 0.3f, m + g * (850f - d), 560f, m + g * (690f - d), 720f - d * 0.5f); cubicTo(m + g * (560f - d), 840f - d, m + g * 220f, 930f - d, m + g * 60f, 1016f - d * 1.3f); lineTo(m - g * 4f, 1020f - d * 1.3f); lineTo(m - g * 4f, 150f + d); close() }
+            op(h, Path.Op.UNION) } }
+    return HhSkin(
+        1644f, 1050f, 0xFF0C0C10.toInt(), screen = RectF(434f, 222f, 1184f, 785f), bezel = 0xFF141416.toInt(), bezelPad = 9f, menu = PointF(286f, 236f), landscape = true,
+        controls = listOf(
+            Control(Kind.STICK, 226f, 488f, 124f, color = white, base = 0x00000000, knob = 0.66f, eightWay = true),
+            gem(1346f, 600f, 0x10, "\u2605", 0xFFECC818.toInt()), gem(1448f, 408f, 0x20, "\u2665", 0xFFE050A8.toInt()),
+            Control(Kind.BUTTON, 1340f, 232f, 34f, bw = 116f, bh = 68f, form = Form.OVAL, color = white, bit = 0x40, face = "II", faceSize = 32f, faceColor = 0xFFB88AA4.toInt())),
+        drawBody = { c, p, s ->
+            // the tiara: two curls and a heart-shaped stone
+            s.color = rim; for (w in listOf(30f to rim, 22f to pale)) { s.strokeWidth = w.first; s.color = w.second
+                for (g in listOf(-1f, 1f)) c.drawPath(Path().apply { moveTo(822f + g * 60f, 96f); cubicTo(822f + g * 130f, 20f, 822f + g * 190f, 50f, 822f + g * 150f, 78f); moveTo(822f + g * 130f, 104f); cubicTo(822f + g * 210f, 100f, 822f + g * 230f, 40f, 822f + g * 290f, 56f) }, s) }
+            moulded(c, p, s, heart(0f), 60f, 1020f, pale, rim)
+            fun stone(k: Float) = Path().apply { moveTo(822f, 40f + 100f * k); cubicTo(822f - 90f * k, 40f + 40f * k, 822f - 60f * k, 40f - 45f * k, 822f, 40f - 5f * k); cubicTo(822f + 60f * k, 40f - 45f * k, 822f + 90f * k, 40f + 40f * k, 822f, 40f + 100f * k); close() }
+            p.color = pale; c.drawPath(stone(1f), p); s.color = rim; s.strokeWidth = 5f; c.drawPath(stone(1f), s); p.color = 0xFFF4ECF2.toInt(); c.drawPath(stone(0.62f), p)
+            val face = heart(52f); p.color = rose; c.drawPath(face, p); s.color = rim; s.strokeWidth = 5f; c.drawPath(face, s)
+            // blossoms and tendrils in a darker pink
+            c.save(); c.clipPath(face); s.color = deep; s.strokeWidth = 7f
+            fun curl(x: Float, y: Float, k: Float, turn: Float) { c.save(); c.rotate(turn, x, y); c.drawPath(Path().apply { moveTo(x, y); cubicTo(x + 60f * k, y - 60f * k, x + 150f * k, y - 40f * k, x + 140f * k, y + 14f * k); cubicTo(x + 130f * k, y + 46f * k, x + 90f * k, y + 30f * k, x + 104f * k, y + 6f * k) }, s); c.restore() }
+            fun blossom(x: Float, y: Float, q: Float) { p.color = deep; for (i in 0 until 5) { c.save(); c.rotate(i * 72f, x, y); c.drawOval(x - q * 0.3f, y - q, x + q * 0.3f, y - q * 0.12f, p); c.restore() } }
+            curl(330f, 170f, 1.2f, 0f); curl(560f, 150f, 1f, 160f); curl(980f, 180f, 1.2f, -20f); curl(1150f, 150f, 1.1f, 20f); curl(1250f, 740f, 1.2f, 200f); curl(1420f, 720f, 1f, -70f); curl(520f, 850f, 1.3f, 10f); curl(900f, 850f, 1.3f, -10f); curl(200f, 660f, 1.1f, 60f); curl(1220f, 330f, 0.9f, 90f)
+            for ((x, y, q) in listOf(Triple(170f, 260f, 34f), Triple(350f, 390f, 40f), Triple(360f, 560f, 30f), Triple(350f, 745f, 48f), Triple(470f, 170f, 38f), Triple(990f, 185f, 48f), Triple(1130f, 170f, 40f), Triple(1240f, 230f, 32f), Triple(1230f, 480f, 34f), Triple(1290f, 750f, 44f), Triple(1520f, 540f, 38f), Triple(620f, 860f, 40f), Triple(1040f, 860f, 44f), Triple(820f, 900f, 36f))) blossom(x, y, q)
+            c.restore()
+            // the flower under the stick, the rings of the clear buttons, the left oval (the app's menu sits on it), the sound slots
+            p.color = 0x38000000; for (i in 0 until 8) { val a = Math.toRadians(i * 45.0); c.drawCircle(230f + 92f * Math.cos(a).toFloat(), 496f + 92f * Math.sin(a).toFloat(), 46f, p) }
+            p.color = 0xFFE6DDE6.toInt(); for (i in 0 until 8) { val a = Math.toRadians(i * 45.0); c.drawCircle(226f + 92f * Math.cos(a).toFloat(), 488f + 92f * Math.sin(a).toFloat(), 44f, p) }; c.drawCircle(226f, 488f, 104f, p)
+            for ((x, y) in listOf(1346f to 600f, 1448f to 408f)) { p.color = 0xFF9A8C98.toInt(); c.drawCircle(x, y, 80f, p); p.color = 0xFFD8CCD6.toInt(); c.drawCircle(x - 2f, y - 2f, 75f, p) }
+            p.color = 0xFFB8A8B4.toInt(); c.drawOval(228f, 206f, 344f, 274f, p); p.color = white; c.drawOval(228f, 200f, 344f, 268f, p)
+            s.color = 0xFF6A2A4C.toInt(); s.strokeWidth = 7f; for (i in -1..1) c.drawLine(822f + i * 22f, 968f, 820f + i * 20f, 990f, s)
+        },
+    )
+}
+
+/** The farm animals' pocket console with twelve games: a stick on the left, two buttons on the right, a pause key. */
 private fun friendsPocket(body: Long, edge: Long, panel: Long, trim: Long, first: String, second: String): HhSkin {
     val pan = panel.toInt(); val tr = trim.toInt()
     return HhSkin(
