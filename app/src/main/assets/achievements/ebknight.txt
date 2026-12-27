@@ -1,0 +1,4 @@
+# Entex Black Knight Pinball (TMS1100): the score is RAM nibbles 2 (hundreds), 1 and 0
+hundred | Warm-up | Score 100 in a game | 10 | dig[2,1,0]>=100 && dig[2,1,0]<=999 @30
+threehundred | Knighted | Score 300 in a game | 30 | dig[2,1,0]>=300 && dig[2,1,0]<=999 @30
+sevenhundred | Wizard | Score 700 in a game | 60 | dig[2,1,0]>=700 && dig[2,1,0]<=999 @30

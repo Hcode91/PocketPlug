@@ -1,0 +1,4 @@
+# Tiger Deluxe Football (TMS1400): red's score is RAM nibbles 0x48 (tens) and 0x47, green's 0x46 and 0x45
+touchdown | Touchdown! | Score a touchdown with red | 15 | dig[0x48,0x47]>=6 && dig[0x48,0x47]<=99 @20
+fourteen | Two scores | Take red to 14 | 30 | dig[0x48,0x47]>=14 && dig[0x48,0x47]<=99 @20
+blowout | Blowout | Take red to 28 in a game | 60 | dig[0x48,0x47]>=28 && dig[0x48,0x47]<=99 @20

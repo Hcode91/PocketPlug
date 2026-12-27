@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace {
-enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI, CTNTUNE };
+enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI, CTNTUNE, EFBALL, EDRACULA };
 }
 
 struct Ucom4Game {
@@ -41,6 +41,11 @@ const Ucom4Game kGames[] = {
     // Castle Toy Name That Tune (1980): uPD557L, a 7-segment digit and two lamps (one row: segments a-g 0-6,
     // yellow lamp 7, red lamp 8). Bits: 0-9 buttons 1-10, 10 yellow, 11 red, 12 PLAY, 13 START (power on)
     { "ctntune", CTNTUNE, UCOM4::UCOM43, true, 200000, "d557lc_513", 0x800, "", 1, 9 },
+    // Epoch Electronic Football (1980): uPD553C, VFD of ten digits with players and arrows round them (a lamp game to the
+    // skin). Bits: up 0, down 1, FORWARD 3, PASS 4, KICK 5, DOWN-FIELD 6, SCORE-TIME 7, P2 KICK RETURN 8, up 12, down 13
+    { "efball", EFBALL, UCOM4::UCOM43, false, 400000, "d553c_080", 0x800, "", 10, 11 },
+    // Epoch Dracula (1982): uPD553C, VFD. Bits: directions 0-3, button 4, SELECT 5, START 6
+    { "edracula", EDRACULA, UCOM4::UCOM43, false, 400000, "d553c_206.s01", 0x800, "edracula.svg", 8, 18 },
 };
 const Ucom4Game* find(const std::string& id)
 {
@@ -140,6 +145,16 @@ uint8_t HhUcom4Core::input(int port)
     case BMSAFARI:
         // A: difficulty (one of three bits), fire; B: right, up, down, left
         if (port == UCOM4::PA) { static const uint8_t lv[3] = { 4, 2, 1 }; return uint8_t(lv[m_opt[0] % 3] | in(4) << 3); }
+        if (port == UCOM4::PB) return uint8_t(m_in & 0xf);
+        return 0;
+    case EFBALL:
+        // A: difficulty (option 0), players (option 1), DOWN-FIELD, SCORE-TIME; B: up, down, FORWARD, PASS; C: P2 down, up, KICK RETURN, P1 KICK
+        if (port == UCOM4::PA) return uint8_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 0 : 2) | in(6) << 2 | in(7) << 3);
+        if (port == UCOM4::PB) return uint8_t(in(0) | in(1) << 1 | in(3) << 2 | in(4) << 3);
+        if (port == UCOM4::PC) return uint8_t(in(13) | in(12) << 1 | in(8) << 2 | in(5) << 3);
+        return 0;
+    case EDRACULA:
+        if (port == UCOM4::PA) return uint8_t(in(5) | in(6) << 1 | in(4) << 2);
         if (port == UCOM4::PB) return uint8_t(m_in & 0xf);
         return 0;
     case CTNTUNE:
@@ -252,6 +267,30 @@ void HhUcom4Core::output(int port, uint8_t data)
             if (port == UCOM4::PE) m_s.grid = (m_s.grid & ~0x100u) | (uint32_t(data >> 3 & 1) << 8);
         } else if (port == UCOM4::PG) speaker(data & 1);
         m_disp.matrix(now(), m_s.grid & 0x1ff, m_s.plate & 0x7ff);
+        break;
+    case EFBALL:
+        // F, G, H0-1: grid (H2: speaker); D, E, I: plate
+        if (port == UCOM4::PH) speaker(data >> 2 & 1);
+        if (port >= UCOM4::PF && port <= UCOM4::PH) {
+            int shift = (port - UCOM4::PF) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        } else if (port == UCOM4::PD || port == UCOM4::PE || port == UCOM4::PI) {
+            int shift = port == UCOM4::PI ? 8 : (port - UCOM4::PD) * 4;
+            m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        }
+        m_disp.matrix(now(), m_s.grid & 0x3ff, m_s.plate & 0x7ff);
+        break;
+    case EDRACULA:
+        // C, D: grid; E, F, G, H, I0-1: plate (I2: speaker)
+        if (port == UCOM4::PI) speaker(data >> 2 & 1);
+        if (port == UCOM4::PC || port == UCOM4::PD) {
+            int shift = (port - UCOM4::PC) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        } else if (port >= UCOM4::PE && port <= UCOM4::PI) {
+            int shift = (port - UCOM4::PE) * 4;
+            m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        }
+        m_disp.matrix(now(), m_s.grid & 0xff, m_s.plate & 0x3ffff);
         break;
     case CTNTUNE:
         // C, D2-3: input mux; D0-1: lamps, D3: power (falling edge = off); E, F0-2: the digit; G0: speaker

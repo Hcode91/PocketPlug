@@ -1,6 +1,6 @@
-**New in 1.26.0** (everything since 1.16.0)
+**New in 1.27.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, sixty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, seventy-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -67,6 +67,15 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, sixty-nin
 - **Turbo GT 50-in-1** (dreamGEAR): 14 races and 36 other games.
 - **Dunk 'n Sunk** and **Dr. Dunk** (Kmart, 1979): LED basketball, and a submarine hunt.
 
+**Ball games, a pinball and Dracula**
+
+- **EA Sports Classics: NHL 95 & FIFA Soccer 96** (JAKKS Pacific, 2004, the European one): two whole 16-bit sports games, which MAME marks as not working. Seasons and records are kept.
+- **Electronic Baseball 1, 2 and 3** (1979-80), **Basketball 2** (1980) and **Black Knight Pinball** (1982), by Entex.
+- **Tiger Deluxe Football with Instant Replay** (1980), on 80 red and green lamps. In a game for one you also press green's KICK when green kicks off.
+- **Epoch Electronic Football** (1980) and **Epoch Dracula** (1982), with their glowing tubes. In Dracula press SELECT before START.
+- **DVTech Nimbus 176-in-1** (2012), a pocket console from Russia: 77 of its games run. The other 99 are missing from the only known dump, or damaged in it.
+- **Coleco Pac-Man** now shows the walls of its maze.
+
 **dreamGEAR, My Arcade and Denver**
 
 - **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
@@ -101,6 +110,6 @@ All of these have achievements except the FM TOWNS and Name That Tune, which kee
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.26.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.27.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

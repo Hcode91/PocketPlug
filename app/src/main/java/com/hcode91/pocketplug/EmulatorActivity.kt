@@ -1278,7 +1278,7 @@ class EmulatorActivity : Activity() {
 
     /** plug-in games whose own memory chip keeps their save */
     private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud" ||
-        machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
+        machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
         machine.id == "drgqst" || machine.id == "duelmast"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 

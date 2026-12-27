@@ -9,7 +9,7 @@
 #include <cstdlib>
 
 namespace {
-enum Kind { ALPHIE, AMAZTRON, ARCMANIA, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
+enum Kind { ALPHIE, AMAZTRON, ARCMANIA, EBBALL, EBBALL2, EBBALL3, EBKNIGHT, EBASKB2, DXFOOTB, ARRBALL, BANKSHOT, BBEAR, BCHEETAH, BIGTRAK, BLASTIT, BSHIP, BSHIPB, CCHIME,
     CMSPORT, CNBASKB, CNFBALL, CNFBALL2, CNSECTOR, COMP4, COMPARC, COPYCAT, CQBACK, DATAMAN, DITTO };
 // the guessed output PLA (O0 = bit 0 of the index)
 // Computerized Arcade's output PLA isn't dumped either: MAME's, worked out by hand
@@ -83,6 +83,16 @@ const Tms1kGame kGames[] = {
     // column 7 of row 4 is the = sign (R9)
     { "dataman", DATAMAN, TMS1K::TMS1980, 300000, "tmc1982nl", "tms0270_common2_micro.pla", "tms1980_dataman_output.pla", nullptr, "", 9, 8 },
     { "arcmania", ARCMANIA, TMS1K::TMS1100, 250000, "m34078a", "tms1100_common1_micro.pla", "tms1100_arcmania_output.pla", nullptr, "", 1, 9 },
+    // Entex Electronic Baseball, 2 and 3 (1979-80): lamps on a diamond, the pitcher's keys on a second pad
+    { "ebball", EBBALL, TMS1K::TMS1000, 375000, "mp0914", "tms1000_common2_micro.pla", "tms1000_ebball_output.pla", nullptr, "", 9, 7 },
+    { "ebball2", EBBALL2, TMS1K::TMS1000, 350000, "mp0923", "tms1000_common2_micro.pla", "tms1000_ebball2_output.pla", nullptr, "", 10, 8 },
+    { "ebball3", EBBALL3, TMS1K::TMS1100, 340000, "6007_mp1204", "tms1100_common2_micro.pla", "tms1100_ebball3_output.pla", nullptr, "", 10, 7 },
+    // Entex Black Knight Pinball (1982): 40 lamps and three digits
+    { "ebknight", EBKNIGHT, TMS1K::TMS1100, 350000, "mp1296", "tms1100_common2_micro.pla", "tms1100_ebknight_output.pla", nullptr, "", 10, 7 },
+    // Entex Basketball 2 (1980): the ball carrier's lamp is brighter
+    { "ebaskb2", EBASKB2, TMS1K::TMS1100, 360000, "6010_mp1218", "tms1100_common2_micro.pla", "tms1100_ebaskb2_output.pla", nullptr, "", 10, 7 },
+    // Tiger Deluxe Football with Instant Replay (1980): 40 pairs of red and green lamps, four digits
+    { "dxfootb", DXFOOTB, TMS1K::TMS1400, 425000, "mp7302", "tms1100_common2_micro.pla", "tms1400_dxfootb_output.pla", nullptr, "", 14, 8 },
 };
 const Tms1kGame* find(const std::string& id)
 {
@@ -144,6 +154,7 @@ bool HhTms1kCore::load(const std::vector<RomFile>& roms, std::string& error)
     }
     if (m_g->kind == CMSPORT || m_g->kind == CNBASKB || m_g->kind == CNFBALL) m_disp.setBrightLevel(0.1f);
     if (m_g->kind == CQBACK) { m_disp.setLevel(0.003f); m_disp.setBrightLevel(0.03f); }   // your own players are brighter
+    if (m_g->kind == EBASKB2) m_disp.setBrightLevel(0.1f);     // the ball carrier
     std::string mtext(mp->data.begin(), mp->data.end());
     std::string otext = op ? std::string(op->data.begin(), op->data.end()) : std::string();
     if (!m_cpu.setRom(rom->data, mtext, otext, error)) return false;
@@ -223,6 +234,9 @@ void HhTms1kCore::inputsChanged()
         if (pressed >> 21 & 1) setPower(false);
         break;
     case CCHIME: if (pressed & 0x30) setPower(true); break;    // either doorbell button
+    // the skill switches change the chip's clock resistor
+    case EBBALL3: setClock(m_opt[1] ? 440000 : 340000); break;
+    case EBKNIGHT: { static const double hz[4] = { 350000, 425000, 425000, 465000 }; setClock(hz[m_opt[0] & 3]); break; }
     default: break;
     }
 }
@@ -378,6 +392,58 @@ uint8_t HhTms1kCore::readK()
         if (m_s.inpMux & 16) k |= uint8_t(in(7) | in(6) << 1 | in(5) << 2 | in(4) << 3);
         return k;
     }
+    case EBBALL: {
+        // R1-R5: change up (6) + change sides (10) + players, fast ball (5), knuckler (9), curve (7), slider (8); K8 always: the bat (4)
+        uint8_t k = uint8_t(in(4) << 3);
+        if (m_s.inpMux & 1) k |= uint8_t(in(6) | in(10) << 1 | (m_opt[0] ? 0 : 4));
+        if (m_s.inpMux & 2) k |= uint8_t(in(5));
+        if (m_s.inpMux & 4) k |= uint8_t(in(9));
+        if (m_s.inpMux & 8) k |= uint8_t(in(7));
+        if (m_s.inpMux & 16) k |= uint8_t(in(8));
+        return k;
+    }
+    case EBBALL2: {
+        // R3-R6; the same bits, 11 steal
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t((m_opt[0] ? 0 : 2) | in(5) << 2 | in(4) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(11) << 1 | in(6) << 2);
+        if (m_s.inpMux & 4) k |= uint8_t(in(8) << 2);
+        if (m_s.inpMux & 8) k |= uint8_t(in(9) | in(7) << 2);
+        return k;
+    }
+    case EBBALL3: {
+        // R0-R2; the same bits, 10 bunt, 11 steal, 12 steal defence
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(5) | in(6) << 1 | in(8) << 2 | in(7) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(9) | in(11) << 1 | in(4) << 2 | in(12) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t((m_opt[0] ? 0 : 1) | in(10) << 1);
+        return k;
+    }
+    case EBKNIGHT: {
+        // R0: shoot (4), left flipper (2), right flipper (3); R1: skill 3 or 4
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(4) | in(2) << 1 | in(3) << 2);
+        if (m_s.inpMux & 2) k |= m_opt[0] >= 2 ? 1 : 0;
+        return k;
+    }
+    case EBASKB2: {
+        // R6: skill, players, P2 shoot (7), P1 pass (4); R7: P2 pass (6), P1 shoot (5); R8: P2 down, left, up, right; R9: P1
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t((m_opt[0] ? 0 : 1) | (m_opt[1] ? 0 : 2) | in(7) << 2 | in(4) << 3);
+        if (m_s.inpMux & 2) k |= uint8_t(in(6) << 2 | in(5) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(13) | in(14) << 1 | in(12) << 2 | in(15) << 3);
+        if (m_s.inpMux & 8) k |= uint8_t(in(1) | in(2) << 1 | in(0) << 2 | in(3) << 3);
+        return k;
+    }
+    case DXFOOTB: {
+        // R3: replay (7), score (6); R4: P2 kick (9), pass (8), P1 kick (5), pass (4); R5: P2 left, right, down, up; R6: P1
+        uint8_t k = 0;
+        if (m_s.inpMux & 1) k |= uint8_t(in(7) | in(6) << 1);
+        if (m_s.inpMux & 2) k |= uint8_t(in(9) | in(8) << 1 | in(5) << 2 | in(4) << 3);
+        if (m_s.inpMux & 4) k |= uint8_t(in(14) | in(15) << 1 | in(13) << 2 | in(12) << 3);
+        if (m_s.inpMux & 8) k |= uint8_t(in(2) | in(3) << 1 | in(1) << 2 | in(0) << 3);
+        return k;
+    }
     case DITTO: return uint8_t(m_in >> 4 & 0xf);      // bits 4-7: yellow, blue, orange, red
     case COPYCAT: {
         // R4: the pads (bit 0 yellow, 1 down = green, 2 red, 3 orange); R5: skill (option 0: 0-3);
@@ -423,7 +489,8 @@ void HhTms1kCore::writeO(uint16_t o)
     m_s.o = o;
     switch (m_g->kind) {
     case ALPHIE: speaker(o & 1); break;
-    case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: case COMPARC: case CQBACK: ledOut(); break;
+    case CMSPORT: case CNBASKB: case CNFBALL: case CNFBALL2: case COMPARC: case CQBACK:
+    case EBBALL: case EBBALL2: case EBBALL3: case EBKNIGHT: case EBASKB2: case DXFOOTB: ledOut(); break;
     case DATAMAN:
         m_s.o = uint16_t((o & 1) | (o >> 1 & 0x3e) | (o << 5 & 0x40));      // segments A-G
         m_disp.matrix(now(), m_s.r & 0x1ff, m_s.o | (m_s.r >> 2 & 0x80));
@@ -467,6 +534,15 @@ void HhTms1kCore::ledOut()
     switch (m_g->kind) {
     case CMSPORT: m_disp.matrix(now(), r & ~0x80u, m_s.o); break;
     case CNBASKB: m_disp.matrix(now(), r & 0x1fc, m_s.o); break;
+    case EBBALL: m_disp.matrix(now(), r & 0x1ff, ~m_s.o & 0x7f); break;
+    case EBBALL2: m_disp.matrix(now(), (r ^ 0x7f) & 0x3ff, ~m_s.o & 0xff); break;
+    case EBBALL3: case EBKNIGHT: case EBASKB2: m_disp.matrix(now(), r & 0x3ff, m_s.o & 0x7f); break;
+    case DXFOOTB: {
+        // two groups of seven rows on the same lines: R8 the first, R7 the second
+        uint32_t sel = (r & 0x100 ? r & 0x7f : 0) | (r & 0x80 ? (r & 0x7f) << 7 : 0);
+        m_disp.matrix(now(), sel, m_s.o & 0xff);
+        break;
+    }
     case COMPARC: m_disp.matrix(now(), 1, (m_s.o << 1 & 0x1fe) | (r << 9 & 0x1e00)); break;
     case CQBACK: {
         // R9 picks segments B / C or the two extra lamps beside the digit
@@ -495,6 +571,18 @@ void HhTms1kCore::writeR(uint32_t r)
         m_s.inpMux = uint16_t((r & 1) | (r >> 8 & 6));
         m_s.r = r; ledOut();
         break;
+    case EBBALL: speaker(r >> 9 & 1); m_s.inpMux = uint16_t(r >> 1 & 0x1f); m_s.r = r; ledOut(); break;
+    case EBBALL2: speaker(r >> 10 & 1); m_s.inpMux = uint16_t(r >> 3 & 0xf); m_s.r = r; ledOut(); break;
+    case EBBALL3: speaker(r >> 10 & 1); m_s.inpMux = uint16_t(r & 7); m_s.r = r; ledOut(); break;
+    case EBKNIGHT: speaker(r >> 10 & 1); m_s.inpMux = uint16_t(r & 3); m_s.r = r; ledOut(); break;
+    case EBASKB2: speaker(r >> 10 & 1); m_s.inpMux = uint16_t(r >> 6 & 0xf); m_s.r = r; ledOut(); break;
+    case DXFOOTB: {
+        int lv = int(r >> 9 & 3);                     // levels 0, 1, -1, 0
+        speakerLevel(lv == 1 ? 1.0 : lv == 2 ? 0.0 : 0.5);
+        m_s.inpMux = uint16_t(r >> 3 & 0xf);
+        m_s.r = r; ledOut();
+        break;
+    }
     case CNBASKB:
         speaker(r >> 9 & 1);
         m_s.inpMux = uint16_t((r & 3) | (r >> 8 & 4));

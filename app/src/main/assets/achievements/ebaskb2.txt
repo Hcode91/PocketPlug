@@ -1,0 +1,4 @@
+# Entex Basketball 2 (TMS1100): the first player's points are RAM nibbles 1 (tens) and 0
+basket | Swish | Score your first basket | 10 | dig[1,0]>=2 && dig[1,0]<=99 @20
+twenty | Hot hand | Score 20 points in a game | 25 | dig[1,0]>=20 && dig[1,0]<=99 @20
+forty | Unstoppable | Score 40 points in a game | 50 | dig[1,0]>=40 && dig[1,0]<=99 @20

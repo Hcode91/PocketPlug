@@ -1,0 +1,4 @@
+# Entex Electronic Baseball 3 (TMS1100): the visitors' runs (ones) are RAM nibble 0x11, the home side's 0x10
+run | On the board | Score a run | 10 | nib[0x11]>=1 && nib[0x11]<=9 @20 || nib[0x10]>=1 && nib[0x10]<=9 @20
+four | Slugger | Score 4 runs with one side | 25 | nib[0x11]>=4 && nib[0x11]<=9 @20 || nib[0x10]>=4 && nib[0x10]<=9 @20
+eight | Hall of fame | Score 8 runs with one side | 50 | nib[0x11]>=8 && nib[0x11]<=9 @20 || nib[0x10]>=8 && nib[0x10]<=9 @20

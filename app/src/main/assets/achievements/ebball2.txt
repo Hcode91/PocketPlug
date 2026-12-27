@@ -1,0 +1,4 @@
+# Entex Electronic Baseball 2 (TMS1000): the visitors' runs are RAM nibble 1, the home side's 2
+run | On the board | Score a run | 10 | nib[1]>=1 && nib[1]<=9 @20 || nib[2]>=1 && nib[2]<=9 @20
+four | Slugger | Score 4 runs with one side | 25 | nib[1]>=4 && nib[1]<=9 @20 || nib[2]>=4 && nib[2]<=9 @20
+seven | Hall of fame | Score 7 runs with one side | 50 | nib[1]>=7 && nib[1]<=9 @20 || nib[2]>=7 && nib[2]<=9 @20

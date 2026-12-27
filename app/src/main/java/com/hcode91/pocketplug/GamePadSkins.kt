@@ -25,6 +25,7 @@ internal fun gamePadSkin(id: String): HhSkin = when (id) {
     "dgun2959" -> gripPad(0xFF1D1F25, 0xFF0B0C0F, 0xFF55608C, side = 0xFF2A86D8, ball = 0xFF1E4C9A, gear = true)
     "dgun2869" -> microPad()
     "dgun2500" -> swingRemote()
+    "dvnimbus" -> sidePocket(0xFFE8E9EE, 0xFF8A8D98, 0xFF7A2C9E, round = 120f)
     "dgun2561" -> sidePocket(0xFF1E2026, 0xFF08090C, 0xFF2A7CE0, round = 200f)
     "dgun2573" -> barPocket()
     "dgun2953" -> miniPocket()

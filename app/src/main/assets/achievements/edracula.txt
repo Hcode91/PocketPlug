@@ -1,0 +1,4 @@
+# Epoch Dracula (uPD553C): the score is RAM nibbles 0xb (hundreds) and 0xc (tens)
+jewel | First jewel | Take a jewel out of the castle rooms | 10 | dig[0xb,0xc]>=1 && dig[0xb,0xc]<=99 @20
+hundred | Treasure hunter | Score 100 points | 25 | dig[0xb,0xc]>=10 && dig[0xb,0xc]<=99 @20
+threehundred | Dracula's nightmare | Score 300 points | 50 | dig[0xb,0xc]>=30 && dig[0xb,0xc]<=99 @20

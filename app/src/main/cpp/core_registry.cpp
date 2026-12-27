@@ -452,6 +452,21 @@ Core* createCore(const std::string& id)
     }
     //E34
     //B35
+    if (id == "easports") {   // JAKKS EA Sports Classics: NHL 95 & FIFA Soccer 96 (SPG110, PAL, two pads, battery RAM)
+        Spg2xxConfig c;
+        c.romName = "12_11.u3";
+        c.romSize = 0x600000;
+        c.board = 24;
+        c.spg110 = true;
+        c.pal = true;
+        return new Spg2xxCore(c);
+    }
+    if (id == "dvnimbus") {   // DVTech Nimbus 176-in-1 (VT369, 16 MB)
+        Vt369Config c;
+        c.romName = "2012-7-4-v1.bin";
+        c.romSize = 0x1000000;
+        return new Vt369Core(c);
+    }
     if (id == "dreamlif" || id == "dsgnwrld" || id == "dreamlss" || id == "drumsups") {   // Hasbro Dream Life, Designer's World, Dream Life Superstar; Senario Drum Super Star
         Spg2xxConfig c;
         c.romName = id == "dreamlif" ? "dreamlife.bin" : id == "dsgnwrld" ? "designersworld.bin" : id == "dreamlss" ? "dreamlifesuperstar.bin" : "drumsuperstar.bin";

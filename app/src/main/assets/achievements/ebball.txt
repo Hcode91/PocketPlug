@@ -1,0 +1,4 @@
+# Entex Electronic Baseball (TMS1000): the runs of the side at bat are RAM nibble 8
+run | On the board | Score a run | 10 | nib[8]>=1 && nib[8]<=9 @20
+three | Rally | Score 3 runs in one turn at bat | 25 | nib[8]>=3 && nib[8]<=9 @20
+six | Big inning | Score 6 runs in one turn at bat | 50 | nib[8]>=6 && nib[8]<=9 @20

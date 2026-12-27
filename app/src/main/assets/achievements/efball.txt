@@ -1,0 +1,4 @@
+# Epoch Electronic Football (uPD553C): the home score is RAM nibbles 0x30 (tens) and 0x31
+points | Points! | Score with the home team | 10 | dig[0x30,0x31]>=3 && dig[0x30,0x31]<=99 @20
+touchdown | Touchdown! | Take the home team to 6 | 20 | dig[0x30,0x31]>=6 && dig[0x30,0x31]<=99 @20
+fourteen | Two scores | Take the home team to 14 | 50 | dig[0x30,0x31]>=14 && dig[0x30,0x31]<=99 @20

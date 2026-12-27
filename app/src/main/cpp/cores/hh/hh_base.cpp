@@ -28,6 +28,7 @@ bool HhBase::loadScreen(const std::vector<RomFile>& roms, const std::string& svg
     for (int y = 0; y < rows; y++)
         for (int x = 0; x < cols; x++)
             m_keyOf[y * 64 + x] = int16_t(m_svg.key(std::to_string(y) + "." + std::to_string(x)));
+    if (cols < PwmDisplay::AON) for (int y = 0; y < rows; y++) m_keyOf[y * 64 + PwmDisplay::AON] = int16_t(m_svg.key(std::to_string(y) + ".a"));
     m_levels.assign(size_t(m_svg.keyCount()) + 1, 0);
     return true;
 }
@@ -80,7 +81,7 @@ void HhBase::runFrameCommon()
     if (m_hasSvg) {
         std::fill(m_levels.begin(), m_levels.end(), 0);
         for (int y = 0; y < m_disp.height(); y++)
-            for (int x = 0; x < m_disp.width(); x++) {
+            for (int x = 0; x < PwmDisplay::MAXW; x++) {
                 int k = m_keyOf[y * 64 + x];
                 if (k >= 0 && m_disp.on(y, x)) m_levels[size_t(k)] = 255;
             }

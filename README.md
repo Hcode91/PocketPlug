@@ -241,6 +241,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Turbo GT 50-in-1 (dreamGEAR) | `dturbogt` | VT09 (the VT369 core), 8 MB | All 50 games were started. Achievements for three |
 | Duel Masters: Duel Station (Takara, Japan, 2003) | `duelmast` | SSD 2000 (XaviX), 32 x 32 image sensor over a card slot, 24C04 | MAME marks it not working; here 119 of its 120 cards were read at the first try and duels play. English option. Achievements |
 | Dunk 'n Sunk (Kmart, 1979) | `dunksunk` | Rockwell MM76EL | Basketball and submarines, three skill levels. Achievements |
+| DVTech Nimbus 176-in-1 | `dvnimbus` | VT369, 16 MB | MAME marks it not working and guesses at a bad dump. The menu hands games 1 to 85 to a second memory chip that isn't dumped, and 14 more sit in a damaged part; the other 77 were started |
+| Deluxe Football with Instant Replay (Tiger Electronics, 1980) | `dxfootb` | TI TMS1400 | Games for one and two, scores and replay. Achievements |
+| EA Sports Classics: NHL 95 & FIFA Soccer 96 (JAKKS Pacific, Europe, 2004) | `easports` | Sunplus SPG110, 6 MB, 256 KB RAM with a battery | MAME marks it not working; here matches of both games were played with sound. Achievements for both |
+| Basketball 2 (Entex, 1980) | `ebaskb2` | TI TMS1100 | One or two players, two levels. Achievements |
+| Electronic Baseball (Entex, 1979) | `ebball` | TI TMS1000 | One or two players. Achievements |
+| Electronic Baseball 2 (Entex, 1979) | `ebball2` | TI TMS1000 | Nine innings played, one or two players. Achievements |
+| Electronic Baseball 3 (Entex, 1980) | `ebball3` | TI TMS1100 | One or two players, two levels. Achievements |
+| Black Knight Pinball (Entex, 1982) | `ebknight` | TI TMS1100 | Four skill levels. Achievements |
+| Dracula (Epoch, Japan, 1982) | `edracula` | NEC uPD553C, colour VFD | Played through several castle rooms. Achievements |
+| Electronic Football (Epoch, Japan, 1980) | `efball` | NEC uPD553C, VFD | One or two players, two levels. Achievements |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -487,6 +497,31 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Takara Duel Masters: Duel Station | `duelmast` | `duelmasters.u4` | 2,097,152 bytes | `2f11fcd7` |
 | Kmart Dunk 'n Sunk | `dunksunk` | `ge-e_1v2280` | 1,024 bytes | `90f17191` |
 | Kmart Dunk 'n Sunk | `dunksunk` | `mm76_dunksunk_output.pla` | 314 bytes | `410fa6d7` |
+| DVTech Nimbus 176-in-1 | `dvnimbus` | `2012-7-4-v1.bin` | 16,777,216 bytes | `a91d7aa6` |
+| Tiger Electronics Deluxe Football with Instant Replay | `dxfootb` | `mp7302` | 4,096 bytes | `a8077062` |
+| Tiger Electronics Deluxe Football with Instant Replay | `dxfootb` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Tiger Electronics Deluxe Football with Instant Replay | `dxfootb` | `tms1400_dxfootb_output.pla` | 557 bytes | `a1b3d2c0` |
+| JAKKS Pacific EA Sports Classics: NHL 95 & FIFA Soccer 96 | `easports` | `12_11.u3` | 4,194,304 bytes | `d750089e` |
+| JAKKS Pacific EA Sports Classics: NHL 95 & FIFA Soccer 96 | `easports` | `12_11.u4` | 2,097,152 bytes | `20a63445` |
+| JAKKS Pacific EA Sports Classics: NHL 95 & FIFA Soccer 96 | `easports` | `nvram` | 131,072 bytes | `bfcbd206` |
+| Entex Basketball 2 | `ebaskb2` | `6010_mp1218` | 2,048 bytes | `0089ede8` |
+| Entex Basketball 2 | `ebaskb2` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Entex Basketball 2 | `ebaskb2` | `tms1100_ebaskb2_output.pla` | 365 bytes | `c18103ae` |
+| Entex Electronic Baseball | `ebball` | `mp0914` | 1,024 bytes | `3c6fb05b` |
+| Entex Electronic Baseball | `ebball` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Entex Electronic Baseball | `ebball` | `tms1000_ebball_output.pla` | 365 bytes | `062bf5bb` |
+| Entex Electronic Baseball 2 | `ebball2` | `mp0923` | 1,024 bytes | `077acfe2` |
+| Entex Electronic Baseball 2 | `ebball2` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Entex Electronic Baseball 2 | `ebball2` | `tms1000_ebball2_output.pla` | 365 bytes | `adcd73d1` |
+| Entex Electronic Baseball 3 | `ebball3` | `6007_mp1204` | 2,048 bytes | `987a29ba` |
+| Entex Electronic Baseball 3 | `ebball3` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Entex Electronic Baseball 3 | `ebball3` | `tms1100_ebball3_output.pla` | 365 bytes | `00db663b` |
+| Entex Black Knight Pinball | `ebknight` | `mp1296` | 2,048 bytes | `bc57a46a` |
+| Entex Black Knight Pinball | `ebknight` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Entex Black Knight Pinball | `ebknight` | `tms1100_ebknight_output.pla` | 365 bytes | `00db663b` |
+| Epoch Dracula | `edracula` | `d553c_206.s01` | 2,048 bytes | `b524857b` |
+| Epoch Dracula | `edracula` | `edracula.svg` | 793,604 bytes | `062bd9b0` |
+| Epoch Electronic Football | `efball` | `d553c_080` | 2,048 bytes | `54c1027f` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

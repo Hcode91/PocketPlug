@@ -520,6 +520,59 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     else -> keyBit(code) and 0xF
                 }
             }
+            "ebball", "ebball2", "ebball3" -> when (code) {       // A bats; the shoulders are the second player's pitches
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_DPAD_DOWN -> 0x10
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_S -> if (id == "ebball") 0 else 0x800
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_C -> if (id == "ebball2") 0 else 0x400
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_D -> if (id == "ebball3") 0x1000 else 0
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_1 -> 0x20
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_2 -> 0x40
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_3 -> 0x80
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_4 -> 0x100
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_5 -> 0x200
+                else -> 0
+            }
+            "ebknight" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_SHIFT_LEFT -> 0x04
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_SHIFT_RIGHT -> 0x08
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER -> 0x10
+                else -> 0
+            }
+            "ebaskb2" -> when (code) {                            // A shoots, B passes
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x10
+                else -> keyBit(code) and 0xF
+            }
+            "dxfootb" -> when (code) {                            // A passes, B kicks; X and Y are green's: its kick is needed in a game for one too
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_C -> 0x100
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_V -> 0x200
+                else -> keyBit(code) and 0x3F
+            }
+            "efball" -> when (code) {                             // up, down, right = FORWARD, A passes, B kicks
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> 0x100
+                else -> keyBit(code) and 0x3B
+            }
+            "edracula" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x20
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x40
+                KeyEvent.KEYCODE_BUTTON_B -> 0x10
+                else -> keyBit(code) and 0x1F
+            }
+            "easports" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x8000
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x4000
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_A -> 0x2000
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_D -> 0x1000
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x400
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x200
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_C -> 0x800
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x100
+                else -> 0
+            }
             "dgun2953" -> when (code) {   // up, down, left, right, A, B, start, sound
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 0x01
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_S -> 0x02
@@ -531,7 +584,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
                 else -> 0
             }
-            "cybar120", "d12power", "d9_500", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853", "dturbogt" -> when (code) {   // NES order: A, B, select, start, then the pad
+            "cybar120", "d12power", "d9_500", "denv150", "dvnimbus", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853", "dturbogt" -> when (code) {   // NES order: A, B, select, start, then the pad
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x02
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04

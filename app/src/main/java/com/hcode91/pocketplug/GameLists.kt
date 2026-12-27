@@ -4864,6 +4864,85 @@ Valiant Rescue
 Wison
 Zero Tiger
 """), "The races come first, the other games from 15 on.")
+        "dvnimbus" -> Entry(lines("""
+86 Mega Man
+87 Mario Bros
+88 Mitsume Ga Tooru
+89 Monster In My Pocket
+90 Ms Pac Man
+91 Nekketsu Hockey Bu
+92 Nekketsu Shin Kiroku
+93 Ninja Kun
+94 Ninja Ryukenden 2
+95 Ninja Ryukenden 3
+96 Ninja Turtles 2
+97 Ninja Turtles 3
+98 Noah's Ark
+99 Nuts & Milk
+100 Othello
+101 Over Horizon
+102 Parodius
+103 Penguin Kun Wars
+104 Pinball
+105 Pooyan
+106 Popeye
+107 Power Blade
+108 Pro Wrestling
+109 Project Doom
+110 Rackets & Rivals
+111 Road Fighter
+112 Robocop
+113 Rollerblade Racer
+114 Shadow Of The Ninja
+115 Shatterhand
+116 Side Pocket
+117 Silver Surfer
+118 Sky Destroyer
+119 Slalom
+120 Snow Bros
+121 Sonson
+122 Space Invaders
+123 Spider Man
+124 Sqoon
+125 Star Force
+126 Star Wars
+127 Star Wars 2
+128 Sunman
+129 Super Chinese
+130 Super Contra
+131 Super Mario Bros
+132 Super Mario Bros 2
+133 Super Mario Bros 3
+134 Super Xevious
+135 Super Donkey Kong 2
+136 Sword Master
+137 Tank 1995
+138 Tennis
+139 Terminator
+140 Tetris
+141 Tetris 2
+142 Time Diver Eon Man
+143 Time Zone
+144 Tiny Toon Adventures
+145 Tom & Jerry
+146 Tom & Jerry 3
+147 Ufouria
+148 Volguard 2
+149 Warpman
+150 Wolverine
+151 Xevious
+152 Yoshi's Cookie
+153 Aero Engine
+156 Bingo Zap
+157 Birdie Nest
+163 Insect Chase
+164 Last Cabra
+166 Motor Rally
+168 Ocean Quest
+171 Pinball Track
+175 Runner Car
+176 Spin Ball
+"""), "The numbers are the ones in the console's menu. The other games are missing from the known dump.", numbered = false)
         "doraphon" -> Entry(lines("""
 Ice Cream Truck
 Noisy Forest

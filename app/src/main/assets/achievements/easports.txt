@@ -1,0 +1,6 @@
+# EA Sports Classics (SPG110). ram word 0x40 tells the games apart: 0x9f0f in FIFA, 0xfe80 in NHL 95. The home side's
+# score is a word of the RAM behind the ROM: byte 0x6950 in FIFA, 0x21bf2 in NHL 95
+fifa_goal | Goooal! | FIFA Soccer 96: score with the home side | 20 | u16[0x80]==0x9f0f && u16:sram[0x6950]>=1 && u16:sram[0x6950]<=30 @50
+fifa_three | Hat-trick | FIFA Soccer 96: score three in a match with the home side | 40 | u16[0x80]==0x9f0f && u16:sram[0x6950]>=3 && u16:sram[0x6950]<=30 @50
+nhl_goal | Light the lamp | NHL 95: score with the home side | 15 | u16[0x80]==0xfe80 && u16:sram[0x21bf2]>=1 && u16:sram[0x21bf2]<=40 @50
+nhl_five | Five hole | NHL 95: score five in a game with the home side | 40 | u16[0x80]==0xfe80 && u16:sram[0x21bf2]>=5 && u16:sram[0x21bf2]<=40 @50

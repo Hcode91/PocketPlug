@@ -224,6 +224,30 @@ bool Spg2xxCore::load(const std::vector<RomFile>& roms, std::string& error)
         }
         m_spg_io.m_i2cMem = m_eep16;
     }
+    if (m_cfg.board == 24) {
+        // EA Sports Classics: two ROM chips one after the other, and 256 KB of RAM whose lower half a battery keeps
+        // ("nvram" is what it starts with: the games hang on an empty one)
+        auto bytes = [&](const char* name, size_t want) {
+            std::vector<uint8_t> b;
+            for (auto& f : roms) if (f.name == name) {
+                b = f.data;
+                if (b.empty() && !f.path.empty()) if (FILE* fp = fopen(f.path.c_str(), "rb")) { b.resize(want); b.resize(fread(b.data(), 1, want, fp)); fclose(fp); }
+            }
+            return b;
+        };
+        std::vector<uint8_t> a = bytes("12_11.u3", 0x400000), b = bytes("12_11.u4", 0x200000), nv = bytes("nvram", 0x20000);
+        if (a.size() != 0x400000 || b.size() != 0x200000 || nv.size() != 0x20000) { error = "12_11.u3, 12_11.u4 and nvram are needed"; return false; }
+        m_romCopy.assign(0x300000, 0);
+        memcpy(m_romCopy.data(), a.data(), a.size());
+        memcpy(m_romCopy.data() + 0x200000, b.data(), b.size());
+        m_rom = m_romCopy.data();
+        m_romWords = m_romCopy.size();
+        m_sram.assign(0x20000, 0);
+        memcpy(m_sram.data(), nv.data(), nv.size());
+        startDevices();
+        reset();
+        return true;
+    }
     if (m_cfg.board == 9) {
         // ClickStart: any other file is the cartridge (16-bit, little-endian like the BIOS)
         for (auto& f : roms) {
@@ -408,13 +432,17 @@ uint16_t Spg2xxCore::read_word(uint32_t a)
         if (a >= 0x3d30 && a < 0x3e00) return m_spg_io.io_extended_r(a - 0x3d30);
         if (a >= 0x3e00 && a < 0x3e04) return m_spg_sysdma.dma_r(a - 0x3e00);
     }
+    if (!m_sram.empty() && a >= 0x3e0000 && a < 0x400000) return m_sram[a - 0x3e0000];
     return rom_word(a);
 }
 
 void Spg2xxCore::write_word(uint32_t a, uint16_t d)
 {
     a &= 0x7fffff;
-    if (a >= 0x4000) return;
+    if (a >= 0x4000) {
+        if (!m_sram.empty() && a >= 0x3e0000 && a < 0x400000) m_sram[a - 0x3e0000] = d;
+        return;
+    }
     if (m_v110) {
         if (a < 0x1000) m_ram[a] = d;
         else if (a >= 0x2000 && a < 0x3000) m_v110->write(a, d);
@@ -504,7 +532,7 @@ uint16_t Spg2xxCore::porta_r()
 {
     if (m_cfg.board == 11) return 0;
     if (m_cfg.board == 13) return uint16_t((m_inputs & 0x3ff) | (m_toggle ? 0x2000 : 0));
-    if (m_cfg.board == 14 || m_cfg.board == 21 || m_cfg.board == 23) return uint16_t(m_inputs);
+    if (m_cfg.board == 14 || m_cfg.board == 21 || m_cfg.board == 23 || m_cfg.board == 24) return uint16_t(m_inputs);
     if (m_cfg.board == 22) return uint16_t((m_inputs & 0xefff) | (m_prev_porta & 0x1000));      // the bank reads back
     if (m_cfg.board == 18) {
         // Inputs 0-23: the keys, row by row; 24-31: the phone's stick (12-15) and port A bit 7, its handset lifted.
@@ -603,7 +631,7 @@ uint16_t Spg2xxCore::portb_r()
         uint32_t i = m_inputs;
         return uint16_t((i >> 5 & 1) << 1 | (i >> 4 & 1) << 2 | (i >> 3 & 1) << 4 | (i >> 1 & 1) << 5 | (i >> 2 & 1) << 6 | (i & 1) << 7);
     }
-    if (m_cfg.board == 9 || m_cfg.board == 14 || m_cfg.board == 23) return 0;
+    if (m_cfg.board == 9 || m_cfg.board == 14 || m_cfg.board == 23 || m_cfg.board == 24) return 0;
     if (m_cfg.board == 21) return uint16_t(m_eeprom.doRead() << 3);
     if (m_cfg.board == 22) return uint16_t((m_prev_portb & 0xfffe) | m_i2c08.read());
     if (m_cfg.board == 13) return uint16_t(m_inputs >> 16 & 0xff);      // the second mat
@@ -721,7 +749,7 @@ uint16_t Spg2xxCore::portc_r()
     if (m_cfg.board == 12) return uint16_t((0xff7f & ~((m_inputs >> 7) & 3)) | m_i2c24.read() << 7);   // cybrtvbb: the 24C02's data line
     if (m_cfg.board == 4) return uint16_t(0xffff & ~((m_inputs >> 8 & 1) << 2));   // pause / menu
     if (m_cfg.board == 5) return uint16_t(0xfeff & ~(m_inputs >> 9 & 0x1f));       // player 2's mat; bit 8 battery ok (low)
-    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14 || m_cfg.board == 19 || (m_cfg.board >= 21 && m_cfg.board <= 23)) return 0;
+    if (m_cfg.board == 6 || m_cfg.board == 13 || m_cfg.board == 14 || m_cfg.board == 19 || (m_cfg.board >= 21 && m_cfg.board <= 24)) return 0;     // 24: two pads
     if (m_cfg.board == 15) return 0xfeff;     // bit 8 low: the batteries are fine
     return 0xffff;     // board 8: "P3" is all DIPs left high
 }
@@ -1040,6 +1068,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
     if (m_cfg.i2cSave) w.put(m_i2c24);
     if (m_cfg.board == 15 || m_cfg.board == 22) w.put(m_i2c08);
     if (m_cfg.board == 20) w.put(m_eep16);
+    if (!m_sram.empty()) w.raw(m_sram.data(), m_sram.size() * 2);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
     }
@@ -1058,6 +1087,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
     if (m_cfg.i2cSave) r.get(m_i2c24);
     if (m_cfg.board == 15 || m_cfg.board == 22) r.get(m_i2c08);
     if (m_cfg.board == 20) r.get(m_eep16);
+    if (!m_sram.empty()) r.raw(m_sram.data(), m_sram.size() * 2);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);
     }
