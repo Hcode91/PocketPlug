@@ -376,6 +376,13 @@ Core* createCore(const std::string& id)
         c.secondMat = true;
         return new XavixCore(c);
     }
+    if (id == "ekara") {      // Takara e-kara (SSD XaviX, 1 MB, and song cartridges)
+        XavixCore::Config c;
+        c.romName = "ekara.bin";
+        c.romSize = 0x100000;
+        c.ekara = true;
+        return new XavixCore(c);
+    }
     if (id == "88in1joy") {   // Play Vision Joystick88 (VT02/03, 4 MB)
         Vt369Config c;
         c.romName = "88in1joystick.bin";

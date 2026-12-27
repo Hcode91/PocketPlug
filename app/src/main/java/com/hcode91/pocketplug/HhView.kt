@@ -538,6 +538,67 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER -> 0x10
                 else -> 0
             }
+            "efootb4" -> when (code) {                            // A runs with the ball, B passes, X kicks, START is STATUS
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> 0x40
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ENTER -> 0x80
+                else -> keyBit(code) and 0xF
+            }
+            "einvader", "einvader2", "einspace", "egalaxn2" -> when (code) {   // left, right and fire
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> if (id == "einspace") 0x20 else 0
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> if (id == "einspace") 0x40 else 0
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_X -> 0x10
+                else -> keyBit(code) and 0xF
+            }
+            "elecbowl" -> when (code) {                           // A rolls, START is a new game
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_N -> 0x20
+                else -> 0
+            }
+            "elecdet" -> when (code) {                            // A ENTER, B END TURN, X SUSPECT, Y PRIVATE QUESTION, R1 I ACCUSE, START / SELECT on and off; digits on a keyboard
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> 1 shl (code - KeyEvent.KEYCODE_0)
+                in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> 1 shl (code - KeyEvent.KEYCODE_NUMPAD_0)
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> 0x400
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_E -> 0x800
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_S -> 0x1000
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_P -> 0x2000
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_A -> 0x4000
+                KeyEvent.KEYCODE_BUTTON_START -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_SELECT -> 0x10000
+                else -> 0
+            }
+            "eleciq" -> when (code) {                             // the ring on the d-pad, its corners on L1 R1 L2 R2; letters and numbers on a keyboard or by touch
+                in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_F -> 1 shl (code - KeyEvent.KEYCODE_A)
+                in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_5 -> 0x40 shl (code - KeyEvent.KEYCODE_1)
+                KeyEvent.KEYCODE_BUTTON_L1 -> 0x800
+                KeyEvent.KEYCODE_DPAD_UP -> 0x1000
+                KeyEvent.KEYCODE_BUTTON_R1 -> 0x2000
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x4000
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_L2 -> 0x10000
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x20000
+                KeyEvent.KEYCODE_BUTTON_R2 -> 0x40000
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_R -> 0x80000
+                else -> 0
+            }
+            "elbaskb" -> when (code) {                            // up, left and right, and STEAL
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
+                else -> keyBit(code) and 0xD
+            }
+            "ekara" -> when (code) {                              // up and down choose, A starts, B cancels; the shoulder keys are volume and tempo
+                KeyEvent.KEYCODE_DPAD_UP -> 0x08
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x04
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x100
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 0x200
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_E -> 0x01
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_F -> 0x02
+                KeyEvent.KEYCODE_BUTTON_L1 -> 0x10
+                KeyEvent.KEYCODE_BUTTON_R1 -> 0x20
+                KeyEvent.KEYCODE_BUTTON_L2 -> 0x40
+                KeyEvent.KEYCODE_BUTTON_R2 -> 0x80
+                else -> 0
+            }
             "ebaskb2" -> when (code) {                            // A shoots, B passes
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_X -> 0x20
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x10

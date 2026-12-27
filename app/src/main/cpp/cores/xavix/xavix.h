@@ -41,6 +41,8 @@ public:
         bool camOnEx = false;     // camera clock on EX1 bit 2 and LED on EX out 1 bit 5 (PreCure) instead of IN1 / IO1
         bool superXavix = false;  // SSD 2002: twice the clock, extended I/O ports, extra video registers
         uint8_t in1Default = 0;   // IN1 bits held high (MAME DIP defaults)
+        bool ekara = false;       // e-kara microphone: a cartridge slot below $600000, the microphone on ADC channel 0,
+                                  // and buttons and a two-digit display on one matrix over IO0 / IO1 (inputs 0-9 = MAME's EXTRA0 / EXTRA1)
         bool secondMat = false;                     // option 0 plugs a second dance mat in (IN1 bit 1)
         uint8_t exDefault[3] = { 0, 0, 0 };   // SSD 2002 extended inputs EX0-EX2
     };
@@ -60,6 +62,9 @@ public:
     // the memory chip as a file
     bool mediaInsert(int slot, const std::string& path, std::string& error) override;
     bool mediaSave(int slot, const std::string& path) override;
+    void micInput(const int16_t* mono, size_t n, int rate) override;
+    // e-kara: the two digits on the microphone, segments A-G (left in bits 0-6, right in bits 8-14)
+    int mediaActivity() override { return m_ek.digits[0] | m_ek.digits[1] << 8; }
     void setAnalog(int stick, float x, float y) override { if (stick >= 0 && stick < 2) { m_ax[stick] = x; m_ay[stick] = y; m_analogSet = true; } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
@@ -110,7 +115,7 @@ private:
     // ---- low bus ($0000-$7FFF) ----
     uint8_t lowRead(uint16_t a);
     void lowWrite(uint16_t a, uint8_t d);
-    uint8_t rom(uint32_t a) const { return m_rom[a & (m_romLen - 1)]; }
+    uint8_t rom(uint32_t a) const { return m_cartLen && (a & 0x7fffff) < 0x600000 ? m_cartData[a & (m_cartLen - 1)] : m_rom[a & (m_romLen - 1)]; }
     uint8_t lowBypass(uint16_t a);
     uint8_t readBypass(uint32_t a);
     uint8_t txarray(uint16_t o) const;
@@ -158,6 +163,16 @@ private:
     std::vector<uint8_t> m_romData;
     const uint8_t* m_rom = nullptr;
     uint32_t m_romLen = 1;
+    std::vector<uint8_t> m_cartData;
+    uint32_t m_cartLen = 0;
+    struct Ekara { uint8_t select, pending, digits[2]; } m_ek = {};
+    void ekaraIo0();
+    void ekaraIo1();
+    uint8_t micSample() const;
+    std::vector<int16_t> m_mic;    // the phone's sound still to be heard, at m_micRate
+    int m_micRate = 44100;
+    double m_micPos = 0;           // where this frame starts in it
+    int64_t m_micCycle = 0;        // and the CPU cycle it started on
     uint32_t m_inputs = 0;
     bool m_mat2 = false;
     uint32_t m_out[512 * 224];
@@ -199,7 +214,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

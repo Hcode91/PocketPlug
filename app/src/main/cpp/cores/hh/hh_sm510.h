@@ -25,6 +25,7 @@ private:
     void inputsChanged() override { updateK(); }
     uint8_t readK() override;
     int readBA() override { return 1; }
+    int readB() override;
     void writeR(uint8_t r) override;
     void lcd(const uint8_t segs[9][2]) override;
     void tick1k() override;

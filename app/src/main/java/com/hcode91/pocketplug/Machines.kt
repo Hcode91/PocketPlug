@@ -2822,6 +2822,182 @@ object Machines {
             ),
         ),
         MachineDef(
+            id = "efootb4",
+            title = "Entex Color Football 4",
+            subtitle = "1980 tabletop football with red and green players and a row of glowing digits, for one or two (MAME set: efootb4)",
+            chip = "TI TMS1670",
+            region = "USA",
+            year = "1980",
+            roms = listOf(
+                RomSpec("6009_mp7551", 0x1000L, 0x54fa7244L),
+                RomSpec("tms1100_common2_micro.pla", 0x363L, 0x7cc90264L),
+                RomSpec("tms1400_efootb4_output.pla", 0x22dL, 0x5c87c753L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "KICK starts each half and every kick-off. You are red and run to the left.",
+                "RUN or PASS starts a play. STATUS shows the score, the down and the time, and goes back to the field.",
+            ),
+        ),
+        MachineDef(
+            id = "egalaxn2",
+            title = "Entex Galaxian 2",
+            subtitle = "1981 tabletop space shooter with a colour tube, for one player or two at once from opposite ends (MAME set: egalaxn2)",
+            chip = "Hitachi HD38820",
+            region = "USA",
+            year = "1981",
+            roms = listOf(
+                RomSpec("hd38820a13", 0x1100L, 0x112b721bL),
+                RomSpec("egalaxn2.svg", 0x7c01fL, 0xe6df6664L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Move with the stick and shoot down the diving aliens. PLAYERS on 2 gives the far end to a friend.",
+            ),
+        ),
+        MachineDef(
+            id = "einspace",
+            title = "Epoch Invader From Space",
+            subtitle = "1980 Japanese tabletop shooter with a colour tube: shoot the invaders and their saucer (MAME set: einspace)",
+            chip = "NEC uPD552C",
+            region = "Japan",
+            year = "1980",
+            roms = listOf(
+                RomSpec("d552c_054", 0x400L, 0x913d9c13L),
+                RomSpec("einspace.svg", 0x1b12eL, 0x1ec324b8L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Press SELECT, then START.",
+            ),
+        ),
+        MachineDef(
+            id = "einvader",
+            title = "Entex Space Invader",
+            subtitle = "1980 LED handheld: hold back the invaders from behind two shelters (MAME set: einvader)",
+            chip = "TI TMS1100",
+            region = "USA",
+            year = "1980",
+            roms = listOf(
+                RomSpec("mp1211", 0x800L, 0xb6efbe8eL),
+                RomSpec("tms1100_common2_micro.pla", 0x363L, 0x7cc90264L),
+                RomSpec("tms1100_einvader_output.pla", 0x16dL, 0x490158e1L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "The game starts at once. Your gun is at the bottom, the lights falling towards it are their shots.",
+            ),
+        ),
+        MachineDef(
+            id = "einvader2",
+            title = "Entex Super Space Invader 2",
+            subtitle = "1982 tabletop shooter with a colour tube, for one player or two side by side (MAME set: einvader2)",
+            chip = "Hitachi HD38800",
+            region = "USA",
+            year = "1982",
+            roms = listOf(
+                RomSpec("inv2_hd38800a31", 0x1100L, 0x10e39521L),
+                RomSpec("einvader2.svg", 0x35156L, 0x31badc0cL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "The game starts at once. PLAYERS on 2 brings the second set of keys to life.",
+            ),
+        ),
+        MachineDef(
+            id = "ekara",
+            title = "Takara e-kara",
+            subtitle = "2000 karaoke microphone that plugs into a TV and takes song cartridges. With no cartridge it only asks for one (MAME set: ekara)",
+            chip = "SSD XaviX",
+            region = "USA",
+            year = "2000",
+            roms = listOf(
+                RomSpec("ekara.bin", 0x100000L, 0x9b27c4a2L),
+            ),
+            skin = Skin.PAD_TV,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x400000,
+            knownCarts = ekaraTitles,
+            builtInGame = "Switch on with no cartridge",
+            setup = listOf(
+                "Add a song cartridge dump first: the microphone has no songs of its own.",
+                "The phone's microphone picks up your voice once you allow it. Wear headphones, or it will hear the TV and howl.",
+                "SELECT picks a song, START plays it. The small digits are on the microphone.",
+            ),
+        ),
+        MachineDef(
+            id = "elbaskb",
+            title = "Elektronika Basketbol (IM-55)",
+            subtitle = "1990s Soviet LED basketball: move the ball up the court, shoot, and steal it back, for one or two (MAME set: elbaskb)",
+            chip = "KB1013VK1-2 (Sharp SM5A copy)",
+            region = "Russia",
+            year = "199?",
+            roms = listOf(
+                RomSpec("im-55.bin", 0x740L, 0x006f82d0L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "The up arrow moves the ball up the court and shoots, left and right change its place.",
+                "ОТБОР steals the ball. АУТ is out of bounds, ПРОБЕЖКА is travelling.",
+            ),
+        ),
+        MachineDef(
+            id = "elecbowl",
+            title = "Marx Series 300 Electronic Bowling",
+            subtitle = "1978 tabletop bowling lane that keeps the score for one or two. A real ball rolled over its contacts; here you time the aim (MAME set: elecbowl)",
+            chip = "TI TMS1100",
+            region = "USA",
+            year = "1978",
+            roms = listOf(
+                RomSpec("mp3403.u9", 0x800L, 0x9eabaa7dL),
+                RomSpec("tms1100_common3_micro.pla", 0x363L, 0x03574895L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "The light sweeps from gutter to gutter: press ROLL to let the ball go there.",
+                "The pocket in the middle is a strike. The ball comes back by itself for the next throw.",
+            ),
+        ),
+        MachineDef(
+            id = "elecdet",
+            title = "Ideal Electronic Detective",
+            subtitle = "1979 board game console: question the suspects on their cards and find which of the twenty did it (MAME set: elecdet)",
+            chip = "TI TMS0980",
+            region = "USA",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp6100a", 0x1000L, 0x9522fb2dL),
+                RomSpec("tms0980_common1_instr.pla", 0x4deL, 0x42db9a38L),
+                RomSpec("tms0980_common1_micro.pla", 0x7beL, 0x3709014fL),
+                RomSpec("tms0980_common1_segment.pla", 0x9dL, 0x399aa481L),
+                RomSpec("tms0980_elecdet_output.pla", 0x160L, 0x5d12c24aL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Press ON and wait for ON to show. Then the level (1-3), the number of players (1-4) and ENTER.",
+                "It was made to be played with the suspect cards and the manual: the clues on the display only make sense with them.",
+                "To name the culprit press I ACCUSE, the suspect's number and ENTER.",
+            ),
+        ),
+        MachineDef(
+            id = "eleciq",
+            title = "Conic Electronic I.Q.",
+            subtitle = "1979 LED peg solitaire: jump light over light until one is left, against the clock (MAME set: eleciq)",
+            chip = "TI TMS1000",
+            region = "Hong Kong",
+            year = "1979",
+            roms = listOf(
+                RomSpec("mp0908", 0x400L, 0xdb59b82cL),
+                RomSpec("tms1000_common2_micro.pla", 0x363L, 0xd33da3cfL),
+                RomSpec("tms1000_eleciq_output.pla", 0x16dL, 0xb8e04232L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Pick a light with its letter and number, then an arrow to jump over its neighbour into a gap. The light jumped over goes out.",
+                "You have 99 on the clock. RESET deals a new board.",
+            ),
+        ),
+        MachineDef(
             id = "dphh8213",
             title = "Digital Pocket Hand Held System 20-in-1 (Model 8213)",
             subtitle = "Pocket console with 20 games on a colour screen (MAME set: dphh8213)",
@@ -3543,7 +3719,7 @@ object Machines {
                 + "atakaast zip and MAME's gnw_mmouse zip, which holds the same program "
                 + "(MAME set: atakaast)",
             chip = "Kvazar KB1013VK1-2 (Sharp SM5A)",
-            region = "USSR",
+            region = "Russia",
             year = "1992",
             roms = listOf(
                 RomSpec("im-53.bin", 0x740L, 0xcb820c32L),
@@ -3574,7 +3750,7 @@ object Machines {
             subtitle = "1991 LCD skiing-style car game: steer through the gates with the arrow keys, SPEED to go "
                 + "faster; GAME A / GAME B start, TIME shows the clock (MAME set: auslalom)",
             chip = "Kvazar KB1013VK1-2 (Sharp SM5A)",
-            region = "USSR",
+            region = "Russia",
             year = "1991",
             roms = listOf(
                 RomSpec("im-23.bin", 0x740L, 0x3b6e726fL),
@@ -4145,7 +4321,7 @@ object Machines {
             subtitle = "1985 Soviet home computer built into its keyboard and plugged into a TV: a 16-bit PDP-11-compatible "
                 + "CPU, 32 KB of RAM, the monitor and the FOCAL language in ROM (MAME set: bk0010)",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, 1-bit speaker",
-            region = "USSR",
+            region = "Russia",
             year = "1985",
             roms = listOf(
                 RomSpec("monit10.rom", 0x2000L, 0x26c6e8a0L),
@@ -4165,7 +4341,7 @@ object Machines {
             subtitle = "1987 version of the 10 with Vilnius BASIC in ROM in place of FOCAL; the most common model "
                 + "(MAME set: bk001001, with monit10.rom from the bk0010 set)",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, 1-bit speaker",
-            region = "USSR",
+            region = "Russia",
             year = "1987",
             roms = listOf(
                 RomSpec("monit10.rom", 0x2000L, 0x26c6e8a0L),
@@ -4186,7 +4362,7 @@ object Machines {
             subtitle = "The 10 with the floppy controller card and 16 KB more RAM (Elektronika BK-0010 with the KMD controller; "
                 + "MAME set: bk0010fd, with monit10.rom and focal.rom from the bk0010 set). No disk drives yet: it stops in the monitor",
             chip = "K1801VM1 (PDP-11 instruction set) @ 3 MHz, 512x256 bitmap, floppy controller ROM",
-            region = "USSR",
+            region = "Russia",
             year = "1987",
             roms = listOf(
                 RomSpec("monit10.rom", 0x2000L, 0x26c6e8a0L),
@@ -4206,7 +4382,7 @@ object Machines {
             subtitle = "1989 successor: 128 KB of banked RAM, colour palettes, two screen pages and a BASIC in ROM, "
                 + "with the floppy controller (MAME set: bk0011, plus disk_253.rom from bk_kmd). No disk drives yet",
             chip = "K1801VM1 (PDP-11 instruction set) @ 4 MHz, 512x256 bitmap with 16 palettes, floppy controller ROM",
-            region = "USSR",
+            region = "Russia",
             year = "1989",
             roms = listOf(
                 RomSpec("bk11_199_basic2.rom", 0x2000L, 0x34273976L),
@@ -4230,7 +4406,7 @@ object Machines {
             subtitle = "1990 revision of the 11; it starts straight into its BASIC (MAME set: bk0011m, "
                 + "plus disk_326.rom from bk_kmd). No disk drives yet",
             chip = "K1801VM1 (PDP-11 instruction set) @ 4 MHz, 512x256 bitmap with 16 palettes, floppy controller ROM",
-            region = "USSR",
+            region = "Russia",
             year = "1990",
             roms = listOf(
                 RomSpec("bk11m_328_basic2.rom", 0x2000L, 0xdeb0b29fL),

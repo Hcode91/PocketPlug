@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace {
-enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI, CTNTUNE, EFBALL, EDRACULA };
+enum Kind { ALNCHASE, ASTROCMD, BCCLIMBR, BGALAXN, BGUNF, BMSOCCER, BMSAFARI, CTNTUNE, EFBALL, EDRACULA, EINSPACE };
 }
 
 struct Ucom4Game {
@@ -44,6 +44,8 @@ const Ucom4Game kGames[] = {
     // Epoch Electronic Football (1980): uPD553C, VFD of ten digits with players and arrows round them (a lamp game to the
     // skin). Bits: up 0, down 1, FORWARD 3, PASS 4, KICK 5, DOWN-FIELD 6, SCORE-TIME 7, P2 KICK RETURN 8, up 12, down 13
     { "efball", EFBALL, UCOM4::UCOM43, false, 400000, "d553c_080", 0x800, "", 10, 11 },
+    // Epoch Invader From Space (1980): uPD552C, VFD. Bits: left 2, right 3, fire 4, SELECT 5, START 6
+    { "einspace", EINSPACE, UCOM4::UCOM44, false, 400000, "d552c_054", 0x400, "einspace.svg", 10, 16 },
     // Epoch Dracula (1982): uPD553C, VFD. Bits: directions 0-3, button 4, SELECT 5, START 6
     { "edracula", EDRACULA, UCOM4::UCOM43, false, 400000, "d553c_206.s01", 0x800, "edracula.svg", 8, 18 },
 };
@@ -152,6 +154,10 @@ uint8_t HhUcom4Core::input(int port)
         if (port == UCOM4::PA) return uint8_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 0 : 2) | in(6) << 2 | in(7) << 3);
         if (port == UCOM4::PB) return uint8_t(in(0) | in(1) << 1 | in(3) << 2 | in(4) << 3);
         if (port == UCOM4::PC) return uint8_t(in(13) | in(12) << 1 | in(8) << 2 | in(5) << 3);
+        return 0;
+    case EINSPACE:
+        if (port == UCOM4::PA) return uint8_t(in(5) | in(6) << 1 | in(4) << 2);
+        if (port == UCOM4::PB) return uint8_t(in(3) | in(2) << 1);
         return 0;
     case EDRACULA:
         if (port == UCOM4::PA) return uint8_t(in(5) | in(6) << 1 | in(4) << 2);
@@ -279,6 +285,18 @@ void HhUcom4Core::output(int port, uint8_t data)
             m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
         }
         m_disp.matrix(now(), m_s.grid & 0x3ff, m_s.plate & 0x7ff);
+        break;
+    case EINSPACE:
+        // C, D, I1: grid (I0: speaker); E, F, G, H1-3: plate
+        if (port == UCOM4::PI) speaker(data & 1);
+        if (port == UCOM4::PC || port == UCOM4::PD || port == UCOM4::PI) {
+            int shift = port == UCOM4::PI ? 8 : (port - UCOM4::PC) * 4;
+            m_s.grid = (m_s.grid & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        } else if (port >= UCOM4::PE && port <= UCOM4::PH) {
+            int shift = (port - UCOM4::PE) * 4;
+            m_s.plate = (m_s.plate & ~(0xfu << shift)) | (uint32_t(data) << shift);
+        }
+        m_disp.matrix(now(), m_s.grid & 0x3ff, m_s.plate & 0xffff);
         break;
     case EDRACULA:
         // C, D: grid; E, F, G, H, I0-1: plate (I2: speaker)

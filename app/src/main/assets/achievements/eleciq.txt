@@ -1,0 +1,2 @@
+# Conic Electronic I.Q. (TMS1000): RAM nibble 0x10 is 5 when one light is left (15 when the time is up)
+solved | High I.Q. | Jump until a single light is left | 60 | nib[0x10]==5 @20

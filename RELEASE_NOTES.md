@@ -1,6 +1,6 @@
-**New in 1.27.0** (everything since 1.16.0)
+**New in 1.28.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, seventy-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -73,6 +73,16 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, seventy-n
 - **Electronic Baseball 1, 2 and 3** (1979-80), **Basketball 2** (1980) and **Black Knight Pinball** (1982), by Entex.
 - **Tiger Deluxe Football with Instant Replay** (1980), on 80 red and green lamps. In a game for one you also press green's KICK when green kicks off.
 - **Epoch Electronic Football** (1980) and **Epoch Dracula** (1982), with their glowing tubes. In Dracula press SELECT before START.
+
+**Space games, a detective, bowling and karaoke**
+
+- **Entex Space Invader** (1980), **Super Space Invader 2** (1982) and **Galaxian 2** (1981), and **Epoch Invader From Space** (1980). The two Entex tube games also play two at once.
+- **Entex Color Football 4** (1980), with red and green players on one field.
+- **Elektronika Basketbol** (IM-55), a Soviet LED game from the 1990s, for one or two.
+- **Marx Series 300 Electronic Bowling** (1978): the real one had a small ball rolling over contacts. Here a light sweeps across the lane and ROLL lets the ball go.
+- **Ideal Electronic Detective** (1979): find the culprit among twenty suspects. It was made to be played with its paper cards and manual.
+- **Conic Electronic I.Q.** (1979): peg solitaire with lights, against the clock.
+- **Takara e-kara** (2000), a karaoke microphone: it has no songs of its own and asks for a cartridge. Song cartridges and singing through the phone's microphone are in, but haven't been tested yet.
 - **DVTech Nimbus 176-in-1** (2012), a pocket console from Russia: 77 of its games run. The other 99 are missing from the only known dump, or damaged in it.
 - **Coleco Pac-Man** now shows the walls of its maze.
 
@@ -102,7 +112,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, seventy-n
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 - New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661 and the ten machines under "Cards, a sword, drums and dreams", are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS, the e-kara and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661 and the ten machines under "Cards, a sword, drums and dreams", are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -110,6 +120,6 @@ All of these have achievements except the FM TOWNS and Name That Tune, which kee
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.27.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.28.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

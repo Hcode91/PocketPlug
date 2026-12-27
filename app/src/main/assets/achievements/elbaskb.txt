@@ -1,0 +1,4 @@
+# Elektronika Basketbol (KB1013VK1-2): your score is RAM nibbles 0x44 (tens, 11 = blank) and 0x45; the other side's tens are 0x46
+basket | Swish | Score a basket | 10 | nib[0x44]==11 && nib[0x45]>=2 && nib[0x45]<=9 @20
+ten | Double figures | Score 10 points | 30 | nib[0x44]>=1 && nib[0x44]<=9 && nib[0x45]<=9 @20
+defence | Good defence | Reach 10 points before the other side does | 60 | nib[0x44]==1 && nib[0x45]<=9 && nib[0x46]==11 @20

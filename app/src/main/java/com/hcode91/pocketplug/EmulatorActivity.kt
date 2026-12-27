@@ -1415,8 +1415,8 @@ class EmulatorActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == DS_MIC_REQUEST) {
-            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startDsMic()
-            else Toast.makeText(this, "Without the microphone, the MIC button still blows into it for you.", Toast.LENGTH_LONG).show()
+            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) { if (ds != null) startDsMic() else startSingMic() }
+            else if (ds != null) Toast.makeText(this, "Without the microphone, the MIC button still blows into it for you.", Toast.LENGTH_LONG).show()
             return
         }
         if (requestCode == CAM_REQUEST && ds != null) {
@@ -1440,6 +1440,7 @@ class EmulatorActivity : Activity() {
         }
         if (skinRoot != null) updateScreens()
         if (ds != null) startDsMic()
+        startSingMic()
         if (racketGame) updateSwing()
         if (machine.badge == "angel" || machine.badge == "umino") {
             val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -2882,6 +2883,7 @@ class EmulatorActivity : Activity() {
                 pc98?.indicators = Native.mediaActivity(handle)
                 towns?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
+                if (machine.id == "ekara") Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
                 r
             }
             }
@@ -3064,9 +3066,26 @@ class EmulatorActivity : Activity() {
     private fun startDsMic() {
         if (dsMic != null || !dsPrefs.getBoolean("ds_mic", false)) return
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        openMic()
+    }
+
+    private fun openMic() {
         val rate = 44100
         val mic = PhoneMic(rate) { b, n -> synchronized(coreLock) { if (handle != 0L) Native.micInput(handle, b, n, rate) } }
         if (mic.start()) dsMic = mic else Toast.makeText(this, "The phone's microphone isn't available", Toast.LENGTH_LONG).show()
+    }
+
+    /** the e-kara's two digits as an 8 x 8 lamp picture for its skin */
+    private val micDigits = IntArray(64)
+
+    /** The e-kara is a microphone: with a song cartridge in, the phone's stands in for it (asking the first time). */
+    private fun startSingMic() {
+        if (machine.id != "ekara" || cartFile == null || dsMic != null || handle == 0L) return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { openMic(); return }
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        if (prefs.getBoolean("singmic_asked", false)) return
+        prefs.edit().putBoolean("singmic_asked", true).apply()
+        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), DS_MIC_REQUEST)
     }
 
     private fun stopDsPeripherals() {

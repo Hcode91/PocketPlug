@@ -5,7 +5,7 @@
 #include <cstring>
 
 namespace {
-enum Kind { GNW_MMOUSE, AUSLALOM };
+enum Kind { GNW_MMOUSE, AUSLALOM, ELBASKB };
 }
 
 struct Sm510Game {
@@ -21,6 +21,9 @@ const Sm510Game kGames[] = {
     { "atakaast", GNW_MMOUSE, "im-53.bin", "atakaast.svg" },
     // Elektronika Autoslalom (1990): KB1013VK1-2
     { "auslalom", AUSLALOM, "im-23.bin", "auslalom.svg" },
+    // Elektronika Basketbol (1990s): KB1013VK1-2 with lamps: the picture is 16 x 8 (segment row x, common y * 2 + z).
+    // Bits: up 0, left 2, right 3, steal 4; the second player's 12-15 and 5; options 0 players, 1 level
+    { "elbaskb", ELBASKB, "im-55.bin", "" },
 };
 const Sm510Game* find(const std::string& id)
 {
@@ -40,9 +43,10 @@ bool HhSm510Core::load(const std::vector<RomFile>& roms, std::string& error)
     const RomFile* rom = nullptr;
     for (auto& r : roms) if (r.name == m_g->rom) rom = &r;
     if (!rom) { error = std::string("Missing ") + m_g->rom; return false; }
-    if (!loadScreen(roms, m_g->svg, 1, 1, error)) return false;
+    const bool lamps = !m_g->svg[0];
+    if (!loadScreen(roms, m_g->svg, lamps ? 16 : 1, lamps ? 8 : 1, error)) return false;
     m_segKey.assign(16 * 4 * 2, -1);
-    for (int x = 0; x < 16; x++)
+    if (!lamps) for (int x = 0; x < 16; x++)
         for (int y = 0; y < 4; y++)
             for (int z = 0; z < 2; z++)
                 m_segKey[size_t((x * 4 + y) * 2 + z)] =
@@ -68,6 +72,11 @@ uint8_t HhSm510Core::inputLine(int line) const
         if (line == 1) return uint8_t(in(5) | in(4) << 1 | in(1) << 2 | in(0) << 3);
         if (line == 2) return uint8_t(in(8) | in(7) << 1 | in(6) << 2 | in(9) << 3);
         return 0;
+    case ELBASKB:
+        // R2: second player's right, up, left, steal; R3: first player's; R4: the level
+        if (line == 0) return uint8_t(in(15) | in(12) << 1 | in(14) << 2 | in(5) << 3);
+        if (line == 1) return uint8_t(in(3) | in(0) << 1 | in(2) << 2 | in(4) << 3);
+        return m_opt[1] ? 4 : 2;
     case AUSLALOM:
         // R3: right, Start, left, Speed; R4: Time, Game B, Game A, Alarm
         if (line == 1) return uint8_t(in(3) | in(5) << 1 | in(2) << 2 | in(4) << 3);
@@ -83,6 +92,8 @@ uint8_t HhSm510Core::readK()
     for (int i = 0; i < 3; i++) if (m_s.inpMux >> i & 1) k |= inputLine(i);
     return k;
 }
+
+int HhSm510Core::readB() { return m_g->kind == ELBASKB ? (m_opt[0] ? 1 : 0) : 1; }
 
 void HhSm510Core::writeR(uint8_t r)
 {
@@ -117,6 +128,12 @@ void HhSm510Core::runFrame()
     int done = 0;
     while (done < n) done += runCpu(std::min(n - done, 64));
     audioTo(double(now()));
+    if (m_g->kind == ELBASKB) {
+        for (int zx = 0; zx < 32; zx++)
+            for (int y = 0; y < 4; y++) m_fb[size_t((zx >> 1) * 8 + y * 2 + (zx & 1))] = m_s.decay[y][zx] >= DECAY_PIVOT ? 0xffffffffu : 0xff000000u;
+        if (m_audio.size() > 44100) m_audio.erase(m_audio.begin(), m_audio.end() - 4410);
+        return;
+    }
     std::fill(m_levels.begin(), m_levels.end(), 0);
     for (int zx = 0; zx < 32; zx++)
         for (int y = 0; y < 4; y++) {

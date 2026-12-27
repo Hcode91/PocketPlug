@@ -1,0 +1,4 @@
+# Entex Space Invader (TMS1100): the score is RAM nibbles 0x22 (hundreds) to 0x20
+fifty | Ground fire | Score 50 | 10 | dig[0x22,0x21,0x20]>=50 && dig[0x22,0x21,0x20]<=999 @20
+hundred | Hold the line | Score 100 | 30 | dig[0x22,0x21,0x20]>=100 && dig[0x22,0x21,0x20]<=999 @20
+threehundred | Invasion over | Score 300 | 60 | dig[0x22,0x21,0x20]>=300 && dig[0x22,0x21,0x20]<=999 @20

@@ -26,6 +26,12 @@ bool XavixCore::load(const std::vector<RomFile>& roms, std::string& error)
         if (r.name == m_cfg.romName) {
             if (r.data.size() < m_cfg.romSize) { error = m_cfg.romName + " is too small"; return false; }
             m_romData.assign(r.data.begin(), r.data.begin() + m_cfg.romSize);
+        } else if (m_cfg.ekara) {
+            // a song cartridge: a plain ROM of up to 4 MB, repeated over its space
+            const size_t n = r.data.size();
+            if (n < 0x10000 || n > 0x400000 || (n & (n - 1))) { error = r.name + " isn't an e-kara cartridge"; return false; }
+            m_cartData = r.data;
+            m_cartLen = uint32_t(n);
         }
     }
     if (m_romData.empty()) { error = "Missing " + m_cfg.romName; return false; }
@@ -59,6 +65,8 @@ void XavixCore::reset()
 
     std::memset(&m_cpu, 0, sizeof(m_cpu));
     std::memset(&m_scan, 0, sizeof(m_scan));
+    std::memset(&m_ek, 0, sizeof(m_ek));
+    m_mic.clear(); m_micPos = 0; m_micCycle = 0;
     m_cpu.sstackpos = 0xff;
     m_cpu.s = 0xfd;
     m_cpu.p = 0x34;
@@ -296,10 +304,48 @@ void XavixCore::io1Lines()
     i2cScl((dir & 0x10) ? (d >> 4 & 1) : 0);
 }
 
+// ---- e-kara (MAME xavix_ekara_state): IO0 picks a matrix row, which is also a segment of the display; the digits are on IO1 ----
+
+void XavixCore::ekaraIo0()
+{
+    const uint8_t select = m_s.io0Data & m_s.io0Dir, segment = select & 0x7f;
+    m_ek.pending = segment && !(segment & (segment - 1)) && segment != (m_ek.select & 0x7f);
+    m_ek.select = select;
+}
+
+void XavixCore::ekaraIo1()
+{
+    if (!m_ek.pending) return;
+    const uint8_t segment = m_ek.select & 0x7f, d = m_s.io1Data & m_s.io1Dir;
+    for (int i = 0; i < 2; i++)
+        m_ek.digits[i] = uint8_t((d >> (3 - i) & 1) ? m_ek.digits[i] | segment : m_ek.digits[i] & ~segment);
+    m_ek.pending = 0;
+}
+
+void XavixCore::micInput(const int16_t* mono, size_t n, int rate)
+{
+    if (!m_cfg.ekara || rate <= 0) return;
+    m_micRate = rate;
+    m_mic.insert(m_mic.end(), mono, mono + n);
+    // no more than a tenth of a second behind the singer
+    const size_t most = size_t(rate / 10);
+    if (m_mic.size() > most) { m_mic.erase(m_mic.begin(), m_mic.end() - most); m_micPos = 0; }
+}
+
+uint8_t XavixCore::micSample() const
+{
+    const size_t i = size_t(m_micPos + double(m_cycle - m_micCycle) * m_micRate / MAIN_CLOCK);
+    return i < m_mic.size() ? uint8_t(0x80 + (m_mic[i] >> 8)) : 0x80;
+}
+
 uint8_t XavixCore::ioRead(int port)
 {
     uint8_t in = port ? uint8_t((m_inputs >> 8) | m_cfg.in1Default) : uint8_t(m_cfg.camPointer ? m_inputs & 0xe0 : m_inputs);   // (a camera sword's buttons are cuts)
     if (port && m_mat2) in |= 0x02;
+    if (m_cfg.ekara) {
+        in = 0;
+        if (port) for (int row = 0; row < 7; row++) if (m_ek.select >> row & 1) in |= uint8_t(m_inputs >> (row * 2) & 3);
+    }
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
@@ -499,8 +545,8 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7981: case 0x7982: case 0x7983: m_s.dmaSrc[a - 0x7981] = d; break;
     case 0x7984: case 0x7985: m_s.dmaDst[a - 0x7984] = d; break;
     case 0x7986: case 0x7987: m_s.dmaLen[a - 0x7986] = d; break;
-    case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); break;
-    case 0x7a01: m_s.io1Data = d; io1Lines(); break;
+    case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); if (m_cfg.ekara) ekaraIo0(); break;
+    case 0x7a01: m_s.io1Data = d; io1Lines(); if (m_cfg.ekara) ekaraIo1(); break;
     case 0x7a02: m_s.io0Dir = d; if (m_cfg.cardScanner) scanSetup(); break;
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
     case 0x7a80:
@@ -519,6 +565,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
 #endif
         m_s.adcControl = d;
         m_s.adcLatch = 0;          // the analogue inputs are unused (0)
+        if (m_cfg.ekara && !(d & 0x13)) m_s.adcLatch = micSample();
         if (m_cfg.cardScanner) {      // channel 0 the sensor, 5 the batteries, 7 the reference
             int ch = d & 7;
             if (ch == 0) { scanTo(m_cycle); m_s.adcLatch = m_scan.pixel; }
@@ -923,6 +970,12 @@ void XavixCore::runFrame()
     double done = 0;
     m_rendered = -1;
     if (m_cfg.drumSerial) drumFrame();
+    if (m_cfg.ekara) {
+        m_micPos = std::min(m_micPos + double(m_cycle - m_micCycle) * m_micRate / MAIN_CLOCK, double(m_mic.size()));
+        m_micCycle = m_cycle;
+        m_mic.erase(m_mic.begin(), m_mic.begin() + size_t(m_micPos));
+        m_micPos -= double(size_t(m_micPos));
+    }
     // a punch glides out over a few frames: the games track the sticker from
     // frame to frame and throw away any jump of five camera pixels or more
     for (int g = 0; g < 2; g++) {
@@ -1007,6 +1060,7 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     std::memcpy(p, &m_s, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(p, &m_cpu, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(p, &m_snd.s, sizeof(m_snd.s)); p += sizeof(m_snd.s);
+    if (m_cfg.ekara) std::memcpy(p, &m_ek, sizeof(m_ek));
     if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
@@ -1018,6 +1072,7 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_s, p, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(&m_cpu, p, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(&m_snd.s, p, sizeof(m_snd.s)); p += sizeof(m_snd.s);
+    if (m_cfg.ekara) std::memcpy(&m_ek, p, sizeof(m_ek));
     if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();

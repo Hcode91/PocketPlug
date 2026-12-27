@@ -251,6 +251,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Black Knight Pinball (Entex, 1982) | `ebknight` | TI TMS1100 | Four skill levels. Achievements |
 | Dracula (Epoch, Japan, 1982) | `edracula` | NEC uPD553C, colour VFD | Played through several castle rooms. Achievements |
 | Electronic Football (Epoch, Japan, 1980) | `efball` | NEC uPD553C, VFD | One or two players, two levels. Achievements |
+| Color Football 4 (Entex, 1980) | `efootb4` | TI TMS1670, VFD digits, 60 LEDs | A field of red and green lamp pairs, one or two players, two levels. Achievements |
+| Galaxian 2 (Entex, 1981) | `egalaxn2` | Hitachi HD38820, colour VFD | One player, or two from opposite ends. Achievements |
+| Invader From Space (Epoch, 1980) | `einspace` | NEC uPD552C, colour VFD | SELECT, then START. Achievements |
+| Space Invader (Entex, 1980) | `einvader` | TI TMS1100, LEDs | Two levels. Achievements |
+| Super Space Invader 2 (Entex, 1982) | `einvader2` | Hitachi HD38800, colour VFD | One player, or two side by side. Achievements |
+| e-kara (Takara, 2000) | `ekara` | SSD XaviX, microphone, two LED digits | Starts and asks for a cartridge, as MAME's does. Song cartridges, the digits and singing through the phone's microphone are in but untested: no cartridge dump was at hand. Cartridges' own memory chips aren't connected |
+| Elektronika Basketbol IM-55 (199?) | `elbaskb` | KB1013VK1-2, LEDs | One or two players, two levels. Achievements |
+| Marx Series 300 Electronic Bowling (1978) | `elecbowl` | TI TMS1100, lamps and LEDs | Whole games for one or two, to a perfect 300. The lane's contacts are replaced by a sweeping aim. MAME's output table is made by hand; three more entries were worked out here. Achievements |
+| Electronic Detective (Ideal, 1979) | `elecdet` | TI TMS0980 (MAME's core), LEDs | Cases were solved at all three levels. Needs the paper suspect cards and manual to play properly. Achievements |
+| Electronic I.Q. (Conic, 1979) | `eleciq` | TI TMS1000, LEDs | Whole boards solved, two speeds. Achievement |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -522,6 +532,30 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Dracula | `edracula` | `d553c_206.s01` | 2,048 bytes | `b524857b` |
 | Epoch Dracula | `edracula` | `edracula.svg` | 793,604 bytes | `062bd9b0` |
 | Epoch Electronic Football | `efball` | `d553c_080` | 2,048 bytes | `54c1027f` |
+| Entex Color Football 4 | `efootb4` | `6009_mp7551` | 4,096 bytes | `54fa7244` |
+| Entex Color Football 4 | `efootb4` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Entex Color Football 4 | `efootb4` | `tms1400_efootb4_output.pla` | 557 bytes | `5c87c753` |
+| Entex Galaxian 2 | `egalaxn2` | `hd38820a13` | 4,352 bytes | `112b721b` |
+| Entex Galaxian 2 | `egalaxn2` | `egalaxn2.svg` | 507,935 bytes | `e6df6664` |
+| Epoch Invader From Space | `einspace` | `d552c_054` | 1,024 bytes | `913d9c13` |
+| Epoch Invader From Space | `einspace` | `einspace.svg` | 110,894 bytes | `1ec324b8` |
+| Entex Space Invader | `einvader` | `mp1211` | 2,048 bytes | `b6efbe8e` |
+| Entex Space Invader | `einvader` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Entex Space Invader | `einvader` | `tms1100_einvader_output.pla` | 365 bytes | `490158e1` |
+| Entex Super Space Invader 2 | `einvader2` | `inv2_hd38800a31` | 4,352 bytes | `10e39521` |
+| Entex Super Space Invader 2 | `einvader2` | `einvader2.svg` | 217,430 bytes | `31badc0c` |
+| Takara e-kara | `ekara` | `ekara.bin` | 1,048,576 bytes | `9b27c4a2` |
+| Elektronika Basketbol (IM-55) | `elbaskb` | `im-55.bin` | 1,856 bytes | `006f82d0` |
+| Marx Series 300 Electronic Bowling | `elecbowl` | `mp3403.u9` | 2,048 bytes | `9eabaa7d` |
+| Marx Series 300 Electronic Bowling | `elecbowl` | `tms1100_common3_micro.pla` | 867 bytes | `03574895` |
+| Ideal Electronic Detective | `elecdet` | `mp6100a` | 4,096 bytes | `9522fb2d` |
+| Ideal Electronic Detective | `elecdet` | `tms0980_common1_instr.pla` | 1,246 bytes | `42db9a38` |
+| Ideal Electronic Detective | `elecdet` | `tms0980_common1_micro.pla` | 1,982 bytes | `3709014f` |
+| Ideal Electronic Detective | `elecdet` | `tms0980_common1_segment.pla` | 157 bytes | `399aa481` |
+| Ideal Electronic Detective | `elecdet` | `tms0980_elecdet_output.pla` | 352 bytes | `5d12c24a` |
+| Conic Electronic I.Q. | `eleciq` | `mp0908` | 1,024 bytes | `db59b82c` |
+| Conic Electronic I.Q. | `eleciq` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Conic Electronic I.Q. | `eleciq` | `tms1000_eleciq_output.pla` | 365 bytes | `b8e04232` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

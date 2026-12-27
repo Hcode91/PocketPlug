@@ -1,0 +1,4 @@
+# Epoch Invader From Space (uPD552C): the score is RAM nibbles 0x37 (hundreds) to 0x39
+fifty | Contact | Score 50 | 10 | dig[0x37,0x38,0x39]>=50 && dig[0x37,0x38,0x39]<=999 @20
+hundred | Out of the sky | Score 100 | 30 | dig[0x37,0x38,0x39]>=100 && dig[0x37,0x38,0x39]<=999 @20
+threehundred | Earth is safe | Score 300 | 60 | dig[0x37,0x38,0x39]>=300 && dig[0x37,0x38,0x39]<=999 @20

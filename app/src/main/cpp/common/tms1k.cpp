@@ -56,17 +56,19 @@ void TMS1K::configure(Type t, Io* io)
 {
     m_type = t;
     m_io = io ? io : &m_null;
-    m_1400 = t == TMS1400;
+    m_1400 = t == TMS1400 || t == TMS1670;
     m_0970 = t == TMS0970;
-    m_1980 = t == TMS1980;
+    m_0980 = t == TMS0980;
+    m_1980 = t == TMS1980 || m_0980;
     m_1100 = (t == TMS1100 || t == TMS1300 || t == TMS1170 || t == TMS1370 || m_1400);
     m_oPins = (t == TMS1070 || t == TMS1270) ? (t == TMS1270 ? 10 : 8) : 8;
-    m_rPins = (t == TMS1200 || t == TMS1270) ? 13 : (t == TMS1300 || t == TMS1370) ? 16 : 11;
+    m_rPins = (t == TMS1200 || t == TMS1270) ? 13 : (t == TMS1300 || t == TMS1370 || t == TMS1670) ? 16 : 11;
     m_pcBits = 6;
     m_xBits = m_1100 ? 3 : 2;
     m_romMask = m_1400 ? 0xfff : m_1100 ? 0x7ff : 0x3ff;
     m_ramMask = m_1100 ? 0x7f : 0x3f;
     if (m_1980) { m_oPins = 7; m_rPins = 10; m_pcBits = 7; m_xBits = 4; m_romMask = 0x7ff; }
+    if (m_0980) { m_oPins = 8; m_rPins = 9; }
     if (t == TMS1700) m_rPins = 9;        // a TMS1000 with half the ROM (mirrored) and half the RAM
     m_oMask = (1u << m_oPins) - 1;
     m_rMask = (1u << m_rPins) - 1;
@@ -87,8 +89,8 @@ bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla,
     if (m_1980) {
         if (rom.size() < 0x1000) { error = "The program ROM is too small"; return false; }
         m_rom = rom;
-        if (!m_mpla.parse(microPla, 6, 22)) { error = "The microinstructions PLA could not be read"; return false; }
-        if (!m_opla.parse(outputPla, 5, 7)) { error = "The output PLA could not be read"; return false; }
+        if (!m_mpla.parse(microPla, 6, m_0980 ? 20 : 22)) { error = "The microinstructions PLA could not be read"; return false; }
+        if (!(m_0980 ? m_opla.parse(outputPla, 4, 8) : m_opla.parse(outputPla, 5, 7))) { error = "The output PLA could not be read"; return false; }
         decode1980();
         return true;
     }
@@ -147,6 +149,12 @@ bool TMS1K::setRom(const std::vector<uint8_t>& rom, const std::string& microPla,
         for (int i = 0x3c; i < 0x40; i++) m_fixedDecode[i] = 0;
     }
     if (m_1400) m_fixedDecode[0x0b] = F_TPC;
+    return true;
+}
+
+bool TMS1K::setSegmentPla(const std::string& segmentPla, std::string& error)
+{
+    if (!m_spla.parse(segmentPla, 3, 8)) { error = "The segment PLA could not be read"; return false; }
     return true;
 }
 
@@ -233,9 +241,13 @@ void TMS1K::execOne1980(int sub)
         if ((m & M_STO) || ((m & M_CME) && s.eac == s.add)) s.ramOut = s.a;
         if (f & F_SBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut | (s.cki ^ 0xf)); }
         if (f & F_RBIT) { if (s.ramOut == -1) s.ramOut = s.ramIn; s.ramOut = int16_t(s.ramOut & s.cki); }
-        if (f & F_SETR) { s.r |= 1u << s.y; m_io->writeR(s.r & m_rMask); }
+        if ((f & F_SETR) && m_0980) {
+            uint32_t ddig = (~m_opla.read(s.a) & s.o & 0xff) ? 0 : 1;      // as the TMS0970; it goes out with TDO
+            s.r = (s.r & ~(1u << s.y)) | (ddig << s.y);
+        } else if (f & F_SETR) { s.r |= 1u << s.y; m_io->writeR(s.r & m_rMask); }
         if (f & F_RSTR) { s.r &= ~(1u << s.y); m_io->writeR(s.r & m_rMask); }
-        if (f & F_TDO) writeOReg(uint8_t(s.status << 4 | s.a));      // the live status, not a latch
+        if ((f & F_TDO) && m_0980) { writeOReg(uint8_t(s.a & 7)); m_io->writeR(s.r & m_rMask); }
+        else if (f & F_TDO) writeOReg(uint8_t(s.status << 4 | s.a));      // the live status, not a latch
         if (f & F_LDX) s.x = s.c4;
         if (f & F_COMX) s.x ^= m_xMask >> 1;                         // all but the top bit
         if (f & F_COMX8) s.x ^= 8;
@@ -303,7 +315,7 @@ void TMS1K::readOpcode()
 void TMS1K::writeOReg(uint8_t index)
 {
     s.oIndex = index;
-    if (m_0970) { s.o = uint16_t(m_spla.read(index & 7)); m_io->writeO(uint16_t(s.o & m_oMask)); return; }
+    if (m_0970 || m_0980) { s.o = uint16_t(m_spla.read(index & 7)); m_io->writeO(uint16_t(s.o & m_oMask)); return; }
     s.o = uint16_t(m_otable ? m_otable[index & 0x1f] : m_opla.read(index & 0x1f));
     m_io->writeO(uint16_t(s.o & m_oMask));
 }

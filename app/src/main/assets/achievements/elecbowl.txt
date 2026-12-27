@@ -1,0 +1,5 @@
+# Marx Electronic Bowling (TMS1100): the score is RAM nibbles 6 (hundreds), 5 and 4
+fifty | Rolling | Score 50 in a game | 10 | dig[6,5,4]>=50 && dig[6,5,4]<=300 @20
+hundred | League night | Score 100 in a game | 25 | dig[6,5,4]>=100 && dig[6,5,4]<=300 @20
+twohundred | Two hundred club | Score 200 in a game | 50 | dig[6,5,4]>=200 && dig[6,5,4]<=300 @20
+perfect | Perfect game | Score 300 | 100 | dig[6,5,4]==300 @20

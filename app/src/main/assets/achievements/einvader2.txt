@@ -1,0 +1,4 @@
+# Entex Super Space Invader 2 (HD38800): the score is RAM nibbles 0x4b (hundreds) to 0x49
+fifty | First wave | Score 50 | 10 | dig[0x4b,0x4a,0x49]>=50 && dig[0x4b,0x4a,0x49]<=999 @20
+hundred | Super shooter | Score 100 | 30 | dig[0x4b,0x4a,0x49]>=100 && dig[0x4b,0x4a,0x49]<=999 @20
+threehundred | Invasion over | Score 300 | 60 | dig[0x4b,0x4a,0x49]>=300 && dig[0x4b,0x4a,0x49]<=999 @20

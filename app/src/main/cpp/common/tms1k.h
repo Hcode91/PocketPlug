@@ -22,7 +22,7 @@ private:
 
 class TMS1K {
 public:
-    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970, TMS1980, TMS1700 };
+    enum Type { TMS1000, TMS1100, TMS1200, TMS1300, TMS1070, TMS1270, TMS1170, TMS1370, TMS1400, TMS0970, TMS1980, TMS1700, TMS1670, TMS0980 };
     struct Io {
         virtual ~Io() {}
         virtual uint8_t readK() { return 0; }
@@ -38,6 +38,8 @@ public:
     bool setPlas0970(const std::string& instrPla, const std::string& segmentPla, std::string& error);
     // TMS1980: the instructions PLA (call before setRom); its ROM is 2048 9-bit words, high byte first
     bool setInstrPla1980(const std::string& instrPla, std::string& error);
+    // TMS0980: the same core with the TMS0970's outputs; its segment PLA (call before setRom)
+    bool setSegmentPla(const std::string& segmentPla, std::string& error);
     void setOutputTable(const uint16_t* table) { m_otable = table; }
     void reset();
     int run(int clocks);
@@ -84,6 +86,7 @@ private:
     uint8_t m_ramMask = 0x3f;
     Pla m_mpla, m_opla, m_ipla, m_spla;
     bool m_0970 = false;     // calculator-style outputs: digits picked by a PLA coincidence, segment PLA
+    bool m_0980 = false;     // the m_1980 core with digits picked by a PLA coincidence and a segment PLA
     bool m_1980 = false;     // TMS0980 with a TMS1000-style output PLA: 9-bit opcodes, 128 + 16 x 4 bits of RAM
     std::vector<uint64_t> m_fixed9;
     std::vector<uint32_t> m_micro9, m_direct9;

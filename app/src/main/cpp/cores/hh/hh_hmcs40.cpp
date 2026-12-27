@@ -15,7 +15,7 @@ struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
 enum { P2_LEFT = 14, P2_RIGHT = 15, P2_FIRE = 16 };   // second player's stick (bits 12-15) and button
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN, EGALAXN2, EINVADER2 };
 
 }
 
@@ -100,6 +100,18 @@ const Hmcs40Game kGames[] = {
         { { { 0x01, OPT + 0 } } },
         { { { 0x01, UP }, { 0x02, RIGHT }, { 0x04, DOWN }, { 0x08, LEFT } } },
         { { { 0x01, UP2 }, { 0x02, RIGHT2 }, { 0x04, DOWN2 }, { 0x08, LEFT2 } } },
+    } },
+    // Entex Galaxian 2 (1981): HD38820A13, D1-D4 select the inputs read on R0x (options: 0 players, 1 difficulty)
+    { "egalaxn2", EGALAXN2, HMCS40::HMCS45, false, 400000, "hd38820a13", "egalaxn2.svg", 15, 24, 3, {
+        { { { 0x02, RIGHT }, { 0x08, LEFT } } },
+        { { { 0x01, DOWN2 }, { 0x02, LEFT2 }, { 0x04, UP2 }, { 0x08, RIGHT2 } } },
+        { { { 0x01, B1 }, { 0x02, P2_FIRE } } },
+    } },
+    // Entex Super Space Invader 2 (1982): HD38800A31, D3, D5, D6 select the inputs read on D13-D15 (option 0: players)
+    { "einvader2", EINVADER2, HMCS40::HMCS44, false, 450000, "inv2_hd38800a31", "einvader2.svg", 12, 14, 3, {
+        { { { 0x01, RIGHT }, { 0x02, LEFT2 } } },
+        { { { 0x01, LEFT }, { 0x02, RIGHT2 } } },
+        { { { 0x01, B1 }, { 0x02, P2_FIRE } } },
     } },
     { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
@@ -193,6 +205,11 @@ uint8_t HhHmcs40Core::readR(int index)
 {
     if (m_g->kind == BMBOXING && index == 0) return uint8_t(readInputs(4));
     if ((m_g->kind == CMSPACMN || m_g->kind == CPACMAN) && index == 0) return uint8_t(readInputs(3));
+    if (m_g->kind == EGALAXN2 && index == 0) {
+        uint8_t r = uint8_t(readInputs(3));
+        if (m_s.inpMux & 8) r |= uint8_t((m_opt[1] ? 0 : 2) | (m_opt[0] ? 4 : 0));
+        return r;
+    }
     if (m_g->kind == CGALAXN && index == 0) {
         uint8_t r = 0;
         if (m_s.inpMux & 1) r |= uint8_t((in(P2_LEFT) ? 1 : 0) | (in(P2_RIGHT) ? 2 : 0) | (in(LEFT) ? 4 : 0) | (in(RIGHT) ? 8 : 0));
@@ -221,7 +238,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
             updateDisplay();
         }
         break;
-    case CMSPACMN: case CPACMAN:
+    case CMSPACMN: case CPACMAN: case EGALAXN2:
         if (index >= 1 && index <= 6) {
             // R1x-R6x: vfd plate
             int shift = (index - 1) * 4;
@@ -262,6 +279,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
     case BFRISKYT:
     case BULTRMAN:
     case BZAXXON:
+    case EINVADER2:
         if (index < 4) {
             // R0x-R3x: vfd plate
             int shift = index * 4;
@@ -287,6 +305,7 @@ uint16_t HhHmcs40Core::readD()
     case BDORAMON: return uint16_t((in(UP) ? 0x10 : 0) | (in(RIGHT) ? 0x20 : 0) | (in(DOWN) ? 0x40 : 0));
     case BULTRMAN: return uint16_t((in(LEFT) ? 0x20 : 0) | (in(RIGHT) ? 0x40 : 0));
     case BZAXXON: return in(B2) ? 0x08 : 0;
+    case EINVADER2: return uint16_t((readInputs(3) | ((m_s.inpMux & 1) && !m_opt[0] ? 4 : 0)) << 13);
     case CDKONG: return uint16_t((in(UP) ? 1 : 0) | (in(RIGHT) ? 2 : 0) | (in(DOWN) ? 4 : 0) | (in(LEFT) ? 0x8000 : 0));
     case BMBOXING: return uint16_t((m_opt[0] ? 1 : 0) | (m_opt[1] ? 2 : 0) | (in(12) ? 4 : 0));
     default: break;
@@ -304,6 +323,18 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.inpMux = data >> 7 & 0x7f;              // D7-D13: input mux
         m_s.grid = data >> 6 & 0x3ff;               // D6-D15: vfd grid
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
+        updateDisplay();
+        break;
+    case EGALAXN2:
+        speaker(data & 1);                          // D0: speaker
+        m_s.inpMux = data >> 1 & 0xf;               // D1-D4: input mux
+        m_s.grid = data >> 1 & 0x7fff;              // D1-D15: vfd grid
+        updateDisplay();
+        break;
+    case EINVADER2:
+        speaker(data & 1);                          // D0: speaker
+        m_s.inpMux = uint16_t((data >> 3 & 1) | (data >> 4 & 6));   // D3, D5, D6: input mux
+        m_s.grid = data >> 1 & 0xfff;               // D1-D12: vfd grid
         updateDisplay();
         break;
     case CPACMAN:

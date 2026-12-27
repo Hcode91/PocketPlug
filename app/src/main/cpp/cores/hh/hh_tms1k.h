@@ -40,18 +40,22 @@ private:
     TMS1K m_cpu;
     struct State {
         uint32_t r;
-        uint32_t o2;          // Bingo Bear: the raw R outputs
+        uint32_t o2;          // Bingo Bear: the raw R outputs; Electronic Bowling: its two lamp latches
         uint16_t o, inpMux;
         uint8_t power;
         uint64_t idle;        // clocks passed while powered off
         uint32_t prevIn;
-        int32_t gear;         // Big Trak: the gearbox sensor wheel position (MAME's gearbox_sim_tick)
+        int32_t gear;         // Big Trak: the gearbox sensor wheel position (MAME's gearbox_sim_tick); Electronic Bowling: the aim
         uint64_t gearT;
     } m_s;
     // Conic Electronic Football: the DS8874 shift register that picks the digit (not saved: it is re-clocked every scan)
     struct { uint16_t shift = 0xff; uint8_t data = 0, cp = 0; } m_ds;
     std::vector<uint16_t> m_otab;     // an output PLA dumped as a table
     void ledOut();
+    void bowlOut();
+    void bowlFrame();
+    int bowlSpot() const;
+    uint32_t bowlKeys() const;
     void gearTo(uint64_t t);
     void bigtrakOut();
     // Chroma-Chime (not saved: they only shape the sound and the tempo of a playing tune)

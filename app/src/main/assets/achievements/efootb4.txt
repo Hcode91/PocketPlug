@@ -1,0 +1,4 @@
+# Entex Color Football 4 (TMS1670): the home score is RAM nibbles 0x1b (tens) and 0x1a
+points | On the board | Score with the home team | 10 | dig[0x1b,0x1a]>=3 && dig[0x1b,0x1a]<=99 @20
+touchdown | Full colour touchdown | Take the home team to 6 | 20 | dig[0x1b,0x1a]>=6 && dig[0x1b,0x1a]<=99 @20
+twentyone | Three scores | Take the home team to 21 | 50 | dig[0x1b,0x1a]>=21 && dig[0x1b,0x1a]<=99 @20
