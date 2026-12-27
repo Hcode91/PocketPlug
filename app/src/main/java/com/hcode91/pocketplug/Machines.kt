@@ -2835,8 +2835,8 @@ object Machines {
             ),
             skin = Skin.HH,
             setup = listOf(
-                "KICK starts each half and every kick-off. You are red and run to the left.",
-                "RUN or PASS starts a play. STATUS shows the score, the down and the time, and goes back to the field.",
+                "K (kick) starts each half and every kick-off. You are red and run to the left.",
+                "R (run) or P (pass) starts a play. ST (status) shows the score, the down and the time, and goes back to the field.",
             ),
         ),
         MachineDef(
@@ -2868,7 +2868,7 @@ object Machines {
             ),
             skin = Skin.HH,
             setup = listOf(
-                "Press SELECT, then START.",
+                "Press LEVEL to choose, then START.",
             ),
         ),
         MachineDef(
@@ -2937,7 +2937,7 @@ object Machines {
             ),
             skin = Skin.HH,
             setup = listOf(
-                "The up arrow moves the ball up the court and shoots, left and right change its place.",
+                "You play from the left. Right on the pad moves the ball up the court and shoots, up and down change its place.",
                 "ОТБОР steals the ball. АУТ is out of bounds, ПРОБЕЖКА is travelling.",
             ),
         ),
@@ -2975,7 +2975,7 @@ object Machines {
             skin = Skin.HH,
             setup = listOf(
                 "Press ON and wait for ON to show. Then the level (1-3), the number of players (1-4) and ENTER.",
-                "It was made to be played with the suspect cards and the manual: the clues on the display only make sense with them.",
+                "The coloured key under the display says what an answer means. The original also had cards with the suspects and questions, and a manual.",
                 "To name the culprit press I ACCUSE, the suspect's number and ENTER.",
             ),
         ),

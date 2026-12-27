@@ -259,7 +259,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | e-kara (Takara, 2000) | `ekara` | SSD XaviX, microphone, two LED digits | Starts and asks for a cartridge, as MAME's does. Song cartridges, the digits and singing through the phone's microphone are in but untested: no cartridge dump was at hand. Cartridges' own memory chips aren't connected |
 | Elektronika Basketbol IM-55 (199?) | `elbaskb` | KB1013VK1-2, LEDs | One or two players, two levels. Achievements |
 | Marx Series 300 Electronic Bowling (1978) | `elecbowl` | TI TMS1100, lamps and LEDs | Whole games for one or two, to a perfect 300. The lane's contacts are replaced by a sweeping aim. MAME's output table is made by hand; three more entries were worked out here. Achievements |
-| Electronic Detective (Ideal, 1979) | `elecdet` | TI TMS0980 (MAME's core), LEDs | Cases were solved at all three levels. Needs the paper suspect cards and manual to play properly. Achievements |
+| Electronic Detective (Ideal, 1979) | `elecdet` | TI TMS0980 (MAME's core), LEDs | Cases were solved at all three levels. The key to the answers is on the skin; the original also had paper suspect cards and a manual. Achievements |
 | Electronic I.Q. (Conic, 1979) | `eleciq` | TI TMS1000, LEDs | Whole boards solved, two speeds. Achievement |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |

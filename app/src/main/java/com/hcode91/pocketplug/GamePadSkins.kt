@@ -25,7 +25,7 @@ internal fun gamePadSkin(id: String): HhSkin = when (id) {
     "dgun2959" -> gripPad(0xFF1D1F25, 0xFF0B0C0F, 0xFF55608C, side = 0xFF2A86D8, ball = 0xFF1E4C9A, gear = true)
     "dgun2869" -> microPad()
     "dgun2500" -> swingRemote()
-    "dvnimbus" -> sidePocket(0xFFE8E9EE, 0xFF8A8D98, 0xFF7A2C9E, round = 120f)
+    "dvnimbus" -> blackPocket()
     "dgun2561" -> sidePocket(0xFF1E2026, 0xFF08090C, 0xFF2A7CE0, round = 200f)
     "dgun2573" -> barPocket()
     "dgun2953" -> miniPocket()
@@ -239,6 +239,29 @@ private fun sidePocket(body: Long, edge: Long, accent: Long, round: Float): HhSk
             p.color = 0xFF08080A.toInt(); c.drawRoundRect(412f, 84f, 1228f, 724f, 26f, 26f, p)
             p.color = 0x55000000; for (i in 0 until 5) { c.drawCircle(176f + i * 26f, 140f, 7f, p); c.drawCircle(1356f + i * 26f, 140f, 7f, p) }
             p.color = 0xFF30D860.toInt(); c.drawCircle(1180f, 772f, 8f, p)
+        },
+    )
+}
+
+/** The Nimbus, from a photo: a black shell with silver shoulders, both key groups on silver discs, three small keys under the screen. */
+private fun blackPocket(): HhSkin {
+    val grey = 0xFF7C7E82.toInt(); val silver = 0xFFD4D6DA.toInt(); val ink = 0xFF2A2B2E.toInt(); val pale = 0xFFB4B6BC.toInt()
+    fun small(x: Float, bit: Int, n: String) = bar(x, 740f, 130f, 50f, grey, bit, n, pale)
+    return HhSkin(
+        1760f, 860f, 0xFF1C1C20.toInt(), screen = RectF(540f, 170f, 1220f, 640f), bezel = 0xFF050506.toInt(), bezelPad = 14f, menu = PointF(880f, 762f), landscape = true,
+        controls = listOf(
+            Control(Kind.STICK, 240f, 420f, 132f, color = grey, base = 0, pad = HhSkin.Pad.KEYS, stickShift = STICK),
+            round(1520f, 534f, 58f, grey, A, "A", 54f, ink), round(1634f, 420f, 58f, grey, B, "B", 54f, ink),
+            round(1520f, 306f, 58f, grey, A, "A", 42f, ink), round(1406f, 420f, 58f, grey, B, "B", 42f, ink),
+            small(620f, SELECT, "SELECT"), small(1140f, START, "START")),
+        drawBody = { c, p, s ->
+            val back = Path().apply { addRoundRect(120f, 40f, 1640f, 800f, 90f, 90f, Path.Direction.CW) }
+            p.color = silver; c.drawPath(back, p); s.color = 0xFF8A8D94.toInt(); s.strokeWidth = 5f; c.drawPath(back, s)
+            val o = Path().apply { moveTo(300f, 92f); lineTo(1460f, 92f); cubicTo(1640f, 100f, 1736f, 220f, 1736f, 420f); cubicTo(1736f, 640f, 1640f, 790f, 1500f, 806f); lineTo(260f, 806f); cubicTo(120f, 790f, 24f, 640f, 24f, 420f); cubicTo(24f, 220f, 120f, 100f, 300f, 92f); close() }
+            shell(c, p, s, o, 92f, 806f, 0xFF17171A.toInt(), 0xFF050506.toInt())
+            p.color = 0xFF08080A.toInt(); c.drawRoundRect(486f, 128f, 1274f, 692f, 18f, 18f, p)
+            for (i in 0 until 44) for (r in 0 until 2) c.drawCircle(500f + i * 17.6f, 104f + r * 12f, 3.4f, p)
+            p.color = silver; c.drawCircle(240f, 420f, 176f, p); c.drawPath(Path().apply { addRoundRect(1388f, 288f, 1652f, 552f, 90f, 90f, Path.Direction.CW); addCircle(1520f, 306f, 76f, Path.Direction.CW); addCircle(1520f, 534f, 76f, Path.Direction.CW); addCircle(1634f, 420f, 76f, Path.Direction.CW); addCircle(1406f, 420f, 76f, Path.Direction.CW) }, p)
         },
     )
 }

@@ -340,6 +340,11 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         val r = k.r; val dark = Color.luminance(k.color) < 0.12f
         val hit = if (dark) 0x48FFFFFF else 0x50000000
         val sides = listOf(1 to 0f, 8 to 90f, 2 to 180f, 4 to 270f)      // up, right, down, left: the bit and the turn from "up"
+        if (k.pad == HhSkin.Pad.NONE) {
+            paint.color = 0x40000000
+            for ((bit, turn) in sides) if (dir and bit != 0) { c.save(); c.rotate(turn, k.x, k.y); c.drawCircle(k.x, k.y - r * 0.62f, r * 0.3f, paint); c.restore() }
+            return
+        }
         when (k.pad) {
             HhSkin.Pad.CROSS -> {
                 val w = r * 0.34f; val e = r * 0.15f; val rad = r * 0.12f
@@ -582,9 +587,12 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_R -> 0x80000
                 else -> 0
             }
-            "elbaskb" -> when (code) {                            // up, left and right, and STEAL
+            "elbaskb" -> when (code) {                            // the court lies on its side: right is up the court, up and down its two sides
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x1
+                KeyEvent.KEYCODE_DPAD_UP -> 0x4
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x8
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
-                else -> keyBit(code) and 0xD
+                else -> 0
             }
             "ekara" -> when (code) {                              // up and down choose, A starts, B cancels; the shoulder keys are volume and tempo
                 KeyEvent.KEYCODE_DPAD_UP -> 0x08
@@ -976,7 +984,9 @@ class HhSkin(
         /** a key hollowed out along its top, a five-pointed star with round tips, a flower with eight petals, an oval */
         KIDNEY, STAR, FLOWER, OVAL }
     /** how a stick is drawn: a ball on a shaft, a cross, four wedges round a hub, four pointed keys, or a rocking disc */
-    enum class Pad { BALL, CROSS, WEDGES, KEYS, DISC }
+    enum class Pad { BALL, CROSS, WEDGES, KEYS, DISC,
+        /** drawn by the body: only the pressed side is shaded */
+        NONE }
     enum class LedKind { ROUND, DIGIT, BAR, HBAR }
     class Led(val kind: LedKind, val row: Int, val col: Int, val x: Float, val y: Float, val r: Float, val color: Int = 0xFFFF2A20.toInt(),
               /** printed over a round lamp (e.g. its number) */

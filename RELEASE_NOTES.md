@@ -1,4 +1,4 @@
-**New in 1.28.0** (everything since 1.16.0)
+**New in 1.28.1** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -80,7 +80,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-ni
 - **Entex Color Football 4** (1980), with red and green players on one field.
 - **Elektronika Basketbol** (IM-55), a Soviet LED game from the 1990s, for one or two.
 - **Marx Series 300 Electronic Bowling** (1978): the real one had a small ball rolling over contacts. Here a light sweeps across the lane and ROLL lets the ball go.
-- **Ideal Electronic Detective** (1979): find the culprit among twenty suspects. It was made to be played with its paper cards and manual.
+- **Ideal Electronic Detective** (1979): find the culprit among twenty suspects. The coloured key to the answers is on the console; the original also had paper cards and a manual.
 - **Conic Electronic I.Q.** (1979): peg solitaire with lights, against the clock.
 - **Takara e-kara** (2000), a karaoke microphone: it has no songs of its own and asks for a cartridge. Song cartridges and singing through the phone's microphone are in, but haven't been tested yet.
 - **DVTech Nimbus 176-in-1** (2012), a pocket console from Russia: 77 of its games run. The other 99 are missing from the only known dump, or damaged in it.
@@ -120,6 +120,6 @@ All of these have achievements except the FM TOWNS, the e-kara and Name That Tun
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.28.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.28.1.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.
