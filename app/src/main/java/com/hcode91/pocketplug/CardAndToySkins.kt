@@ -18,8 +18,8 @@ import com.hcode91.pocketplug.HhSkin.Pad
 
 /*
  * Skins of the two card-reading consoles, the camera sword, the dream-life consoles, the drum kit, the racing pad and the two
- * LED sports handhelds. Drawn after photos, except the duel station and the drum kit, which had none to go by yet:
- * their keys are the real ones, the cases our own.
+ * LED sports handhelds. Drawn after photos, except the drum kit, which had none to go by yet:
+ * its keys are the real ones, the case our own.
  * No makers' names, game logos or characters.
  */
 internal fun cardAndToySkin(id: String): HhSkin? = when (id) {
@@ -66,27 +66,39 @@ private fun card(c: Canvas, p: Paint, s: Paint, x: Float, y: Float, w: Float, h:
     c.restore()
 }
 
-/** The duel station: a dark console with the scanner's slot along its top, a cross on the left and SCAN / CANCEL on the right. */
+/** The duel station: a dark case with a grey scanner bridge across its back, a card lying face down in the gate, a yellow cross on the left, a big yellow SCAN on the right and two blue keys between them. */
 private fun duelStation(): HhSkin {
-    val gold = 0xFFD9A02C.toInt()
+    val dark = 0xFF45453E.toInt(); val deep = 0xFF1E1E1B.toInt(); val grey = 0xFF9A9DA6.toInt(); val greyEdge = 0xFF565A64.toInt(); val yellow = 0xFFE8C81C.toInt(); val brown = 0xFF6A5608.toInt(); val blue = 0xFF7CB4E4.toInt(); val ink = 0xFF22242A.toInt()
     return HhSkin(
-        1000f, 780f, ROOM, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 700f),
+        1000f, 1020f, ROOM, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 944f),
         controls = listOf(
-            Control(Kind.STICK, 210f, 520f, 128f, color = 0xFF202228.toInt(), base = gold, pad = Pad.CROSS, eightWay = false, dirs = intArrayOf(4, 8, 0x20, 0x10)),
-            round(840f, 440f, 68f, 0xFFD02A2A.toInt(), 1, "SCAN / OK", PAPER), round(690f, 560f, 58f, 0xFF2C62C8.toInt(), 2, "CANCEL", PAPER),
-            lozenge(500f, 590f, 150f, 56f, 0xFF4A4E58.toInt(), 0x40, "PAUSE", 28f),
-            Control(Kind.BUTTON, 500f, 200f, 120f, bw = 360f, bh = 300f, clear = true, bit = CARD_SLOT)),
+            Control(Kind.STICK, 205f, 740f, 136f, color = yellow, base = deep, pad = Pad.DISC, eightWay = false, dirs = intArrayOf(4, 8, 0x20, 0x10)),
+            Control(Kind.BUTTON, 800f, 720f, 90f, bw = 290f, bh = 200f, form = Form.OVAL, color = yellow, base = brown, bit = 1, face = "SCAN / OK", faceSize = 40f, faceColor = ink),
+            Control(Kind.BUTTON, 500f, 700f, 44f, bw = 156f, bh = 88f, color = blue, bit = 0x40, face = "PAUSE", faceSize = 34f, faceColor = 0xFF1E6A34.toInt()),
+            Control(Kind.BUTTON, 500f, 816f, 44f, bw = 156f, bh = 88f, color = blue, bit = 2, face = "CANCEL", faceSize = 31f, faceColor = 0xFFB01C28.toInt()),
+            Control(Kind.BUTTON, 500f, 450f, 120f, bw = 330f, bh = 320f, clear = true, bit = CARD_SLOT)),
         drawBody = { c, p, s ->
-            cable(c, p, 900f, 300f)
-            card(c, p, s, 500f, 190f, 210f, 300f, 0xFF1E3E8C.toInt(), gold)
-            val o = Path().apply { moveTo(70f, 330f); lineTo(330f, 270f); lineTo(670f, 270f); lineTo(930f, 330f); quadTo(985f, 350f, 980f, 410f); lineTo(960f, 690f); quadTo(955f, 750f, 890f, 750f); lineTo(110f, 750f); quadTo(45f, 750f, 40f, 690f); lineTo(20f, 410f); quadTo(15f, 350f, 70f, 330f); close() }
-            shell(c, p, s, o, 270f, 750f, 0xFF2A2C36.toInt(), 0xFF101116.toInt())
-            // the slot with its light, a gold trim and two blades of colour
-            p.color = 0xFF08080C.toInt(); c.drawRoundRect(350f, 296f, 650f, 336f, 12f, 12f, p); p.color = 0xFFE83A3A.toInt(); c.drawRoundRect(366f, 322f, 634f, 330f, 4f, 4f, p)
-            s.color = gold; s.strokeWidth = 8f; c.drawPath(Path().apply { moveTo(60f, 400f); lineTo(330f, 350f); lineTo(670f, 350f); lineTo(940f, 400f) }, s)
-            for ((g, col) in listOf(-1f to 0xFF2C62C8.toInt(), 1f to 0xFFB42828.toInt())) { p.color = col
-                c.drawPath(Path().apply { moveTo(500f + g * 60f, 380f); lineTo(500f + g * 190f, 380f); lineTo(500f + g * 120f, 520f); lineTo(500f + g * 34f, 520f); close() }, p) }
-            c.drawText("CARD", 500f, 412f, type(34f)); c.drawText("tap the slot", 500f, 452f, type(24f, 0xFFC8CCD8.toInt()))
+            cable(c, p, 240f, 120f)
+            // the case, wider at the back, its front block for the batteries
+            shell(c, p, s, Path().apply { moveTo(130f, 90f); lineTo(870f, 90f); lineTo(960f, 190f); lineTo(975f, 640f); lineTo(960f, 860f); lineTo(860f, 910f); lineTo(740f, 1000f); lineTo(260f, 1000f); lineTo(140f, 910f); lineTo(40f, 860f); lineTo(25f, 640f); lineTo(40f, 190f); close() }, 90f, 1000f, dark, deep)
+            s.color = 0x50000000; s.strokeWidth = 6f; c.drawLine(150f, 906f, 850f, 906f, s); for (g in listOf(-1f, 1f)) for (i in 0..3) c.drawLine(500f + g * 452f, 250f + i * 40f, 500f + g * 410f, 250f + i * 40f, s)
+            // the grey deck, running down to the two keys
+            shell(c, p, s, Path().apply { moveTo(120f, 330f); lineTo(880f, 330f); lineTo(850f, 560f); lineTo(650f, 610f); lineTo(620f, 890f); lineTo(380f, 890f); lineTo(350f, 610f); lineTo(150f, 560f); close() }, 330f, 890f, grey, greyEdge)
+            // the gate and the card in it, face down
+            p.color = 0xFF2A2C34.toInt(); c.drawRoundRect(340f, 300f, 660f, 628f, 16f, 16f, p)
+            p.color = 0xFF10131C.toInt(); c.drawRoundRect(368f, 300f, 632f, 612f, 12f, 12f, p); p.color = 0xFF1E54A8.toInt(); c.drawRoundRect(380f, 300f, 620f, 600f, 8f, 8f, p)
+            c.save(); c.clipRect(380f, 300f, 620f, 600f)
+            s.color = 0x707CC0F4; s.strokeWidth = 5f; for (i in 0 until 24) { val a = Math.toRadians(i * 15.0); c.drawLine(500f + 78f * Math.cos(a).toFloat(), 490f + 78f * Math.sin(a).toFloat(), 500f + 190f * Math.cos(a + 0.25).toFloat(), 490f + 190f * Math.sin(a + 0.25).toFloat(), s) }
+            c.restore()
+            p.color = 0xFFE4C45C.toInt(); c.drawCircle(500f, 490f, 74f, p); p.color = 0xFF163C80.toInt(); c.drawCircle(512f, 482f, 58f, p)
+            c.drawText("CARD", 500f, 486f, type(34f)); c.drawText("tap to choose", 500f, 584f, type(25f))
+            // the scanner bridge with its two corner towers and the cartridge slot
+            shell(c, p, s, Path().apply { moveTo(90f, 40f); lineTo(330f, 40f); lineTo(360f, 130f); lineTo(640f, 130f); lineTo(670f, 40f); lineTo(910f, 40f); lineTo(940f, 130f); lineTo(910f, 340f); lineTo(700f, 400f); lineTo(660f, 360f); lineTo(340f, 360f); lineTo(300f, 400f); lineTo(90f, 340f); lineTo(60f, 130f); close() }, 40f, 400f, grey, greyEdge)
+            p.color = 0xFF17181C.toInt(); c.drawRoundRect(372f, 62f, 628f, 128f, 8f, 8f, p); c.drawRect(430f, 216f, 570f, 296f, p); s.color = greyEdge; s.strokeWidth = 6f; c.drawRect(414f, 200f, 586f, 312f, s)
+            for (g in listOf(-1f, 1f)) { for ((dx, dy) in listOf(330f to 78f, 268f to 78f, 330f to 128f, 268f to 128f)) { p.color = greyEdge; c.drawCircle(500f + g * dx, dy, 17f, p); p.color = 0xFF2A2C34.toInt(); c.drawCircle(500f + g * dx, dy, 10f, p) }
+                c.drawLine(500f + g * 400f, 190f, 500f + g * 220f, 190f, s) }
+            // the two small round lamps at the left
+            for ((x, col) in listOf(170f to 0xFFF0E8E8, 236f to 0xFF3CB83C)) { p.color = greyEdge; c.drawCircle(x, 276f, 26f, p); p.color = col.toInt(); c.drawCircle(x, 274f, 20f, p) }
         },
     )
 }
