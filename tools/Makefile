@@ -66,9 +66,12 @@ NPSRC = $(shell find $(CPP)/third_party/np2kai -name '*.cpp' -o -name '*.c' -o -
 # Tsugaru (the FM TOWNS core) likewise, as a shared library
 TSLIB = obj/tsugaru/libtsugaru.so
 TSSRC = $(shell find $(CPP)/third_party/tsugaru -type f)
+# melonDS (the DS / DSi core) likewise
+MDLIB = obj/melonds/libmelonds.so
+MDSRC = $(shell find $(CPP)/third_party/melonds -type f)
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru' -lpthread -lz -lm
+headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(MDLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/melonds' -lpthread -lz -lm
 
 $(VCLIB): $(VCSRC) vice_dtv/CMakeLists.txt
 	cmake -S vice_dtv -B obj/vice_dtv -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -77,6 +80,10 @@ $(VCLIB): $(VCSRC) vice_dtv/CMakeLists.txt
 $(TSLIB): $(TSSRC) tsugaru/CMakeLists.txt
 	cmake -S tsugaru -B obj/tsugaru -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/tsugaru -j8
+
+$(MDLIB): $(MDSRC) melonds/CMakeLists.txt
+	cmake -S melonds -B obj/melonds -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/melonds -j8
 
 $(NPLIB): $(NPSRC) np2kai/CMakeLists.txt
 	cmake -S np2kai -B obj/np2kai -DCMAKE_BUILD_TYPE=Release > /dev/null
