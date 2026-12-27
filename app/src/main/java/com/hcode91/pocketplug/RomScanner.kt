@@ -57,12 +57,14 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
 
     init {
         for (m in Machines.all) {
-            if (m.media == MediaKind.CARTRIDGE && !m.cartDisc && !m.cartWholeZip) {
+            if (m.media == MediaKind.CARTRIDGE && !m.cartDisc && !m.cartWholeZip && !m.cartDs) {
                 for ((crc, title) in m.knownCarts) cartsByCrc.getOrPut(crc and 0xffffffffL) { ArrayList() } += m to title
                 if (m.knownCarts.isNotEmpty()) maxCart = maxOf(maxCart, if (m.cartMaxSize > 0) m.cartMaxSize else 1L shl 20)
             }
             for (r in m.roms) {   // cartridge consoles' BIOS files too
-                if (r.size == RomSpec.ANY_SIZE) byName.getOrPut(r.name.lowercase()) { ArrayList() } += m to r
+                // a console's own dump (a DSi's NAND) has no checksum to go by: its name and size
+                if (r.anyDump && r.crc == 0L) byName.getOrPut(r.name.lowercase()) { ArrayList() } += m to r
+                else if (r.size == RomSpec.ANY_SIZE) byName.getOrPut(r.name.lowercase()) { ArrayList() } += m to r
                 else { byCrc.getOrPut(key(r.crc, r.size)) { ArrayList() } += m to r; sizes += r.size }
             }
         }
@@ -186,7 +188,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             progress("Checking ${i + 1} of ${docs.size}: ${d.name}")
             byName[lower]?.let { needs ->
                 if (!lower.endsWith(".chd") || isChd(d))
-                    for ((m, r) in needs) found.getOrPut(m.id) { HashMap() }.putIfAbsent(r.name, Location(d.id, d.name, d.size))
+                    for ((m, r) in needs) if (r.size == RomSpec.ANY_SIZE || r.size == d.size) found.getOrPut(m.id) { HashMap() }.putIfAbsent(r.name, Location(d.id, d.name, d.size))
             }
             val items = contents(d, cache)
             archiveGames(d, items)
@@ -253,6 +255,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) "bbcmicro" else null
             "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) "bbcmicro" else null
             "prc", "pdb" -> "palm"
+            "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null
         }
     }
@@ -307,14 +310,31 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             cartHit(loc, p[1].toLong(), p[2].toLong(), (loc.inner ?: loc.entry ?: loc.docName).substringAfterLast('/'))
         }
 
+        // Nintendo DS games: the DS and DSi share them; loose ones stay where they are
+        val dsMachine = ready.firstOrNull { it.id == "nds" }
+        if (dsMachine != null) {
+            val have = RomStore.listCarts(ctx, dsMachine)
+            val ids = have.map { it.crc }.toHashSet(); val names = have.map { it.title.lowercase() }.toHashSet()
+            fun dsHit(loc: Location, size: Long, name: String, id: Long) {
+                val title = name.substringBeforeLast('.')
+                if (id in ids || title.replace(Regex("[^A-Za-z0-9 _().-]"), "_").lowercase() in names || !seen.add("ds:${title.lowercase()}")) return
+                out += GameHit(title, GameKind.CART, loc, listOf(dsMachine), "cart", id, size, name)
+            }
+            for ((d, lib) in diskDocs) if (lib == "ds") {
+                val h = head(d, RomStore.DS_HEADER)
+                if (RomStore.isDsGame(h, d.size)) dsHit(Location(d.id, d.name, d.size), d.size, d.name, RomStore.dsId(h, d.size))
+            }
+            for ((loc, lib) in archived) if (lib == "ds") dsHit(loc, 0, (loc.inner ?: loc.entry!!).substringAfterLast('/'), -1)
+        }
+
         // computer disks go to the library every model of that computer shares
         fun diskHit(loc: Location, lib: String, name: String) {
             val machines = libMachines(lib).ifEmpty { return }
             if (File(GameLibrary.diskDir(ctx, lib), name).exists() || !seen.add("$lib:${name.lowercase()}")) return
             out += GameHit(name.substringBeforeLast('.'), GameKind.DISK, loc, machines, lib, fileName = name)
         }
-        for ((d, lib) in diskDocs) if (lib != "palm") diskHit(Location(d.id, d.name, d.size), lib, d.name)
-        for ((loc, lib) in archived) if (!lib.startsWith("cart:") && !lib.startsWith("palm"))
+        for ((d, lib) in diskDocs) if (lib != "palm" && lib != "ds") diskHit(Location(d.id, d.name, d.size), lib, d.name)
+        for ((loc, lib) in archived) if (!lib.startsWith("cart:") && !lib.startsWith("palm") && lib != "ds")
             diskHit(loc, lib, (loc.inner ?: loc.entry!!).substringAfterLast('/'))
 
         // Palm apps (and the data files of the ones found) go onto a Zodiac's card

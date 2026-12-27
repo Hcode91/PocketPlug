@@ -42,9 +42,11 @@ public:
     virtual int frameHeight() const = 0;
     virtual double refreshRate() const = 0;
 
-    // Audio: mono 16-bit samples produced since the last call
+    // Audio: 16-bit samples produced since the last call, mono unless audioChannels() says 2
     virtual int sampleRate() const = 0;
     virtual size_t readAudio(int16_t* out, size_t maxSamples) = 0;
+    // 2: readAudio gives left / right pairs (and counts every value)
+    virtual int audioChannels() const { return 1; }
 
     // Input: bitmask of machine-specific buttons, 1 = pressed
     virtual void setInputs(uint32_t pressed) = 0;
@@ -65,6 +67,8 @@ public:
     virtual void setWallClock(int64_t localSeconds) { (void)localSeconds; }
     // A picture from the phone's camera for machines with one (0xAARRGGBB, w x h, upright)
     virtual void cameraFrame(const uint32_t* argb, int w, int h) { (void)argb; (void)w; (void)h; }
+    // Sound from the phone's microphone for machines with one
+    virtual void micInput(const int16_t* mono, size_t n, int rate) { (void)mono; (void)n; (void)rate; }
     // Machine-specific settings (e.g. 1 = gentle mode for the ocean pet).
     virtual void setOption(int id, int value) { (void)id; (void)value; }
 

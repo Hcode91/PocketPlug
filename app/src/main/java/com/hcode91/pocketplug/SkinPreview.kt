@@ -113,6 +113,7 @@ object SkinPreview {
         Skin.BEIJUE -> BeijueView(ctx, m.id == "bkid218", m.id == "bornkidh")
         Skin.ARCADE_GENIUS -> ArcadeGeniusView(ctx)
         Skin.GIZMONDO -> GizmondoView(ctx)
+        Skin.DS -> DsView(ctx, m.id == "dsi")
         Skin.CLASSIC_MAX -> if (m.badge == "vertical") ClassicMaxView(ctx, 240, 256, true) else ClassicMaxView(ctx, 256, 240, false)
         Skin.ZODIAC -> ZodiacView(ctx)
         Skin.GAME_WAVE -> stack(ctx, tv(ctx) to 0.75f, GameWaveConsoleView(ctx) to 0.22f, GameWaveRemoteView(ctx) to 1.0f)

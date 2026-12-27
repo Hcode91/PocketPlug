@@ -17,8 +17,19 @@ object RetroAch {
     /** RetroAchievements' console id for a machine, 0 if it has none */
     fun console(m: MachineDef): Int = when (m.skin) {
         Skin.APPLE2 -> 38
+        Skin.DS -> 18
         else -> 0
     }
+
+    /** Nintendo DSi (78) for a DSiWare title or a DSi-only game, Nintendo DS (18) for everything else */
+    fun dsConsole(f: java.io.File): Int = runCatching {
+        f.inputStream().use { s ->
+            val h = ByteArray(0x238)
+            var n = 0
+            while (n < h.size) { val r = s.read(h, n, h.size - n); if (r <= 0) break; n += r }
+            if (n == h.size && (h[0x12].toInt() and 3) == 3) 78 else 18
+        }
+    }.getOrDefault(18)
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("retroachievements", Context.MODE_PRIVATE)
     fun user(ctx: Context): String? = prefs(ctx).getString("user", null)

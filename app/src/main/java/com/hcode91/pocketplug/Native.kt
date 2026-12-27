@@ -8,7 +8,7 @@ object Native {
     @JvmStatic external fun load(handle: Long, names: Array<String>, paths: Array<String>): String?
     @JvmStatic external fun destroy(handle: Long)
     @JvmStatic external fun reset(handle: Long)
-    /** [width, height, refresh * 1000, sampleRate] */
+    /** [width, height, refresh * 1000, sampleRate, sound channels] */
     @JvmStatic external fun videoInfo(handle: Long): IntArray
     @JvmStatic external fun setAnalog(handle: Long, stick: Int, x: Float, y: Float)
     /** Press console buttons once; the core holds them until the game reacts. */
@@ -26,6 +26,8 @@ object Native {
     @JvmStatic external fun mediaInsert(handle: Long, drive: Int, path: String): String?
     /** A picture for a toy's camera sensor (ARGB, w x h, upright). */
     @JvmStatic external fun cameraFrame(handle: Long, px: IntArray, w: Int, h: Int)
+    /** Sound from the phone's microphone (mono) for machines with one. */
+    @JvmStatic external fun micInput(handle: Long, samples: ShortArray, n: Int, rate: Int)
     /** Write a drive's image back if it changed. */
     @JvmStatic external fun mediaSave(handle: Long, drive: Int, path: String): Boolean
     @JvmStatic external fun mediaEject(handle: Long, drive: Int)

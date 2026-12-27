@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
+enum class Skin { DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -47,6 +47,8 @@ data class MachineDef(
     val cartWholeZip: Boolean = false,
     /** Games are CD images (.zip of .cue/.bin, .bin, .iso): kept as they are, never read whole. */
     val cartDisc: Boolean = false,
+    /** Games can be hundreds of MB: copied straight to storage, told apart by their header and size. DS files only. */
+    val cartDs: Boolean = false,
     /** Getting-started steps, shown in a bubble over the machine (empty: none needed). */
     val setup: List<String> = emptyList(),
     /** Set when the machine can't yet be used as intended: what's missing, shown on its tile and page. */
@@ -76,7 +78,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV -> "TV games"
-        Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -4164,6 +4166,51 @@ object Machines {
             skin = Skin.VSMILE_BABY,
             media = MediaKind.CARTRIDGE,
             cartMaxSize = 0x800000,
+        ),
+        MachineDef(
+            id = "nds",
+            title = "Nintendo DS",
+            subtitle = "2004 handheld with two screens, the lower one for a stylus. Add your game dumps (.nds, also inside a "
+                + ".zip or .7z). Nothing else is needed: a free replacement for the console's own files is built in (your "
+                + "bios7, bios9 and firmware are used if you import them). Saves are kept as .sav files you can import and "
+                + "export from the ≡ menu. RetroAchievements works in casual (softcore) mode. No wireless play (MAME set: nds)",
+            chip = "Nintendo NTR: ARM946E-S @ 67 MHz + ARM7TDMI @ 34 MHz, 4 MB RAM",
+            region = "Worldwide",
+            year = "2004",
+            roms = listOf(
+                RomSpec("bios7.rom", 0x4000L, 0x1280f0d5L, optional = true),
+                RomSpec("bios9.rom", 0x1000L, 0x2ab23573L, optional = true),
+                RomSpec("firmware.bin", 0x40000L, 0x945f9dc9L, optional = true, anyDump = true),
+            ),
+            skin = Skin.DS,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 1L shl 29,
+            cartDs = true,
+        ),
+        MachineDef(
+            id = "dsi",
+            title = "Nintendo DSi",
+            subtitle = "2008 handheld: the DS with two cameras, more memory and games of its own. Import the four files dumped from "
+                + "your console: dsi_bios9.bin, dsi_bios7.bin, dsi_firmware.bin and dsi_nand.bin (the NAND with its \"nocash "
+                + "footer\", 240 MB; it is only read, never changed). Then add DSiWare or cartridge dumps (.nds, .dsi). DSiWare "
+                + "starts directly, without installing it yourself; with no game the console starts its own DSi Menu. "
+                + "Save states include what a game saved to the console. RetroAchievements works in casual (softcore) mode. "
+                + "No wireless play or shop (MAME set: none)",
+            chip = "Nintendo TWL: ARM946E-S @ 134 MHz + ARM7TDMI @ 34 MHz, Teak DSP, 16 MB RAM, 256 MB NAND",
+            region = "Worldwide",
+            year = "2008",
+            roms = listOf(
+                RomSpec("dsi_bios9.bin", 0x10000L, 0xbae84f6cL, anyDump = true),
+                RomSpec("dsi_bios7.bin", 0x10000L, 0x4316cc42L, anyDump = true),
+                RomSpec("dsi_firmware.bin", 0x20000L, 0L, anyDump = true),
+                RomSpec("dsi_nand.bin", 0xF000040L, 0L, anyDump = true),
+            ),
+            skin = Skin.DS,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 1L shl 29,
+            cartLibrary = "nds",
+            cartDs = true,
+            builtInGame = "DSi Menu",
         ),
         MachineDef(
             id = "casloopy",

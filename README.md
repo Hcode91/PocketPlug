@@ -133,6 +133,8 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Acorn System 1 (1979 microcomputer kit) | `acrnsys1` | MOS 6502 + INS8154, 8-digit LED display, KB1 keypad | Monitor runs as in MAME: memory display and change, go, step through addresses (no cassette) |
 | Entex Adventure Vision | `advision` | Intel 8048 (own MCS-48 port) + COP411 sound CPU, 40-LED spinning-mirror display | BIOS + cartridge; the test cart's picture matches MAME's frame exactly, sound effects follow MAME's timing |
 | Casio Loopy | `casloopy` | Hitachi SH7021 (SH-1) + VDP + NEC uPD937 sound: LoopyMSE (GPL-3) | BIOS + cartridge; Anime Land runs (title, menus, the face and animal makers, sound) from either byte order. Sticker printing answers "no seal cartridge"; no save states yet (LoopyMSE has none), battery RAM lasts the session |
+| Nintendo DS (2004) | `nds` | melonDS (GPL-3), a library of its own: ARM9 + ARM7, both screens, stylus, microphone, stereo sound; translated code on 64-bit phones, an interpreter on 32-bit ones | Plays cartridge dumps with nothing else to import. 007: Blood Stone tested into its first mission. Save files (.sav, import and export), save states, casual RetroAchievements. No wireless play |
+| Nintendo DSi (2008) | `dsi` | The same melonDS with the DSi's faster processor, 16 MB, DSP, cameras and NAND | Boots the DSi Menu from the user's own NAND, and starts DSiWare directly (99Moves tested in play, with its save). The NAND file is never written to: changes live in the save file and in save states. Casual RetroAchievements |
 | VTech V.Smile | `vsmile` | Sunplus SPG243 (u'nSP) + PPU + SPU: V.Dream's vdcore (GPL-3) | BIOS (v1.03, or v1.02 / v1.00) + cartridge; with no cartridge, the console's intro. Joystick pad (stick, red / yellow / blue / green, ENTER, HELP, EXIT, ABC); save states. Tested: Alphabet Park Adventure, Cars, Scooby-Doo! Funland Frenzy, SpongeBob, The Lion King. Achievements per cartridge (by its CRC): The Lion King so far |
 | VTech V.Smile Motion | `vsmilem` | as the V.Smile, on V.Dream's vdcore | Its BIOS + V.Smile or Motion cartridges; asks for a cartridge without one. The joystick pad stands in for the motion controller |
 | VTech V.Smile Baby | `vsmileb` | as the V.Smile, on V.Dream's vdcore | BIOS (with its built-in game, Learn & Discover Home) + Baby cartridges. Big-key pad with the cloud, ball, EXIT and the three-way mode switch |
@@ -532,6 +534,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Acorn System 1 | `acrnsys1` | `acrnsys1.bin` | 512 bytes | `43dcfc16` |
 | Adventure Vision | `advision` | BIOS: `ins8048-11kdp_n.u5`, `cop411l-kcn_n.u8` | 1 KB, 512 bytes | `279e33d1`, `81e95975` |
 | Casio Loopy | `casloopy` | BIOS: `hd6437021.lsi302`, `hn62434fa.lsi352` | 32 KB, 512 KB | `8c57ff9f`, `8f51fa17` |
+| Nintendo DS | `nds` | none needed; optional: `bios7.rom`, `bios9.rom`, `firmware.bin` | 16 KB, 4 KB, 256 KB | `1280f0d5`, `2ab23573`, any |
+| Nintendo DSi | not in MAME | `dsi_bios9.bin`, `dsi_bios7.bin`, `dsi_firmware.bin`, `dsi_nand.bin`, dumped from one console (the NAND with its "nocash footer") | 64 KB, 64 KB, 128 KB, 240 MB + 64 bytes | `bae84f6c`, `4316cc42`, any, any |
 | VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
@@ -663,11 +667,20 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 
 ### RetroAchievements
 
-The Apple //e (`apple2ee`) also works with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+The Apple //e (`apple2ee`), Nintendo DS (`nds`) and Nintendo DSi (`dsi`) work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 
 RetroAchievements' progress (counters and conditions part-way through) is saved beside each save state (`<state>.ra`) and restored with it, so loading a state doesn't restart achievements that build up over time. The machine list's 🏆 Achievements filter shows every machine with achievements of either kind.
+
+## Nintendo DS and DSi
+
+- **Screens:** both the same size and as large as they fit, one above the other or, sideways, next to each other, with see-through buttons. The menu can stretch each to exactly half the display, make one larger, or draw the console around them. HIDE takes the buttons away (for stylus games) and ✚ brings them back; they start hidden when a gamepad is connected.
+- **Two displays** (AYN Thor and others): the upper screen on one, the touch screen on the other; "Swap the screens" turns them round.
+- **Microphone:** hold MIC (or L2) to blow; the menu can use the phone's microphone instead. **Cameras** (DSi): the phone's, only while a program uses them.
+- **Saves:** `<game>.sav`, written a moment after the game saves, with import and export in the menu. A DSiWare game's file holds its public, private and banner saves.
+- **The DSi's NAND** is opened read-only. A DSiWare game is installed in memory on top of it each time and started without the menu; what it writes goes to its save file, and a save state carries every changed sector, so the game's memory and storage always match. The DSi Menu keeps its own changes (settings, photos) as `DSi Menu.sav`. A state only loads with the NAND it was made with.
+- Everything of melonDS's own is in `third_party/melonds/src`, PocketPlug's side in `third_party/melonds/pp` and `cores/nds`.
 
 ## Fast forward
 

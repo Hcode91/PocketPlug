@@ -1,6 +1,15 @@
-**New in 1.25.0** (everything since 1.16.0)
+**New in 1.26.0** (everything since 1.16.0)
 
-The Fujitsu FM TOWNS, two cartridge consoles, sixty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, sixty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+
+**Nintendo DS** (2004) **and Nintendo DSi** (2008)
+
+- Both run on melonDS. The DS needs nothing but your game dumps (.nds, also zipped). The DSi needs four files dumped from your own console: both boot ROMs, the firmware and the NAND, which is only read and never changed.
+- DSiWare starts directly from its dump, with no installing. Without a game the DSi starts its own menu.
+- RetroAchievements in casual (softcore) mode for both: sign in from the ≡ menu.
+- Save states, including what a DSiWare game saved to the console, and .sav files you can import and export.
+- Two equal screens filling the display, upright or sideways, with buttons you can hide; one screen on each display on dual-screen handhelds. Stylus, microphone and the DSi's cameras.
+- Tested with 007: Blood Stone, 99Moves and the DSi Menu. RetroAchievements unlocks haven't been tested with a real account yet. No wireless play. 32-bit phones may be too slow.
 
 **Fujitsu FM TOWNS** (1989)
 
@@ -92,6 +101,6 @@ All of these have achievements except the FM TOWNS and Name That Tune, which kee
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.25.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.26.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

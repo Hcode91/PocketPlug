@@ -108,10 +108,19 @@ JNIEXPORT jintArray JNICALL
 Java_com_hcode91_pocketplug_Native_videoInfo(JNIEnv* env, jclass, jlong h)
 {
     Core* c = (Core*)(intptr_t)h;
-    jint v[4] = { c->frameWidth(), c->frameHeight(), (jint)(c->refreshRate() * 1000.0), c->sampleRate() };
-    jintArray arr = env->NewIntArray(4);
-    env->SetIntArrayRegion(arr, 0, 4, v);
+    jint v[5] = { c->frameWidth(), c->frameHeight(), (jint)(c->refreshRate() * 1000.0), c->sampleRate(), c->audioChannels() };
+    jintArray arr = env->NewIntArray(5);
+    env->SetIntArrayRegion(arr, 0, 5, v);
     return arr;
+}
+
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_micInput(JNIEnv* env, jclass, jlong h, jshortArray samples, jint n, jint rate)
+{
+    if (!h || n <= 0 || n > env->GetArrayLength(samples)) return;
+    std::vector<int16_t> v((size_t)n);
+    env->GetShortArrayRegion(samples, 0, n, (jshort*)v.data());
+    ((Core*)(intptr_t)h)->micInput(v.data(), v.size(), rate);
 }
 
 // Runs one frame. Fills pixels (ARGB) and audio; returns the number of audio samples written.

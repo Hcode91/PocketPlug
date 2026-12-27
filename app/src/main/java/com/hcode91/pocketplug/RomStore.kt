@@ -201,10 +201,72 @@ object RomStore {
             // whole-game zips are big: tell them apart by size instead of reading them through
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
+            if (m.cartDs && cc == null && lc == null) return@map Cart(f, f.nameWithoutExtension, dsId(f), false)
             val crc = cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }
+
+    // ---- Nintendo DS games: big files, told apart by their header and size ----
+    const val DS_HEADER = 0x1000
+    fun dsId(header: ByteArray, size: Long): Long = CRC32().apply { update(header) }.value xor (size shl 32)
+    private fun dsHead(f: File): ByteArray = f.inputStream().use { s ->
+        val h = ByteArray(DS_HEADER); var n = 0
+        while (n < h.size) { val r = s.read(h, n, h.size - n); if (r <= 0) break; n += r }
+        h.copyOf(n)
+    }
+    private fun dsId(f: File) = dsId(dsHead(f), f.length())
+    /** The start of a DS or DSi game: both processors' programs lie inside the file and load into the console's memory. */
+    fun isDsGame(h: ByteArray, size: Long): Boolean {
+        if (h.size < 0x200) return false
+        fun u32(o: Int) = (0..3).fold(0L) { a, i -> a or ((h[o + i].toLong() and 0xff) shl (8 * i)) }
+        return u32(0x20) in 0x200 until size && u32(0x30) in 0x200 until size && u32(0x2c) in 1..size && u32(0x3c) in 1..size &&
+            u32(0x28) in 0x2000000L..0x2ffffffL
+    }
+
+    private fun importDs(ctx: Context, m: MachineDef, tmp: File, name: String, magic: ByteArray, progress: (String) -> Unit): CartImportResult {
+        val dir = cartDir(ctx, m)
+        val have = listCarts(ctx, m).map { it.crc }.toMutableSet()
+        val added = mutableListOf<String>()
+        var dup = 0; var rejected = 0
+        val part = File(dir.parentFile, "ds.part")
+        fun take(entry: String, s: InputStream, depth: Int) {
+            val file = entry.substringAfterLast('/').substringAfterLast('\\')
+            val ext = file.substringAfterLast('.', "").lowercase()
+            if (ext == "zip" && depth == 0) {
+                val z = ZipInputStream(s)
+                var e = z.nextEntry
+                while (e != null) { if (!e.isDirectory) take(e.name, z, 1); e = z.nextEntry }
+                return
+            }
+            if (ext !in setOf("nds", "dsi", "srl", "app", "ids", "bin") && depth >= 0) return
+            progress("Copying ${file.substringBeforeLast('.')}…")
+            FileOutputStream(part).use { s.copyTo(it, 1 shl 20) }
+            val h = dsHead(part); val id = dsId(h, part.length())
+            when {
+                part.length() > m.cartMaxSize || !isDsGame(h, part.length()) -> rejected++
+                id in have -> dup++
+                else -> {
+                    val base = file.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "game" }
+                    var f = File(dir, "$base.nds"); var n = 2
+                    while (f.exists()) { f = File(dir, "$base ($n).nds"); n++ }
+                    if (!part.renameTo(f)) { part.copyTo(f) }
+                    have += id; added += base
+                }
+            }
+        }
+        try {
+            if (magic[0] == 'P'.code.toByte() && magic[1] == 'K'.code.toByte()) ZipInputStream(tmp.inputStream().buffered()).use { z ->
+                var e = z.nextEntry
+                while (e != null) { if (!e.isDirectory) take(e.name, z, 0); e = z.nextEntry }
+            } else if (magic.contentEquals(byteArrayOf(0x37, 0x7a, 0xbc.toByte(), 0xaf.toByte(), 0x27, 0x1c))) SevenZFile.builder().setFile(tmp).get().use { z ->
+                var e = z.nextEntry
+                while (e != null) { if (!e.isDirectory) take(e.name, z.getInputStream(e), 0); e = z.nextEntry }
+            } else tmp.inputStream().use { take(name, it, -1) }
+        } finally { part.delete() }
+        if (added.isEmpty() && dup == 0 && rejected == 0) rejected++
+        return CartImportResult(added, dup, rejected)
+    }
 
     data class CartImportResult(val added: List<String>, val duplicates: Int, val rejected: Int)
 
@@ -266,6 +328,7 @@ object RomStore {
         try {
             val magic = ByteArray(6)
             tmp.inputStream().use { it.read(magic) }
+            if (m.cartDs) return importDs(ctx, m, tmp, queryName(ctx, uri) ?: "game.nds", magic, progress)
             when {
                 m.id == "cassvisn" -> {
                     val found = if (tmp.length() > 64L shl 20) emptyList() else CassetteVision.extract(queryName(ctx, uri) ?: "cassette.zip", tmp.readBytes())

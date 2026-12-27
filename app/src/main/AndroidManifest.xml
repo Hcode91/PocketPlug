@@ -8,6 +8,9 @@
     <!-- the phone's camera stands in for the lens of camera toys (asked for only when one is played) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- only for the Nintendo DS / DSi, and only when switched on in its menu -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:label="PocketPlug"

@@ -35,6 +35,7 @@
 #include "cores/apple2/apple2.h"
 #include "cores/pc98/pc98.h"
 #include "cores/fmtowns/fmtowns.h"
+#include "cores/nds/nds.h"
 #include "cores/c64dtv/c64dtv.h"
 #include "cores/chess/accord.h"
 #include "cores/chess/almeria.h"
@@ -860,6 +861,7 @@ Core* createCore(const std::string& id)
     if (id == "apple2ee") return new Apple2Core();
     if (id == "c64dtv") return new C64DtvCore();
     if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);
+    if (id == "nds" || id == "dsi") return new NdsCore(id == "dsi");   // Nintendo DS / DSi (melonDS)
     if (id == "fmtowns") return new FmTownsCore();
     if (id == "pc9821") return new Pc98Core(Pc98Core::PC9821);
     // Busicom 141-PF printing calculator (Intel 4004)

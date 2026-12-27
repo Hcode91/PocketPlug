@@ -78,6 +78,9 @@ class EmulatorActivity : Activity() {
     private var beijue: BeijueView? = null
     private var genius: ArcadeGeniusView? = null
     private var giz: GizmondoView? = null
+    /** Nintendo DS / DSi: the view in this window, and the one on a second display */
+    @Volatile private var ds: DsView? = null
+    @Volatile private var ds2: DsView? = null
     private var cmp: ClassicMaxView? = null
     private var zod: ZodiacView? = null
     private var hsPad: HyperScanPadView? = null
@@ -143,6 +146,7 @@ class EmulatorActivity : Activity() {
     private var dual: DualScreen? = null
     private var refresh = 50.0
     private var sampleRate = 44100
+    private var channels = 1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -185,7 +189,7 @@ class EmulatorActivity : Activity() {
             Toast.makeText(this, err, Toast.LENGTH_LONG).show()
             finish(); return
         }
-        Native.videoInfo(handle).let { width = it[0]; height = it[1]; refresh = it[2] / 1000.0; sampleRate = it[3] }
+        Native.videoInfo(handle).let { width = it[0]; height = it[1]; refresh = it[2] / 1000.0; sampleRate = it[3]; channels = it[4] }
         if (raOn) RetroAch.start(this)
         achDefs = Achievements.defs(this, machine.id)
         Achievements.rules(this, machine.id)?.let { txt ->
@@ -193,6 +197,7 @@ class EmulatorActivity : Activity() {
         }
 
         if (Translations.isOn(this, machine.id)) applyTranslation(true)
+        if (machine.skin == Skin.DS) startDs(if (machine.media == MediaKind.CARTRIDGE && paths.size > RomStore.present(this, machine).size) paths.last() else null)
         if (hasSaveChip && saveChipFile().exists()) Native.mediaInsert(handle, 0, saveChipFile().absolutePath)
 
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
@@ -789,6 +794,13 @@ class EmulatorActivity : Activity() {
                 cmp = v
                 setContentView(v)
             }
+            Skin.DS -> {
+                // the view lays itself out for whichever way the phone is held
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = newDsView(DsView.Part.BOTH)
+                ds = v
+                setContentView(v)
+            }
             Skin.GIZMONDO -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 val v = GizmondoView(this).apply {
@@ -1289,6 +1301,7 @@ class EmulatorActivity : Activity() {
             }
             return
         }
+        if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
         if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, saveChipFile().absolutePath) }; return }
         if ((pet == null && !livePet) || handle == 0L) return
@@ -1401,6 +1414,15 @@ class EmulatorActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == DS_MIC_REQUEST) {
+            if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startDsMic()
+            else Toast.makeText(this, "Without the microphone, the MIC button still blows into it for you.", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (requestCode == CAM_REQUEST && ds != null) {
+            dsCamera(dsCameraWanted)
+            return
+        }
         if (requestCode == CAM_REQUEST) {
             if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startToyCamera()
             else Toast.makeText(this, "Without the camera the toy's lens shows test bars. You can allow it from the ≡ menu.", Toast.LENGTH_LONG).show()
@@ -1417,6 +1439,7 @@ class EmulatorActivity : Activity() {
             startToyCamera()
         }
         if (skinRoot != null) updateScreens()
+        if (ds != null) startDsMic()
         if (racketGame) updateSwing()
         if (machine.badge == "angel" || machine.badge == "umino") {
             val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -1430,6 +1453,7 @@ class EmulatorActivity : Activity() {
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(swingListener)
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(tiltListener)
         stopToyCamera()
+        stopDsPeripherals()
         stop()
         saveDisks()
         super.onPause()
@@ -2067,6 +2091,8 @@ class EmulatorActivity : Activity() {
 
     // ---- Zodiac: the SD card ----
     private val PICK_ZODIAC = 60
+    private val PICK_DS_SAVE = 71
+    private val EXPORT_DS_SAVE = 72
     private fun zodiacCard() = java.io.File(diskDir(), "sdcard.img")
     /** A disk picked in the machine list's games, booted at power on. */
     private fun startDisk(): java.io.File? = intent.getStringExtra("disk")?.let { java.io.File(it) }?.takeIf { it.exists() }
@@ -2580,6 +2606,8 @@ class EmulatorActivity : Activity() {
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
         when (requestCode) {
+            PICK_DS_SAVE -> dsSaveChosen(false, uri)
+            EXPORT_DS_SAVE -> dsSaveChosen(true, uri)
             PICK_ACORN_FLOPPY, PICK_ACORN_HOSTFS -> {
                 var name = "file"
                 contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -2789,14 +2817,15 @@ class EmulatorActivity : Activity() {
     private fun emuLoop() {
         val pixels = IntArray(width * height)
         val audio = ShortArray(8192)
-        val minBuf = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val out = if (channels == 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO
+        val minBuf = AudioTrack.getMinBufferSize(sampleRate, out, AudioFormat.ENCODING_PCM_16BIT)
         val track = runCatching {
             AudioTrack.Builder()
                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .setAudioFormat(AudioFormat.Builder().setSampleRate(sampleRate)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setBufferSizeInBytes(maxOf(minBuf, sampleRate / 10 * 2))
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(out).build())
+                .setBufferSizeInBytes(maxOf(minBuf, sampleRate / 10 * 2 * channels))
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build().also { it.play() }
         }.getOrNull()
@@ -2842,6 +2871,7 @@ class EmulatorActivity : Activity() {
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
+                if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 if (raOn) Native.raFrame(true)
                 workstation?.indicators = Native.mediaActivity(handle)
@@ -2892,6 +2922,7 @@ class EmulatorActivity : Activity() {
             else if (miniFc != null) miniFc?.updateFrame(pixels)
             else if (beijue != null) beijue?.updateFrame(pixels)
             else if (genius != null) genius?.updateFrame(pixels)
+            else if (ds != null) { ds?.updateFrame(pixels); ds2?.updateFrame(pixels) }
             else if (giz != null) giz?.updateFrame(pixels)
             else if (cmp != null) cmp?.updateFrame(pixels)
             else if (camToy != null) camToy?.updateFrame(pixels)
@@ -2938,6 +2969,173 @@ class EmulatorActivity : Activity() {
             return Cloud.path(pfd)
         }
         return RomStore.romFile(this, machine, spec).absolutePath
+    }
+
+    // ---- Nintendo DS / DSi ----
+    private val DS_MIC_REQUEST = 42
+    private var dsMic: PhoneMic? = null
+    @Volatile private var dsCameraWanted = 0          // 0 none, 1 the outer, 2 the inner camera
+    private var dsWasOff = false
+    private var dsLidClosed = false
+    private val dsPrefs get() = getSharedPreferences("settings", MODE_PRIVATE)
+
+    /** The game's own save, next to nothing else: a .sav as other DS emulators use it (cartridges). */
+    private fun dsSaveFile() = java.io.File(java.io.File(filesDir, "saves/nds").apply { mkdirs() },
+        (cartFile?.nameWithoutExtension ?: "DSi Menu") + ".sav")
+
+    private fun startDs(game: String?) {
+        if (dsSaveFile().exists()) Native.mediaInsert(handle, 0, dsSaveFile().absolutePath)?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+        setZodiacClock()
+        if (game != null) raGameFile(java.io.File(game))
+    }
+
+    private fun dsPads() = if (dsPrefs.contains("ds_pads")) dsPrefs.getBoolean("ds_pads", true) else !hasGamepad()
+
+    private fun newDsView(part: DsView.Part) = DsView(this, machine.id == "dsi", part).apply {
+        onInput = { setTouch(if (part == DsView.Part.BOTTOM) 1 else 0, it) }
+        onStylus = { x, y -> if (handle != 0L) Native.setAnalog(handle, 0, x, y) }
+        onMenu = { release(); showMenu() }
+        pads = dsPads()
+        layout = dsPrefs.getInt("ds_layout", 0)
+        stretch = dsPrefs.getBoolean("ds_stretch", false)
+        onPads = { dsPrefs.edit().putBoolean("ds_pads", !dsPads()).apply(); applyDsLook() }
+        smoothing = dsPrefs.getBoolean("ds_smooth", false)
+        externalMask = keyInputs or stickMask
+    }
+
+    /** Each screen on its own display when there are two (the lower one, with the stylus, on the second). */
+    private fun updateDsScreens() {
+        val p = dsPrefs
+        val second = if (p.getBoolean(DualScreen.PREF, true)) secondDisplay() else null
+        val swap = p.getBoolean(DualScreen.SWAP, false)
+        closeSecondScreen()
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content)
+        fun show(part: DsView.Part) {
+            ds?.release(); detach(ds)
+            val v = newDsView(part)
+            ds = v; skinRoot = v
+            content.addView(v, 0, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
+        if (second == null) { show(DsView.Part.BOTH); return }
+        val other = newDsView(if (swap) DsView.Part.TOP else DsView.Part.BOTTOM)
+        val pres = object : android.app.Presentation(this, second) {
+            override fun onCreate(savedInstanceState: Bundle?) {
+                super.onCreate(savedInstanceState)
+                window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+            override fun dispatchKeyEvent(event: KeyEvent): Boolean = this@EmulatorActivity.dispatchKeyEvent(event)
+            override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean = this@EmulatorActivity.dispatchGenericMotionEvent(ev)
+        }
+        pres.setContentView(other)
+        pres.setOnDismissListener { if (presentation === pres) { presentation = null; ds2 = null; if (running) updateDsScreens() } }
+        val ok = runCatching { pres.show() }.isSuccess
+        if (ok) { presentation = pres; presentationDisplay = second.displayId; ds2 = other }
+        show(if (!ok) DsView.Part.BOTH else if (swap) DsView.Part.BOTTOM else DsView.Part.TOP)
+    }
+
+    /** Emulation thread, after every frame: what the console reports (see nds.h). */
+    private fun dsAfterFrame(bits: Int) {
+        if (bits and 4 != 0) Native.mediaSave(handle, 0, dsSaveFile().absolutePath)
+        val cam = bits and 3
+        if (cam != dsCameraWanted) { dsCameraWanted = cam; runOnUiThread { dsCamera(cam) } }
+        val off = bits and 8 != 0
+        if (off && !dsWasOff) runOnUiThread { Toast.makeText(this, "The console switched itself off. Reset (≡) starts it again.", Toast.LENGTH_LONG).show() }
+        dsWasOff = off
+    }
+
+    /** The phone's camera stands in for the console's while a program uses it: the back one outside, the selfie one inside. */
+    private fun dsCamera(which: Int) {
+        stopToyCamera()
+        if (which == 0 || !running) return
+        if (!camAllowed()) {
+            if (!dsPrefs.getBoolean("camasked", false)) {
+                dsPrefs.edit().putBoolean("camasked", true).apply()
+                requestPermissions(arrayOf(android.Manifest.permission.CAMERA), CAM_REQUEST)
+            }
+            return
+        }
+        val cam = ToyCamera(this, which == 2, {
+            @Suppress("DEPRECATION")
+            when (windowManager.defaultDisplay.rotation) { android.view.Surface.ROTATION_90 -> 90; android.view.Surface.ROTATION_180 -> 180; android.view.Surface.ROTATION_270 -> 270; else -> 0 }
+        }) { px, w, h -> if (handle != 0L) synchronized(coreLock) { if (handle != 0L) Native.cameraFrame(handle, px, w, h) } }
+        if (cam.start()) toyCam = cam
+    }
+
+    private fun startDsMic() {
+        if (dsMic != null || !dsPrefs.getBoolean("ds_mic", false)) return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val rate = 44100
+        val mic = PhoneMic(rate) { b, n -> synchronized(coreLock) { if (handle != 0L) Native.micInput(handle, b, n, rate) } }
+        if (mic.start()) dsMic = mic else Toast.makeText(this, "The phone's microphone isn't available", Toast.LENGTH_LONG).show()
+    }
+
+    private fun stopDsPeripherals() {
+        dsMic?.stop(); dsMic = null
+        ds?.release(); ds2?.release()
+        dsCameraWanted = 0
+    }
+
+    private fun applyDsLook() {
+        val p = dsPrefs
+        for (v in listOfNotNull(ds, ds2)) { v.pads = dsPads(); v.layout = p.getInt("ds_layout", 0); v.stretch = p.getBoolean("ds_stretch", false); v.smoothing = p.getBoolean("ds_smooth", false) }
+    }
+
+    private fun dsMenu(items: MutableList<Pair<String, () -> Unit>>) {
+        val p = dsPrefs
+        if (secondDisplay() != null) {
+            val on = p.getBoolean(DualScreen.PREF, true)
+            items += (if (on) "Dual screen: on (turn off)" else "Dual screen: off (turn on)") to { p.edit().putBoolean(DualScreen.PREF, !on).apply(); updateScreens() }
+            if (on) items += "Swap the screens" to { p.edit().putBoolean(DualScreen.SWAP, !p.getBoolean(DualScreen.SWAP, false)).apply(); updateScreens() }
+        }
+        val full = p.getInt("ds_layout", 0) == 0
+        if (presentation == null) items += "Screens: ${DsView.LAYOUTS[p.getInt("ds_layout", 0)]}..." to {
+            paused = true
+            AlertDialog.Builder(this).setTitle("Screens")
+                .setSingleChoiceItems(DsView.LAYOUTS, p.getInt("ds_layout", 0)) { d, w -> p.edit().putInt("ds_layout", w).apply(); applyDsLook(); d.dismiss(); paused = false }
+                .setOnCancelListener { paused = false }.show()
+        }
+        val st = p.getBoolean("ds_stretch", false)
+        if (presentation == null && full) items += (if (st) "Shape: stretched to half the display each (tap for the real shape)" else "Shape: as on the console (tap to stretch each to half the display)") to { p.edit().putBoolean("ds_stretch", !st).apply(); applyDsLook() }
+        items += (if (dsPads()) "On-screen buttons: on (hide)" else "On-screen buttons: hidden (show)") to { p.edit().putBoolean("ds_pads", !dsPads()).apply(); applyDsLook() }
+        val smooth = p.getBoolean("ds_smooth", false)
+        items += (if (smooth) "Picture: smooth (tap for sharp)" else "Picture: sharp (tap for smooth)") to { p.edit().putBoolean("ds_smooth", !smooth).apply(); applyDsLook() }
+        val mic = p.getBoolean("ds_mic", false)
+        items += (if (mic) "Microphone: the phone's (tap for the MIC button only)" else "Microphone: MIC button only (tap to use the phone's)") to {
+            p.edit().putBoolean("ds_mic", !mic).apply()
+            if (mic) { dsMic?.stop(); dsMic = null }
+            else if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), DS_MIC_REQUEST)
+            else startDsMic()
+        }
+        items += (if (dsLidClosed) "Open the lid" else "Close the lid") to { dsLidClosed = !dsLidClosed; setTouch(2, if (dsLidClosed) DsBits.LID else 0) }
+        if (cartFile != null) {
+            items += "Import a save file (.sav)..." to {
+                startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*" }, PICK_DS_SAVE)
+            }
+            items += "Export the save file..." to {
+                startActivityForResult(android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
+                    addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "application/octet-stream"
+                    putExtra(android.content.Intent.EXTRA_TITLE, dsSaveFile().name)
+                }, EXPORT_DS_SAVE)
+            }
+        }
+    }
+
+    private fun dsSaveChosen(export: Boolean, uri: android.net.Uri) {
+        val msg = runCatching {
+            if (export) {
+                synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }
+                if (!dsSaveFile().exists()) return@runCatching "This game hasn't saved anything yet"
+                contentResolver.openOutputStream(uri, "wt")!!.use { o -> dsSaveFile().inputStream().use { it.copyTo(o) } }
+                "Save file exported"
+            } else {
+                val d = contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                if (d.isEmpty() || d.size > 64 shl 20) return@runCatching "That doesn't look like a save file"
+                dsSaveFile().writeBytes(d)
+                synchronized(coreLock) { Native.mediaInsert(handle, 0, dsSaveFile().absolutePath).also { Native.reset(handle) } } ?: "Save file imported, the game starts again"
+            }
+        }.getOrElse { "Couldn't ${if (export) "export" else "import"} it: ${it.message}" }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
     }
 
     // ---- the picture on its own: filling a landscape screen, or on a second display ----
@@ -3015,6 +3213,7 @@ class EmulatorActivity : Activity() {
      * the skin, or the picture alone when filling the screen.
      */
     private fun updateScreens() {
+        if (ds != null) { updateDsScreens(); return }
         val root = skinRoot ?: return
         if (!pictureOk) return
         val p = getSharedPreferences("settings", MODE_PRIVATE)
@@ -3071,6 +3270,7 @@ class EmulatorActivity : Activity() {
         val pres = presentation ?: return
         presentation = null
         secondPicture = null
+        ds2 = null
         val root = skinRoot
         if (root != null && root.parent != null && root.rootView === pres.window?.decorView) {
             detach(root)
@@ -3226,7 +3426,8 @@ class EmulatorActivity : Activity() {
             if (on) Toast.makeText(this, "Hold on tight: a short flick is enough. It's best with the picture on another screen.", Toast.LENGTH_LONG).show()
         }
         // a second screen: machines split by DualScreen have their own item (below); the rest use this one
-        if (pictureOk && dual == null) {
+        if (ds != null) dsMenu(items)
+        else if (pictureOk && dual == null) {
             if (presentation != null || secondDisplay() != null) {
                 val p = getSharedPreferences("settings", MODE_PRIVATE)
                 val on = p.getBoolean(DualScreen.PREF, true)
@@ -3284,7 +3485,7 @@ class EmulatorActivity : Activity() {
             }
         } else {
             items += "Reset" to { synchronized(coreLock) { Native.reset(handle) } }
-            if (workstation == null && nixie == null) items += (if (tv.scanlines) "Scanlines: on" else "Scanlines: off") to {
+            if (workstation == null && nixie == null && ds == null) items += (if (tv.scanlines) "Scanlines: on" else "Scanlines: off") to {
                 tv.scanlines = !tv.scanlines
                 prefs.edit().putBoolean("scanlines", tv.scanlines).apply()
                 tv.invalidate()
@@ -3557,7 +3758,7 @@ class EmulatorActivity : Activity() {
     /** a game file went in: RetroAchievements identifies it by its contents */
     private fun raGameFile(f: java.io.File) {
         if (!raOn) return
-        synchronized(coreLock) { Native.raLoadGame(handle, raConsole, f.absolutePath) }
+        synchronized(coreLock) { Native.raLoadGame(handle, if (ds != null || machine.skin == Skin.DS) RetroAch.dsConsole(f) else raConsole, f.absolutePath) }
     }
 
     private fun showRetroAchMenu() {
@@ -3630,6 +3831,7 @@ class EmulatorActivity : Activity() {
         Skin.BEIJUE -> BeijueView.keyBit(code)
         Skin.ARCADE_GENIUS -> GeniusBits.keyBit(code)
         Skin.GIZMONDO -> GizBits.keyBit(code)
+        Skin.DS -> DsBits.keyBit(code)
         Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
         Skin.CLICKSTART -> ClickStartView.keyBit(code)
         Skin.CAMERA_TOY -> CamToyBits.keyBit(code)
@@ -3898,6 +4100,20 @@ class EmulatorActivity : Activity() {
             if (x < -0.5f) m = m or CmpBits.LEFT
             if (x > 0.5f) m = m or CmpBits.RIGHT
             if (m != stickMask) { stickMask = m; setTouch(3, m); cmp?.externalMask = keyInputs or m }
+            return true
+        }
+        if (machine.skin == Skin.DS && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // left stick and hat both drive the cross; L2 as an analog trigger blows into the microphone
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            var m = 0
+            if (y < -0.4f) m = m or DsBits.UP
+            if (y > 0.4f) m = m or DsBits.DOWN
+            if (x < -0.4f) m = m or DsBits.LEFT
+            if (x > 0.4f) m = m or DsBits.RIGHT
+            if (maxOf(event.getAxisValue(android.view.MotionEvent.AXIS_LTRIGGER), event.getAxisValue(android.view.MotionEvent.AXIS_BRAKE)) > 0.5f) m = m or DsBits.BLOW
+            if (m != stickMask) { stickMask = m; setTouch(3, m); ds?.externalMask = keyInputs or m; ds2?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.GIZMONDO && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -4438,6 +4654,7 @@ class EmulatorActivity : Activity() {
         beijue?.externalMask = keyInputs or stickMask
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
+        ds?.externalMask = keyInputs or stickMask; ds2?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
         camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
@@ -4584,6 +4801,7 @@ class EmulatorActivity : Activity() {
         beijue?.externalMask = keyInputs or stickMask
         genius?.externalMask = keyInputs or stickMask
         giz?.externalMask = keyInputs or stickMask
+        ds?.externalMask = keyInputs or stickMask; ds2?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
         camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask

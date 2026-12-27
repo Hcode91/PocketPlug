@@ -107,7 +107,7 @@ void onGame(int result, const char* error, rc_client_t* client, void*)
 {
     if (result != RC_OK) {
         s_gameLoaded = false;
-        event({ "game", "fail", result == RC_NO_GAME_LOADED ? "This disk isn't one RetroAchievements knows" : str(error) });
+        event({ "game", "fail", result == RC_NO_GAME_LOADED ? "This one isn't a game RetroAchievements knows" : str(error) });
         return;
     }
     s_gameLoaded = true;

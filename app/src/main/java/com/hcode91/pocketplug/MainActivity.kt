@@ -693,13 +693,14 @@ class MainActivity : Activity() {
         val biosReady = RomStore.isReady(this, m)
         cloudNote(m)?.let { c.addView(it) }
         if (m.roms.isNotEmpty()) c.addView(TextView(this).apply {
-            text = if (biosReady) "● BIOS ready" else "○ BIOS needed first: ${m.roms.joinToString { it.name }}"
+            text = if (biosReady && m.roms.all { it.optional }) "● Ready: no BIOS needed" else if (biosReady) "● BIOS ready" else "○ BIOS needed first: ${m.roms.joinToString { it.name }}"
             textSize = 13f
             setTextColor(if (biosReady) 0xFF6CF0A8.toInt() else 0xFFFFB86B.toInt())
             setPadding(0, 0, 0, dp(4))
         })
         c.addView(TextView(this).apply {
             text = if (carts.isEmpty() && m.builtInGame.isNotEmpty()) "○ Add cartridge dumps (.bin, .zip, .7z or a MAME software-list zip) for more games"
+                   else if (carts.isEmpty() && m.cartDs) "○ No games yet - add game dumps (.nds, or a .zip / .7z of them)"
                    else if (carts.isEmpty() && m.cartDisc) "○ No games yet - add a game disc (.zip of its .cue and .bin, or a .bin / .iso)"
                    else if (carts.isEmpty() && m.cartWholeZip) "○ No games yet - add a game as a .zip of its files (its .exe and data folder)"
                    else if (carts.isEmpty()) "○ No games yet - add cartridge dumps (.bin, .zip, .7z or a MAME software-list zip)"
