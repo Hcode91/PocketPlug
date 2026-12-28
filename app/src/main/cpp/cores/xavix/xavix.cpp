@@ -69,7 +69,7 @@ void XavixCore::reset()
     std::memset(&m_cpu, 0, sizeof(m_cpu));
     std::memset(&m_scan, 0, sizeof(m_scan));
     std::memset(&m_ek, 0, sizeof(m_ek));
-    std::memset(&m_ir, 0, sizeof(m_ir)); m_ir.level = 1;
+    std::memset(&m_ir, 0, sizeof(m_ir)); m_ir.level = 1; std::memset(&m_rod, 0, sizeof(m_rod)); std::memset(&m_swipe, 0, sizeof(m_swipe));
     m_mic.clear(); m_micPos = 0; m_micCycle = 0;
     m_cpu.sstackpos = 0xff;
     m_cpu.s = 0xfd;
@@ -357,9 +357,17 @@ void XavixCore::irFrame()
     // [controller][guard][strength]
     static const uint8_t report[2][2][4] = { { { 0x75, 0x5d, 0x4b, 0x2d }, { 0x69, 0x57, 0x37, 0x15 } }, { { 0x73, 0x59, 0x45, 0x2b }, { 0x65, 0x51, 0x31, 0x13 } } };
     if (m_ir.phase) return;
-    for (int i = 0; i < 2; i++) {
-        const bool swing = m_inputs >> (16 + i) & 1, guard = m_inputs >> (18 + i) & 1;
-        m_ir.code[i] = swing || guard ? report[i][guard][3] : 0;
+    const uint32_t in = m_inputs >> 16;
+    if (m_cfg.irKind == 3) {
+        // the ball: its keys and the strength of the throw, then the same turned over; the bat: still, swung (the game starts and hits on this one, MAME has it as the bunt) or held out
+        static const uint8_t bat[3] = { 0x43, 0x4a, 0x51 };
+        const uint32_t v = (in & 15) << 2 | (in & 0x40 ? 3 : in & 0x20 ? 2 : in & 0x10 ? 1 : 0);
+        m_ir.code[0] = v << 8 | (v ^ 0x7f) << 1 | 0x80000000u;
+        m_ir.code[1] = 1u | uint32_t(bat[in & 0x80 ? 1 : in >> 7 & 2]) << 1 | 0x80000000u;
+    } else for (int i = 0; i < 2; i++) {
+        const bool swing = in >> i & 1, guard = in >> (2 + i) & 1, soft = in >> (4 + i) & 1;
+        const int strength = m_cfg.irKind == 0 ? 3 : m_cfg.irKind == 1 ? (swing ? 1 : 0) : swing ? 3 : soft ? 1 : 0;
+        m_ir.code[i] = swing || guard || (soft && m_cfg.irKind == 2) ? report[i][guard][strength] : 0;
     }
     if (!m_ir.code[0] && !m_ir.code[1]) return;
     m_ir.phase = 1;
@@ -368,21 +376,63 @@ void XavixCore::irFrame()
 
 void XavixCore::irTick()
 {
-    constexpr int32_t BIT_TIME = 0xe5 * 32 * 2;
-    auto start = [this](int from) {
+    const int32_t BIT_TIME = m_cfg.irBit;
+    const bool framed = m_cfg.irKind == 3;       // a start cell, then the bits from the lowest up, then a stop cell
+    auto start = [&](int from) {
         while (from < 2 && !m_ir.code[from]) from++;
         if (from > 1) { m_ir.phase = 0; m_ir.level = 1; return; }
-        m_ir.report = uint8_t(from); m_ir.shift = m_ir.code[from]; m_ir.bits = 8;
-        m_ir.phase = 2; m_ir.level = m_ir.shift >> 7; m_ir.left += BIT_TIME;
+        m_ir.report = uint8_t(from); m_ir.shift = m_ir.code[from]; m_ir.bits = uint8_t(framed ? (from ? 8 : 15) + 1 : 8);
+        m_ir.phase = 2;
+        if (framed) { m_ir.level = 0; m_ir.left += 0x83 * 64 * 2; }
+        else { m_ir.level = m_ir.shift >> 7 & 1; m_ir.left += BIT_TIME; }
         ioEvent(0);
     };
     if (m_ir.phase == 1) start(0);
     else if (m_ir.phase == 3) start(m_ir.report + 1);
-    else if (--m_ir.bits) { m_ir.shift = uint8_t(m_ir.shift << 1); m_ir.level = m_ir.shift >> 7; m_ir.left += BIT_TIME; }
-    else {
+    else if (--m_ir.bits) {
+        if (framed) { m_ir.level = m_ir.shift & 1; m_ir.shift >>= 1; }
+        else { m_ir.shift <<= 1; m_ir.level = m_ir.shift >> 7 & 1; }
+        m_ir.left += BIT_TIME;
+    } else {
         m_ir.level = 1;
-        if (m_ir.report == 0 && m_ir.code[1]) { m_ir.phase = 3; m_ir.left += BIT_TIME; } else m_ir.phase = 0;
+        if (framed || (m_ir.report == 0 && m_ir.code[1])) { m_ir.phase = 3; m_ir.left += BIT_TIME; } else m_ir.phase = 0;
     }
+}
+
+// ---- the card slot of Excite Stage (MAME xavix_io_card): dark and light stripes, an event at every edge ----
+
+void XavixCore::swipe(int card)
+{
+    // raw patterns, and in bits 24-25 how many edges end them: the game's own tables at $00e749 and $00e7c5, turned round (MAME)
+    static const uint32_t CARDS[0x7c] = {
+        0x023a00a0, 0x02390050, 0x033c8000, 0x02378140, 0x02384028, 0x012f41f4, 0x0232c0f0, 0x0235c014,
+        0x023421a4, 0x02352130, 0x012ea1f4, 0x0233a098, 0x02346098, 0x012d61f4, 0x0230e154, 0x012fe1e0,
+        0x02381050, 0x02331168, 0x02329154, 0x012d91f4, 0x02365050, 0x012d51f4, 0x012cd1f4, 0x0231d188,
+        0x02343098, 0x012d31f4, 0x0230b078, 0x0233b028, 0x02347014, 0x012b71f4, 0x0232f028, 0x012df0f0,
+        0x023608c4, 0x02330968, 0x02348988, 0x012d89f4, 0x02344930, 0x012d49f4, 0x012cc9f4, 0x012fc8f0,
+        0x023228b4, 0x02352828, 0x012ca9f4, 0x0233a850, 0x023468a0, 0x02376800, 0x012ee9a4, 0x0231e940,
+        0x023618a0, 0x02351940, 0x02389800, 0x02339940, 0x02345814, 0x012b59f4, 0x0232d828, 0x012dd8f0,
+        0x023038f0, 0x023138c4, 0x012ab9f4, 0x012fb898, 0x023078c4, 0x012979f4, 0x012ef988, 0x012bf968,
+        0x023005f4, 0x02350530, 0x023284f0, 0x012d85f4, 0x02364428, 0x02334498, 0x012cc5f4, 0x012fc478,
+        0x023225a4, 0x02352450, 0x012ea5d8, 0x012ba5f4, 0x02346450, 0x02316498, 0x012ae5f4, 0x0231e414,
+        0x02361414, 0x012d15f4, 0x02349428, 0x012f94f0, 0x023054b4, 0x012b55f4, 0x0232d428, 0x0231d450,
+        0x023034f0, 0x02333504, 0x012cb5d8, 0x0129b5f4, 0x012e74f0, 0x02317428, 0x0230f414, 0x0027f5f4,
+        0x02340c98, 0x02310d54, 0x02308de0, 0x012b8df4, 0x02344c28, 0x012b4df4, 0x012ecde0, 0x0129cdf4,
+        0x02322c98, 0x02312d88, 0x012aadf4, 0x0231ad04, 0x02306c98, 0x02316c14, 0x0128edf4, 0x012fec50,
+        0x02341c50, 0x012f1da4, 0x012c9dd8, 0x01299df4, 0x012e5c78, 0x012f5c98, 0x0128ddf4, 0x012fdc28,
+        0x012e3c78, 0x012d3cf0, 0x012cbc78, 0x0027bdf4,
+    };
+    if (card < 0 || card >= 0x7c || m_swipe.count) return;
+    m_swipe.pattern = CARDS[card] & 0xffffff; m_swipe.count = uint8_t(23 + (CARDS[card] >> 24 & 3));
+    m_swipe.index = 0; m_swipe.left = 1;
+}
+
+void XavixCore::swipeTick()
+{
+    ioEvent(2);
+    if (++m_swipe.index >= m_swipe.count) { m_swipe.count = 0; return; }
+    const int n = m_swipe.index, bit = n - 1;
+    m_swipe.left += n == 1 ? int32_t(MAIN_CLOCK * 0.016) : (n == 2 ? 0x1800 : bit < 24 && (m_swipe.pattern >> bit & 1) ? 0x2000 : 0x1000) * 34 * 2;
 }
 
 uint8_t XavixCore::ioRead(int port)
@@ -394,6 +444,11 @@ uint8_t XavixCore::ioRead(int port)
         if (port) for (int row = 0; row < 7; row++) if (m_ek.select >> row & 1) in |= uint8_t(m_inputs >> (row * 2) & 3);
     }
     if (port && m_cfg.irMotion) in = uint8_t((in & ~0x01) | m_ir.level);
+    if (!port && m_cfg.reel) in = uint8_t((in & ~0x04) | (m_rod.phase & 1) << 2);
+    if (m_cfg.cardSwipe) {
+        const uint8_t sel = m_s.io1Data & m_s.io1Dir;
+        in = port ? 0 : uint8_t((sel & 1 ? m_inputs & 0xff : 0) | (sel & 2 ? m_inputs >> 8 & 0xff : 0));
+    }
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
@@ -603,7 +658,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
     case 0x7a80:
         m_s.ioeventEnable = d;
-        if (m_cfg.irMotion || m_cfg.lightGuns) { m_s.ioeventActive &= d; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
+        if (m_cfg.irMotion || m_cfg.lightGuns || m_cfg.cardSwipe) { m_s.ioeventActive &= d; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (!(d & 0x01) && m_cfg.drumSerial) { m_s.ioeventActive &= ~0x01; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (m_cfg.drumSerial && (d & 0x01)) drumKick();
         break;
@@ -621,6 +676,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
         if (m_cfg.ekara && !(d & 0x13)) m_s.adcLatch = micSample();
         if (m_cfg.voices && !(d & 0x12))       // a shout by button is a 1 kHz tone, as in MAME
             m_s.adcLatch = (m_inputs >> (16 + (d & 1)) & 1) ? uint8_t((m_cycle / int64_t(MAIN_CLOCK / 2000)) & 1 ? 0xc0 : 0x40) : micSample();
+        if (m_cfg.reel && !(d & 7)) m_s.adcLatch = m_rod.swing;
         if (m_cfg.cardScanner) {      // channel 0 the sensor, 5 the batteries, 7 the reference
             int ch = d & 7;
             if (ch == 0) { scanTo(m_cycle); m_s.adcLatch = m_scan.pixel; }
@@ -916,6 +972,7 @@ void XavixCore::advance(int cycles)
     m_cycle += cycles;
     m_s.sndCycles += cycles;
     if (m_ir.phase) { m_ir.left -= cycles; if (m_ir.left <= 0) irTick(); }
+    if (m_swipe.count) { m_swipe.left -= cycles; if (m_swipe.left <= 0) swipeTick(); }
     if (m_s.timerLeft >= 0) {
         m_s.timerLeft -= cycles;
         if (m_s.timerLeft <= 0) timerDone();
@@ -1052,6 +1109,12 @@ void XavixCore::runFrame()
     m_micCycle = m_cycle;
     // a punch glides out over a few frames: the games track the sticker from
     // frame to frame and throw away any jump of five camera pixels or more
+    if (m_cfg.reel) {
+        const uint32_t k = m_inputs >> 16;
+        if ((k & 1) || ((k & 2) && ++m_rod.wait >= 3)) { m_rod.phase ^= 1; m_rod.wait = 0; }
+        const int most = k & 8 ? 0x7f : k & 4 ? 0x40 : 0;     // it takes an arm a few pictures
+        m_rod.swing = uint8_t(m_rod.swing < most ? std::min(most, m_rod.swing + 16) : std::max(most, m_rod.swing - 16));
+    }
     if (m_cfg.camBall) rollBall();
     else for (int g = 0; g < 2; g++) {
         float target = (m_inputs >> (9 + g) & 1) ? 1.0f : 0.0f;
@@ -1147,6 +1210,8 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     std::memcpy(p, &m_snd.s, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(p, &m_ek, sizeof(m_ek));
     if (m_cfg.irMotion) std::memcpy(p, &m_ir, sizeof(m_ir));
+    if (m_cfg.reel) std::memcpy(p, &m_rod, sizeof(m_rod));
+    if (m_cfg.cardSwipe) std::memcpy(p, &m_swipe, sizeof(m_swipe));
     if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
@@ -1160,6 +1225,8 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_snd.s, p, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(&m_ek, p, sizeof(m_ek));
     if (m_cfg.irMotion) std::memcpy(&m_ir, p, sizeof(m_ir));
+    if (m_cfg.reel) std::memcpy(&m_rod, p, sizeof(m_rod));
+    if (m_cfg.cardSwipe) std::memcpy(&m_swipe, p, sizeof(m_swipe));
     if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();

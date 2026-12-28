@@ -1,0 +1,30 @@
+# Excite Ping Pong 2 (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 52 95 204 114 2828c7,2e1c29
+mark 52 119 204 138 2e1c29,2828c7
+mark 52 143 204 162 2e1c29,2828c7
+mark 52 166 204 185 2e1c29,2828c7
+mark 52 191 204 210 2e1c29,2828c7
+mark 54 79 206 96 2828c7
+mark 70 119 188 137 2e1c29
+mark 70 151 188 169 2828c7
+mark 56 175 200 192 2e1c29,2828c7
+mark 64 119 192 138 2828c7,2e1c29
+mark 64 150 192 169 2e1c29,2828c7
+mark 48 34 206 70 c7c7c7 702838 f8c080
+mark 48 34 208 70 c7c7c7 702838 f8c080
+mark 40 150 216 168 2828c7
+sign c50081f1 Excite Ping Pong
+sign 324ba768 Hot Spring
+sign 53d4ec78 Tournament
+sign af83697f Ping Pong Carnival
+sign 68edcee8 Switch to Easy Mode
+sign 93310e95 Switch to Easy Mode?
+sign 6bfa2247 Yes
+sign 394ba673 No
+sign d9296d72 Doubles
+sign 5200f643 5 Point Match
+sign bceb6ce8 11 Point Match
+sign 7172a2af Menu
+sign 59b14a37 Choose a Game
+sign 9aad9b3e Points to Win
+sign c4fbf16a Press the O button to start

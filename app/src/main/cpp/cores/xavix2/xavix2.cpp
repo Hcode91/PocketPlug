@@ -24,7 +24,6 @@ inline int r2(uint32_t op) { return (op >> 19) & 7; }
 inline int r3(uint32_t op) { return (op >> 16) & 7; }
 inline uint32_t val24u(uint32_t op) { return op & 0x00ffffff; }
 inline uint32_t val22h(uint32_t op) { return op << 10; }
-inline uint32_t val22s(uint32_t op) { return op & 0x200000 ? op | 0xffc00000 : op & 0x3fffff; }
 inline uint32_t val19s(uint32_t op) { return op & 0x40000 ? op | 0xfff80000 : op & 0x7ffff; }
 inline uint32_t val19u(uint32_t op) { return op & 0x0007ffff; }
 inline uint32_t val16s(uint32_t op) { return uint32_t(int32_t(int16_t(op >> 8))); }
@@ -72,7 +71,7 @@ void Xavix2Core::reset()
     m_eepInit = true;
     m_s.sdar = 1;
     m_s.pc = 0x40000000;
-    m_s.focal = 0x1c0; m_s.zFar = 0x7fff; m_s.gMode = 0x14; m_s.ambient = 4; m_s.hscale = 8; m_s.vmode = 0x240;
+    m_s.focal = 0x1c0; m_s.zFar = 0x7fff; m_s.gMode = 0x14; m_s.ambient = 4; m_s.hscale = 0x10; m_s.vmode = 0x240;
     m_s.light[0] = m_s.light[1] = m_s.light[2] = -18918;
     m_s.orgX = 0x400 - 320; m_s.orgY = 0x200 - 224;
     std::fill(m_sd.begin(), m_sd.end(), 0xff000000u);
@@ -252,6 +251,11 @@ void Xavix2Core::ioWrite(uint32_t a, uint32_t d, int size)
             if ((d & 1) && !(m_s.timerCtl[t] & 1)) m_s.timerLeft[t] = m_s.timerLen[t];
             m_s.timerCtl[t] = uint8_t(d);
             irqClear(1u << (t ? IRQ_TIMERB : IRQ_LINKPOLL));
+            if (m_cfg.gloves && !t && (d & 0xff) == 0x0f) {   // the glove unit is asked for a packet with it
+                buildPacket();
+                for (int i = 0; i < 16; i++) m_s.ram[(m_s.linkStart + i) & 0xffff] = m_pkt[i];
+                m_s.linkLeft = 20000;
+            }
             return;
         }
     }
@@ -393,13 +397,14 @@ void Xavix2Core::gpuUpdate(uint16_t count, uint16_t adr)
     for (uint32_t i = 0; i < count; i++) drawSprite(rd64(adr + 8 * (list[i] & 0xffff)));
 }
 
-// Both display lists, from the back to the front. A polygon's 12-bit depth goes with a sprite's 8-bit one, sixteen steps to one
+// Both display lists, from the back to the front. A polygon's 12-bit depth goes with a sprite's 8-bit one, sixteen steps to one;
+// of two sprites at the same depth, one with bit 29 set lies behind (Naruto's scenery)
 void Xavix2Core::composePicture()
 {
     const uint32_t np = std::min<uint32_t>(m_s.gpu0bCount, 4096), ns = std::min<uint32_t>(m_s.gpu1bCount, 4096);
     std::vector<uint32_t> list;
     list.reserve(np + ns);
-    for (uint32_t i = 0; i < ns; i++) list.push_back((m_s.vmode & 4 ? (rd32(m_s.gpu1bAdr + 8 * i) >> 19 & 0x7f) << 5 : (rd32(m_s.gpu1bAdr + 8 * i) >> 21 & 0xff) << 4) << 16 | 0x8000 | i);
+    for (uint32_t i = 0; i < ns; i++) list.push_back((m_s.vmode & 4 ? (rd32(m_s.gpu1bAdr + 8 * i) >> 19 & 0x7f) << 5 : (rd32(m_s.gpu1bAdr + 8 * i) >> 21 & 0xff) << 4 | (rd32(m_s.gpu1bAdr + 8 * i) >> 29 & 1)) << 16 | 0x8000 | i);
     for (uint32_t i = 0; i < np; i++) list.push_back((rd32(m_s.gpu0bAdr + 16 * i + 12) >> 15 & 0xfff) << 16 | i);
     std::sort(list.begin(), list.end(), [](uint32_t a, uint32_t b) { return (a >> 16) != (b >> 16) ? (a >> 16) > (b >> 16) : (a & 0xffff) > (b & 0xffff); });
 #ifdef XAVIX_DEBUG
@@ -530,6 +535,33 @@ void Xavix2Core::geometry(uint8_t cmd)
             wr32(out, uint32_t(int32_t(t[2])));
             wr16(out + 4, uint16_t(int(std::clamp((512.0f + sy) * 2, -30000.0f, 30000.0f))));
             wr16(out + 6, uint16_t(int(std::clamp((1024.0f + sx) * 2, -30000.0f, 30000.0f))));
+        }
+        break;
+    case 0x01:                  // points as 0x0c moves them, but not projected: z, y, x
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t v = rd32(m_s.gSrc + 4 * i);
+            const int64_t p[3] = { packed(v, 22), packed(v, 12), packed(v, 2) };
+            for (int k = 0; k < 3; k++)
+                wr32(m_s.gDst + 12 * i + 8 - 4 * k, uint32_t(int32_t(((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) >> 1) + m[k * 4 + 3])));
+        }
+        break;
+    case 0x02:                  // only projected, z, y, x in and as 0x0c out, but counted from the middle of the picture
+        for (uint32_t i = 0; i < n; i++) {
+            int32_t t[3];
+            for (int k = 0; k < 3; k++) t[k] = int32_t(rd32(m_s.gSrc + 12 * i + 8 - 4 * k));
+            const float z = float(t[2]), f = z > 0 ? float(m_s.focal) / z : 0;
+            const uint32_t out = m_s.gDst + 8 * i;
+            wr32(out, uint32_t(t[2]));
+            wr16(out + 4, uint16_t(int(std::clamp(float(t[1]) * f * 2, -30000.0f, 30000.0f))));
+            wr16(out + 6, uint16_t(int(std::clamp(float(t[0]) * f * 2, -30000.0f, 30000.0f))));
+        }
+        break;
+    case 0x07:                  // directions turned by the matrix, as the light registers want them: z, y, x
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t v = rd32(m_s.gSrc + 4 * i);
+            const int64_t p[3] = { packed(v, 22), packed(v, 12), packed(v, 2) };
+            for (int k = 0; k < 3; k++)
+                wr16(m_s.gDst + 6 * i + 4 - 2 * k, uint16_t(std::clamp<int64_t>((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) >> 2, -32767, 32767)));
         }
         break;
     case 0x0f:
@@ -932,7 +964,7 @@ void Xavix2Core::execute(int64_t cycles)
         case 0x00: case 0x01: r[r1(op)] = doAdd(r[r2(op)], val19s(op)); break;
         case 0x02: case 0x03: r[r1(op)] = val22h(op); break;
         case 0x04: case 0x05: r[r1(op)] = doSub(r[r2(op)], val19s(op)); break;
-        case 0x06: case 0x07: r[r1(op)] = val22s(op); break;
+        case 0x06: case 0x07: r[r1(op)] = uint32_t(int32_t(op << 13) >> 13); break;   // nineteen bits with a sign (MAME: 22)
         case 0x08: npc = val24u(op) | (pc & 0xff000000); break;
         case 0x09: r[7] = npc; npc = val24u(op) | (pc & 0xff000000);
 #ifdef XAVIX_DEBUG
@@ -1085,6 +1117,26 @@ void Xavix2Core::execute(int64_t cycles)
 
 // ---------------------------------------------------------------- frame
 
+void Xavix2Core::showPicture()
+{
+    // show the window, clear the surface to the background colour
+    const int height = frameHeight();
+    const int hx = m_cfg.full && m_s.hscale == 0x10 ? 1 : 0, hy = m_cfg.full && m_s.lines240 ? 1 : 0;   // 320 across, 240 down
+    const int dx = 0x400 - (320 >> hx), dy = std::clamp((hy ? m_s.orgY + 120 : 0x200) - ((height / 2) >> hy), 0, SDH - height);
+    m_clip[0] = dx; m_clip[1] = dy; m_clip[2] = dx + (640 >> hx); m_clip[3] = dy + (height >> hy);
+    if (m_cfg.full) composePicture();
+#ifdef XAVIX_DEBUG
+    if (const char* e = getenv("X2DL")) if (x2Frame == atoi(e)) { FILE* f = fopen("/tmp/b9/sd.ppm", "wb"); fprintf(f, "P6 2048 1024 255\n"); for (uint32_t v : m_sd) { fputc(v >> 16, f); fputc(v >> 8, f); fputc(v, f); } fclose(f); }
+#endif
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < 640; x++) {
+            uint32_t c = m_sd[size_t((y >> hy) + dy) * SDW + (x >> hx) + dx];
+            m_out[size_t(y) * 640 + x] = c | 0xff000000u;
+        }
+    uint32_t bg = rgb555(m_s.bgColor) | 0xff000000u;
+    std::fill(m_sd.begin(), m_sd.end(), bg);
+}
+
 void Xavix2Core::runFrame()
 {
     for (int g = 0; g < 2; g++) {
@@ -1106,6 +1158,7 @@ void Xavix2Core::runFrame()
     const int64_t slice = perFrame / 64;
     for (int i = 0; i < 64; i++) {
         execute(slice);
+        if (m_cfg.full && i == 2) showPicture();      // once the vertical blank's interrupt has turned the lists and their tables over
         if (m_cfg.full) {
             for (int t = 0; t < 2; t++)
                 if ((m_s.timerCtl[t] & 5) == 5 && m_s.timerLen[t] && (m_s.timerLeft[t] -= slice) <= 0) {
@@ -1117,22 +1170,7 @@ void Xavix2Core::runFrame()
         if (m_s.linkLeft > 0) { m_s.linkLeft -= slice; if (m_s.linkLeft <= 0) { m_s.linkLeft = 0; irqRaise(IRQ_LINKDONE); } }
         if (m_s.wait && m_s.dmaLeft > 0) { m_s.dmaLeft -= slice; if (m_s.dmaLeft <= 0) { m_s.dmaLeft = 0; irqRaise(IRQ_DMA); } }
     }
-    // vblank: show the 640x400 window, clear the surface to the background colour, timer interrupt
-    const int height = frameHeight();
-    const int hx = m_cfg.full && m_s.hscale == 0x10 ? 1 : 0, hy = m_cfg.full && m_s.lines240 ? 1 : 0;   // 320 across, 240 down
-    const int dx = 0x400 - (320 >> hx), dy = std::clamp((hy ? m_s.orgY + 120 : 0x200) - ((height / 2) >> hy), 0, SDH - height);
-    m_clip[0] = dx; m_clip[1] = dy; m_clip[2] = dx + (640 >> hx); m_clip[3] = dy + (height >> hy);
-    if (m_cfg.full) composePicture();
-#ifdef XAVIX_DEBUG
-    if (const char* e = getenv("X2DL")) if (x2Frame == atoi(e)) { FILE* f = fopen("/tmp/b9/sd.ppm", "wb"); fprintf(f, "P6 2048 1024 255\n"); for (uint32_t v : m_sd) { fputc(v >> 16, f); fputc(v >> 8, f); fputc(v, f); } fclose(f); }
-#endif
-    for (int y = 0; y < height; y++)
-        for (int x = 0; x < 640; x++) {
-            uint32_t c = m_sd[size_t((y >> hy) + dy) * SDW + (x >> hx) + dx];
-            m_out[size_t(y) * 640 + x] = c | 0xff000000u;
-        }
-    uint32_t bg = rgb555(m_s.bgColor) | 0xff000000u;
-    std::fill(m_sd.begin(), m_sd.end(), bg);
+    if (!m_cfg.full) showPicture();
 #ifdef XAVIX_DEBUG
     if (!(getenv("X2NOTIMER") && x2Frame < atoi(getenv("X2NOTIMER"))))
 #endif

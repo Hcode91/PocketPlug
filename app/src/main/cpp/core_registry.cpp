@@ -400,6 +400,36 @@ Core* createCore(const std::string& id)
         c.slowTimer = true;
         return new XavixCore(c);
     }
+    if (id == "epo_epp" || id == "epo_epps" || id == "epo_epp2" || id == "epo_epp3" || id == "epo_ebox" || id == "epo_esdx" || id == "epo_esht") {   // Epoch Excite Ping Pong, Boxing and Stadium DX: infra-red rackets, gloves, ball and bat
+        XavixCore::Config c;
+        c.romName = id == "epo_epp" ? "excitepingpong.bin" : id == "epo_epps" ? "excitepingpong_special.bin" : id == "epo_epp2" ? "excitepingpong2.u3" : id == "epo_epp3" ? "excitepingpong3.bin" :
+            id == "epo_ebox" ? "exciteboxing.bin" : id == "epo_esdx" ? "baseballdx.bin" : "tigers.u3";
+        const bool balls = id == "epo_esdx" || id == "epo_esht", box = id == "epo_ebox";
+        c.romSize = id == "epo_epp" || id == "epo_epps" ? 0x100000 : balls || box ? 0x400000 : 0x200000;
+        c.cpu = box ? 1 : 0;
+        c.irMotion = c.slowTimer = true;
+        c.irKind = balls ? 3 : box ? 1 : 2;
+        if (balls) c.irBit = 0x57 * 64 * 2;
+        if (id == "epo_epp" || id == "epo_epps") c.irBit = 0x47 * 64 * 2;
+        if (balls || box) c.backupRam = 0x4000;
+        return new XavixCore(c);
+    }
+    if (id == "epo_fish" || id == "epo_efdx") {   // Epoch Excite Fishing and Fishing DX: SSD XaviX, a rod with a reel and a swing sensor (DX: 24C08)
+        XavixCore::Config c;
+        c.romName = id == "epo_fish" ? "fish.bin" : "excitefishing.bin";
+        c.romSize = id == "epo_fish" ? 0x200000 : 0x400000;
+        if (id == "epo_efdx") { c.i2cSize = 0x400; c.i2cPage = 16; }
+        c.reel = c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_es2j") {   // Epoch Card Scan! Excite Stage: SSD 2000, 4 MB, two pads and a card slot
+        XavixCore::Config c;
+        c.romName = "es2j.u3";
+        c.romSize = 0x400000;
+        c.cpu = 1;
+        c.cardSwipe = c.slowTimer = true;
+        return new XavixCore(c);
+    }
     if (id == "epo_crok") {   // Epoch Croket!: SSD XaviX, 4 MB, infra-red hammer and wristband; the Battle Code Banker's 24C04 plugged in
         XavixCore::Config c;
         c.romName = "sgm3244.u2";
@@ -806,9 +836,11 @@ Core* createCore(const std::string& id)
         return new VccCore(false);
     if (id == "avcc")         // Fidelity Advanced Voice Chess Challenger
         return new VccCore(true);
-    if (id == "ban_naru" || id == "ban_bldj" || id == "ban_dbz" || id == "ban_db2j") {   // dbz / db2j: run but stay on a black screen so far   // SSD XaviX 2 + 24Cxx
+    if (id == "ban_naru" || id == "ban_bldj" || id == "ban_dbz" || id == "ban_db2j") {   // Bandai camera games: SSD XaviX 2, 24C08, the glove unit
         Xavix2Core::Config c;
         c.romName = id == "ban_naru" ? "naruto.bin" : id == "ban_bldj" ? "bldj.u2" : id == "ban_dbz" ? "dbz.u2a" : "db2j.u3";
+        c.full = c.gloves = true;
+        c.lines = 480;
         return new Xavix2Core(c);
     }
     if (id == "ban_omt" || id == "ban_onep") {   // SSD 2000 + 24C04 EEPROM

@@ -1,0 +1,23 @@
+# Ai-chan ni Chousen! Excite Ping Pong (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 54 72 204 88 c2c223,4f7f3f
+mark 54 93 204 109 4f7f3f,c2c223
+mark 54 114 204 130 4f7f3f,c2c223
+mark 54 137 204 153 4f7f3f,c2c223
+mark 54 159 204 175 4f7f3f,c2c223
+mark 74 181 182 197 4f7f3f,c2c223
+mark 54 144 204 158 4f7f3f,c2c223
+mark 74 176 182 190 4f7f3f,c2c223
+mark 60 97 198 111 86a038,316931
+mark 60 128 198 143 4f7f3f,c2c223
+mark 80 160 180 175 316931,86a038
+mark 74 160 182 174 4f7f3f
+sign 9f254854 Excite Ping Pong
+sign 09b6d76f Hot Spring
+sign 8deb1ae3 Tournament
+sign 7f3968fc Ping Pong Carnival
+sign a65b1994 Switch to Easy Mode
+sign 829a8953 Back
+sign fdf7d8fc Doubles
+sign 3906ebbd 5 Point Match
+sign f5841d77 11 Point Match
+sign da726c80 Back

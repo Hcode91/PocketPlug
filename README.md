@@ -152,8 +152,10 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Wireless Tennis (Advance Bright) | `abltenni` | SunPlus SPG24x + the wireless racket receiver | Menus match MAME; serving and rallies play with the on-screen racket (MAME's driver can't get past "press the button") |
 | Backyard Baseball & Soccer (2005) | `backybbs` | SunPlus SPG24x + 93LC66 EEPROM on port A | Boots to the title and both games' menus; MAME maps only half the ROM, which garbles the graphics, so all 4 MB is mapped here |
 | Zunou Family Mattore (Bandai, 2006) | `ban_krkk` | SunPlus SPG24x, two 4-panel mats on ports A and C | Boots through the title to the game menu |
-| Naruto Ninja Taikan (Bandai, 2006) | `ban_naru` | SSD XaviX 2: own 32-bit CPU core (with the Z / V flag opcodes corrected from MAME's), sprite GPU into a 2048×1024 surface, I2C EEPROM, the controller unit's serial link, 64-voice 8-bit PCM sound (worked out from the game) | Menus, story and battles play with sound and the glove cursors (hover to pick, punch to attack); the live camera layer is blank |
-| Fire Crisis (Blue Dragon) (Bandai, 2007) | `ban_bldj` | SSD XaviX 2, same unit and link as Naruto; low-64 KB code fetches come from the ROM image (the DBZ sets need this) | Boots to the title; the glove spots show as cursors, starting a game isn't worked out yet |
+| Naruto Ninja Taikan: Dattebayo! (Bandai, 2006) | `ban_naru` | SSD XaviX 2: own 32-bit CPU core (with the Z / V flag opcodes corrected from MAME's), sprites, geometry unit, I2C EEPROM, the controller unit's serial link, 64-voice 8-bit PCM sound (worked out from the game) | MAME marks it not working; here the story's lessons and battles are played with the gloves |
+| Kage Hatsudou Taikan! Blue Dragon: Kiwamero! Fire Crisis! (Bandai, 2007) | `ban_bldj` | SSD XaviX 2, as Naruto | MAME marks it not working; here the story and its first fight are played |
+| Dragon Ball Z: Battle Taikan Kamehameha (Bandai, 2005) | `ban_dbz` | SSD XaviX 2, as Naruto, with 3D scenery | MAME marks it not working; here the story and its first fight are played |
+| Dragon Ball Z: Battle Taikan Kamehameha 2 ~Ossu Ome Goku Tenkaichi Budokai~ (Bandai, 2006) | `ban_db2j` | SSD XaviX 2, as above | MAME marks it not working; here the story and its first fights are played; the card game's menu opens |
 | Onmyou Taisenki (Bandai, 2005) | `ban_omt` | SSD 2000: XaviX core plus the extra J/K/L/M and pointer opcodes (zero-page ASR stores its result, unlike MAME's), 24C02 EEPROM, 32×31 ADC camera with sticker tracking | Plays: downward swings strike, the drive raised to the unit opens the battle menu |
 | Punch Battle (Bandai, 2004) | `ban_onep` | SSD 2000 with the glove camera | Plays: the camera follows both gloves and punches land |
 | Ongeki Battle (Bandai, 2005) | `ban_ordj` | SSD 2002 SuperXaviX: double-speed CPU, 512-wide output, bitmap layer and second palette | Plays: the drum unit's serial link is emulated, so strikes land and the specials run |
@@ -271,6 +273,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Doraemon: TV de Asobou! Manabou! Chou Nouryoku AIUEO Zukan (Epoch, Japan, 2006) | `epo_dabj` | SSD XaviX 2 with its geometry unit, polygons, timers and speech | MAME marks it not working; here the boards with their 3D pictures and the adventure's start run. English menus |
 | Doraemon Taiko AIUEO Zukan (Epoch, Japan, 2010) | `epo_dab2j` | SSD XaviX 2, as above | MAME marks it not working; here drum songs and the word boards were played. English menus. Achievements |
 | Doraemon Taikan Take-copter! Sora Tobu Daibouken (Epoch, Japan, 2006) | `epo_dtcj` | SSD XaviX 2, as above, 24C04 | MAME marks it not working; here the story's first flight runs. English menus |
+| Takkyuu Yarouze! Excite Ping Pong (Epoch, Japan, 2000) | `epo_epp` | SSD XaviX, infra-red rackets | MAME marks it not working; here whole games are played with the rackets. English menus. Achievements |
+| Shamoji de Ping Pong (Epoch, Japan, 2001) | `epo_epps` | SSD XaviX, infra-red rice paddles | MAME marks it not working; here whole games are played with the paddles. English menus. Achievements |
+| Takkyuu Yarouze! Excite Ping Pong 2 (Epoch, Japan, 2003) | `epo_epp2` | SSD XaviX, infra-red rackets with a toss key | MAME marks it not working; here whole matches are played. English menus. Achievements |
+| Ai-chan ni Chousen! Excite Ping Pong (Epoch, Japan, 2006) | `epo_epp3` | SSD XaviX, infra-red rackets with a toss key | MAME marks it not working; here whole matches are played. English menus. Achievements |
+| K.O. Shiyouze! Excite Boxing (Epoch, Japan, 2002) | `epo_ebox` | SSD XaviX, infra-red gloves, kept RAM | MAME marks it not working; here fights are won and lost. English menus. Achievements |
+| Shoubu Shiyouze! Excite Stadium DX (Epoch, Japan, 2002) | `epo_esdx` | SSD XaviX, infra-red bat and ball, kept RAM | MAME marks it not working; here Homerun Rush is played and hits measured. Achievements |
+| Hanshin Tigers Excite Stadium DX (Epoch, Japan, 2003) | `epo_esht` | SSD XaviX, infra-red bat and ball, kept RAM | MAME marks it not working; here Homerun Rush is played and hits measured. Achievements |
+| Black Bass Tsurouze: Excite Fishing (Epoch, Japan, 2001) | `epo_fish` | SSD XaviX, rod with a reel and a swing sensor | Casting and reeling work through whole rounds; no fish landed in the tests yet |
+| Dai Mono Tsurouze! Excite Fishing DX (Epoch, Japan, 2003) | `epo_efdx` | SSD XaviX, the same rod, 24C08 | Naming the fisher and the island menus work; the fishing itself isn't tested yet |
+| Card Scan! Excite Stage Soccer Nippon Daihyou Team (Epoch, Japan, 2006) | `epo_es2j` | SSD 2000 (XaviX), two pads, card reader | MAME marks it not working; here matches are played and all 90 player cards scan. Achievements for the cards |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -577,6 +589,16 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Doraemon: TV de Asobou! Manabou! Chou Nouryoku AIUEO Zukan | `epo_dabj` | `dabj.u3` | 8,388,608 bytes | `9ebc1384` |
 | Epoch Doraemon Taiko AIUEO Zukan | `epo_dab2j` | `dab2j.u4` | 8,388,608 bytes | `e3d12ee6` |
 | Epoch Doraemon Taikan Take-copter! Sora Tobu Daibouken | `epo_dtcj` | `dtcj.u2` | 8,388,608 bytes | `64c2aabb` |
+| Epoch Takkyuu Yarouze! Excite Ping Pong | `epo_epp` | `excitepingpong.bin` | 1,048,576 bytes | `1fdb9cbd` |
+| Epoch Shamoji de Ping Pong | `epo_epps` | `excitepingpong_special.bin` | 1,048,576 bytes | `d59c4b44` |
+| Epoch Takkyuu Yarouze! Excite Ping Pong 2 | `epo_epp2` | `excitepingpong2.u3` | 2,097,152 bytes | `4b70012a` |
+| Epoch Ai-chan ni Chousen! Excite Ping Pong | `epo_epp3` | `excitepingpong3.bin` | 2,097,152 bytes | `a2ee8bff` |
+| Epoch K.O. Shiyouze! Excite Boxing | `epo_ebox` | `exciteboxing.bin` | 4,194,304 bytes | `e25ae4f5` |
+| Epoch Shoubu Shiyouze! Excite Stadium DX | `epo_esdx` | `baseballdx.bin` | 4,194,304 bytes | `fe2e832e` |
+| Epoch Hanshin Tigers Excite Stadium DX | `epo_esht` | `tigers.u3` | 4,194,304 bytes | `51a17ef3` |
+| Epoch Black Bass Tsurouze: Excite Fishing | `epo_fish` | `fish.bin` | 2,097,152 bytes | `72392caf` |
+| Epoch Dai Mono Tsurouze! Excite Fishing DX | `epo_efdx` | `excitefishing.bin` | 4,194,304 bytes | `9c85b261` |
+| Epoch Card Scan! Excite Stage Soccer Nippon Daihyou Team | `epo_es2j` | `es2j.u3` | 4,194,304 bytes | `840aecb1` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |
@@ -648,6 +670,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Zunou Family Mattore | `ban_krkk` | `quiz.bin` | 4 MB | `6f51180a` |
 | Naruto Ninja Taikan | `ban_naru` | `naruto.bin` | 8 MB | `e3465ad2` |
 | Fire Crisis (Blue Dragon) | `ban_bldj` | `bldj.u2` | 8 MB | `aa865fe3` |
+| Dragon Ball Z: Battle Taikan Kamehameha | `ban_dbz` | `dbz.u2a` | 8 MB | `7e535ea2` |
+| Dragon Ball Z: Battle Taikan Kamehameha 2 | `ban_db2j` | `db2j.u3` | 8 MB | `7362ac0d` |
 | Onmyou Taisenki | `ban_omt` | `otmj.bin` | 4 MB | `1c1dc6fb` |
 | Punch Battle | `ban_onep` | `onepiece.bin` | 8 MB | `c5cb5a5f` |
 | Ongeki Battle | `ban_ordj` | `ordj.u2` | 8 MB | `78fbb00f` |
@@ -728,7 +752,7 @@ MAME artwork, samples, BIOS files and parent sets are not needed.
 ## Incomplete machines
 
 A few machines start but can't yet be used as intended; they carry an INCOMPLETE tag in the machine list,
-with what's missing on their page: `gizmondo`, `btm2105`, `bkrankp`, `ban_bldj`, `bratzlfe`.
+with what's missing on their page: `gizmondo`, `btm2105`, `bkrankp`, `bratzlfe`.
 
 ## Starting a machine from another app
 

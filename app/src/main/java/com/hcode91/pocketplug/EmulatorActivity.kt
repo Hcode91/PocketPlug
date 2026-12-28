@@ -1294,7 +1294,8 @@ class EmulatorActivity : Activity() {
     private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud" ||
         machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
         machine.id == "drgqst" || machine.id == "duelmast" || machine.id == "epo_dtcj" || machine.id == "epo_doka" || machine.id == "epo_bowl" ||
-        machine.id == "epo_crok" || machine.id == "epo_dmon"
+        machine.id == "epo_crok" || machine.id == "epo_dmon" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
+        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -1348,6 +1349,7 @@ class EmulatorActivity : Activity() {
         private var peak = 0.0
         private var since = 0L
         private var quietUntil = 0L
+        private var left = false
         override fun onSensorChanged(e: SensorEvent) {
             val g = Math.sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble()) / SensorManager.GRAVITY_EARTH
             val now = SystemClock.uptimeMillis()
@@ -1357,7 +1359,14 @@ class EmulatorActivity : Activity() {
             // decided 60 ms into the swing, so the hit stays in time with the ball
             if (now - since >= 60) {
                 since = 0L; quietUntil = now + 350
-                val b = 1 shl (8 + if (peak > 3.2) 12 else if (peak > 2.2) 10 else 8)
+                val n = if (peak > 3.2) 2 else if (peak > 2.2) 1 else 0
+                val b = when (machine.id) {
+                    "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
+                    "epo_ebox" -> { left = !left; 1 shl if (left) 16 else 17 }
+                    "epo_esdx", "epo_esht" -> 1 shl 23 or (1 shl 20 + n)   // the bat, or a pitch, whichever is held
+                    "epo_fish", "epo_efdx" -> 1 shl if (n > 0) 19 else 18
+                    else -> 1 shl (16 + 2 * n)
+                }
                 setTouch(2, b); padTv?.externalMask = keyInputs or stickMask or b
                 padTv?.postDelayed({ setTouch(2, 0); padTv?.externalMask = keyInputs or stickMask }, 90)
             }
@@ -1365,7 +1374,8 @@ class EmulatorActivity : Activity() {
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
     }
 
-    private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping"
+    private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
+        machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx"
     private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
     private fun updateSwing() {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -3453,7 +3463,7 @@ class EmulatorActivity : Activity() {
             }
         }
         if (ScanCards.forMachine(machine.id).isNotEmpty()) items += "Choose a card to scan..." to { paused = false; pickCard() }
-        if (racketGame) items += (if (swingOn()) "Swing the phone to hit: on" else "Swing the phone to hit: off") to {
+        if (racketGame) items += (if (swingOn()) "Swing the phone to play: on" else "Swing the phone to play: off") to {
             val on = !swingOn()
             getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("swing_${machine.id}", on).apply()
             updateSwing()

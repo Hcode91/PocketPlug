@@ -1,0 +1,6 @@
+# Epoch Excite Ping Pong: 0xb2 / 0xb3 are the points of player 1 and the computer or player 2, 0xa3 the points needed; 0xb8 is 1 in the demo
+point | First Point | Score a point | 10 | u8[0xb2]>=1 && u8[0xb8]==0 && u8[0xa3]>=5 && u8[0xb2]<=40 @20
+five | High Five | Reach 5 points in a game | 15 | u8[0xb2]>=5 && u8[0xb8]==0 && u8[0xa3]>=5 && u8[0xb2]<=40 @20
+eleven | Eleven Up | Reach 11 points in a game | 25 | u8[0xb2]>=11 && u8[0xb8]==0 && u8[0xa3]>=5 && u8[0xb2]<=40 @20
+win | Game to You | Win a game of 21 points | 50 | u8[0xa3]==21 && u8[0xb2]>=21 && u8[0xb3]<=19 && u8[0xb8]==0 && u8[0xa3]>=5 && u8[0xb2]<=40 @20
+rout | No Contest | Win a game of 21 points with the other side below 11 | 80 | u8[0xa3]==21 && u8[0xb2]>=21 && u8[0xb3]<=10 && u8[0xb8]==0 && u8[0xa3]>=5 && u8[0xb2]<=40 @20

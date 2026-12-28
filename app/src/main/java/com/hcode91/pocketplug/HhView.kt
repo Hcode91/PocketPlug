@@ -674,6 +674,48 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_R1 -> 0x100000
                 else -> 0
             }
+            "epo_epp", "epo_epps", "epo_epp2", "epo_epp3", "epo_ebox", "epo_esdx", "epo_esht", "epo_fish", "epo_efdx" -> {
+                val act = when (id) {                             // X, Y, L1, R1, L2, R2, START
+                    "epo_ebox" -> intArrayOf(16, 17, 16, 17, 18, 19, 0)                      // left and right punch, the guards
+                    "epo_esdx", "epo_esht" -> intArrayOf(21, 23, 20, 22, 24, 23, 23)         // throws, swing, bunt
+                    "epo_fish", "epo_efdx" -> intArrayOf(18, 19, 17, 16, 17, 16, 0)          // rod swings, slow and fast reel
+                    else -> intArrayOf(20, 16, 18, 16, 21, 17, 0)                            // soft and hard swing, the racket's button; L2 / R2 player 2
+                }
+                fun b(i: Int) = if (act[i] == 0) 1 else 1 shl act[i]
+                when (code) {                                     // the unit: A is O, B is X
+                    KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 1
+                    KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 2
+                    KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> b(0)
+                    KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> b(1)
+                    KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_A -> b(2)
+                    KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_S -> b(3)
+                    KeyEvent.KEYCODE_BUTTON_L2 -> b(4)
+                    KeyEvent.KEYCODE_BUTTON_R2 -> b(5)
+                    KeyEvent.KEYCODE_BUTTON_START -> b(6)
+                    KeyEvent.KEYCODE_DPAD_UP -> 0x10
+                    KeyEvent.KEYCODE_DPAD_DOWN -> 0x20
+                    KeyEvent.KEYCODE_DPAD_LEFT -> 0x40
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> 0x80
+                    // the ball's four keys
+                    KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_BUTTON_SELECT -> if (act[0] == 21) 1 shl 16 else 0
+                    KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_BUTTON_THUMBL -> if (act[0] == 21) 1 shl 17 else 0
+                    KeyEvent.KEYCODE_3, KeyEvent.KEYCODE_BUTTON_THUMBR -> if (act[0] == 21) 1 shl 18 else 0
+                    KeyEvent.KEYCODE_4 -> if (act[0] == 21) 1 shl 19 else 0
+                    else -> 0
+                }
+            }
+            "epo_es2j" -> when (code) {                           // A passes and decides, B shoots, X rolls the ball, Y kicks it long; START scans a card
+                KeyEvent.KEYCODE_DPAD_LEFT -> 1
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 2
+                KeyEvent.KEYCODE_DPAD_UP -> 4
+                KeyEvent.KEYCODE_DPAD_DOWN -> 8
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_Z -> 0x10
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_A -> 0x40
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_S -> 0x80
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_C -> CARD_SLOT
+                else -> 0
+            }
             "ekara", "ekarag", "ekaraphs" -> when (code) {                              // up and down choose, A starts, B cancels; the shoulder keys are volume and tempo
                 KeyEvent.KEYCODE_DPAD_UP -> 0x08
                 KeyEvent.KEYCODE_DPAD_DOWN -> 0x04

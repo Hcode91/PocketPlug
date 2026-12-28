@@ -1,0 +1,6 @@
+# Epoch Excite Boxing: 0x332f / 0x332e count the knockdowns of the opponent and of the player, 0x330f / 0x330e are their strength, 0x32d2 the round from 0 and 0x330b the seconds left; 0x28 is 255 in the demo
+down | He Is Down | Knock the other boxer down | 15 | u8[0x332f]>=1 && u8[0x332f]<=3 && u8[0x28]==0 @20
+win | Three Times | Knock him down three times in a fight | 40 | u8[0x332f]==3 && u8[0x332e]<=2 && u8[0x28]==0 @20
+clean | On Your Feet | Win on three knockdowns without going down yourself | 50 | u8[0x332f]==3 && u8[0x332e]==0 && u8[0x28]==0 @20
+first | First Round Finish | Win on three knockdowns in round 1 | 60 | u8[0x332f]==3 && u8[0x32d2]==0 && u8[0x28]==0 @20
+quick | Early Night | Win on three knockdowns in round 1 with 25 seconds or more left | 90 | u8[0x332f]==3 && u8[0x32d2]==0 && u8[0x330b]>=25 && u8[0x330b]<=60 && u8[0x28]==0 @20

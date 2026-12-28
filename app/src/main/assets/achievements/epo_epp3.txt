@@ -1,0 +1,6 @@
+# Epoch Ai-chan ni Chousen! Excite Ping Pong: 0x388a / 0x388b are the points and 0x388e / 0x388f the games won of player 1 and the other side; 0x44 is 255 in the demo
+point | First Point | Score a point | 10 | u8[0x388a]>=1 && u8[0x44]==0 && u8[0x388a]<=40 @20
+three | Warming Up | Reach 3 points in a game | 15 | u8[0x388a]>=3 && u8[0x44]==0 && u8[0x388a]<=40 @20
+setpoint | Two Clear | Lead by three points to one or better | 20 | u8[0x388a]>=3 && u8[0x388b]<=1 && u8[0x44]==0 && u8[0x388a]<=40 @20
+game | Game to You | Win a game | 40 | u8[0x388e]>=1 && u8[0x388e]<=5 && u8[0x44]==0 && u8[0x388a]<=40 @20
+match | Match Point | Win two games in a match | 80 | u8[0x388e]>=2 && u8[0x388e]<=5 && u8[0x44]==0 && u8[0x388a]<=40 @20

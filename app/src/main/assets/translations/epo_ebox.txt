@@ -1,0 +1,22 @@
+# K.O. Shiyouze! Excite Boxing (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 58 94 192 116 c7c7c7 282828 f8f8f0
+mark 58 119 192 141 c7c7c7 282828 f8f8f0
+mark 58 142 192 164 c7c7c7 282828 f8f8f0
+mark 74 174 124 192 bbbbbb 203878 90b0f0
+mark 56 9 198 34 c7c7c7 203878 90b0f0
+mark 34 9 216 34 c7c7c7 203878 90b0f0
+mark 32 79 108 99 c7c7c7 282828 f8f8f0
+mark 50 110 92 131 c7c7c7 282828 f8f8f0
+mark 40 198 80 217 bbbbbb 203878 90b0f0
+mark 115 198 166 217 bbbbbb 203878 90b0f0
+sign d3abb815 Excite Boxing
+sign f51db0c5 Boxercise
+sign 300e4dba Ranking
+sign 4b6afcca Ranking
+sign 5f7b98aa Select
+sign 94c09566 Choose a Level
+sign 01df7afc Choose a Boxer
+sign a4a222ce Amateur
+sign 3e8e4a39 Pro
+sign 22816627 Back
+sign b82cdfc9 Select

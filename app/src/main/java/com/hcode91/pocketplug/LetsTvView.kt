@@ -25,6 +25,8 @@ import kotlin.math.*
  *  - "hero":       silver with red stripes over a night city skyline.
  *  - "ninja":      the blue unit itself: X and O keys, the camera window and
  *                  an orange label, plus up / down; orange swirl behind it.
+ *  - "dragon", "aura", "aura2": the same in other colours; the last has one
+ *                  red and one blue key.
  *  - "parade":     a music staff with notes and confetti: the unit's three
  *                  round keys, blue (IN0 bit 7), yellow (IN1 bit 0) and green
  *                  (IN0 bit 6).
@@ -50,7 +52,10 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
         const val PUNCH_L = 1 shl 9
         const val PUNCH_R = 1 shl 10
 
-        fun hasCamera(theme: String) = theme == "onmyou" || theme == "punch" || theme == "rainbow" || theme == "hero" || theme == "ninja"
+        fun hasCamera(theme: String) = theme == "onmyou" || theme == "punch" || theme == "rainbow" || theme == "hero" || isUnit(theme)
+
+        /** the camera games drawn as their own unit: Naruto's, Blue Dragon's and the two Dragon Ball Z ones */
+        fun isUnit(theme: String) = theme == "ninja" || theme == "dragon" || theme == "aura" || theme == "aura2"
 
         fun keyBit(theme: String, code: Int): Int = when (theme) {
             "tamagotchi" -> when (code) {
@@ -60,7 +65,14 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_X -> 0x80
                 else -> 0
             }
-            "ninja" -> when (code) {
+            "aura2" -> when (code) {                              // the red key and the blue one
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_X -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_A -> PUNCH_L
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_D -> PUNCH_R
+                else -> 0
+            }
+            "ninja", "dragon", "aura" -> when (code) {
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_Z -> 1 shl 16
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_X -> 1 shl 17
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_W -> 1 shl 18
@@ -135,7 +147,12 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
                 btns += Btn(0x10, "", W * 0.68f, cy - H * 0.09f, H * 0.065f, 0xFFF6D44B.toInt(), 0)
                 btns += Btn(0x80, "", W * 0.76f, cy + H * 0.08f, H * 0.065f, 0xFFF6D44B.toInt(), 0)
             }
-            "ninja" -> {
+            "aura2" -> {
+                cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
+                btns += Btn(1 shl 16, "A", W * 0.34f, H * 0.83f, H * 0.085f, 0xFFD02828.toInt(), Color.WHITE)
+                btns += Btn(1 shl 19, "B", W * 0.85f, H * 0.83f, H * 0.085f, 0xFF2A56C8.toInt(), Color.WHITE)
+            }
+            "ninja", "dragon", "aura" -> {
                 // camera window up top, the unit's keys along the bottom
                 cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
                 btns += Btn(1 shl 17, "✕", W * 0.3f, H * 0.83f, H * 0.07f, 0xFF20304A.toInt(), 0xFFE8EEF8.toInt())
@@ -196,7 +213,9 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             "drums" -> drawDrums(c, held)
             "rainbow" -> drawRainbow(c)
             "hero" -> drawHero(c)
-            "ninja" -> drawNinja(c)
+            "ninja" -> drawUnit(c, 0xFFF4F1EA.toInt(), 0xFFF08A1C.toInt(), 0xFF2E6FD8.toInt(), 0xFF3A62C8.toInt(), 0xFF1C3A8E.toInt())
+            "dragon" -> drawUnit(c, 0xFF0E1A3C.toInt(), 0xFF3FA0F0.toInt(), 0xFFF07828.toInt(), 0xFF4A5468.toInt(), 0xFF20283A.toInt())
+            "aura", "aura2" -> drawUnit(c, 0xFFFFF2C8.toInt(), 0xFFF6B41C.toInt(), 0xFFE8641C.toInt(), 0xFFF07A1C.toInt(), 0xFFB84A08.toInt())
             "explorer" -> drawExplorer(c)
             "parade" -> drawParade(c)
             "mirror" -> drawMirror(c)
@@ -372,20 +391,21 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
         c.drawRect(f.right - W * 0.025f, f.top + f.height() * 0.25f, f.right, f.bottom - f.height() * 0.25f, paint)
     }
 
-    private fun drawNinja(c: Canvas) {
+    /** a camera game's unit: [paper] behind, two sweeps of colour and the case with its label and lens */
+    private fun drawUnit(c: Canvas, paper: Int, sweep: Int, line: Int, top: Int, bottom: Int) {
         val W = width.toFloat(); val H = height.toFloat()
-        c.drawColor(0xFFF4F1EA.toInt())
-        // orange swirl behind everything
-        stroke.color = 0xFFF08A1C.toInt(); stroke.strokeWidth = H * 0.05f
+        c.drawColor(paper)
+        // a swirl behind everything
+        stroke.color = sweep; stroke.strokeWidth = H * 0.05f
         c.drawArc(-W * 0.2f, -H * 0.3f, W * 1.2f, H * 1.3f, 200f, 140f, false, stroke)
-        stroke.color = 0xFF2E6FD8.toInt(); stroke.strokeWidth = H * 0.02f
+        stroke.color = line; stroke.strokeWidth = H * 0.02f
         c.drawArc(-W * 0.1f, -H * 0.1f, W * 1.1f, H * 1.4f, 190f, 100f, false, stroke)
-        // the blue unit as the base the keys sit on, with its orange label and lens
+        // the unit as the base the keys sit on, with its label and lens
         val u = RectF(W * 0.04f, H * 0.68f, W * 0.96f, H * 0.98f)
         paint.color = 0x44000000; c.drawRoundRect(u.left + 6, u.top + 8, u.right + 6, u.bottom + 8, W * 0.03f, W * 0.03f, paint)
-        paint.shader = LinearGradient(u.left, u.top, u.right, u.bottom, 0xFF3A62C8.toInt(), 0xFF1C3A8E.toInt(), Shader.TileMode.CLAMP)
+        paint.color = Color.BLACK; paint.shader = LinearGradient(u.left, u.top, u.right, u.bottom, top, bottom, Shader.TileMode.CLAMP)
         c.drawRoundRect(u, W * 0.03f, W * 0.03f, paint); paint.shader = null
-        paint.color = 0xFFF08A1C.toInt(); c.drawRoundRect(u.left + W * 0.03f, u.top + u.height() * 0.3f, u.left + W * 0.14f, u.bottom - u.height() * 0.3f, W * 0.01f, W * 0.01f, paint)
+        paint.color = sweep; c.drawRoundRect(u.left + W * 0.03f, u.top + u.height() * 0.3f, u.left + W * 0.14f, u.bottom - u.height() * 0.3f, W * 0.01f, W * 0.01f, paint)
         val lx = u.left + W * 0.66f; val ly = u.centerY(); val lr = u.height() * 0.22f
         paint.color = 0xFF0C1426.toInt(); c.drawRoundRect(lx - lr, ly - lr, lx + lr, ly + lr, lr * 0.3f, lr * 0.3f, paint)
         paint.color = 0xFF3A4A6A.toInt(); c.drawCircle(lx, ly, lr * 0.55f, paint)
@@ -501,7 +521,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
 
     private fun drawCamera(c: Canvas, held: Int) {
         val W = width.toFloat()
-        val frame = when (theme) { "onmyou" -> 0xFFB3201B.toInt(); "punch" -> 0xFF5E3B1C.toInt(); "rainbow" -> 0xFFFFFFFF.toInt(); "ninja" -> 0xFFF08A1C.toInt(); else -> 0xFF9AA4AE.toInt() }
+        val frame = when (theme) { "onmyou" -> 0xFFB3201B.toInt(); "punch" -> 0xFF5E3B1C.toInt(); "rainbow" -> 0xFFFFFFFF.toInt(); "ninja", "aura", "aura2" -> 0xFFF08A1C.toInt(); "dragon" -> 0xFF3FA0F0.toInt(); else -> 0xFF9AA4AE.toInt() }
         paint.color = 0xCC0B0B12.toInt(); c.drawRoundRect(cam, W * 0.03f, W * 0.03f, paint)
         stroke.color = frame; stroke.strokeWidth = W * 0.008f; c.drawRoundRect(cam, W * 0.03f, W * 0.03f, stroke)
         // faint grid, the camera's 32 x 31 pixels in eights
@@ -511,7 +531,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             c.drawLine(cam.left, cam.top + cam.height() * k / 8, cam.right, cam.top + cam.height() * k / 8, stroke)
         }
         text.textSize = cam.height() * 0.07f; text.color = 0x88FFFFFF.toInt()
-        c.drawText(when (theme) { "onmyou" -> "swing down to strike  ·  hold ⇧ for the menu"; "punch", "ninja" -> "drag the gloves  ·  tap to punch"; else -> "drag your hands" }, cam.centerX(), cam.bottom - cam.height() * 0.05f, text)
+        c.drawText(when (theme) { "onmyou" -> "swing down to strike  ·  hold ⇧ for the menu"; "punch", "ninja", "dragon", "aura", "aura2" -> "drag the gloves  ·  tap to punch"; else -> "drag your hands" }, cam.centerX(), cam.bottom - cam.height() * 0.05f, text)
         for (g in 0 until nStickers) {
             val p = stickers[g]
             val x = cam.centerX() + p.x * cam.width() / 2; val y = cam.centerY() + p.y * cam.height() / 2
@@ -530,6 +550,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
     private fun drawButton(c: Canvas, b: Btn, down: Boolean) {
         paint.color = 0x44000000; c.drawCircle(b.cx + b.r * 0.06f, b.cy + b.r * 0.1f, b.r, paint)
         val base = b.fill
+        paint.color = Color.BLACK   // (the shadow's see-through colour would thin the key out)
         paint.shader = RadialGradient(b.cx - b.r * 0.3f, b.cy - b.r * 0.35f, b.r * 1.4f,
             if (down) darker(base) else lighter(base), if (down) darker(darker(base)) else base, Shader.TileMode.CLAMP)
         c.drawCircle(b.cx, b.cy + (if (down) b.r * 0.04f else 0f), b.r, paint); paint.shader = null

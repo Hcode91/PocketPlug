@@ -1,0 +1,33 @@
+# Shamoji de Ping Pong (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 74 126 182 137 13139a
+mark 74 144 182 155 13139a
+mark 74 162 182 173 13139a
+mark 90 180 144 198 b5b520 203010 b0e010
+mark 74 54 180 72 9ac220 101048 b0e010
+mark 74 52 180 70 9ac220 101048 b0e010
+mark 102 128 154 145 9ac220 101048 b0e010
+mark 81 163 118 181 c7c7c7 205060 f8f8f0
+mark 145 163 188 181 c7c7c7 205060 f8f8f0
+mark 108 68 188 82 c7c7c7 101048 f8f8f0
+mark 114 85 160 98 c7c7c7 202020 f8f8f0
+mark 114 98 160 111 c7c7c7 202020 f8f8f0
+mark 114 112 160 125 c7c7c7 202020 f8f8f0
+sign 7a7bf165 Rice Paddle Ping Pong
+sign 4b2ad780 Rally Challenge
+sign 1c7d6493 Chirasshi! Ace
+sign c64b3e47 Rice Paddle Ping Pong
+sign 0e2c0857 Rally Challenge
+sign f5d2ad12 Chirasshi! Ace
+sign 7f7fed98 Select
+sign 88728355 Choose a Game
+sign 2934f3c8 Points to Win
+sign 21891a6d Choose a Rival
+sign 1e88f041 Select
+sign 0adb3fb3 Next
+sign cc34316e Back
+sign 753278ed Men's Am.
+sign 0aa0cc3b Women's Am.
+sign ef547ad9 Men's Pro
+sign 8e9b9787 Power
+sign 2fed8711 Speed
+sign 92943d95 Skill

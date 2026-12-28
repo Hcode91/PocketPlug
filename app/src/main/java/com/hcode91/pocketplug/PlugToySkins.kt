@@ -20,7 +20,7 @@ import com.hcode91.pocketplug.HhSkin.Pad
 /*
  * Skins of the karaoke microphones that come with songs, the maze tube, and the bowling ball, hammer, air cannon,
  * board game mat, talking books and head propeller that plug into the TV. Drawn after photos, except the European
- * microphone, which had none to go by yet. No makers' names, game logos or characters.
+ * microphone and the ten sports games at the end, which had none to go by yet. No makers' names, game logos or characters.
  */
 internal fun plugToySkin(id: String): HhSkin? = when (id) {
     "ekarag" -> songMic()
@@ -33,6 +33,13 @@ internal fun plugToySkin(id: String): HhSkin? = when (id) {
     "epo_dabj" -> kanaBook(false)
     "epo_dab2j" -> kanaBook(true)
     "epo_dtcj" -> headPropeller()
+    "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> pingPong(id)
+    "epo_ebox" -> boxingGloves()
+    "epo_esdx" -> ballAndBat(0xFF1E4FA0.toInt(), 0xFFF2F2EE.toInt())
+    "epo_esht" -> ballAndBat(0xFF16171B.toInt(), 0xFFF6C818.toInt())
+    "epo_fish" -> fishingRod(0xFF2C6E3C.toInt())
+    "epo_efdx" -> fishingRod(0xFF1C5C9C.toInt())
+    "epo_es2j" -> soccerPads()
     else -> null
 }
 
@@ -370,6 +377,136 @@ private fun headPropeller(): HhSkin {
             hexUnit(c, p, s, 740f, 290f, blue, 0xFF0C1460.toInt(), SNOW, red, intArrayOf(0xFF6CD0E8.toInt(), 0xFFBCECF4.toInt(), 0xFF4CA050.toInt()), true)
             p.color = red; c.drawCircle(842f, 208f, 22f, p); p.color = SNOW; c.drawCircle(890f, 164f, 22f, p)
             c.drawText("LEAN", 220f, 1090f, type(30f, 0xFFC8D0E4.toInt()))
+        },
+    )
+}
+
+/** The sports games' unit: the same six sides, arrows on the left, O and X on the right. */
+private fun unitKeys(ok: Int, base: Int, face: String = "OK") = listOf(
+    Control(Kind.STICK, 170f, 175f, 128f, color = 0xFF9A9CA2.toInt(), base = base, pad = Pad.KEYS, eightWay = false, dirs = intArrayOf(0x10, 0x20, 0x40, 0x80)),
+    round(780f, 230f, 62f, ok, 1, face, base), round(910f, 120f, 54f, 0xFF9A9CA2.toInt(), 2, "BACK", base, 26f))
+private fun act(x: Float, y: Float, w: Float, h: Float, col: Int, bit: Int, face: String, size: Float = 36f, ink: Int = Color.WHITE) =
+    Control(Kind.BUTTON, x, y, 60f, color = col, bit = bit, bw = w, bh = h, face = face, faceSize = size, faceColor = ink)
+private val CAPTION = 0xFFC8D0E4.toInt()
+
+private fun paddle(c: Canvas, p: Paint, s: Paint, x: Float, y: Float, turn: Float, rubber: Int) {
+    c.save(); c.rotate(turn, x, y)
+    val wood = 0xFFC99252.toInt()
+    shell(c, p, s, box(x - 26f, y + 96f, x + 26f, y + 230f, 16f), y + 96f, y + 230f, wood, 0xFF7E5426.toInt())
+    shell(c, p, s, Path().apply { addOval(x - 118f, y - 140f, x + 118f, y + 120f, Path.Direction.CW) }, y - 140f, y + 120f, rubber, darker(rubber))
+    p.color = wood; c.drawPath(Path().apply { moveTo(x - 72f, y + 92f); lineTo(x + 72f, y + 92f); lineTo(x + 26f, y + 132f); lineTo(x - 26f, y + 132f); close() }, p)
+    p.color = 0x22FFFFFF; c.drawOval(x - 84f, y - 112f, x + 20f, y - 10f, p)
+    c.restore()
+}
+
+/** Infra-red rackets; the rice paddle one comes with a pair of wooden paddles instead. */
+private fun pingPong(id: String): HhSkin {
+    val rice = id == "epo_epps"; val third = id == "epo_epp3"
+    val body = when (id) { "epo_epp" -> 0xFF2458B0.toInt(); "epo_epps" -> 0xFFB8282C.toInt(); "epo_epp2" -> 0xFF20845C.toInt(); else -> 0xFFE8609C.toInt() }
+    val red = 0xFFD02C30.toInt(); val blue = 0xFF2A56C0.toInt(); val gold = 0xFFF0B428.toInt()
+    val toss = id == "epo_epp2" || third
+    return HhSkin(
+        1000f, 1000f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 950f),
+        controls = unitKeys(gold, darker(body), if (third) "Y" else "OK") + listOf(
+            act(490f, 590f, 230f, 116f, 0xFF38A060.toInt(), 1 shl 20, "SOFT", 40f), act(490f, 740f, 230f, 116f, red, 1 shl 16, "HARD", 40f),
+            act(840f, 830f, 210f, 96f, blue, 1 shl 17, "HIT", 36f)) + (if (toss) listOf(act(180f, 880f, 230f, 88f, gold, 1 shl 18, "TOSS", 34f, INK)) else emptyList()),
+        drawBody = { c, p, s ->
+            hexUnit(c, p, s, 500f, 215f, body, darker(body), 0, gold, intArrayOf(0xFF6CC0E8.toInt(), 0xFFD8F0F8.toInt(), 0xFF2C8C58.toInt()), false)
+            if (rice) for ((x, y, a) in listOf(Triple(190f, 620f, -14f), Triple(840f, 600f, 12f))) {
+                c.save(); c.rotate(a, x, y); val wood = 0xFFE0B878.toInt()
+                shell(c, p, s, Path().apply { moveTo(x - 24f, y + 220f); lineTo(x - 30f, y + 80f); cubicTo(x - 60f, y + 50f, x - 104f, y - 20f, x - 84f, y - 90f); cubicTo(x - 64f, y - 146f, x + 64f, y - 146f, x + 84f, y - 90f); cubicTo(x + 104f, y - 20f, x + 60f, y + 50f, x + 30f, y + 80f); lineTo(x + 24f, y + 220f); quadTo(x, y + 236f, x - 24f, y + 220f); close() }, y - 140f, y + 230f, wood, 0xFF9A7438.toInt())
+                s.color = 0x409A7438; s.strokeWidth = 4f; for (i in -2..2) c.drawLine(x + i * 24f, y - 100f + 12f * i * i, x + i * 9f, y + 200f, s)
+                p.color = INK; c.drawRoundRect(x - 12f, y - 128f, x + 12f, y - 110f, 6f, 6f, p); c.restore()
+            } else { paddle(c, p, s, 190f, 600f, -14f, red); paddle(c, p, s, 840f, 590f, 12f, blue) }
+            c.drawText("SWING", 490f, 512f, type(30f, CAPTION)); c.drawText("PLAYER 2", 840f, 444f, type(24f, CAPTION))
+        },
+    )
+}
+
+/** A pair of boxing gloves: tap one to punch with it. */
+private fun boxingGloves(): HhSkin {
+    val red = 0xFFD0202A.toInt(); val deep = 0xFF7C0E16.toInt(); val body = 0xFF26282E.toInt()
+    fun glove(c: Canvas, p: Paint, s: Paint, x: Float, d: Float) {
+        shell(c, p, s, box(x - 92f, 730f, x + 92f, 830f, 20f), 730f, 830f, 0xFFF4F2EC.toInt(), 0xFFB0ACA0.toInt())
+        shell(c, p, s, Path().apply { moveTo(x - 100f, 740f); cubicTo(x - 160f, 640f, x - 160f, 470f, x - 60f, 456f); cubicTo(x + 10f, 440f, x + 60f, 440f, x + 96f, 470f); cubicTo(x + 160f, 520f, x + 150f, 650f, x + 100f, 740f); close() }, 450f, 740f, red, deep)
+        shell(c, p, s, Path().apply { addOval(x + d * 128f - 50f, 560f, x + d * 128f + 50f, 706f, Path.Direction.CW) }, 560f, 706f, red, deep)
+        p.color = 0x30FFFFFF; c.drawOval(x - 90f, 480f, x + 10f, 560f, p); s.color = deep; s.strokeWidth = 5f; c.drawLine(x - 80f, 780f, x + 80f, 780f, s)
+    }
+    return HhSkin(
+        1000f, 1010f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 960f),
+        controls = unitKeys(red, 0xFF101114.toInt()) + listOf(
+            Control(Kind.BUTTON, 250f, 610f, 150f, bw = 320f, bh = 310f, form = Form.SOFT, clear = true, bit = 1 shl 16), Control(Kind.BUTTON, 750f, 610f, 150f, bw = 320f, bh = 310f, form = Form.SOFT, clear = true, bit = 1 shl 17),
+            act(250f, 890f, 260f, 86f, 0xFF3A62D0.toInt(), 1 shl 18, "GUARD", 34f), act(750f, 890f, 260f, 86f, 0xFF3A62D0.toInt(), 1 shl 19, "GUARD", 34f)),
+        drawBody = { c, p, s ->
+            hexUnit(c, p, s, 500f, 215f, body, 0xFF0C0D10.toInt(), 0, red, intArrayOf(0xFFC8242C.toInt(), 0xFFF0A030.toInt(), 0xFF2A2C34.toInt()), false)
+            glove(c, p, s, 250f, 1f); glove(c, p, s, 750f, -1f)
+            c.drawText("LEFT", 250f, 620f, type(40f)); c.drawText("RIGHT", 750f, 620f, type(40f)); c.drawText("TAP TO", 500f, 800f, type(26f, CAPTION)); c.drawText("PUNCH", 500f, 832f, type(26f, CAPTION))
+        },
+    )
+}
+
+/** The ball with four keys under the fingers for the kind of pitch, and the bat. */
+private fun ballAndBat(body: Int, trim: Int): HhSkin {
+    val red = 0xFFC8282C.toInt(); val gold = 0xFFF0B428.toInt()
+    fun finger(i: Int) = round(90f + i * 100f, 650f + (if (i == 0 || i == 3) 22f else 0f), 40f, listOf(0xFFD8443C.toInt(), 0xFFF0B428.toInt(), 0xFF38A060.toInt(), 0xFF3A62D0.toInt())[i], 1 shl (16 + i), "", INK)
+    return HhSkin(
+        1000f, 1120f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1072f),
+        controls = unitKeys(gold, darker(body)) + (0..3).map { finger(it) } + listOf(
+            act(110f, 960f, 170f, 100f, 0xFF38A060.toInt(), 1 shl 20, "SOFT", 32f), act(295f, 960f, 170f, 100f, gold, 1 shl 21, "MEDIUM", 32f, INK), act(480f, 960f, 170f, 100f, red, 1 shl 22, "HARD", 32f),
+            act(800f, 930f, 300f, 140f, red, 1 shl 23, "SWING", 48f), act(800f, 1050f, 220f, 72f, 0xFF3A62D0.toInt(), 1 shl 24, "BUNT", 32f)),
+        drawBody = { c, p, s ->
+            hexUnit(c, p, s, 500f, 215f, body, darker(body), 0, trim, intArrayOf(0xFF78C0EC.toInt(), 0xFFDCEEF8.toInt(), 0xFF3C9048.toInt()), false)
+            shell(c, p, s, Path().apply { addCircle(240f, 680f, 214f, Path.Direction.CW) }, 466f, 894f, 0xFFF4F2EA.toInt(), 0xFFB8B4A6.toInt())
+            s.color = red; s.strokeWidth = 7f; c.drawArc(-110f, 520f, 130f, 840f, -52f, 104f, false, s); c.drawArc(350f, 520f, 590f, 840f, 128f, 104f, false, s)
+            c.save(); c.rotate(28f, 790f, 630f)
+            shell(c, p, s, Path().apply { moveTo(768f, 880f); lineTo(772f, 700f); cubicTo(770f, 620f, 744f, 560f, 744f, 460f); quadTo(744f, 410f, 790f, 410f); quadTo(836f, 410f, 836f, 460f); cubicTo(836f, 560f, 810f, 620f, 808f, 700f); lineTo(812f, 880f); close() }, 410f, 880f, trim, darker(trim))
+            p.color = body; c.drawRect(768f, 740f, 812f, 860f, p); shell(c, p, s, box(756f, 860f, 824f, 890f, 12f), 860f, 890f, trim, darker(trim)); c.restore()
+            c.drawText("PITCH", 240f, 580f, type(26f, 0xFF7C7868.toInt())); c.drawText("THROW", 295f, 1040f, type(26f, CAPTION)); c.drawText("BAT", 960f, 850f, type(26f, CAPTION))
+        },
+    )
+}
+
+/** The short rod: its reel turns while the key is held, and a swing casts. */
+private fun fishingRod(body: Int): HhSkin {
+    val silver = 0xFFB8BEC8.toInt(); val dark = 0xFF24262C.toInt(); val gold = 0xFFF0B428.toInt()
+    return HhSkin(
+        1000f, 1000f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 950f),
+        controls = unitKeys(gold, darker(body)) + listOf(
+            Control(Kind.BUTTON, 260f, 710f, 130f, bit = 1 shl 16, clear = true), act(260f, 915f, 230f, 76f, 0xFF3A62D0.toInt(), 1 shl 17, "REEL SLOWLY", 28f),
+            act(800f, 720f, 280f, 116f, 0xFF38A060.toInt(), 1 shl 18, "GENTLE", 38f), act(800f, 860f, 280f, 116f, 0xFFD0342C.toInt(), 1 shl 19, "HARD", 38f)),
+        drawBody = { c, p, s ->
+            hexUnit(c, p, s, 500f, 215f, body, darker(body), 0, gold, intArrayOf(0xFF58B0E0.toInt(), 0xFFC8ECF8.toInt(), 0xFF1C5C9C.toInt()), false)
+            // the rod across the middle, its grip on the left
+            c.save(); c.rotate(-14f, 500f, 560f)
+            shell(c, p, s, box(300f, 548f, 960f, 566f, 9f), 548f, 566f, silver, 0xFF6C727E.toInt())
+            shell(c, p, s, box(40f, 530f, 420f, 584f, 26f), 530f, 584f, dark, 0xFF0C0D10.toInt()); for (i in 0 until 4) { p.color = silver; c.drawRect(560f + i * 110f, 542f, 570f + i * 110f, 572f, p); s.color = silver; s.strokeWidth = 6f; c.drawCircle(565f + i * 110f, 582f, 12f, s) }
+            c.restore()
+            // the reel
+            shell(c, p, s, box(226f, 580f, 294f, 640f, 12f), 580f, 640f, dark, 0xFF0C0D10.toInt())
+            shell(c, p, s, Path().apply { addCircle(260f, 710f, 128f, Path.Direction.CW) }, 582f, 838f, silver, 0xFF6C727E.toInt()); s.color = dark; s.strokeWidth = 10f; c.drawCircle(260f, 710f, 92f, s)
+            s.strokeWidth = 22f; s.color = dark; c.drawLine(260f, 710f, 330f, 650f, s); p.color = body; c.drawCircle(330f, 650f, 34f, p); p.color = dark; c.drawCircle(260f, 710f, 22f, p)
+            c.drawText("HOLD TO REEL", 260f, 860f, type(26f, CAPTION)); c.drawText("SWING THE ROD", 800f, 640f, type(26f, CAPTION))
+        },
+    )
+}
+
+/** Two pads and the slot the player cards are drawn through; this is player 1's pad. */
+private fun soccerPads(): HhSkin {
+    val blue = 0xFF1C3E9C.toInt(); val edge = 0xFF0E2260.toInt(); val white = 0xFFF2F3F6.toInt()
+    fun k(x: Float, y: Float, col: Int, bit: Int, l: String) = Control(Kind.BUTTON, x, y, 62f, bw = 124f, bh = 124f, form = Form.PILL, color = col, base = edge, bit = bit, face = l, faceSize = 52f)
+    return HhSkin(
+        1000f, 900f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 850f),
+        controls = listOf(
+            Control(Kind.BUTTON, 500f, 160f, 100f, bw = 520f, bh = 220f, clear = true, bit = CARD_SLOT),
+            Control(Kind.STICK, 240f, 580f, 134f, color = 0xFF2A2D36.toInt(), base = edge, pad = Pad.CROSS, dirs = intArrayOf(4, 8, 1, 2)),
+            k(760f, 470f, 0xFFD8342C.toInt(), 0x10, "S"), k(650f, 580f, 0xFFF0B428.toInt(), 0x40, "G"), k(870f, 580f, 0xFF38A060.toInt(), 0x80, "L"), k(760f, 690f, 0xFF3A7AE0.toInt(), 0x20, "P")),
+        drawBody = { c, p, s ->
+            // the reader, a card in its slot
+            c.save(); c.rotate(-4f, 500f, 100f); shell(c, p, s, box(390f, 14f, 610f, 190f, 12f), 14f, 190f, 0xFF3C9048.toInt(), white); p.color = white; c.drawCircle(500f, 84f, 36f, p); p.color = INK; c.drawCircle(500f, 84f, 12f, p); c.restore()
+            shell(c, p, s, box(240f, 130f, 760f, 280f, 34f), 130f, 280f, white, 0xFFA8ACB8.toInt()); p.color = INK; c.drawRoundRect(300f, 150f, 700f, 170f, 8f, 8f, p); p.color = blue; c.drawRect(243f, 226f, 757f, 250f, p)
+            c.drawText("TAP TO SCAN A CARD", 500f, 212f, type(28f, INK))
+            shell(c, p, s, Path().apply { moveTo(220f, 370f); lineTo(780f, 370f); cubicTo(960f, 370f, 990f, 560f, 976f, 700f); cubicTo(966f, 820f, 850f, 830f, 780f, 780f); lineTo(220f, 780f); cubicTo(150f, 830f, 34f, 820f, 24f, 700f); cubicTo(10f, 560f, 40f, 370f, 220f, 370f); close() }, 370f, 810f, blue, edge)
+            s.color = 0x50FFFFFF; s.strokeWidth = 5f; c.drawCircle(500f, 575f, 66f, s); c.drawLine(500f, 400f, 500f, 750f, s)
         },
     )
 }

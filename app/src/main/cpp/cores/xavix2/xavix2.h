@@ -22,6 +22,7 @@ public:
         int i2cSize = 0x400, i2cPage = 16;
         bool full = false;                // the whole chip as the Epoch games use it: geometry unit, polygons, timers, sound with envelopes
         int lines = 400;
+        bool gloves = false;              // Bandai's unit that watches two gloves (setAnalog 0 and 1)
         bool book = false;                // the page of touch squares (input bits 24-30: the square's number + 1)
         bool propeller = false;           // the take-copter's tilt (setAnalog 0, or input bits 24-27: forward, back, left, right)
     };
@@ -87,6 +88,7 @@ private:
     void drawSprite(uint64_t cmd);
     void drawPolygon(const uint32_t* w);
     void composePicture();
+    void showPicture();
     int m_clip[4] = {};                  // the part of the drawing surface on show
     uint32_t texel(uint32_t adr, uint32_t bpp, int tw, int th, float b, float c);
     void geometry(uint8_t cmd);

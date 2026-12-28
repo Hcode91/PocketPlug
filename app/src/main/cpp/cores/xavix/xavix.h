@@ -47,6 +47,12 @@ public:
         bool slowTimer = false;   // the timer at its measured rate (2^(n+2) clocks a count) with a flag that writing 1 clears; the older entries were tuned without
         bool irMotion = false;    // two infra-red motion controllers (hammer and wristband): inputs 16 / 17 swing or punch, 18 / 19 guard;
                                   // reports of eight bits arrive on IN1 bit 0 after I/O event 0
+        int irKind = 0;           // 0 the hammer and wristband; 1 boxing gloves: 16 / 17 left and right punch, 18 / 19 guards;
+                                  // 2 rackets: 16 / 17 hard swings of players 1 and 2, 18 / 19 their buttons, 20 / 21 soft swings;
+                                  // 3 ball and bat: 16-19 the ball's four keys, 20-22 a soft, medium and hard throw, 23 swing, 24 bunt
+        int irBit = 0xe5 * 32 * 2;   // clocks a bit
+        bool reel = false;        // a fishing rod: input 16 winds the reel, 17 winds it slowly (IN0 bit 2 turns over), 18 / 19 a gentle and a hard swing (ADC channel 0)
+        bool cardSwipe = false;   // Excite Stage: two pads on a matrix over IO1 bits 0-1, and a slot whose stripes arrive as I/O event 2 (option 1 = card + 1)
         bool lightGuns = false;   // one or two light guns: places at $6FFC and $7B18, an I/O event each per field
         bool voices = false;      // microphones on ADC channels 0 and 1; inputs 16 / 17 stand in for a shout
         int backupRam = 0;        // battery-backed bytes at the end of the work RAM
@@ -65,7 +71,7 @@ public:
     int sampleRate() const override { return 48000; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
-    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; }   // the Family Mat's second mat, plugged in
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; if (id == 1 && m_cfg.cardSwipe) swipe(value - 1); }   // the Family Mat's second mat, plugged in
     // the memory chip as a file
     bool mediaInsert(int slot, const std::string& path, std::string& error) override;
     bool mediaSave(int slot, const std::string& path) override;
@@ -174,9 +180,13 @@ private:
     std::vector<uint8_t> m_cartData;
     uint32_t m_cartLen = 0;
     struct Ekara { uint8_t select, pending, digits[2]; } m_ek = {};
-    struct Ir { int32_t left; uint8_t phase, level, bits, shift, report, code[2]; } m_ir = {};   // phase 0 idle, 1 waiting, 2 sending, 3 between reports
+    struct Ir { int32_t left; uint8_t phase, level, bits, report; uint32_t shift, code[2]; } m_ir = {};   // phase 0 idle, 1 waiting, 2 sending, 3 between reports
     void irFrame();
     void irTick();
+    struct Rod { uint8_t phase, wait, swing; uint8_t pad; } m_rod = {};
+    struct Swipe { int32_t left; uint32_t pattern; uint8_t count, index, pad[2]; } m_swipe = {};
+    void swipeTick();
+    void swipe(int card);
     void ioEvent(int n);
     void ekaraIo0();
     void ekaraIo1();
@@ -229,7 +239,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe ? sizeof(m_swipe) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

@@ -1,0 +1,6 @@
+# Epoch Excite Stadium DX, Homerun Rush: 0x1afb counts the home runs, 0x1af7 their metres together, 0x1b0f is the longest and 0x1b05 the pitch, 1 to 10; all are 0 in the demo
+homer | Out of the Park | Hit a home run in Homerun Rush | 15 | u8[0x1afb]>=1 && u8[0x1afb]<=10 && u8[0x1b05]>=1 && u8[0x1b05]<=10 @20
+three | Three Gone | Hit three home runs in one Homerun Rush | 40 | u8[0x1afb]>=3 && u8[0x1afb]<=10 && u8[0x1b05]>=1 && u8[0x1b05]<=10 @20
+five | Half the Pitches | Hit five home runs in one Homerun Rush | 70 | u8[0x1afb]>=5 && u8[0x1afb]<=10 && u8[0x1b05]>=1 && u8[0x1b05]<=10 @20
+kilometre | Half a Kilometre | Hit home runs for 500 metres together in one Homerun Rush | 60 | u16[0x1af7]>=500 && u16[0x1af7]<=2000 && u8[0x1afb]<=10 && u8[0x1b05]>=1 && u8[0x1b05]<=10 @20
+long | Long Way Down | Hit a home run of 140 metres or more in Homerun Rush | 50 | u16[0x1b0f]>=140 && u16[0x1b0f]<=300 && u8[0x1afb]>=1 && u8[0x1afb]<=10 && u8[0x1b05]>=1 && u8[0x1b05]<=10 @20

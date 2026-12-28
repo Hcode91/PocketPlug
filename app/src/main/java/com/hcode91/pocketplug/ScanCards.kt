@@ -1,12 +1,13 @@
 package com.hcode91.pocketplug
 
-/** The cards of the two consoles that read them: what each is called, and the number the core knows it by (option 1). */
+/** The cards of the consoles that read them: what each is called, and the number the core knows it by (option 1). */
 internal object ScanCards {
     class Group(val name: String, val cards: List<Pair<String, Int>>)
 
     fun forMachine(id: String): List<Group> = when (id) {
         "duelmast" -> DUEL
         "dressmtv" -> DRESS
+        "epo_es2j" -> SOCCER
         else -> emptyList()
     }
 
@@ -16,6 +17,45 @@ internal object ScanCards {
             Group("Arrange cards (hair, jewels...)", ((29..34) + (36..40)).mapIndexed { i, n -> "Arrange ${i + 1}" to n }),
             Group("Outing cards", listOf("Rose garden" to 41, "Terrace" to 42, "Castle steps" to 43)),
         )
+    }
+
+    /** three cards for each of the national team's thirty players: a star and two of the three colours, four numbers apart */
+    private val SOCCER by lazy {
+        """
+        Yoshikatsu Kawaguchi|s-gr
+        Tsuneyasu Miyamoto|s-gr
+        Yuji Nakazawa|sb-r
+        Makoto Tanaka|s-gr
+        Alessandro Santos|sbg-
+        Shunsuke Nakamura|s-gr
+        Hidetoshi Nakata|s-gr
+        Shinji Ono|s-gr
+        Takashi Fukunishi|sbg-
+        Takayuki Suzuki|sb-r
+        Naohiro Takahara|sb-r
+        Seigo Narazaki|sb-r
+        Yoichi Doi|sbg-
+        Takayuki Chano|s-gr
+        Atsuhiro Miura|sb-r
+        Keisuke Tsuboi|s-gr
+        Akira Kaji|sbg-
+        Teruyuki Moniwa|sb-r
+        Yasuhito Endo|sbg-
+        Koji Nakata|sb-r
+        Mitsuo Ogasawara|s-gr
+        Junichi Inamoto|s-gr
+        Yuki Abe|sbg-
+        Masashi Motoyama|sbg-
+        Atsushi Yanagisawa|sbg-
+        Masashi Oguro|sbg-
+        Yuichi Komano|sb-r
+        Shinji Murai|sb-r
+        Keiji Tamada|sbg-
+        Yasuyuki Konno|sb-r
+        """.trimIndent().lines().filter { it.isNotBlank() }.mapIndexed { i, l ->
+            val (name, have) = l.split('|')
+            Group(name, have.mapIndexedNotNull { k, c -> if (c == '-') null else listOf("Star card (special)", "Blue card", "Green card", "Red card")[k] to i * 4 + k + 1 })
+        }
     }
 
     /** by their first letter; the names as on the English cards */
