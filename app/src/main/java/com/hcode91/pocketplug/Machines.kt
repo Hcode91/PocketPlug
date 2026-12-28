@@ -3473,8 +3473,8 @@ object Machines {
             skin = Skin.PAD_TV,
             setup = listOf(
                 "The game is in Japanese.",
-                "The yellow arrows move the pointer and OK presses what is under it.",
-                "The first time it asks for the date, your name and your birthday: ENT goes to the next line, then point at OK in the corner.",
+                "The round pad moves the pointer and OK presses what is under it.",
+                "The first time it asks for the date, your name and your birthday: ENTER goes to the next line, then point at OK in the corner.",
                 "A real keyboard types too. The memory mascots that plugged in aren't dumped, so there are none.",
                 "Your profile and letters are kept when you leave.",
             ),

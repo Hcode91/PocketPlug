@@ -20,8 +20,7 @@ import com.hcode91.pocketplug.HhSkin.Pad
 /*
  * Skins of the karaoke microphones that come with songs, the maze tube, and the bowling ball, hammer, air cannon,
  * board game mat, talking books, head propeller and sports games that plug into the TV. Drawn after photos, except the
- * European microphone, the second ping pong game and the first fishing rod and the mail
- * computer, which had none to go by yet. No makers' names, game logos or characters.
+ * European microphone, the second ping pong game and the first fishing rod, which had none to go by yet. No makers' names, game logos or characters.
  */
 internal fun plugToySkin(id: String): HhSkin? = when (id) {
     "ekarag" -> songMic()
@@ -765,43 +764,60 @@ private fun cardKitchen(): HhSkin {
     )
 }
 
-/** The mail computer's keys, a row at a time: the number of the key, what is printed large and small. A width of its own after the last comma. */
+/** The mail computer's keys, a row at a time: the number of the key, what is printed large and small, and its width where that isn't one. */
 private val MAILKEYS = listOf(
-    "57,ESC,,1.2 58,MODE,,1.2 59,FONT,,1.2 60,COLOR,,1.2 61,あアA,,1.2 63,STAMP,,1.2 64,SHEET,,1.2 65,SOUND,,1.2 66,ATTACH,,1.4",
-    "1,1,ぬ 2,2,ふ 3,3,あ 4,4,う 9,5,え 10,6,お 11,7,や 12,8,ゆ 13,9,よ 14,0,わ 15,-,ほ 16,^,へ",
-    "17,Q,た 18,W,て 19,E,い 20,R,す 21,T,か 22,Y,ん 23,U,な 24,I,に 28,O,ら 29,P,せ 30,♥,゛ 27,DEL,",
-    "33,A,ち 34,S,と 35,D,し 36,F,は 37,G,き 38,H,く 39,J,ま 40,K,の 41,L,り 42,!,れ 43,?,む 31,ENT,",
+    "1,1,ぬ 2,2,ふ 3,3,あ 4,4,う 9,5,え 10,6,お 11,7,や 12,8,ゆ 13,9,よ 14,0,わ 15,-,ほ 16,^,へ 27,DEL,",
+    "17,Q,た 18,W,て 19,E,い 20,R,す 21,T,か 22,Y,ん 23,U,な 24,I,に 28,O,ら 29,P,せ 30,♥,゛",
+    "33,A,ち 34,S,と 35,D,し 36,F,は 37,G,き 38,H,く 39,J,ま 40,K,の 41,L,り 42,!,れ 43,?,む",
     "49,SHIFT,,1.5 50,Z,つ 51,X,さ 52,C,そ 53,V,ひ 54,B,こ 55,N,み 56,M,も 44,COMMA,ね 45,.,る 46,☺,ろ 47,▲,",
-    "62,SPACE,,6.3 67,◀, 68,▼, 69,▶,")
+    "62,SPACE,,6 67,◀, 68,▼, 69,▶,",
+    "57,ESC,,1.4 58,MODE,,1.4 59,FONT,,1.4 60,COLOR,,1.5 61,あアA,,1.4 63,STAMP,,1.5 64,SHEET,,1.5 65,SOUND,,1.4 66,ATTACH,,1.5")
 
-/** The mail computer: a keyboard with a disc to move the pointer and two round keys. */
+/** The mail computer: a pink cloud with a round pad for the pointer, two round keys and white oval ones for typing. */
 private fun mailComputer(): HhSkin {
-    val sky = 0xFF7CC4EC.toInt(); val deep = 0xFF3C7CB0.toInt(); val white = 0xFFFAFBFD.toInt(); val red = 0xFFE84858.toInt(); val yellow = 0xFFF8D048.toInt()
+    val pink = 0xFFE878A4.toInt(); val deep = 0xFFA84470.toInt(); val rose = 0xFFE04C88.toInt(); val white = 0xFFFAFAFD.toInt(); val blue = 0xFF5CA8DC.toInt()
     fun code(n: Int) = n shl 24
     class K(val n: Int, val big: String, val small: String, val x: Float, val y: Float, val w: Float)
+    val unit = 72.6f
+    val start = floatArrayOf(0f, .25f, .5f, 0f, 2.6f, 0f)
     val keys = MAILKEYS.flatMapIndexed { j, r ->
-        val ks = r.split(' ').map { it.split(',') }; val w = ks.map { it.getOrNull(3)?.toFloat() ?: 1f }
-        val unit = 940f / maxOf(12f, w.sum()).let { if (j == 0) w.sum() else if (j == 4) 12.5f else 12f }
-        var at = 30f + (if (j == 5) unit * 2.7f else 0f)
-        ks.mapIndexed { i, k -> val cw = unit * w[i]; K(k[0].toInt(), if (k[1] == "COMMA") "," else k[1], k[2], at + cw / 2, 84f + j * 92f + (if (j == 0) 6f else 0f), cw).also { at += cw } }
+        var at = 28f + start[j] * unit
+        r.split(' ').map { it.split(',') }.map { k -> val cw = unit * (k.getOrNull(3)?.toFloat() ?: 1f); K(k[0].toInt(), if (k[1] == "COMMA") "," else k[1], k[2], at + cw / 2, 388f + j * 92f, cw).also { at += cw } }
     }
+    val enter = K(31, "ENTER", "", 916f, 526f, 100f)
+    // which way each part of the pad pushes: up, left, down, right
+    val pad = listOf(K(5, "▲", "", 176f, 128f, 170f), K(6, "◀", "", 92f, 206f, 86f), K(7, "▼", "", 176f, 284f, 170f), K(8, "▶", "", 260f, 206f, 86f))
     return HhSkin(
-        1000f, 960f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 900f),
-        controls = keys.map { Control(Kind.BUTTON, it.x, it.y, 40f, bw = it.w - 2f, bh = 90f, form = Form.SQUARE, clear = true, bit = code(it.n), code = true) } + listOf(
-            Control(Kind.BUTTON, 200f, 690f, 50f, bw = 110f, bh = 84f, form = Form.TRI_UP, color = yellow, base = deep, bit = code(5), code = true), Control(Kind.BUTTON, 200f, 870f, 50f, bw = 110f, bh = 84f, form = Form.TRI_DOWN, color = yellow, base = deep, bit = code(7), code = true),
-            Control(Kind.BUTTON, 104f, 780f, 50f, bw = 84f, bh = 110f, form = Form.TRI_LEFT, color = yellow, base = deep, bit = code(6), code = true), Control(Kind.BUTTON, 296f, 780f, 50f, bw = 84f, bh = 110f, form = Form.TRI_RIGHT, color = yellow, base = deep, bit = code(8), code = true),
-            Control(Kind.BUTTON, 690f, 800f, 62f, color = 0xFF4C78D8.toInt(), base = deep, bit = code(26), code = true, label = "CANCEL", labelSize = 27f, labelColor = INK),
-            Control(Kind.BUTTON, 860f, 750f, 72f, color = red, base = deep, bit = code(25), code = true, label = "OK", labelSize = 30f, labelColor = INK)),
+        1000f, 980f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(638f, 206f),
+        controls = keys.map { Control(Kind.BUTTON, it.x, it.y, 40f, bw = it.w - 2f, bh = 90f, form = Form.OVAL, clear = true, bit = code(it.n), code = true) } + listOf(
+            Control(Kind.BUTTON, enter.x, enter.y, 60f, bw = 110f, bh = 150f, form = Form.SOFT, clear = true, bit = code(31), code = true),
+            Control(Kind.BUTTON, 742f, 236f, 58f, bw = 116f, bh = 116f, form = Form.PILL, color = rose, bit = code(26), code = true, face = "✕", faceSize = 60f, faceColor = 0xFFFFD4E4.toInt()),
+            Control(Kind.BUTTON, 878f, 186f, 64f, bw = 128f, bh = 128f, form = Form.PILL, color = rose, bit = code(25), code = true, face = "○", faceSize = 70f, faceColor = 0xFFFFD4E4.toInt())) +
+            pad.map { Control(Kind.BUTTON, it.x, it.y, 46f, bw = it.w, bh = if (it.w > 100f) 78f else 78f, form = Form.SOFT, clear = true, bit = code(it.n), code = true) },
         drawBody = { c, p, s ->
-            shell(c, p, s, box(10f, 14f, 990f, 950f, 70f), 14f, 950f, sky, deep); p.color = white; c.drawRoundRect(22f, 34f, 978f, 600f, 40f, 40f, p)
-            p.color = 0x30000000; c.drawCircle(200f, 780f, 158f, p)
+            // the cloud: a box with humps along its top
+            val o = Path().apply { addRoundRect(8f, 120f, 992f, 970f, 90f, 90f, Path.Direction.CW) }
+            for ((x, y, r) in listOf(Triple(150f, 170f, 140f), Triple(350f, 130f, 122f), Triple(540f, 122f, 114f), Triple(716f, 134f, 116f), Triple(866f, 170f, 124f))) o.op(Path().apply { addCircle(x, y, r, Path.Direction.CW) }, Path.Op.UNION)
+            shell(c, p, s, o, 8f, 970f, pink, deep)
+            p.color = 0x1EFFFFFF; c.drawRoundRect(18f, 336f, 982f, 958f, 60f, 60f, p)
+            // the pad and its dots
+            p.color = 0x50700030; c.drawCircle(180f, 216f, 134f, p); p.color = deep; c.drawCircle(176f, 210f, 132f, p); p.color = rose; c.drawCircle(176f, 204f, 128f, p); p.color = 0x30FFFFFF; c.drawCircle(176f, 204f, 60f, p)
+            for (k in pad) c.drawText(k.big, 176f + (k.x - 176f) * 1.06f, k.y + 17f, type(46f, 0xFFFFD4E4.toInt()))
+            // a little white cloud, blank, where the mascot plugs in
+            p.color = 0x40700030; c.drawRoundRect(352f, 212f, 580f, 240f, 14f, 14f, p); p.color = white; c.drawRoundRect(350f, 206f, 450f, 232f, 13f, 13f, p)
+            for ((x, y, r) in listOf(Triple(456f, 214f, 36f), Triple(490f, 188f, 38f), Triple(530f, 190f, 36f), Triple(556f, 220f, 32f), Triple(520f, 240f, 36f), Triple(480f, 242f, 32f))) c.drawCircle(x, y, r, p)
+            val t = type(24f); c.drawText("CANCEL", 742f, 326f, t); c.drawText("OK", 878f, 280f, t)
+            // the keys
             for (k in keys) {
-                val x0 = k.x - k.w / 2 + 4f; val x1 = k.x + k.w / 2 - 4f
-                p.color = 0xFFB4C4D4.toInt(); c.drawRoundRect(x0, k.y - 38f, x1, k.y + 42f, 12f, 12f, p)
-                p.color = if (k.n in 57..66 && k.n != 62) intArrayOf(0xFFF8A0B8.toInt(), 0xFFFCD468.toInt(), 0xFF9CDC8C.toInt())[k.n % 3] else if (k.big.length > 1) 0xFFBCE0F4.toInt() else Color.WHITE; c.drawRoundRect(x0, k.y - 42f, x1, k.y + 36f, 12f, 12f, p)
-                if (k.small.isNotEmpty()) { c.drawText(k.big, k.x - 10f, k.y + 2f, type(36f, INK)); c.drawText(k.small, k.x + 18f, k.y + 28f, type(24f, 0xFFD05070.toInt())) }
-                else c.drawText(k.big, k.x, k.y + 8f, type(if (k.big.length > 1) 23f else 38f, INK))
+                val x0 = k.x - k.w / 2 + 3f; val x1 = k.x + k.w / 2 - 3f
+                p.color = 0x60700030; c.drawRoundRect(x0, k.y - 28f, x1, k.y + 42f, 36f, 36f, p)
+                p.color = 0xFFCCD4E8.toInt(); c.drawRoundRect(x0, k.y - 34f, x1, k.y + 36f, 35f, 35f, p); p.color = white; c.drawRoundRect(x0, k.y - 38f, x1, k.y + 31f, 34f, 34f, p)
+                if (k.small.isNotEmpty()) { c.drawText(k.big, k.x - 11f, k.y + 5f, type(33f, blue)); c.drawText(k.small, k.x + 13f, k.y + 24f, type(22f, 0xFFE0508C.toInt())) }
+                else c.drawText(k.big, k.x, k.y + (if (k.big.length > 1) 5f else 11f), type(if (k.n == 27) 20f else if (k.big.length > 1) 23f else 36f, blue))
             }
+            for (pass in 0..1) { p.color = if (pass == 0) 0x60700030 else white; val d = if (pass == 0) 8f else 0f
+                for ((x, y, r) in listOf(Triple(894f, 484f, 34f), Triple(934f, 480f, 36f), Triple(950f, 520f, 34f), Triple(886f, 526f, 36f), Triple(916f, 526f, 44f), Triple(900f, 566f, 34f), Triple(938f, 566f, 36f))) c.drawCircle(x, y + d, r, p) }
+            c.drawText("ENTER", 917f, 534f, type(26f, blue))
         },
     )
 }
