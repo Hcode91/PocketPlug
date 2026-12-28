@@ -41,6 +41,7 @@ uint8_t XavixCore::readFull(uint8_t bank, uint16_t a)
         return lowRead(a);
     }
     if (m_cfg.cardScanner && bank == 0x40) return m_scan.ram[a & 0x7fff];
+    if (keysAt(uint32_t(bank) << 16)) return busKeys();
     return rom((uint32_t(bank) << 16) | a);
 }
 

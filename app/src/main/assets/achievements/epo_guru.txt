@@ -1,0 +1,6 @@
+# Epoch Gururin World: 0x3f45 counts the melons in a stage; 0x7c is 1 in a game and 0 in the demo
+five | First Slices | Pick up 5 melon slices in one stage | 10 | u8[0x3f45]>=5 && u8[0x3f45]<=200 && u8[0x7c]==1 @20
+ten | A Slice or Ten | Pick up 10 melon slices in one stage | 15 | u8[0x3f45]>=10 && u8[0x3f45]<=200 && u8[0x7c]==1 @20
+thirty | Melon Rider | Pick up 30 melon slices in one stage | 25 | u8[0x3f45]>=30 && u8[0x3f45]<=200 && u8[0x7c]==1 @20
+fifty | Fruit Basket | Pick up 50 melon slices in one stage | 40 | u8[0x3f45]>=50 && u8[0x3f45]<=200 && u8[0x7c]==1 @20
+hundred | A Hundred Slices | Pick up 100 melon slices in one stage | 60 | u8[0x3f45]>=100 && u8[0x3f45]<=200 && u8[0x7c]==1 @20

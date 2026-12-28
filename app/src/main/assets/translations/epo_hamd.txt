@@ -1,0 +1,23 @@
+# Ham-chans Dai Shuugou (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 54 42 166 82 b27a88,9f838a f4ecd8 f4ecd8
+mark 50 146 172 186 54765d,25813c f4ecd8 f4ecd8
+mark 10 92 144 108 9d4d75 d4c8a8 d4c8a8
+mark 10 124 144 140 9d4d75 d4c8a8 d4c8a8
+mark 10 156 144 172 9d4d75 d4c8a8 d4c8a8
+mark 10 76 144 92 86623f,504438 d4c8a8 d4c8a8
+mark 10 172 144 188 86623f,504438 d4c8a8 d4c8a8
+mark 8 109 101 124 86623f d4c8a8 d4c8a8
+mark 6 141 86 156 86623f d4c8a8 d4c8a8
+mark 10 108 144 124 504438 d4c8a8 d4c8a8
+mark 10 140 144 156 504438 d4c8a8 d4c8a8
+sign 190c9a44 Dance Music
+sign 1313470c Sports Day
+sign d05e545a Dancing Hamtaro
+sign 3932e504 Concert
+sign 99cb5e1a Back
+sign 73e1a50b Sports Day
+sign e28607a6 Pick an Event
+sign daf63eb3 Record Try
+sign 11610df4 Running Race
+sign 2f886580 Skipping Rope
+sign 254c9e4e Tree Climbing

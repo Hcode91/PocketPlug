@@ -22,10 +22,13 @@ const int OUT_RATE = 48000;
 
 bool XavixCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
+    const std::vector<uint8_t>* second = nullptr;
     for (const auto& r : roms) {
         if (r.name == m_cfg.romName) {
             if (r.data.size() < m_cfg.romSize) { error = m_cfg.romName + " is too small"; return false; }
             m_romData.assign(r.data.begin(), r.data.begin() + m_cfg.romSize);
+        } else if (r.name == m_cfg.romName2) {
+            second = &r.data;
         } else if (m_cfg.ekara) {
             // a song cartridge: a plain ROM of up to 4 MB, repeated over its space
             const size_t n = r.data.size();
@@ -35,6 +38,13 @@ bool XavixCore::load(const std::vector<RomFile>& roms, std::string& error)
         }
     }
     if (m_romData.empty()) { error = "Missing " + m_cfg.romName; return false; }
+    if (!m_cfg.romName2.empty()) {
+        if (!second) { error = "Missing " + m_cfg.romName2; return false; }
+        size_t n = 0x10000;
+        while (n < m_cfg.romAt2 + second->size()) n *= 2;
+        m_romData.resize(n, 0);
+        std::memcpy(m_romData.data() + m_cfg.romAt2, second->data(), second->size());
+    }
     m_rom = m_romData.data();
     m_romLen = uint32_t(m_romData.size());
     m_snd.setCallbacks(this, sndRegs, sndRegsW, sndSamples);
@@ -69,7 +79,7 @@ void XavixCore::reset()
     std::memset(&m_cpu, 0, sizeof(m_cpu));
     std::memset(&m_scan, 0, sizeof(m_scan));
     std::memset(&m_ek, 0, sizeof(m_ek));
-    std::memset(&m_ir, 0, sizeof(m_ir)); m_ir.level = 1; std::memset(&m_rod, 0, sizeof(m_rod)); std::memset(&m_swipe, 0, sizeof(m_swipe));
+    std::memset(&m_ir, 0, sizeof(m_ir)); m_ir.level = 1; std::memset(&m_rod, 0, sizeof(m_rod)); std::memset(&m_swipe, 0, sizeof(m_swipe)); std::memset(&m_dial, 0, sizeof(m_dial));
     m_mic.clear(); m_micPos = 0; m_micCycle = 0;
     m_cpu.sstackpos = 0xff;
     m_cpu.s = 0xfd;
@@ -114,7 +124,7 @@ uint8_t XavixCore::lowBypass(uint16_t a)
 uint8_t XavixCore::readBypass(uint32_t a)
 {
     uint8_t bank = uint8_t(a >> 16);
-    if (bank >= 0x80 || (a & 0xffff) >= 0x8000) return rom(a);
+    if (bank >= 0x80 || (a & 0xffff) >= 0x8000) return keysAt(a) ? busKeys() : rom(a);
     return lowBypass(uint16_t(a));
 }
 
@@ -304,6 +314,11 @@ void XavixCore::io1Lines()
         i2cScl(v >> m_cfg.sclBit & 1);
         return;
     }
+    if (m_cfg.sclBit < 2) {        // the mahjong board pulls both lines up
+        const uint8_t v = uint8_t(d | ~dir);
+        i2cSda(v >> m_cfg.sdaBit & 1); i2cScl(v >> m_cfg.sclBit & 1);
+        return;
+    }
     i2cSda((dir & 0x08) ? (d >> 3 & 1) : 1);
     i2cScl((dir & 0x10) ? (d >> 4 & 1) : 0);
 }
@@ -422,6 +437,15 @@ void XavixCore::swipe(int card)
         0x02341c50, 0x012f1da4, 0x012c9dd8, 0x01299df4, 0x012e5c78, 0x012f5c98, 0x0128ddf4, 0x012fdc28,
         0x012e3c78, 0x012d3cf0, 0x012cbc78, 0x0027bdf4,
     };
+    if (m_cfg.cardCode) {
+        // a one, the code from its low bit and how many bits it lacks to a multiple of eight; an extra stripe ends the light ones
+        if (card < 1 || card > 172 || m_swipe.count) return;
+        const int ones = __builtin_popcount(unsigned(card));
+        m_swipe.pattern = uint32_t((8 - ones) & 7) << 10 | 0x2000;
+        for (int b = 0; b < 8; b++) m_swipe.pattern |= uint32_t(card >> (7 - b) & 1) << (b + 2);
+        m_swipe.count = ones <= 2 ? 17 : 16; m_swipe.index = 0; m_swipe.left = 1;
+        return;
+    }
     if (card < 0 || card >= 0x7c || m_swipe.count) return;
     m_swipe.pattern = CARDS[card] & 0xffffff; m_swipe.count = uint8_t(23 + (CARDS[card] >> 24 & 3));
     m_swipe.index = 0; m_swipe.left = 1;
@@ -429,10 +453,72 @@ void XavixCore::swipe(int card)
 
 void XavixCore::swipeTick()
 {
-    ioEvent(2);
+    ioEvent(m_cfg.cardCode ? 3 : 2);
     if (++m_swipe.index >= m_swipe.count) { m_swipe.count = 0; return; }
+    if (m_cfg.cardCode) { m_swipe.left += int32_t(MAIN_CLOCK * 2 * (m_swipe.pattern >> (m_swipe.index - 1) & 1 ? 0.004 : 0.002)); return; }   // (the SSD 2002 counts twice as fast)
     const int n = m_swipe.index, bit = n - 1;
     m_swipe.left += n == 1 ? int32_t(MAIN_CLOCK * 0.016) : (n == 2 ? 0x1800 : bit < 24 && (m_swipe.pattern >> bit & 1) ? 0x2000 : 0x1000) * 34 * 2;
+}
+
+// ---- dials, keyboards and a golf club ----
+
+void XavixCore::dialFrame()
+{
+    const uint32_t k = m_inputs >> 16;
+    if (m_cfg.dialSpins) {
+        const float s = std::fabs(m_ax[0]) > 0.15f && m_analogSet ? std::max(-1.0f, std::min(1.0f, m_ax[0])) * 24.0f : 0.0f;
+        m_dial.count = uint8_t(m_dial.count + int(s) + (k & 2 ? 10 : 0) + (k & 4 ? 24 : 0) - (k & 1 ? 10 : 0));
+        return;
+    }
+    const uint8_t way = uint8_t(k & 3);
+    if (!way || way == 3) { m_dial.held = 0; m_dial.wait = 0; return; }
+    if (way != m_dial.held) { m_dial.held = way; m_dial.wait = 18; }
+    else if (--m_dial.wait) return;
+    else m_dial.wait = 6;
+    m_dial.count = uint8_t(m_dial.count + (way == 2 ? m_cfg.dialStep : -m_cfg.dialStep));
+}
+
+// a club key plays a whole stroke: the head at the ball, drawn back towards the player (down the picture) and swung through towards the TV.
+// A finger on the picture is the club head itself, at its own speed.
+void XavixCore::swingClub()
+{
+    const uint32_t k = m_inputs >> 16 & 7;
+    if (!m_dial.held && k) { m_dial.held = k & 4 ? 3 : k & 2 ? 2 : 1; m_dial.swing = 0; }
+    if (!m_dial.held) return;
+    static const float SPEED[4] = { 0, 0.20f, 0.32f, 0.6f };
+    enum { AT_BALL = 14, BACK = 12 };
+    const int t = m_dial.swing;
+    float y = t < AT_BALL ? 0.1f : t < AT_BALL + BACK ? 0.1f + 0.1f * (t - AT_BALL) : 1.3f - SPEED[m_dial.held] * (t - AT_BALL - BACK);
+    if (y < -1.4f) { m_bx[0] = m_by[0] = 4.0f; if (!k) m_dial.held = 0; return; }
+    m_dial.swing++;
+    m_bx[0] = 0; m_by[0] = y;
+}
+
+// Mail Cot's rows: IO0 picks the first eight and IO1 bit 0 the ninth (MAME xavix_epo_mail_state)
+uint8_t XavixCore::busKeys() const
+{
+    const int key = int(m_inputs >> 24 & 0x7f) - 1;
+    const uint32_t rows = uint32_t(m_s.io0Data & m_s.io0Dir) | uint32_t(m_s.io1Data & m_s.io1Dir & 1) << 8;
+    uint8_t v = 0;
+    if (key >= 0 && key < 72 && (rows >> (key >> 3) & 1)) v |= uint8_t(1 << (key & 7));
+    if ((m_inputs >> 16 & 1) && (rows >> 6 & 1)) v |= 1;
+    return v;
+}
+
+// Hello Kitty's sheet: a key joins two of twelve lines, IO0 and then IO1 bits 0-2 and 4 (MAME superxavix_epo_kabj_state)
+uint16_t XavixCore::keySheet() const
+{
+    static const uint8_t JOIN[60][2] = {
+        { 2, 4 }, { 3, 4 }, { 0, 5 }, { 1, 5 }, { 2, 5 }, { 4, 5 }, { 0, 6 }, { 1, 6 }, { 2, 6 }, { 3, 6 }, { 5, 6 }, { 0, 7 }, { 1, 7 }, { 2, 7 }, { 3, 7 }, { 5, 7 },
+        { 6, 7 }, { 0, 8 }, { 1, 8 }, { 2, 8 }, { 4, 8 }, { 5, 8 }, { 6, 8 }, { 7, 8 }, { 0, 9 }, { 2, 9 }, { 3, 9 }, { 4, 9 }, { 5, 9 }, { 6, 9 }, { 8, 9 }, { 0, 10 },
+        { 1, 10 }, { 2, 10 }, { 3, 10 }, { 5, 10 }, { 1, 9 }, { 7, 10 }, { 7, 9 }, { 9, 10 }, { 1, 11 }, { 2, 11 }, { 3, 11 }, { 4, 11 }, { 5, 11 }, { 7, 11 }, { 8, 11 }, { 9, 11 },
+        { 10, 11 }, { 0, 11 }, { 6, 10 }, { 8, 10 }, { 6, 11 }, { 3, 8 }, { 4, 10 }, { 0, 1 }, { 1, 2 }, { 1, 3 }, { 1, 4 }, { 4, 6 } };
+    uint16_t v = uint16_t(m_s.io0Data & m_s.io0Dir);
+    const uint8_t d = m_s.io1Data & m_s.io1Dir;
+    v |= uint16_t((d & 7) << 8 | (d >> 4 & 1) << 11);
+    const int key = int(m_inputs >> 24 & 0x7f) - 1;
+    if (key >= 0 && key < 60) { const uint16_t a = uint16_t(1 << JOIN[key][0]), b = uint16_t(1 << JOIN[key][1]); if (v & (a | b)) v |= a | b; }
+    return v;
 }
 
 uint8_t XavixCore::ioRead(int port)
@@ -449,6 +535,8 @@ uint8_t XavixCore::ioRead(int port)
         const uint8_t sel = m_s.io1Data & m_s.io1Dir;
         in = port ? 0 : uint8_t((sel & 1 ? m_inputs & 0xff : 0) | (sel & 2 ? m_inputs >> 8 & 0xff : 0));
     }
+    if (m_cfg.keyboard == 2) { const uint16_t v = keySheet(); in = port ? uint8_t((v >> 8 & 7) | (v >> 11 & 1) << 4 | (m_inputs >> 8 & 0xe0)) : uint8_t(v); }
+    if (port && m_cfg.keyboard == 1) in = 0x20;    // no mascot plugged in
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
@@ -492,7 +580,8 @@ uint8_t XavixCore::lowRead(uint16_t a)
         if (a >= 0x7a20 && a <= 0x7a22) return m_s.sxOut[a - 0x7a20];
         if (a >= 0x7a30 && a <= 0x7a32) {
             int i = a - 0x7a30;
-            uint8_t in = uint8_t(m_cfg.exDefault[i] | (i == 0 ? (m_inputs >> 16) : 0));
+            uint8_t in = uint8_t(m_cfg.exDefault[i] | (i == 0 && !m_cfg.keyboard ? (m_inputs >> 16) : 0));
+            if (m_cfg.keyboard == 2) in = uint8_t(m_cfg.exDefault[i] | (i == 1 ? m_inputs >> 8 & 0xe0 : i == 2 ? m_inputs >> 16 & 1 : 0));
 #ifdef XAVIX_DEBUG
             { static const char* ex[3] = { getenv("XEX0"), getenv("XEX1"), getenv("XEX2") }; static int from = getenv("XEXF") ? atoi(getenv("XEXF")) : 0;
               if (ex[i] && xFrameNo >= from && xFrameNo < from + 15) in ^= uint8_t(strtoul(ex[i], 0, 16)); }
@@ -548,7 +637,7 @@ uint8_t XavixCore::lowRead(uint16_t a)
     case 0x7a03: return m_s.io1Dir;
     case 0x7a80: return m_s.ioeventEnable;
     case 0x7a81: return m_s.ioeventActive;
-    case 0x7b00: case 0x7b01: case 0x7b10: case 0x7b11: return 0xff;
+    case 0x7b00: case 0x7b01: case 0x7b10: case 0x7b11: return m_cfg.dial == int((a >> 3 & 2) | (a & 1)) ? m_dial.count : 0xff;
     case 0x7b80: return m_s.adcLatch;
     case 0x7b81: m_s.rng = m_s.rng * 1103515245u + 12345u; return uint8_t(m_s.rng >> 16);
     case 0x7c00: return m_s.timerControl;
@@ -652,13 +741,14 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7981: case 0x7982: case 0x7983: m_s.dmaSrc[a - 0x7981] = d; break;
     case 0x7984: case 0x7985: m_s.dmaDst[a - 0x7984] = d; break;
     case 0x7986: case 0x7987: m_s.dmaLen[a - 0x7986] = d; break;
+    case 0x7b00: case 0x7b01: case 0x7b10: case 0x7b11: if (m_cfg.dial == int((a >> 3 & 2) | (a & 1))) m_dial.count = d; break;
     case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); if (m_cfg.ekara) ekaraIo0(); break;
     case 0x7a01: m_s.io1Data = d; io1Lines(); if (m_cfg.ekara) ekaraIo1(); break;
     case 0x7a02: m_s.io0Dir = d; if (m_cfg.cardScanner) scanSetup(); break;
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
     case 0x7a80:
         m_s.ioeventEnable = d;
-        if (m_cfg.irMotion || m_cfg.lightGuns || m_cfg.cardSwipe) { m_s.ioeventActive &= d; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
+        if (m_cfg.irMotion || m_cfg.lightGuns || m_cfg.cardSwipe || m_cfg.cardCode) { m_s.ioeventActive &= d; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (!(d & 0x01) && m_cfg.drumSerial) { m_s.ioeventActive &= ~0x01; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (m_cfg.drumSerial && (d & 0x01)) drumKick();
         break;
@@ -771,7 +861,7 @@ uint8_t XavixCore::cameraPixel(int row, int col, bool led)
     }
     for (int g = 0; g < m_cfg.camBlobs; g++) {
         float px = m_bx[g], py = m_by[g] - (m_cfg.camBlobs == 1 ? 0.0f : 0.6f) * m_reach[g];   // the arm reaches up and out
-        if (m_cfg.camBall) px = -px;                                   // the camera on the floor looks at the player
+        if (m_cfg.camBall || m_cfg.camMirror) px = -px;                                   // the camera on the floor looks at the player
         if (m_cfg.camPointer) { px *= -0.575f; py = py * 0.6f - 0.03f; }   // the camera faces the player and sees more than the picture
         float cx = 15.5f + px * 14.0f;
         float cy = 15.0f + py * 13.0f;
@@ -1121,11 +1211,13 @@ void XavixCore::runFrame()
         if (m_reach[g] < target) m_reach[g] = std::min(target, m_reach[g] + 0.2f);
         else if (m_reach[g] > target) m_reach[g] = std::max(target, m_reach[g] - 0.2f);
         // a real sticker moves at arm speed: chase the finger at most ~2.5 camera pixels a frame
-        const float STEP = m_cfg.camPointer ? 0.31f : 0.18f;
+        const float STEP = m_cfg.camSwing ? 4.0f : m_cfg.camPointer ? 0.31f : 0.18f;
         m_bx[g] += std::max(-STEP, std::min(STEP, m_ax[g] - m_bx[g]));
         m_by[g] += std::max(-STEP, std::min(STEP, m_ay[g] - m_by[g]));
     }
     if (m_cfg.camPointer) swordCuts();
+    if (m_cfg.camSwing) swingClub();
+    if (m_cfg.dial >= 0) dialFrame();
     for (int line = 0; line < LINES; line++) {
         m_vpos = line;
         if (line == 240) {
@@ -1211,7 +1303,8 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     if (m_cfg.ekara) std::memcpy(p, &m_ek, sizeof(m_ek));
     if (m_cfg.irMotion) std::memcpy(p, &m_ir, sizeof(m_ir));
     if (m_cfg.reel) std::memcpy(p, &m_rod, sizeof(m_rod));
-    if (m_cfg.cardSwipe) std::memcpy(p, &m_swipe, sizeof(m_swipe));
+    if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(p, &m_swipe, sizeof(m_swipe));
+    if (m_cfg.dial >= 0 || m_cfg.camSwing) std::memcpy(p, &m_dial, sizeof(m_dial));
     if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
@@ -1226,7 +1319,8 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     if (m_cfg.ekara) std::memcpy(&m_ek, p, sizeof(m_ek));
     if (m_cfg.irMotion) std::memcpy(&m_ir, p, sizeof(m_ir));
     if (m_cfg.reel) std::memcpy(&m_rod, p, sizeof(m_rod));
-    if (m_cfg.cardSwipe) std::memcpy(&m_swipe, p, sizeof(m_swipe));
+    if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(&m_swipe, p, sizeof(m_swipe));
+    if (m_cfg.dial >= 0 || m_cfg.camSwing) std::memcpy(&m_dial, p, sizeof(m_dial));
     if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();

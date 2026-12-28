@@ -1,0 +1,4 @@
+# Epoch mini-moni. Stage! Dance Dapyon!: 0x9e is the score of the dance (the demo stays at 0)
+thirty | In Step | Reach 30 points in the dance | 15 | u8[0x9e]>=30 && u8[0x9e]<=100 && u8[0x69]==8 @30
+fifty | On the Beat | Reach 50 points in the dance | 30 | u8[0x9e]>=50 && u8[0x9e]<=100 && u8[0x69]==8 @30
+seventy | Centre Stage | Reach 70 points in the dance | 45 | u8[0x9e]>=70 && u8[0x9e]<=100 && u8[0x69]==8 @30

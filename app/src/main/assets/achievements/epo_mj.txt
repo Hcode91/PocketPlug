@@ -1,0 +1,5 @@
+# Epoch TV Mahjong: 0x1cbf, 0x1cc1, 0x1cc3 and 0x1cc5 are the four players' points in hundreds, the player first; 0x10fc is the hand from 0 (East 1) to 7 (South 4), 0x86 is 0 in a game and 255 in the demo
+ahead | In the Black | Have 32,000 points | 20 | u16[0x1cbf]>=320 && u16[0x1cbf]<=1500 && u8[0x86]==0 @60
+forty | Forty Thousand | Have 40,000 points | 40 | u16[0x1cbf]>=400 && u16[0x1cbf]<=1500 && u8[0x86]==0 @60
+south | South Wind | Reach the south round | 20 | u8[0x10fc]==4 && u16[0x1cbf]>=1 && u16[0x1cbf]<=1500 && u8[0x86]==0 @60
+last | Last Hand, First Place | Be in the lead in South 4 | 50 | u8[0x10fc]==7 && u16[0x1cbf]<=1500 && u16[0x1cbf]>u16[0x1cc1] && u16[0x1cbf]>u16[0x1cc3] && u16[0x1cbf]>u16[0x1cc5] && u8[0x86]==0 @60

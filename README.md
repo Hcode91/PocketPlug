@@ -283,6 +283,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Black Bass Tsurouze: Excite Fishing (Epoch, Japan, 2001) | `epo_fish` | SSD XaviX, rod with a reel and a swing sensor | Casting and reeling work through whole rounds; no fish landed in the tests yet |
 | Dai Mono Tsurouze! Excite Fishing DX (Epoch, Japan, 2003) | `epo_efdx` | SSD XaviX, the same rod, 24C08 | Naming the fisher and the island menus work; the fishing itself isn't tested yet |
 | Card Scan! Excite Stage Soccer Nippon Daihyou Team (Epoch, Japan, 2006) | `epo_es2j` | SSD 2000 (XaviX), two pads, card reader | MAME marks it not working; here matches are played and all 90 player cards scan. Achievements for the cards |
+| Super Shot! Excite Golf (Epoch, Japan, 2003) | `epo_golf` | SSD 2000 (XaviX), camera, 24C04 | Holes played from tee to cup with a club that swings over the camera. English menus. Achievements |
+| Tottoko Hamtaro: Ham-Ham Dai Circus! (Epoch, Japan, 2002) | `epo_hamc` | SSD 2000 (XaviX), camera | The trampoline and the seesaw played with the gloves. Achievements |
+| mini-moni. Party! Rhythm de Pyon! (Epoch, Japan, 2003) | `epo_mini` | SSD 2000 (XaviX), camera, 24C08 | MAME marks it not working; here the athletics course and the pom-pom dance are played, by player 1. Achievements |
+| Gururin World (Epoch, Japan, 2005) | `epo_guru` | SSD XaviX, pedal crank, battery-backed RAM | The adventure's first stage finished and a second one ridden. English main menu. Achievements |
+| Ham-chans Dai Shuugou: Dance Surunoda! Hashirunoda! (Epoch, Japan, 2001) | `epo_hamd` | SSD XaviX, two infra-red shakers | MAME marks it not working; here a song, the running race and the skipping rope are played. English menus. Achievements |
+| Hello Kitty: TV de Asobou! Manabou! Card de Omamagoto AIUEO Zukan (Epoch, Japan, 2006) | `epo_kabj` | SSD 2002 (SuperXaviX), 60-key sheet, card reader | MAME marks it not working; here the name entry and the menus work and 105 picture cards are recognised |
+| TV Mail PC mail*cot (Epoch, Japan, 2004) | `epo_mail` | SSD XaviX, 69-key keyboard, 24C16 | The set-up, the town map and the room work with the keyboard and pointer; no letters written in the tests yet |
+| TV Mahjong Shoudan Taikyoku: 4-nin Uchi (Epoch, Japan, 2003) | `epo_mj` | SSD XaviX, dial and call keys, 24C02 | A match played as far as South 4. Achievements |
+| mini-moni. Stage! Dance Dapyon! (Epoch, Japan, 2002) | `epo_mms` | SSD XaviX, dance mat for two, 24C02 | The dance played with its score. Achievements |
+| mini-moni. Stage! Dance Dapyon! Plus (Epoch, Japan, 2003) | `epo_mmsp` | SSD XaviX, dance mat for two, 24C02 | The dance and the race through town played. Achievements |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -599,6 +609,17 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Black Bass Tsurouze: Excite Fishing | `epo_fish` | `fish.bin` | 2,097,152 bytes | `72392caf` |
 | Epoch Dai Mono Tsurouze! Excite Fishing DX | `epo_efdx` | `excitefishing.bin` | 4,194,304 bytes | `9c85b261` |
 | Epoch Card Scan! Excite Stage Soccer Nippon Daihyou Team | `epo_es2j` | `es2j.u3` | 4,194,304 bytes | `840aecb1` |
+| Epoch Super Shot! Excite Golf | `epo_golf` | `golf.bin` | 4,194,304 bytes | `d1f231cf` |
+| Epoch Tottoko Hamtaro: Ham-Ham Dai Circus! | `epo_hamc` | `hamster.u1` | 4,194,304 bytes | `b1177813` |
+| Epoch mini-moni. Party! Rhythm de Pyon! | `epo_mini` | `minimoni.u1` | 4,194,304 bytes | `2adb01ee` |
+| Epoch Gururin World | `epo_guru` | `gururinworld.bin` | 4,194,304 bytes | `e5ae4523` |
+| Epoch Ham-chans Dai Shuugou: Dance Surunoda! Hashirunoda! | `epo_hamd` | `hamster.u2` | 1,048,576 bytes | `6c2d9d98` |
+| Epoch Ham-chans Dai Shuugou: Dance Surunoda! Hashirunoda! | `epo_hamd` | `hamster.u3` | 2,097,152 bytes | `e437c8d0` |
+| Epoch Hello Kitty: TV de Asobou! Manabou! Card de Omamagoto AIUEO Zukan | `epo_kabj` | `kabj.u2` | 8,388,608 bytes | `264655ec` |
+| Epoch TV Mail PC mail*cot | `epo_mail` | `mailcot.u3` | 4,194,304 bytes | `87f13ce7` |
+| Epoch TV Mahjong Shoudan Taikyoku: 4-nin Uchi | `epo_mj` | `marj.u4` | 2,097,152 bytes | `4e496424` |
+| Epoch mini-moni. Stage! Dance Dapyon! | `epo_mms` | `mmnj-main-4.u4` | 4,194,304 bytes | `22f14ca2` |
+| Epoch mini-moni. Stage! Dance Dapyon! Plus | `epo_mmsp` | `mm1j main-00.u1` | 4,194,304 bytes | `65b40a27` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

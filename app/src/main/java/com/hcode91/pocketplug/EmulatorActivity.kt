@@ -133,6 +133,7 @@ class EmulatorActivity : Activity() {
     private val touchSources = IntArray(4)
     @Volatile private var touchInputs = 0
     @Volatile private var keyInputs = 0
+    private val sheetKeys get() = machine.id == "epo_mail" || machine.id == "epo_kabj"
     @Volatile private var running = false
     @Volatile private var paused = false
     private var thread: Thread? = null
@@ -1294,7 +1295,8 @@ class EmulatorActivity : Activity() {
     private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud" ||
         machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
         machine.id == "drgqst" || machine.id == "duelmast" || machine.id == "epo_dtcj" || machine.id == "epo_doka" || machine.id == "epo_bowl" ||
-        machine.id == "epo_crok" || machine.id == "epo_dmon" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
+        machine.id == "epo_crok" || machine.id == "epo_dmon" || machine.id == "epo_golf" || machine.id == "epo_mini" || machine.id == "epo_guru" || machine.id == "epo_mail" ||
+        machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
@@ -1358,10 +1360,12 @@ class EmulatorActivity : Activity() {
             peak = maxOf(peak, g)
             // decided 60 ms into the swing, so the hit stays in time with the ball
             if (now - since >= 60) {
-                since = 0L; quietUntil = now + 350
+                since = 0L; quietUntil = now + if (machine.id == "epo_hamd") 160 else 350
                 val n = if (peak > 3.2) 2 else if (peak > 2.2) 1 else 0
                 val b = when (machine.id) {
                     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
+                    "epo_golf" -> 1 shl (16 + n)
+                    "epo_hamd" -> { left = !left; 1 shl if (left) 16 else 17 }
                     "epo_ebox" -> { left = !left; 1 shl if (left) 16 else 17 }
                     "epo_esdx", "epo_esht" -> 1 shl 23 or (1 shl 20 + n)   // the bat, or a pitch, whichever is held
                     "epo_fish", "epo_efdx" -> 1 shl if (n > 0) 19 else 18
@@ -1375,7 +1379,7 @@ class EmulatorActivity : Activity() {
     }
 
     private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
-        machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx"
+        machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd"
     private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
     private fun updateSwing() {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -4686,7 +4690,8 @@ class EmulatorActivity : Activity() {
         if (machine.skin == Skin.APVS_1292 && event.repeatCount == 0 && (b and (ApvsBits.START or ApvsBits.SELECT)) != 0)
             Native.tapInputs(handle, b)
         if (b == CARD_SLOT) { if (event.repeatCount == 0) pickCard(); return true }
-        keyInputs = keyInputs or b
+        // a key sheet sends the number of one key at a time
+        keyInputs = if (sheetKeys && b and CODE_BITS != 0) keyInputs and CODE_BITS.inv() or b else keyInputs or b
         mat?.externalMask = keyInputs
         pet?.externalMask = keyInputs
         phone?.externalMask = keyInputs or stickMask
@@ -4833,7 +4838,7 @@ class EmulatorActivity : Activity() {
         if (machine.skin == Skin.APVS_1292 && dpadBit(keyCode) != 0) { dpad = dpad and dpadBit(keyCode).inv(); applyDpad(); return true }
         val b = keyBit(keyCode)
         if (b == 0) return super.onKeyUp(keyCode, event)
-        keyInputs = keyInputs and b.inv()
+        if (sheetKeys && b and CODE_BITS != 0) { if (keyInputs and CODE_BITS == b) keyInputs = keyInputs and CODE_BITS.inv() } else keyInputs = keyInputs and b.inv()
         mat?.externalMask = keyInputs
         pet?.externalMask = keyInputs
         phone?.externalMask = keyInputs or stickMask

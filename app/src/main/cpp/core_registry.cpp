@@ -450,6 +450,78 @@ Core* createCore(const std::string& id)
         c.slowTimer = true;
         return new XavixCore(c);
     }
+    if (id == "epo_golf" || id == "epo_hamc" || id == "epo_mini") {   // Epoch Excite Golf, Ham-Ham Dai Circus and mini-moni. Party!: SSD 2000, 4 MB, a camera on the floor or the TV
+        XavixCore::Config c;
+        c.romName = id == "epo_golf" ? "golf.bin" : id == "epo_hamc" ? "hamster.u1" : "minimoni.u1";
+        c.romSize = 0x400000;
+        c.cpu = 1;
+        c.camera = true;
+        c.slowTimer = true;
+        if (id == "epo_golf") { c.i2cSize = 0x200; c.i2cPage = 16; c.camBlobs = 1; c.camSwing = true; }
+        if (id != "epo_golf") c.camMirror = true;   // the camera looks at the player, the picture is a mirror
+        if (id == "epo_mini") { c.i2cSize = 0x400; c.i2cPage = 16; }
+        return new XavixCore(c);
+    }
+    if (id == "epo_guru") {   // Epoch Gururin World: SSD XaviX, 4 MB, battery-backed RAM, a pedal crank
+        XavixCore::Config c;
+        c.romName = "gururinworld.bin";
+        c.romSize = 0x400000;
+        c.backupRam = 0x4000;
+        c.dial = 2;
+        c.dialSpins = c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_hamd") {   // Epoch Ham-chans Dai Shuugou: SSD XaviX, 1 MB and 2 MB, two infra-red shakers
+        XavixCore::Config c;
+        c.romName = "hamster.u2";
+        c.romSize = 0x100000;
+        c.romName2 = "hamster.u3";
+        c.romAt2 = 0x400000;
+        c.irMotion = c.slowTimer = true;
+        c.irKind = 2;
+        c.irBit = 0x47 * 64 * 2;
+        return new XavixCore(c);
+    }
+    if (id == "epo_kabj") {   // Epoch Hello Kitty Card de Omamagoto: SSD 2002, 8 MB, a sheet of 60 keys and a card reader
+        XavixCore::Config c;
+        c.romName = "kabj.u2";
+        c.romSize = 0x800000;
+        c.cpu = 1;
+        c.superXavix = true;
+        c.keyboard = 2;
+        c.cardCode = c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_mail") {   // Epoch TV Mail PC mail*cot: SSD XaviX, 4 MB, 24C16, a keyboard
+        XavixCore::Config c;
+        c.romName = "mailcot.u3";
+        c.romSize = 0x400000;
+        c.i2cSize = 0x800;
+        c.i2cPage = 16;
+        c.keyboard = 1;
+        // not slowTimer: its nine rows, one a timer interrupt, have to fit in a picture
+        return new XavixCore(c);
+    }
+    if (id == "epo_mj") {     // Epoch TV Mahjong: SSD XaviX, 2 MB, 24C02 on other pins, a jog dial
+        XavixCore::Config c;
+        c.romName = "marj.u4";
+        c.romSize = 0x200000;
+        c.i2cSize = 0x100;
+        c.i2cPage = 8;
+        c.sdaBit = 1; c.sclBit = 0;
+        c.dial = 0;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_mms" || id == "epo_mmsp") {   // Epoch mini-moni. Stage! (and Plus): SSD XaviX, 4 MB, 24C02, four foot pads
+        XavixCore::Config c;
+        c.romName = id == "epo_mms" ? "mmnj-main-4.u4" : "mm1j main-00.u1";
+        c.romSize = 0x400000;
+        c.i2cSize = 0x100;
+        c.i2cPage = 8;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
     if (id == "epo_doka") {   // Epoch Doko Demo Doraemon: SSD 2002, 4 MB, battery-backed RAM
         XavixCore::Config c;
         c.romName = "doka.u1";

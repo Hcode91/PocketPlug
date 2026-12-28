@@ -58,7 +58,8 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "ebball", "ebball2", "ebball3", "ebknight", "ebaskb2", "dxfootb", "efball", "edracula", "easports", "efootb4", "einvader", "einvader2", "egalaxn2", "einspace", "elecbowl", "elecdet", "eleciq", "elbaskb",
     "ekara" -> ballGameSkin(id)
     "ekarag", "ekaraphs", "epacman2", "epo_bowl", "epo_crok", "epo_dab2j", "epo_dabj", "epo_dmon", "epo_doka", "epo_dtcj",
-    "epo_epp", "epo_epps", "epo_epp2", "epo_epp3", "epo_ebox", "epo_esdx", "epo_esht", "epo_fish", "epo_efdx", "epo_es2j" -> plugToySkin(id)
+    "epo_epp", "epo_epps", "epo_epp2", "epo_epp3", "epo_ebox", "epo_esdx", "epo_esht", "epo_fish", "epo_efdx", "epo_es2j",
+    "epo_golf", "epo_guru", "epo_hamd", "epo_kabj", "epo_mail", "epo_mj", "epo_mms", "epo_mmsp" -> plugToySkin(id)
     "dvnimbus", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2953", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
     else -> monsterPetSkin(id)
 }

@@ -1,0 +1,80 @@
+# Super Shot! Excite Golf (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 58 102 121 122 c7c7c7 bdbd46 bdbd46
+mark 130 102 194 122 c7c7c7 bdbd46 bdbd46
+mark 58 102 121 122 757575 6f6f3f 6f6f3f
+mark 130 102 194 122 757575 6f6f3f 6f6f3f
+mark 22 103 130 119 c7c7c7 101830 2a0e7d
+mark 22 122 130 139 696969 101830 101830
+mark 22 143 130 160 696969 101830 101830
+mark 22 163 130 180 696969 101830 101830
+mark 22 103 130 119 696969 101830 101830
+mark 22 122 130 139 c7c7c7 101830 2a0e7d
+mark 22 143 130 160 c7c7c7 101830 2a0e7d
+mark 22 163 130 180 c7c7c7 101830 2a0e7d
+mark 20 20 188 42 c7c7c7 1818a0 c7c7c7
+mark 24 65 130 77 c7c7c7 234b23 234b23
+mark 24 65 164 77 c7c7c7 234b23 234b23
+mark 24 65 169 77 c7c7c7 234b23 234b23
+mark 24 60 137 69 c7c7c7 234b23 234b23
+mark 74 90 186 102 c7c7c7 234b23 234b23
+mark 80 146 134 157 c39a1e 525252 525252
+mark 152 146 190 157 c39a1e 525252 525252
+mark 26 186 64 198 c39a1e 23492c 23492c
+mark 80 186 137 198 c39a1e 2e3a30 2e3a30
+mark 112 86 160 98 13139a b8901c b8901c
+mark 112 114 160 126 13139a b8901c b8901c
+mark 174 86 224 98 13139a b8901c b8901c
+mark 174 114 224 126 13139a b8901c b8901c
+mark 176 99 224 112 000000 679367 679367
+mark 112 127 160 140 000000 679367 679367
+mark 176 127 224 140 000000 679367 679367
+mark 44 125 196 146 757575 204020 c39a1e
+mark 92 123 158 136 13139a c7c7c7 c7c7c7
+mark 92 137 158 150 13139a c7c7c7 c7c7c7
+mark 92 151 158 164 13139a c7c7c7 c7c7c7
+mark 92 165 158 178 13139a c7c7c7 c7c7c7
+mark 92 81 158 94 ce2d2d aac069 aac069
+mark 92 179 158 192 ce2d2d aac069 aac069
+sign 1e49f0ec Stroke
+sign 7e2aa22a Match
+sign 77c252b4 Excite Golf
+sign c44c5639 Near-Pin Derby
+sign 692dd845 Balloon Shot
+sign d74a077e Driving Range
+sign 51ce480b Excite Golf
+sign fc831d40 Near-Pin Derby
+sign ff835d53 Balloon Shot
+sign 5f4f378c Driving Range
+sign d7293c57 Excite Golf
+sign 5419c7cf Near-Pin Derby
+sign 3273a78d Balloon Shot
+sign 4b2b5917 Driving Range
+sign d599782a Clubhouse
+sign 86a0220a Game Type
+sign d93183dd Players
+sign 831d27fb Choose a Golfer
+sign c7ba104f Player's Records
+sign 1d42c1e6 New Member
+sign b7d6e0bb Choose a Hole
+sign 55dcba49 OK
+sign 0cbc2354 Back
+sign 960cf9ea OK
+sign ba38ad28 Clubhouse
+sign f637dffd Power
+sign 3acb0ffe Control
+sign 33dc7005 Height
+sign 97d8e285 Backspin
+sign 746cd9f3 Normal
+sign 231ff453 Draw
+sign 09f1e88e No
+sign 48a6165c Low
+sign 2ec6e1fa Straight
+sign 0f03d55c High
+sign 5a7f7701 Yes
+sign 6a4e974d Swing the Club to Start!
+sign 8ba88f5e Best Drive
+sign 620f8beb Long Putt
+sign ad08a326 Long Chip-In
+sign 0ddab713 Par Saves
+sign 98839bb1 Best Score
+sign 847999fb Password

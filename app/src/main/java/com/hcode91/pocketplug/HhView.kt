@@ -704,6 +704,92 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     else -> 0
                 }
             }
+            "epo_golf" -> when (code) {                           // A is O, B is X; X, Y and R1 a soft, middling and hard stroke
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 2
+                KeyEvent.KEYCODE_DPAD_UP -> 4
+                KeyEvent.KEYCODE_DPAD_DOWN -> 8
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x10
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_C -> 1 shl 18
+                else -> 0
+            }
+            "epo_guru" -> when (code) {                           // A jumps, R1 pedals, R2 pedals fast, L1 pedals back
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 8
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x10
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x20
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_X -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_C -> 1 shl 18
+                else -> 0
+            }
+            "epo_hamd" -> when (code) {                           // X and Y (or L1 and R1) shake, START presses both shakers' keys
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 2
+                KeyEvent.KEYCODE_DPAD_UP -> 0x10
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x20
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x40
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x80
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_X -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_A -> 1 shl 18
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_S -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_SPACE -> 3 shl 18
+                else -> 0
+            }
+            "epo_mj" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 1
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 2
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_R -> 4
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_W -> 8
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_K -> 0x10
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_C -> 0x20
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_P -> 0x40
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> 1 shl 16
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP -> 1 shl 17
+                else -> 0
+            }
+            "epo_mms", "epo_mmsp" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_Z -> 1
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_X -> 2
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_C -> 4
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_V -> 8
+                else -> 0
+            }
+            "epo_kabj" -> when (code) {                           // the lever and its keys; START scans a card, letters press their squares
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x10000
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 0x2000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 0x4000
+                KeyEvent.KEYCODE_BUTTON_START -> CARD_SLOT
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ESCAPE -> 58 shl 24
+                KeyEvent.KEYCODE_BUTTON_X -> 59 shl 24
+                KeyEvent.KEYCODE_BUTTON_Y -> 60 shl 24
+                in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> intArrayOf(50, 45, 40, 35, 30, 25, 20, 15, 10, 5, 0, 51, 46, 41, 36, 31, 26, 21, 16, 11, 6, 1, 52, 47, 42, 37)[code - KeyEvent.KEYCODE_A] + 1 shl 24
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> 53 - 5 * (code - KeyEvent.KEYCODE_0) + 1 shl 24
+                else -> 0
+            }
+            "epo_mail" -> when (code) {                           // the disc and the two round keys on a pad, everything else on a keyboard
+                KeyEvent.KEYCODE_DPAD_UP -> 5 shl 24
+                KeyEvent.KEYCODE_DPAD_LEFT -> 6 shl 24
+                KeyEvent.KEYCODE_DPAD_DOWN -> 7 shl 24
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 8 shl 24
+                KeyEvent.KEYCODE_BUTTON_A -> 25 shl 24
+                KeyEvent.KEYCODE_BUTTON_B -> 26 shl 24
+                KeyEvent.KEYCODE_DEL -> 27 shl 24
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START -> 31 shl 24
+                KeyEvent.KEYCODE_SPACE -> 62 shl 24
+                KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_SELECT -> 57 shl 24
+                KeyEvent.KEYCODE_COMMA -> 44 shl 24
+                KeyEvent.KEYCODE_PERIOD -> 45 shl 24
+                KeyEvent.KEYCODE_MINUS -> 15 shl 24
+                KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> 0x10000
+                in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> intArrayOf(33, 54, 52, 35, 19, 36, 37, 38, 24, 39, 40, 41, 56, 55, 28, 29, 17, 20, 34, 21, 23, 53, 18, 51, 22, 50)[code - KeyEvent.KEYCODE_A] shl 24
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> intArrayOf(14, 1, 2, 3, 4, 9, 10, 11, 12, 13)[code - KeyEvent.KEYCODE_0] shl 24
+                else -> 0
+            }
             "epo_es2j" -> when (code) {                           // A passes and decides, B shoots, X rolls the ball, Y kicks it long; START scans a card
                 KeyEvent.KEYCODE_DPAD_LEFT -> 1
                 KeyEvent.KEYCODE_DPAD_RIGHT -> 2

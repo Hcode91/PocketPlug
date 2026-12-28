@@ -1,0 +1,27 @@
+# Gururin World (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 80 124 177 156 3e3a2e,341d15,1e1e4b f0ecd8 3c6048
+mark 40 174 204 192 c7c7c7 6c9078 6c9078
+mark 80 124 177 156 c5bca1 5c2810 3c6048
+mark 12 72 60 98 c7c7c7 204830 204830
+mark 104 16 152 42 c7c7c7 204830 204830
+mark 197 72 245 98 c7c7c7 204830 204830
+sign 672f0ede Adventure
+sign 2a45ac22 The great melon hunt
+sign 79b6ab0d Whirly Party
+sign 3655b018 Play mini-games!
+sign c5a4f5b0 Options
+sign 9bd9d99b Change the settings
+sign 403f42e8 Unicycle Sports
+sign 3416e7c7 Try all kinds of sports
+sign c618ad0f Sports
+sign 2e824995 Options
+sign bff3f720 Party
+sign 5cf6647b Adventure
+sign f7d433fc Sports
+sign b6ab2e68 Options
+sign 45ab1c83 Party
+sign bd2aa316 Adventure
+sign 4175927a Sports
+sign 8dcc7d1d Options
+sign 3a1181e6 Party
+sign 2f7601c8 Adventure

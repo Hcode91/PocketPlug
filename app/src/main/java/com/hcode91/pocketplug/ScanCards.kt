@@ -8,6 +8,7 @@ internal object ScanCards {
         "duelmast" -> DUEL
         "dressmtv" -> DRESS
         "epo_es2j" -> SOCCER
+        "epo_kabj" -> KITCHEN
         else -> emptyList()
     }
 
@@ -55,6 +56,18 @@ internal object ScanCards {
         """.trimIndent().lines().filter { it.isNotBlank() }.mapIndexed { i, l ->
             val (name, have) = l.split('|')
             Group(name, have.mapIndexedNotNull { k, c -> if (c == '-') null else listOf("Star card (special)", "Blue card", "Green card", "Red card")[k] to i * 4 + k + 1 })
+        }
+    }
+
+    /** the picture cards that go through the reader, by what is on them */
+    private val KITCHEN by lazy {
+        """
+        Fruit and vegetables=Apple:83,Aubergine:54,Avocado:3,Banana:93,Carrot:55,Celery:38,Chestnut:24,Cucumber:19,Grapes:92,Green pepper:101,Lettuce:87,Mandarin:73,Melon:75,Onion:41,Peach:76,Potato:102,Shiitake mushroom:34,Spinach:67,Spring onion:57,Strawberry:5,Sweetcorn:53,Tomato:51
+        Food=Bean bun:2,Biscuit:109,Bread:100,Cake:27,Cheese:44,Chewing gum:95,Chocolate:45,Croquette:29,Curry and rice:110,Egg:42,Fish:31,Hamburger steak:61,Ham:60,Ice cream:1,Jam:103,Ketchup:25,Mayonnaise:70,Milk:105,Omelette rice:14,Pancakes:69,Pepper pot:107,Prawn:9,Pudding:98,Ramen:81,Sausage:39,Stew:33,Sweets:21,Yoghurt:80
+        Flowers=Camellia:47,Carnation:17,Cherry blossom:32,Chrysanthemum:22,Cosmos:30,Dandelion:43,Hibiscus:59,Lily:79,Morning glory:4,Orchid:82,Pansy:97,Rose:94,Sunflower:63,Tulip:46,Violet:35
+        Things=Book:68,Candle:88,Chair:6,Cup:28,Desk:48,Fork:64,Hairband:66,Kettle:77,Kitty:20,Magnifying glass:74,Microphone:71,Mimmy:72,Mirror:18,Mobile phone:26,Notebook:58,Organ:15,Paints:10,Pencil:11,Piano:99,Ribbon:84,Ring toss:89,Ring:78,Ruby:86,Rucksack:85,Shoes:23,Soap:37,Spoon:36,Swimming ring:7,Teddy bear:56,Television:50,Tissues:49,Toothbrush:62,Triangle:52,Umbrella:16,Vacuum cleaner:40,Violin:65,Washing hands:90,Watering can:106,Wristwatch:8,Xylophone:91
+        """.trimIndent().lines().filter { it.isNotBlank() }.map { l ->
+            Group(l.substringBefore('='), l.substringAfter('=').split(',').map { it.substringBefore(':') to it.substringAfter(':').toInt() })
         }
     }
 

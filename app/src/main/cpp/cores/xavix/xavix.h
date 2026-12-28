@@ -53,6 +53,15 @@ public:
         int irBit = 0xe5 * 32 * 2;   // clocks a bit
         bool reel = false;        // a fishing rod: input 16 winds the reel, 17 winds it slowly (IN0 bit 2 turns over), 18 / 19 a gentle and a hard swing (ADC channel 0)
         bool cardSwipe = false;   // Excite Stage: two pads on a matrix over IO1 bits 0-1, and a slot whose stripes arrive as I/O event 2 (option 1 = card + 1)
+        bool cardCode = false;    // Hello Kitty's card reader: a code of eight bits as I/O event 3 (option 1 = the card's number, 1-172)
+        int keyboard = 0;         // 1 Mail Cot: nine rows on the bus at $600000, 2 Hello Kitty's sheet of keys between the lines of IO0 and IO1;
+                                  // the key held down is the number in input bits 24-30 (row * 8 + bit + 1), and bit 16 shift
+        int dial = -1;            // a turning control counted at this one of the four counters; inputs 16 / 17 (or the analog stick's x) turn it
+        int dialStep = 4;         // counts for a click
+        bool dialSpins = false;   // a crank that keeps turning while held (18 fast) instead of a dial with clicks
+        bool camMirror = false; bool camSwing = false;    // a golf club swung over the camera: inputs 16-18 a gentle, middling and hard swing
+        std::string romName2;     // a second chip and its place
+        uint32_t romAt2 = 0;
         bool lightGuns = false;   // one or two light guns: places at $6FFC and $7B18, an I/O event each per field
         bool voices = false;      // microphones on ADC channels 0 and 1; inputs 16 / 17 stand in for a shout
         int backupRam = 0;        // battery-backed bytes at the end of the work RAM
@@ -71,7 +80,7 @@ public:
     int sampleRate() const override { return 48000; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
-    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; if (id == 1 && m_cfg.cardSwipe) swipe(value - 1); }   // the Family Mat's second mat, plugged in
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; if (id == 1 && m_cfg.cardSwipe) swipe(value - 1); if (id == 1 && m_cfg.cardCode) swipe(value); }   // the Family Mat's second mat, plugged in
     // the memory chip as a file
     bool mediaInsert(int slot, const std::string& path, std::string& error) override;
     bool mediaSave(int slot, const std::string& path) override;
@@ -185,6 +194,12 @@ private:
     void irTick();
     struct Rod { uint8_t phase, wait, swing; uint8_t pad; } m_rod = {};
     struct Swipe { int32_t left; uint32_t pattern; uint8_t count, index, pad[2]; } m_swipe = {};
+    struct Dial { uint8_t count, held, wait; int8_t swing; } m_dial = {};
+    void dialFrame();
+    void swingClub();
+    uint16_t keySheet() const;
+    uint8_t busKeys() const;
+    bool keysAt(uint32_t a) const { return m_cfg.keyboard == 1 && (a & 0x7fffff) >= 0x600000; }
     void swipeTick();
     void swipe(int card);
     void ioEvent(int n);
@@ -239,7 +254,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe ? sizeof(m_swipe) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

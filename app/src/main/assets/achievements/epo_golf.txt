@@ -1,0 +1,6 @@
+# Epoch Super Shot! Excite Golf: 0x2755 is the hole from 0, 0x27ea the strokes on it from 0 and 0x27e2 its par (all still there in the frame the hole number moves on), 0x2756 the score to par; 0x131 is 0 in a game and 201 in the demo
+first | In the Hole | Finish a hole | 10 | prev.u8[0x2755]<18 && u8[0x2755]>=1 && u8[0x2755]<=18 && u8[0x2755]>prev.u8[0x2755] && u8[0x27ea]>=1 && u8[0x27ea]<=30 && u8[0x131]==0
+par | Par | Finish a hole on par or better | 25 | u8[0x2755]>=1 && u8[0x2755]<=18 && u8[0x2755]>prev.u8[0x2755] && u8[0x27ea]>=1 && u8[0x27ea]<=u8[0x27e2] && u8[0x131]==0
+birdie | Birdie | Finish a hole under par | 40 | u8[0x2755]>=1 && u8[0x2755]<=18 && u8[0x2755]>prev.u8[0x2755] && u8[0x27ea]>=1 && u8[0x27ea]<u8[0x27e2] && u8[0x131]==0
+ace | Hole in One | Finish a hole with a single stroke | 100 | u8[0x2755]>=1 && u8[0x2755]<=18 && u8[0x2755]>prev.u8[0x2755] && u8[0x27ea]==1 && u8[0x131]==0
+nine | The Turn | Play nine holes of a round | 40 | u8[0x2755]==9 && prev.u8[0x2755]==8 && u8[0x27ea]>=1 && u8[0x131]==0

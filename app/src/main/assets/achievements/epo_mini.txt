@@ -1,0 +1,4 @@
+# Epoch mini-moni. Party! Rhythm de Pyon!: the athletics course. 0x52 points at the routine of the event being played, 0xa7d-0xa7f are the digits of the metres left; 0x41 is 1 in the demo
+two | Hurdles Cleared | Reach the second event of the athletics course | 15 | u16[0x52]==0x82ee && u8[0x41]==0 @30
+three | Lights On | Reach the third event of the athletics course | 25 | u16[0x52]==0x846c && u8[0x41]==0 @30
+half | Down the River | Row half of the way down the river | 40 | u16[0x52]==0x846c && dig[0xa7d,0xa7e,0xa7f]>=1 && dig[0xa7d,0xa7e,0xa7f]<=50 && u8[0x41]==0 @30
