@@ -15,6 +15,9 @@ public:
     static constexpr uint32_t RATE_HZ = 167791;
 
     void reset(uint8_t tempoReset);
+    // A start takes the chip one or two rounds of its voices: until then the program may still write the descriptor.
+    // Voice::enabled counts down to 1 meanwhile
+    void startVoice(int voice) { s.voice[voice].enabled = 25; }
     void enableVoice(int voice, bool updateOnly);
     void disableVoice(int voice) { s.voice[voice].enabled = 0; }
     bool voiceEnabled(int voice) const { return s.voice[voice].enabled != 0; }

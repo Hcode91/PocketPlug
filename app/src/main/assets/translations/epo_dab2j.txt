@@ -1,0 +1,78 @@
+# Doraemon Taiko AIUEO Zukan (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 204 102 432 138 089463
+mark 40 20 290 58 0063e7 ffe8b0 2050c0
+mark 206 214 512 322 fff700 102048 f8c020
+mark 56 100 372 158 ff4200
+mark 164 192 484 252 ff4200
+mark 270 284 600 340 ff4200
+mark 160 100 372 158 ff4200
+mark 262 192 484 252 ff4200
+mark 370 284 600 340 ff4200
+mark 308 384 372 412 ffffff
+mark 424 384 482 412 ffffff
+mark 534 384 604 412 ffffff
+mark 150 56 480 112 ff8439
+mark 128 342 304 374 39ad94
+mark 366 342 536 374 39ad94
+mark 332 384 504 414 39ad94
+sign e2032165 Forest of Words
+sign 1fe18fb5 Sea of Words
+sign 4d487bd5 Time Tunnel of Words
+sign 76d44e09 Hiragana Board
+sign a5aea6f1 Hiragana Cards
+sign 8b857251 Hiragana Quiz
+sign b8b6c36d Katakana Board
+sign 4e36d669 Katakana Cards
+sign 8331c55d Katakana Quiz
+sign 6d6a8621 English Board
+sign 3ed7d741 English Cards
+sign 6b030195 English Quiz
+sign 7c9845fd Number Board
+sign d23ff44d Number Cards
+sign 6f0a9bd9 Number Quiz
+sign 174b3a05 Easy
+sign 9a3f7315 Normal
+sign 27dfc81d Hard
+sign 624b1845 Silhouette Quiz
+sign e1b80579 Memory Quiz
+sign 99d4bf31 Word Chain Quiz
+sign 8c2d2791 Menu
+sign 73eac575 Choose a song
+sign e851cc3d Choose a stage
+sign f6f081ed Hiragana
+sign 181bf521 Katakana
+sign 6727af75 English
+sign 6bc0a089 Numbers
+sign 3811e7a5 Choose a level
+sign a6bbb16d Quizzes
+sign 14cf0f85 3D Picture Book
+sign b06ae2ad Drum Songs
+sign a8026135 Drum Cannon/Adventure
+sign 0e767c91 Hiragana
+sign 5d648835 Katakana
+sign ce3daee9 English
+sign 8bd57221 Numbers
+sign c7d83455 Mini Game:/Magic Cape
+sign 5f44a4d1 Mini Game:/Doubling Buns
+sign f7ea5d51 Quizzes
+sign e11f57c1 3D Picture Book
+sign 77981615 See, the Conquering Hero/Comes (Handel)
+sign 1321a85d Make a Dream Come True,/Doraemon
+sign 809b1399 Odore Dore Dora/Doraemon Ondo
+sign 466dce45 Doraemon's Song
+sign 3c32fae9 Saiko Everyday!
+sign 9396a785 Donsuka Panpan/Cheer Squad
+sign 6e602b2d Vehicles
+sign 4e44d54d Characters
+sign 522488e5 Secret Gadgets
+sign 6bbf3925 Characters
+sign cf3116a5 Insects
+sign 1f89cea1 Dinosaurs
+sign e2724551 Animals
+sign a831b851 Back
+sign 1c987d45 Choose
+sign a79e1559 OK
+sign adb7b0a5 Enter your name
+sign db87ada1 Erase
+sign 9ca413e9 OK
+sign f8da16c1 Skip

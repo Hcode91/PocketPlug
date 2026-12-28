@@ -48,9 +48,12 @@ void XavixCore::reset()
     static uint8_t keep[sizeof(m_s.i2c.data)];
     bool had = m_eepromInit;
     if (had) std::memcpy(keep, m_s.i2c.data, sizeof(keep));
+    // and so does battery-backed work RAM
+    std::vector<uint8_t> backup(m_romLen > 1 && had ? m_s.ram + sizeof(m_s.ram) - m_cfg.backupRam : m_s.ram, m_romLen > 1 && had ? m_s.ram + sizeof(m_s.ram) : m_s.ram);
     std::memset(&m_s, 0, sizeof(m_s));
     m_s.serIdx = -1;
     std::memset(m_s.ram, 0xff, sizeof(m_s.ram));
+    if (!backup.empty()) std::memcpy(m_s.ram + sizeof(m_s.ram) - backup.size(), backup.data(), backup.size());
     m_s.soundRegbase = 0x02;
     m_s.timerLeft = -1;
     m_s.adcLatch = 0xff;
@@ -66,6 +69,7 @@ void XavixCore::reset()
     std::memset(&m_cpu, 0, sizeof(m_cpu));
     std::memset(&m_scan, 0, sizeof(m_scan));
     std::memset(&m_ek, 0, sizeof(m_ek));
+    std::memset(&m_ir, 0, sizeof(m_ir)); m_ir.level = 1;
     m_mic.clear(); m_micPos = 0; m_micCycle = 0;
     m_cpu.sstackpos = 0xff;
     m_cpu.s = 0xfd;
@@ -324,7 +328,7 @@ void XavixCore::ekaraIo1()
 
 void XavixCore::micInput(const int16_t* mono, size_t n, int rate)
 {
-    if (!m_cfg.ekara || rate <= 0) return;
+    if (!(m_cfg.ekara || m_cfg.voices) || rate <= 0) return;
     m_micRate = rate;
     m_mic.insert(m_mic.end(), mono, mono + n);
     // no more than a tenth of a second behind the singer
@@ -338,6 +342,49 @@ uint8_t XavixCore::micSample() const
     return i < m_mic.size() ? uint8_t(0x80 + (m_mic[i] >> 8)) : 0x80;
 }
 
+// ---- infra-red motion controllers (MAME xavix_io_ir_motion, xavix_io_crok_controllers) ----
+
+void XavixCore::ioEvent(int n)
+{
+    if (!(m_s.ioeventEnable >> n & 1)) return;
+    m_s.ioeventActive |= uint8_t(1 << n);
+    m_s.irqSource |= 0x08;
+    updateIrqs();
+}
+
+void XavixCore::irFrame()
+{
+    // [controller][guard][strength]
+    static const uint8_t report[2][2][4] = { { { 0x75, 0x5d, 0x4b, 0x2d }, { 0x69, 0x57, 0x37, 0x15 } }, { { 0x73, 0x59, 0x45, 0x2b }, { 0x65, 0x51, 0x31, 0x13 } } };
+    if (m_ir.phase) return;
+    for (int i = 0; i < 2; i++) {
+        const bool swing = m_inputs >> (16 + i) & 1, guard = m_inputs >> (18 + i) & 1;
+        m_ir.code[i] = swing || guard ? report[i][guard][3] : 0;
+    }
+    if (!m_ir.code[0] && !m_ir.code[1]) return;
+    m_ir.phase = 1;
+    m_ir.left = int32_t(MAIN_CLOCK / 500);     // 2 ms after the picture
+}
+
+void XavixCore::irTick()
+{
+    constexpr int32_t BIT_TIME = 0xe5 * 32 * 2;
+    auto start = [this](int from) {
+        while (from < 2 && !m_ir.code[from]) from++;
+        if (from > 1) { m_ir.phase = 0; m_ir.level = 1; return; }
+        m_ir.report = uint8_t(from); m_ir.shift = m_ir.code[from]; m_ir.bits = 8;
+        m_ir.phase = 2; m_ir.level = m_ir.shift >> 7; m_ir.left += BIT_TIME;
+        ioEvent(0);
+    };
+    if (m_ir.phase == 1) start(0);
+    else if (m_ir.phase == 3) start(m_ir.report + 1);
+    else if (--m_ir.bits) { m_ir.shift = uint8_t(m_ir.shift << 1); m_ir.level = m_ir.shift >> 7; m_ir.left += BIT_TIME; }
+    else {
+        m_ir.level = 1;
+        if (m_ir.report == 0 && m_ir.code[1]) { m_ir.phase = 3; m_ir.left += BIT_TIME; } else m_ir.phase = 0;
+    }
+}
+
 uint8_t XavixCore::ioRead(int port)
 {
     uint8_t in = port ? uint8_t((m_inputs >> 8) | m_cfg.in1Default) : uint8_t(m_cfg.camPointer ? m_inputs & 0xe0 : m_inputs);   // (a camera sword's buttons are cuts)
@@ -346,6 +393,7 @@ uint8_t XavixCore::ioRead(int port)
         in = 0;
         if (port) for (int row = 0; row < 7; row++) if (m_ek.select >> row & 1) in |= uint8_t(m_inputs >> (row * 2) & 3);
     }
+    if (port && m_cfg.irMotion) in = uint8_t((in & ~0x01) | m_ir.level);
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
@@ -415,7 +463,11 @@ uint8_t XavixCore::lowRead(uint16_t a)
     case 0x6ff9: return 0x00;           // NTSC
     case 0x6ffa: return m_s.posirqX;
     case 0x6ffb: return m_s.posirqY;
-    case 0x6ffc: case 0x6ffd: case 0x6ffe: case 0x6fff: return 0xff;
+    case 0x6ffc: case 0x6ffd: case 0x6ffe: case 0x6fff: case 0x7b18: case 0x7b19: case 0x7b1a: case 0x7b1b: {
+        if (!m_cfg.lightGuns) return 0xff;
+        const int g = a >= 0x7b00;
+        const float v = (a & 2) ? m_ay[g] : m_ax[g];
+        return (a & 1) ? 0 : uint8_t(std::max(0.0f, std::min(255.0f, 128.0f + v * 127.0f))); }
     case 0x75f0: case 0x75f1: return m_s.soundStartStop[a & 1];
     case 0x75f2: case 0x75f3: return 0;
     case 0x75f4: case 0x75f5: {
@@ -519,7 +571,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
         int o = a & 1;
         for (int i = 0; i < 8; i++) {
             int now = d >> i & 1, old = m_s.soundStartStop[o] >> i & 1;
-            if (now != old) { if (now) m_snd.enableVoice(o * 8 + i, false); else m_snd.disableVoice(o * 8 + i); }
+            if (now != old) { if (now) m_snd.startVoice(o * 8 + i); else m_snd.disableVoice(o * 8 + i); }
         }
         m_s.soundStartStop[o] = d;
         break; }
@@ -551,6 +603,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
     case 0x7a80:
         m_s.ioeventEnable = d;
+        if (m_cfg.irMotion || m_cfg.lightGuns) { m_s.ioeventActive &= d; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (!(d & 0x01) && m_cfg.drumSerial) { m_s.ioeventActive &= ~0x01; if (!(m_s.ioeventActive & 0x0f)) m_s.irqSource &= ~0x08; updateIrqs(); }
         if (m_cfg.drumSerial && (d & 0x01)) drumKick();
         break;
@@ -566,6 +619,8 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
         m_s.adcControl = d;
         m_s.adcLatch = 0;          // the analogue inputs are unused (0)
         if (m_cfg.ekara && !(d & 0x13)) m_s.adcLatch = micSample();
+        if (m_cfg.voices && !(d & 0x12))       // a shout by button is a 1 kHz tone, as in MAME
+            m_s.adcLatch = (m_inputs >> (16 + (d & 1)) & 1) ? uint8_t((m_cycle / int64_t(MAIN_CLOCK / 2000)) & 1 ? 0xc0 : 0x40) : micSample();
         if (m_cfg.cardScanner) {      // channel 0 the sensor, 5 the batteries, 7 the reference
             int ch = d & 7;
             if (ch == 0) { scanTo(m_cycle); m_s.adcLatch = m_scan.pixel; }
@@ -660,6 +715,7 @@ uint8_t XavixCore::cameraPixel(int row, int col, bool led)
     }
     for (int g = 0; g < m_cfg.camBlobs; g++) {
         float px = m_bx[g], py = m_by[g] - (m_cfg.camBlobs == 1 ? 0.0f : 0.6f) * m_reach[g];   // the arm reaches up and out
+        if (m_cfg.camBall) px = -px;                                   // the camera on the floor looks at the player
         if (m_cfg.camPointer) { px *= -0.575f; py = py * 0.6f - 0.03f; }   // the camera faces the player and sees more than the picture
         float cx = 15.5f + px * 14.0f;
         float cy = 15.0f + py * 13.0f;
@@ -790,11 +846,11 @@ void XavixCore::posIrq()
     }
 }
 
-void XavixCore::timerStart() { m_s.timerLeft = int64_t(1) << ((m_s.timerFreq & 0x0f) + 1); }
+void XavixCore::timerStart() { m_s.timerLeft = int64_t(1) << ((m_s.timerFreq & 0x0f) + (m_cfg.slowTimer ? 2 : 1)); }
 
 void XavixCore::timerControlWrite(uint8_t data)
 {
-    m_s.timerControl = data;
+    m_s.timerControl = m_cfg.slowTimer ? uint8_t((data & 0x7f) | (m_s.timerControl & ~data & 0x80)) : data;
     if ((data & 0x80) && (m_s.irqSource & 0x10)) { m_s.irqSource &= ~0x10; updateIrqs(); }
     if (data & 0x01) { m_s.timerCur = m_s.timerBase; timerStart(); }
     else m_s.timerLeft = -1;
@@ -859,6 +915,7 @@ void XavixCore::advance(int cycles)
 {
     m_cycle += cycles;
     m_s.sndCycles += cycles;
+    if (m_ir.phase) { m_ir.left -= cycles; if (m_ir.left <= 0) irTick(); }
     if (m_s.timerLeft >= 0) {
         m_s.timerLeft -= cycles;
         if (m_s.timerLeft <= 0) timerDone();
@@ -961,6 +1018,28 @@ void XavixCore::swordCuts()
     if (++m_cutT > AIM + 14 || (dx == 0 && dy == 0)) { m_cutT = -1; m_bx[0] = m_ax[0] = 4.0f; m_by[0] = m_ay[0] = 4.0f; }
 }
 
+// The ball in front of the camera (m_bx/m_by[0], off the picture = 4). It is under the finger while that is down; a flick rolls on at
+// the same speed until it leaves the camera's view. Bits 16 / 17 are a gentle and a hard straight throw for a gamepad
+void XavixCore::rollBall()
+{
+    const uint32_t keys = m_inputs >> 16 & 3;
+    constexpr float STEP = 0.5f;   // 7 camera pixels a frame; the game loses the ball if it goes any faster
+    if (keys && !m_ballT && std::fabs(m_ax[0]) > 1.5f) { m_ballT = 1; m_bx[0] = 0; m_by[0] = 1.0f; m_ballVx = 0; m_ballVy = keys & 2 ? -0.45f : -0.25f; return; }
+    if (m_ballT >= 1 && m_ballT < 6) { m_ballT++; return; }     // a thrown ball lies there for a moment, so that the camera has seen it
+    const bool away = std::fabs(m_bx[0]) > 1.5f || std::fabs(m_by[0]) > 1.5f;
+    if (std::fabs(m_ax[0]) <= 1.5f) {
+        m_ballT = 0;
+        if (away) { m_bx[0] = m_ax[0]; m_by[0] = m_ay[0]; m_ballVx = m_ballVy = 0; return; }
+        const float dx = std::max(-STEP, std::min(STEP, m_ax[0] - m_bx[0])), dy = std::max(-STEP, std::min(STEP, m_ay[0] - m_by[0]));
+        m_bx[0] += dx; m_by[0] += dy;
+        m_ballVx = m_ballVx * 0.6f + dx * 0.4f; m_ballVy = m_ballVy * 0.6f + dy * 0.4f;
+        return;
+    }
+    if (away) { m_bx[0] = m_by[0] = 4.0f; if (!keys) m_ballT = 0; return; }
+    if (std::hypot(m_ballVx, m_ballVy) < 0.02f) { m_bx[0] = m_by[0] = 4.0f; return; }   // let go standing still: no throw
+    m_bx[0] += m_ballVx; m_by[0] += m_ballVy;
+}
+
 void XavixCore::runFrame()
 {
 #ifdef XAVIX_DEBUG
@@ -970,15 +1049,11 @@ void XavixCore::runFrame()
     double done = 0;
     m_rendered = -1;
     if (m_cfg.drumSerial) drumFrame();
-    if (m_cfg.ekara) {
-        m_micPos = std::min(m_micPos + double(m_cycle - m_micCycle) * m_micRate / MAIN_CLOCK, double(m_mic.size()));
-        m_micCycle = m_cycle;
-        m_mic.erase(m_mic.begin(), m_mic.begin() + size_t(m_micPos));
-        m_micPos -= double(size_t(m_micPos));
-    }
+    m_micCycle = m_cycle;
     // a punch glides out over a few frames: the games track the sticker from
     // frame to frame and throw away any jump of five camera pixels or more
-    for (int g = 0; g < 2; g++) {
+    if (m_cfg.camBall) rollBall();
+    else for (int g = 0; g < 2; g++) {
         float target = (m_inputs >> (9 + g) & 1) ? 1.0f : 0.0f;
         if (m_reach[g] < target) m_reach[g] = std::min(target, m_reach[g] + 0.2f);
         else if (m_reach[g] > target) m_reach[g] = std::max(target, m_reach[g] - 0.2f);
@@ -992,6 +1067,8 @@ void XavixCore::runFrame()
         m_vpos = line;
         if (line == 240) {
             renderUpTo(239);
+            if (m_cfg.irMotion) irFrame();
+            if (m_cfg.lightGuns) { ioEvent(0); ioEvent(1); }
             // vblank: the picture interrupt (NMI) when it is enabled
             if (m_s.videoCtrl & 0x20) {
                 if (!m_cpu.nmiLine) m_cpu.nmiPending = 1;
@@ -1027,29 +1104,37 @@ void XavixCore::runFrame()
 #endif
     (void)frameCycles;
     soundSync();
+    // what this frame has heard is used up
+    if (m_cfg.ekara || m_cfg.voices) {
+        m_micPos = std::min(m_micPos + double(m_cycle - m_micCycle) * m_micRate / MAIN_CLOCK, double(m_mic.size()));
+        m_mic.erase(m_mic.begin(), m_mic.begin() + size_t(m_micPos));
+        m_micPos -= double(size_t(m_micPos));
+    }
 }
 
 // ---------------------------------------------------------------- save states
 
 bool XavixCore::mediaInsert(int slot, const std::string& path, std::string& error)
 {
-    if (slot != 0 || !m_cfg.i2cSize) { error = "No save memory"; return false; }
+    const size_t size = size_t(m_cfg.i2cSize ? m_cfg.i2cSize : m_cfg.backupRam);
+    if (slot != 0 || !size) { error = "No save memory"; return false; }
     FILE* f = fopen(path.c_str(), "rb");
     if (!f) { error = "Can't open the save"; return false; }
-    std::vector<uint8_t> d(size_t(m_cfg.i2cSize) + 1);
+    std::vector<uint8_t> d(size + 1);
     const size_t n = fread(d.data(), 1, d.size(), f); fclose(f);
-    if (n != size_t(m_cfg.i2cSize)) { error = "Not a save of this game"; return false; }
-    std::memcpy(m_s.i2c.data, d.data(), n);
-    m_eepromInit = true;
+    if (n != size) { error = "Not a save of this game"; return false; }
+    if (m_cfg.i2cSize) { std::memcpy(m_s.i2c.data, d.data(), n); m_eepromInit = true; }
+    else std::memcpy(m_s.ram + sizeof(m_s.ram) - n, d.data(), n);
     return true;
 }
 
 bool XavixCore::mediaSave(int slot, const std::string& path)
 {
-    if (slot != 0 || !m_cfg.i2cSize) return false;
+    const size_t size = size_t(m_cfg.i2cSize ? m_cfg.i2cSize : m_cfg.backupRam);
+    if (slot != 0 || !size) return false;
     FILE* f = fopen(path.c_str(), "wb");
     if (!f) return false;
-    const bool ok = fwrite(m_s.i2c.data, 1, size_t(m_cfg.i2cSize), f) == size_t(m_cfg.i2cSize);
+    const bool ok = fwrite(m_cfg.i2cSize ? m_s.i2c.data : m_s.ram + sizeof(m_s.ram) - size, 1, size, f) == size;
     return fclose(f) == 0 && ok;
 }
 
@@ -1061,6 +1146,7 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     std::memcpy(p, &m_cpu, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(p, &m_snd.s, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(p, &m_ek, sizeof(m_ek));
+    if (m_cfg.irMotion) std::memcpy(p, &m_ir, sizeof(m_ir));
     if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
@@ -1073,6 +1159,7 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_cpu, p, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(&m_snd.s, p, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(&m_ek, p, sizeof(m_ek));
+    if (m_cfg.irMotion) std::memcpy(&m_ir, p, sizeof(m_ir));
     if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();

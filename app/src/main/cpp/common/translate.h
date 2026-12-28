@@ -63,7 +63,7 @@ private:
     void textLine(const Fb& f, const uint8_t* codes);
     static int width(const std::string& s, int size);
     static int fit(const std::string& s, int w, int h, int most);
-    static void draw(const Fb& f, const std::string& s, int size, int x, int y, uint32_t ink);
+    static void draw(const Fb& f, const std::string& s, int size, int x, int y, uint32_t ink, int sx = 1, int sy = 1);
     int m_pointer = -1;
     std::vector<Board> m_boards;
     std::vector<Slot> m_slots;

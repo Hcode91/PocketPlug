@@ -40,10 +40,11 @@ void XavixSound::tick(int32_t& outL, int32_t& outR)
     const uint8_t cap = s.capacity & 3;
     const int allowed = (cap & 2) ? 4 : (cap & 1) ? 8 : 16;
     int64_t totalL = 0, totalR = 0;
+    for (int v = 0; v < 16; v++) if (s.voice[v].enabled > 1 && --s.voice[v].enabled == 1) enableVoice(v, false);
     for (int idx = 0; idx < allowed; idx++) {
         const int v = order[idx];
         Voice& vo = s.voice[v];
-        if (!vo.enabled) continue;
+        if (vo.enabled != 1) continue;
         int32_t smp = 0;
         if (vo.type == 1) {
             uint16_t st = vo.noise_state ? vo.noise_state : 0xace1u;
@@ -52,9 +53,13 @@ void XavixSound::tick(int32_t& outL, int32_t& outR)
             if (st == 0) st = 0xace1u;
             vo.noise_state = st;
             smp = int8_t(((st >> 8) & 0xff) ^ 0x80);
+        } else if (vo.type == 0) {
+            // direct: the program writes each sample into the voice's descriptor (the e-kara's microphone)
+            const uint8_t raw = regs(uint32_t(v) * 0x10 + 2);
+            smp = raw == 0x80 ? 0 : int8_t(raw);
         } else {
             const uint32_t phase = vo.position >> 14;
-            uint8_t raw = (vo.type == 0) ? 0x80 : sample((uint32_t(vo.bank) << 16) | phase);
+            uint8_t raw = sample((uint32_t(vo.bank) << 16) | phase);
             if (raw == 0x80) {
                 smp = 0;
                 if (vo.type == 3) { vo.enabled = 0; continue; }

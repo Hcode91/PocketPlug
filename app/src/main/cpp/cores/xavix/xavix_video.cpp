@@ -114,6 +114,16 @@ void XavixCore::decodeInlineHeader(int& flipx, int& flipy, int& test, int& pal)
     }
 }
 
+// SuperXaviX graphics mode ($6FA8 bit 0): the orientation bits then pick the half-columns instead (MAME superxavix decode_pixel_layout).
+// Gives 0 / 1 for the even / odd halves, -1 for ordinary whole pixels
+int XavixCore::pixelLayout(int& flipx, int& flipy) const
+{
+    if (!m_cfg.superXavix || !(m_s.sxRam[0x5a8] & 1)) return -1;
+    const int half = flipy ? (flipx ? 1 : 0) : -1;
+    flipx = flipy = 0;
+    return half;
+}
+
 void XavixCore::drawTilemapLine(int which, int line)
 {
     const uint8_t* r = which ? m_s.tmap2 : m_s.tmap1;
@@ -149,7 +159,7 @@ void XavixCore::drawTilemapLine(int which, int line)
         int flipx = (r[3] & 0x40) >> 6;
         int flipy = (r[3] & 0x80) >> 7;
         if (tile == 0) continue;
-        int test = 0;
+        int test = 0, half = pixelLayout(flipx, flipy);
         if (!inlineHeader) {
             if (alt == 0) {
                 int mult = (ytile * xtile) / 8;
@@ -188,8 +198,8 @@ void XavixCore::drawTilemapLine(int which, int line)
             tile = int(m_tmpAddr);
         }
         if (test) { m_s.rng = m_s.rng * 1103515245u + 12345u; pal = (m_s.rng >> 16) & 0xf; }
-        drawTileLine(tile, bpp, x * xtile + scrollx, line, ytile, xtile, flipx, flipy, pal, zval, yyline);
-        drawTileLine(tile, bpp, x * xtile + scrollx - 256, line, ytile, xtile, flipx, flipy, pal, zval, yyline);
+        drawTileLine(tile, bpp, x * xtile + scrollx, line, ytile, xtile, flipx, flipy, pal, zval, yyline, half);
+        drawTileLine(tile, bpp, x * xtile + scrollx - 256, line, ytile, xtile, flipx, flipy, pal, zval, yyline, half);
     }
 }
 
@@ -216,6 +226,7 @@ void XavixCore::drawSpritesLine(int line)
         int zval = (attr1 & 0xf0) >> 4;
         int flipx = attr1 & 0x01;
         int flipy = attr1 & 0x02;
+        const int half = pixelLayout(flipx, flipy);
         int dh = (attr1 & 0x08) ? 16 : 8;
         int dw = (attr1 & 0x04) ? 16 : 8;
         int xadj = -(dw / 2), yadj = -(dh / 2);
@@ -241,11 +252,11 @@ void XavixCore::drawSpritesLine(int line)
         } else if (alt == 3) {
             tile *= 8;
         }
-        drawTileLine(tile, bpp, xpos, line, dh, dw, flipx, flipy, pal, zval, drawline);
+        drawTileLine(tile, bpp, xpos, line, dh, dw, flipx, flipy, pal, zval, drawline, half);
     }
 }
 
-void XavixCore::drawTileLine(int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line)
+void XavixCore::drawTileLine(int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line, int half)
 {
     (void)ypos;
     if ((xpos + drawwidth) * g_hres - 1 < g_clipMin || xpos * g_hres > g_clipMax) return;
@@ -260,9 +271,11 @@ void XavixCore::drawTileLine(int tile, int bpp, int xpos, int ypos, int drawheig
         for (int i = 0; i < bpp; i++) dat |= nextBit() << i;
         col *= g_hres;
         if (col < g_clipMin || col > g_clipMax) continue;
-        if (zval >= m_z[col]) {
+        if (half >= 0 || zval >= m_z[col]) {
             int pen = (dat + (pal << 4)) & 0xff;
-            if ((m_s.palSh[pen] & 0x1f) < 24) {
+            if (half >= 0) {   // fine picture: this tile has the even or the odd half-columns only
+                if ((m_s.palSh[pen] & 0x1f) < 24 && col + half <= g_clipMax && zval >= m_z[col + half]) { g_dst[col + half] = m_pens[pen]; m_z[col + half] = uint16_t(zval); }
+            } else if ((m_s.palSh[pen] & 0x1f) < 24) {
                 g_dst[col] = m_pens[pen];
                 m_z[col] = uint16_t(zval);
                 if (g_hres == 2 && col + 1 <= g_clipMax) { g_dst[col + 1] = m_pens[pen]; m_z[col + 1] = uint16_t(zval); }

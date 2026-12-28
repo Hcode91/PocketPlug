@@ -1,0 +1,3 @@
+# Epoch Doraemon Taiko AIUEO Zukan: the points in a drum song are the 16-bit number at 0xc8e, copied to 0x98ac
+drum30 | On the Beat | Get 30 points in a drum song | 10 | u16[0xc8e]>=30 && u16[0xc8e]<=999 && u16[0xc8e]==u16[0x98ac] @30
+drum60 | Festival Drummer | Get 60 points in a drum song | 25 | u16[0xc8e]>=60 && u16[0xc8e]<=999 && u16[0xc8e]==u16[0x98ac] @30

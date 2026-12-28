@@ -178,20 +178,22 @@ int Translator::fit(const std::string& s, int w, int h, int most)
 }
 
 // y = the baseline
-void Translator::draw(const Fb& f, const std::string& s, int z, int x, int y, uint32_t ink)
+void Translator::draw(const Fb& f, const std::string& s, int z, int x, int y, uint32_t ink, int sx, int sy)
 {
     for (unsigned char c : s) {
         if (c < 32 || c >= 127) continue;
         const TfGlyph& g = TF_GLYPH[z][c - 32];
         for (int j = 0; j < g.h; j++) for (int i = 0; i < g.w; i++) {
             int k = j * g.w + i, a = TF_BITS[g.at + k / 2] >> (k & 1 ? 0 : 4) & 15;
-            int px = x + g.dx + i, py = y + g.dy + j;
-            if (!a || px < 0 || py < 0 || px >= f.w || py >= f.h) continue;
-            uint32_t& d = f.p[py * f.w + px]; uint32_t o = 0xff000000u;
-            for (int q = 0; q < 24; q += 8) { int b = d >> q & 255, t = ink >> q & 255; o |= uint32_t(b + (t - b) * a / 15) << q; }
-            d = o;
+            if (a) for (int e = 0; e < sx * sy; e++) {
+                int px = x + (g.dx + i) * sx + e % sx, py = y + (g.dy + j) * sy + e / sx;
+                if (px < 0 || py < 0 || px >= f.w || py >= f.h) continue;
+                uint32_t& d = f.p[py * f.w + px]; uint32_t o = 0xff000000u;
+                for (int q = 0; q < 24; q += 8) { int b = d >> q & 255, t = ink >> q & 255; o |= uint32_t(b + (t - b) * a / 15) << q; }
+                d = o;
+            }
         }
-        x += TF_ADV[z][c - 32];
+        x += TF_ADV[z][c - 32] * sx;
     }
 }
 
@@ -410,9 +412,10 @@ void Translator::sign(const Fb& f, Mark& m)
     }
     int x0 = m.bx0 - 3, y0 = m.by0 - 3, x1 = m.bx1 + 3, y1 = m.by1 + 3;
     auto lines = split(m.text);
+    const int SX = f.w >= 512 ? 2 : 1, SY = SX == 2 && f.h > 256 ? 2 : 1;   // twice as large on the consoles with a finer picture
     if (m.paper >= 0) {                                 // as wide as the English needs
-        int z = 0; for (auto& l : lines) z = std::max(z, fit(l, m.x1 - m.x0 - 10, (y1 - y0) / int(lines.size()), 17));
-        int w = 0; for (auto& l : lines) w = std::max(w, width(l, z)); w += 12;
+        int z = 0; for (auto& l : lines) z = std::max(z, fit(l, (m.x1 - m.x0 - 10) / SX, (y1 - y0) / int(lines.size()) / SY, 17));
+        int w = 0; for (auto& l : lines) w = std::max(w, width(l, z) * SX); w += 12;
         if (w > x1 - x0) { int mid = (x0 + x1) / 2; x0 = mid - w / 2; x1 = x0 + w; }
         x0 -= 2; x1 += 2;
         if (x0 < m.x0) { x1 += m.x0 - x0; x0 = m.x0; }
@@ -427,10 +430,10 @@ void Translator::sign(const Fb& f, Mark& m)
         const bool rim = m.edge >= 0 && (dx < 2 || dy < 2 || (dx < r && dy < r && (r - dx) * (r - dx) + (r - dy) * (r - dy) > 16));
         f.p[y * f.w + x] = 0xff000000u | (rim ? uint32_t(m.edge) : bg);
     }
-    int z = 0; for (auto& l : lines) z = std::max(z, fit(l, x1 - x0 - (m.edge >= 0 ? 8 : 2), (y1 - y0) / int(lines.size()), 17));
+    int z = 0; for (auto& l : lines) z = std::max(z, fit(l, (x1 - x0 - (m.edge >= 0 ? 8 : 2)) / SX, (y1 - y0) / int(lines.size()) / SY, 17));
     for (size_t i = 0; i < lines.size(); i++) {
         int cy = y0 + (y1 - y0) * int(2 * i + 1) / int(2 * lines.size());
-        draw(f, lines[i], z, (x0 + x1 - width(lines[i], z) + 1) / 2, cy + (TF_CAP[z] + 1) / 2, ink);
+        draw(f, lines[i], z, (x0 + x1 - width(lines[i], z) * SX + 1) / 2, cy + (TF_CAP[z] + 1) * SY / 2, ink, SX, SY);
     }
 }
 

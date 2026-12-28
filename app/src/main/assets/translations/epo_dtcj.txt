@@ -1,0 +1,33 @@
+# Doraemon Taikan Take-copter! Sora Tobu Daibouken (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 80 308 560 356 009c00 ffffff 20a040
+mark 396 308 560 356 ff5200 ffffff ff5200
+mark 60 34 232 64 ff5a00 ffffff ffad29
+mark 366 26 484 72 ff0084 ffffff f060a0
+mark 508 26 608 72 10218c ffffff 2060a0
+mark 196 116 440 176 107b52 ffffff 208030
+mark 186 352 560 448 4a525a
+mark 96 166 240 226 ff299c ffffff f060a0
+mark 398 166 540 226 ff6b08 ffffff f09020
+mark 196 310 444 346 ceff52
+mark 140 90 500 152 f71008 ffffff f05010
+sign 2f250ebd Lean forward
+sign 5af34a6d to start!
+sign f96fc5bf Choose a mode
+sign 13f187e3 High Scores
+sign 950446bd Story Map
+sign f9f3f7e3 OK
+sign b1b1afc3 Back
+sign e54f28d1 Story Mode
+sign 2c7e0811 High Scores
+sign 3c597b49 Story Map
+sign e32e16e3 How to Fly
+sign 0d6e2229 Explore a/mysterious planet
+sign bc11466b See the/game records
+sign 74f35087 See where/you have been
+sign 8d0a1339 Learn to fly/with the propeller
+sign fb1088fb Start the adventure/from the beginning!
+sign b2a4073f There is no/saved adventure!
+sign 8ba09b49 New
+sign 332d517f Continue
+sign 846d41f9 Lean left or right!
+sign 45eac86f Game Status

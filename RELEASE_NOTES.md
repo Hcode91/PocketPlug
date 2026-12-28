@@ -1,6 +1,6 @@
-**New in 1.28.1** (everything since 1.16.0)
+**New in 1.29.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, ninety-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -74,6 +74,17 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-ni
 - **Tiger Deluxe Football with Instant Replay** (1980), on 80 red and green lamps. In a game for one you also press green's KICK when green kicks off.
 - **Epoch Electronic Football** (1980) and **Epoch Dracula** (1982), with their glowing tubes. In Dracula press SELECT before START.
 
+**Karaoke with songs, a bowling ball, a hammer and talking books**
+
+- **Takara e-kara (Europe)** and the **e-kara Pro Headset (US)** (2002), each with three songs inside. The phone's microphone is yours to sing into; wear headphones.
+- **Entex Pac Man 2** (1981), the cyan version: one player, or two with a friend steering the ghosts from the far end.
+- **Epoch Strike Kimeruze! Excite Bowling** (2002): slide a finger to place the ball and flick it up the TV to throw.
+- **Epoch Croket! Itada Kinka! Banker Battle!!** (2003): fights with a hammer, and a wristband for player 2. MAME can't run it yet.
+- **Epoch Doraemon-goe de Dokan! Wakuwaku Kuukihou!!** (2002): an air cannon that fires when you shout, or when you tap the TV.
+- **Epoch Doko Demo Doraemon Nihon Ryokou Game DX** (2004): a board game round Japan for up to four.
+- **Epoch Doraemon Chou Nouryoku AIUEO Zukan** (2006), **Taiko AIUEO Zukan** (2010) and **Taikan Take-copter! Sora Tobu Daibouken** (2006): two talking kana books, one with drums, and a flying game. MAME can't run these three yet; they use a newer chip whose 3D, speech and timers are now emulated.
+- The seven Japanese ones have an English option for their menus. Speech and stories stay Japanese.
+
 **Space games, a detective, bowling and karaoke**
 
 - **Entex Space Invader** (1980), **Super Space Invader 2** (1982) and **Galaxian 2** (1981), and **Epoch Invader From Space** (1980). The two Entex tube games also play two at once.
@@ -112,7 +123,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, eighty-ni
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 - New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS, the e-kara and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661 and the ten machines under "Cards, a sword, drums and dreams", are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, and the ten machines under "Karaoke with songs, a bowling ball, a hammer and talking books", are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -120,6 +131,6 @@ All of these have achievements except the FM TOWNS, the e-kara and Name That Tun
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.28.1.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.29.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

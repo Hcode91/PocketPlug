@@ -1,0 +1,21 @@
+# Doraemon-goe de Dokan! Wakuwaku Kuukihou!! (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 8 10 116 28 405cb2,0b38bf
+mark 212 10 246 28 17399e
+mark 76 160 246 196 464646
+mark 66 46 108 128 00c8c8 183060 00c8c8
+mark 66 46 108 128 20209f d8e8f8 20209f
+mark 152 46 196 128 00c8c8 183060 00c8c8
+mark 152 46 196 128 20209f d8e8f8 20209f
+mark 134 72 240 108 b5b520
+sign 5b211c33 How many players?
+sign abe70aae Choose a mode
+sign bc1dd49f How to play
+sign a508f393 Back
+sign 57a62c11 How many will play? Choose/with the air cannon.
+sign b8dbe2bd Which game will you play?/Choose with the air cannon.
+sign ecc409db One/player
+sign 32a29be3 Two/players
+sign 713003fe Story
+sign ef23079a Free/play
+sign f32105fa By time machine to/the land of dinosaurs
+sign 1ac324f7 Let's grow/a flower garden

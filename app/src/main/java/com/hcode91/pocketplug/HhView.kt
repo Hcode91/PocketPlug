@@ -274,7 +274,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 paint.color = 0x44FFFFFF; c.drawCircle(kx - k.r * k.knob * 0.3f, ky - k.r * k.knob * 0.3f, k.r * k.knob * 0.38f, paint)
             }
             HhSkin.Kind.BUTTON -> if (k.clear) {
-                if (mask and k.bit != 0) { paint.color = 0x55000000; if (k.bw > 0f) buttonShape(c, k, 0f) else c.drawCircle(k.x, k.y, k.r, paint) }
+                if (if (k.code) mask and CODE_BITS == k.bit else mask and k.bit != 0) { paint.color = 0x55000000; if (k.bw > 0f) buttonShape(c, k, 0f) else c.drawCircle(k.x, k.y, k.r, paint) }
             } else if (k.bw > 0f) {
                 val down = if (k.reset) pointers.values.any { skin.controls[it] === k } else mask and k.bit != 0
                 val off = if (down) 5f else 0f
@@ -441,6 +441,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         for ((p, i) in pointers) {
             val k = skin.controls[i]
             val d = stickDir[p] ?: 0
+            if (k.code) { m = m and CODE_BITS.inv() or k.bit; continue }
             m = m or if (k.kind != HhSkin.Kind.STICK) k.bit else if (k.dirs == null) d shl k.stickShift else (0..3).sumOf { if (d shr it and 1 != 0) k.dirs[it] else 0 }
         }
         if (m != touchMask) {
@@ -594,7 +595,85 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
                 else -> 0
             }
-            "ekara" -> when (code) {                              // up and down choose, A starts, B cancels; the shoulder keys are volume and tempo
+            "epacman2" -> when (code) {                           // the stick, Skill Control / start and the light test
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x10
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x20
+                else -> keyBit(code) and 0xF
+            }
+            "epo_bowl" -> when (code) {                           // the pad chooses and aims, A is O, B is X, X throws gently, Y hard
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 2
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Z -> 0x10000
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_X -> 0x20000
+                KeyEvent.KEYCODE_DPAD_UP -> 4
+                KeyEvent.KEYCODE_DPAD_DOWN -> 8
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x10
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x20
+                else -> 0
+            }
+            "epo_crok" -> when (code) {                           // A swings, B guards, START; X punches and Y guards for player 2
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_DPAD_DOWN -> 0x10000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Z -> 0x40000
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_X -> 0x20000
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_C -> 0x80000
+                else -> 0
+            }
+            "epo_dmon" -> when (code) {                           // the trigger and the shout
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x10001
+                else -> 0
+            }
+            "epo_doka" -> when (code) {                           // left, right, orange 2 / roulette, blue confirm, green back, red 1, blue 3, green 4
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP -> 4
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> 8
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START -> 0x20
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 0x10
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_1 -> 2
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_2 -> 1
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_3 -> 0x40
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_4 -> 0x80
+                else -> 0
+            }
+            "epo_dabj" -> when (code) {                           // the lever, red, yellow, and START for the book's MENU
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x10000
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x8000
+                KeyEvent.KEYCODE_DPAD_UP -> 0x20000
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x40000
+                KeyEvent.KEYCODE_BUTTON_A -> 0x2000
+                KeyEvent.KEYCODE_BUTTON_B -> 0x4000
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y -> 3 shl 24
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ESCAPE -> 5 shl 24
+                KeyEvent.KEYCODE_ENTER -> 0x2000
+                KeyEvent.KEYCODE_DEL -> 0x4000
+                else -> bookKey(code)
+            }
+            "epo_dab2j" -> when (code) {                          // the cross is on the page; L1 / R1 the drums, L2 / R2 their rims
+                KeyEvent.KEYCODE_DPAD_UP -> 4 shl 24
+                KeyEvent.KEYCODE_DPAD_DOWN -> 7 shl 24
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 6 shl 24
+                KeyEvent.KEYCODE_DPAD_LEFT -> 20 shl 24
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_X -> 0x10000
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_Y -> 0x20000
+                KeyEvent.KEYCODE_BUTTON_L2 -> 0x40000
+                KeyEvent.KEYCODE_BUTTON_R2 -> 0x80000
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 0x1000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 0x2000
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ESCAPE -> 5 shl 24
+                KeyEvent.KEYCODE_BUTTON_SELECT -> 50 shl 24
+                else -> bookKey(code)
+            }
+            "epo_dtcj" -> when (code) {                           // lean the propeller, pink goes on, blue goes back
+                KeyEvent.KEYCODE_DPAD_UP -> 1 shl 24
+                KeyEvent.KEYCODE_DPAD_DOWN -> 2 shl 24
+                KeyEvent.KEYCODE_DPAD_LEFT -> 4 shl 24
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 8 shl 24
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x40000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_L1 -> 0x80000
+                KeyEvent.KEYCODE_BUTTON_R1 -> 0x100000
+                else -> 0
+            }
+            "ekara", "ekarag", "ekaraphs" -> when (code) {                              // up and down choose, A starts, B cancels; the shoulder keys are volume and tempo
                 KeyEvent.KEYCODE_DPAD_UP -> 0x08
                 KeyEvent.KEYCODE_DPAD_DOWN -> 0x04
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 0x100
@@ -952,6 +1031,9 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     }
 }
 
+/** where a [HhSkin.Control.code] number goes */
+internal const val CODE_BITS = 0x7F000000
+
 /** A handheld's look: case, screen window and controls, in a w x h design space. */
 class HhSkin(
     val w: Float, val h: Float,
@@ -1021,6 +1103,8 @@ class HhSkin(
         val tilt: Float = 0f,
         /** the console's own RESET button: restarts the machine instead of setting a bit */
         val reset: Boolean = false,
+        /** [bit] is a number in bits 24-30 (a square of a touch book, one at a time) instead of a line of its own */
+        val code: Boolean = false,
     )
 
     companion object {

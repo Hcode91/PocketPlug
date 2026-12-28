@@ -15,7 +15,7 @@ struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
 enum { P2_LEFT = 14, P2_RIGHT = 15, P2_FIRE = 16 };   // second player's stick (bits 12-15) and button
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN, EGALAXN2, EINVADER2 };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN, EGALAXN2, EINVADER2, EPACMAN2 };
 
 }
 
@@ -106,6 +106,12 @@ const Hmcs40Game kGames[] = {
         { { { 0x02, RIGHT }, { 0x08, LEFT } } },
         { { { 0x01, DOWN2 }, { 0x02, LEFT2 }, { 0x04, UP2 }, { 0x08, RIGHT2 } } },
         { { { 0x01, B1 }, { 0x02, P2_FIRE } } },
+    } },
+    // Entex Pac Man 2 (1981): HD38820A23, Galaxian 2's board. B1 = P1 skill control, B2 = demo light test (options: 0 players / demo, 1 difficulty)
+    { "epacman2", EPACMAN2, HMCS40::HMCS45, false, 400000, "hd38820a23", "epacman2.svg", 15, 24, 3, {
+        { { { 0x01, UP }, { 0x02, RIGHT }, { 0x04, DOWN }, { 0x08, LEFT } } },
+        { { { 0x01, DOWN2 }, { 0x02, LEFT2 }, { 0x04, UP2 }, { 0x08, RIGHT2 } } },
+        { { { 0x01, B1 }, { 0x02, B2 } } },
     } },
     // Entex Super Space Invader 2 (1982): HD38800A31, D3, D5, D6 select the inputs read on D13-D15 (option 0: players)
     { "einvader2", EINVADER2, HMCS40::HMCS44, false, 450000, "inv2_hd38800a31", "einvader2.svg", 12, 14, 3, {
@@ -205,6 +211,11 @@ uint8_t HhHmcs40Core::readR(int index)
 {
     if (m_g->kind == BMBOXING && index == 0) return uint8_t(readInputs(4));
     if ((m_g->kind == CMSPACMN || m_g->kind == CPACMAN) && index == 0) return uint8_t(readInputs(3));
+    if (m_g->kind == EPACMAN2 && index == 0) {
+        uint8_t r = uint8_t(readInputs(3));
+        if (m_s.inpMux & 8) r |= uint8_t((m_opt[1] ? 2 : 0) | (m_opt[0] == 0 ? 4 : m_opt[0] == 2 ? 8 : 0));
+        return r;
+    }
     if (m_g->kind == EGALAXN2 && index == 0) {
         uint8_t r = uint8_t(readInputs(3));
         if (m_s.inpMux & 8) r |= uint8_t((m_opt[1] ? 0 : 2) | (m_opt[0] ? 4 : 0));
@@ -238,7 +249,7 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
             updateDisplay();
         }
         break;
-    case CMSPACMN: case CPACMAN: case EGALAXN2:
+    case CMSPACMN: case CPACMAN: case EGALAXN2: case EPACMAN2:
         if (index >= 1 && index <= 6) {
             // R1x-R6x: vfd plate
             int shift = (index - 1) * 4;
@@ -325,7 +336,7 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
         m_s.plate = (m_s.plate & ~(uint64_t(0xf) << 16)) | (uint64_t(data & 0xf) << 16);   // D0-D3: plate
         updateDisplay();
         break;
-    case EGALAXN2:
+    case EGALAXN2: case EPACMAN2:
         speaker(data & 1);                          // D0: speaker
         m_s.inpMux = data >> 1 & 0xf;               // D1-D4: input mux
         m_s.grid = data >> 1 & 0x7fff;              // D1-D15: vfd grid

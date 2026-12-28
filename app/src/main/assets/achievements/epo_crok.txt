@@ -1,0 +1,4 @@
+# Epoch Croket!: the coins knocked out of the opponent in this fight are the 16-bit number at 0x31b6; 0x324e is 85 in the demo
+coins50 | Loose Change | Knock 50 coins out of an opponent in one fight | 10 | u16[0x31b6]>=50 && u16[0x31b6]<=5000 && u16[0x31b8]==u16[0x31b6] && u8[0x324e]!=85 @30
+coins100 | Coin Shower | Knock 100 coins out in one fight | 25 | u16[0x31b6]>=100 && u16[0x31b6]<=5000 && u16[0x31b8]==u16[0x31b6] && u8[0x324e]!=85 @30
+coins200 | Banker | Knock 200 coins out in one fight | 60 | u16[0x31b6]>=200 && u16[0x31b6]<=5000 && u16[0x31b8]==u16[0x31b6] && u8[0x324e]!=85 @30

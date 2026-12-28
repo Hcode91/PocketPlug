@@ -376,10 +376,64 @@ Core* createCore(const std::string& id)
         c.secondMat = true;
         return new XavixCore(c);
     }
-    if (id == "ekara") {      // Takara e-kara (SSD XaviX, 1 MB, and song cartridges)
+    if (id == "epo_dabj" || id == "epo_dab2j" || id == "epo_dtcj") {   // Epoch Doraemon games on the XaviX 2
+        Xavix2Core::Config c;
+        c.romName = id == "epo_dabj" ? "dabj.u3" : id == "epo_dab2j" ? "dab2j.u4" : "dtcj.u2";
+        c.full = true;
+        c.book = id != "epo_dtcj";
+        c.propeller = id == "epo_dtcj";
+        c.i2cSize = id == "epo_dtcj" ? 0x200 : 0;   // the 24C04 on lines 16 / 17
+        c.sclBit = 16; c.sdaBit = 17;
+        c.lines = id == "epo_dabj" ? 448 : 480;
+        return new Xavix2Core(c);
+    }
+    if (id == "epo_bowl") {   // Epoch Excite Bowling: SSD 2000, 2 MB, 24C04, a camera that watches the ball
         XavixCore::Config c;
-        c.romName = "ekara.bin";
-        c.romSize = 0x100000;
+        c.romName = "bowling.bin";
+        c.romSize = 0x200000;
+        c.cpu = 1;
+        c.i2cSize = 0x200;
+        c.i2cPage = 16;
+        c.camera = true;
+        c.camBlobs = 1;
+        c.camBall = true;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_crok") {   // Epoch Croket!: SSD XaviX, 4 MB, infra-red hammer and wristband; the Battle Code Banker's 24C04 plugged in
+        XavixCore::Config c;
+        c.romName = "sgm3244.u2";
+        c.romSize = 0x400000;
+        c.i2cSize = 0x200;
+        c.i2cPage = 16;
+        c.irMotion = true;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_dmon") {   // Epoch Doraemon Wakuwaku Kuukihou: SSD XaviX, 4 MB, 24C02, two air cannons with a light sensor and a microphone
+        XavixCore::Config c;
+        c.romName = "doraemon.bin";
+        c.romSize = 0x400000;
+        c.i2cSize = 0x100;
+        c.i2cPage = 8;
+        c.lightGuns = c.voices = true;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_doka") {   // Epoch Doko Demo Doraemon: SSD 2002, 4 MB, battery-backed RAM
+        XavixCore::Config c;
+        c.romName = "doka.u1";
+        c.romSize = 0x400000;
+        c.cpu = 1;
+        c.superXavix = true;
+        c.backupRam = 0x1000;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "ekara" || id == "ekarag" || id == "ekaraphs") {      // Takara e-kara (SSD XaviX, 1 or 2 MB, and song cartridges)
+        XavixCore::Config c;
+        c.romName = id == "ekara" ? "ekara.bin" : id == "ekarag" ? "ekaragermany.bin" : "ekaraheadset.bin";
+        c.romSize = id == "ekara" ? 0x100000 : 0x200000;
         c.ekara = true;
         return new XavixCore(c);
     }

@@ -207,7 +207,7 @@ class EmulatorActivity : Activity() {
         tv = TvView(this, width, height).apply {
             scanlines = prefs.getBoolean("scanlines", true)
             onMenu = { showMenu() }
-            if (lightGun || cameraSword) onAim = ::aimGun
+            if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
         }
 
         when (machine.skin) {
@@ -1232,6 +1232,15 @@ class EmulatorActivity : Activity() {
     /** the finger is the sword: the camera sees it only while it's on the picture */
     private val cameraSword get() = machine.id == "drgqst"
 
+    /** the ball is the finger: a flick up the picture rolls it, a slow slide aims */
+    private val rollsBall get() = machine.id == "epo_bowl"
+
+    /** the air cannon: a finger on the picture aims it, pulls its trigger and shouts */
+    private val airCannon get() = machine.id == "epo_dmon"
+
+    /** the karaoke microphones; the first has no songs of its own */
+    private val singMic get() = machine.id == "ekara" || machine.id == "ekarag" || machine.id == "ekaraphs"
+
     /** Consoles that read cards: choose one, and it goes through the reader (a second time too). */
     private fun pickCard() {
         val groups = ScanCards.forMachine(machine.id)
@@ -1257,7 +1266,12 @@ class EmulatorActivity : Activity() {
     }
 
     private fun aimGun(down: Boolean, x: Float, y: Float) {
-        if (cameraSword) {
+        if (airCannon) {
+            if (handle != 0L) Native.setAnalog(handle, 0, 2 * x - 1, 2 * y - 1)
+            setTouch(1, if (down) 0x10001 else 0)
+            return
+        }
+        if (cameraSword || rollsBall) {
             if (handle != 0L) Native.setAnalog(handle, 0, if (down) 2 * x - 1 else 4f, if (down) 2 * y - 1 else 4f)
             return
         }
@@ -1279,7 +1293,8 @@ class EmulatorActivity : Activity() {
     /** plug-in games whose own memory chip keeps their save */
     private val hasSaveChip get() = machine.id == "dmbtjunc" || machine.id == "cybrtvbb" || machine.id == "doyousud" ||
         machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
-        machine.id == "drgqst" || machine.id == "duelmast"
+        machine.id == "drgqst" || machine.id == "duelmast" || machine.id == "epo_dtcj" || machine.id == "epo_doka" || machine.id == "epo_bowl" ||
+        machine.id == "epo_crok" || machine.id == "epo_dmon"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2883,7 +2898,7 @@ class EmulatorActivity : Activity() {
                 pc98?.indicators = Native.mediaActivity(handle)
                 towns?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
-                if (machine.id == "ekara") Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
+                if (singMic) Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
                 r
             }
             }
@@ -3080,7 +3095,7 @@ class EmulatorActivity : Activity() {
 
     /** The e-kara is a microphone: with a song cartridge in, the phone's stands in for it (asking the first time). */
     private fun startSingMic() {
-        if (machine.id != "ekara" || cartFile == null || dsMic != null || handle == 0L) return
+        if (!(singMic || airCannon) || (machine.id == "ekara" && cartFile == null) || dsMic != null || handle == 0L) return
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { openMic(); return }
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         if (prefs.getBoolean("singmic_asked", false)) return
@@ -3219,7 +3234,7 @@ class EmulatorActivity : Activity() {
         return PictureView(this, fw, fh).apply {
             aspect = PictureView.defaultAspect(fw, fh)
             onTap = { showMenu() }
-            if (lightGun || cameraSword) onAim = ::aimGun
+            if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
         }
     }
 
@@ -4180,6 +4195,15 @@ class EmulatorActivity : Activity() {
             val at = android.graphics.PointF((0.5f + 0.6f * (if (left) sx else rx)).coerceIn(0f, 1f), (0.5f + 0.6f * (if (left) sy else ry)).coerceIn(0f, 1f))
             Native.setAnalog(handle, 2, at.x, at.y)
             tv.cross = at; picture?.cross = at; secondPicture?.cross = at
+            return true
+        }
+        if (airCannon && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // either stick aims
+            val sx = event.getAxisValue(android.view.MotionEvent.AXIS_X); val sy = event.getAxisValue(android.view.MotionEvent.AXIS_Y)
+            val rx = event.getAxisValue(android.view.MotionEvent.AXIS_Z); val ry = event.getAxisValue(android.view.MotionEvent.AXIS_RZ)
+            val left = sx * sx + sy * sy >= rx * rx + ry * ry
+            Native.setAnalog(handle, 0, (1.2f * (if (left) sx else rx)).coerceIn(-1f, 1f), (1.2f * (if (left) sy else ry)).coerceIn(-1f, 1f))
             return true
         }
         if ((machine.skin == Skin.ABL_TV || machine.skin == Skin.PAD_TV || machine.skin == Skin.HH) && event.action == android.view.MotionEvent.ACTION_MOVE &&

@@ -1,0 +1,68 @@
+# Strike Kimeruze! Excite Bowling (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 48 176 204 208 c7c7c7
+mark 23 37 176 68 c7c7c7
+mark 74 80 156 96 5d5d5d
+mark 74 104 156 120 5d5d5d
+mark 74 128 156 144 1061b1,5d5d5d
+mark 74 152 156 168 5d5d5d
+mark 4 6 72 52 b99168 183a20 f8f4e8
+mark 10 118 64 172 c7c7c7
+mark 165 51 204 67 c7c7c7
+mark 210 51 247 67 c7c7c7
+mark 165 122 204 138 c7c7c7
+mark 210 122 247 138 c7c7c7
+mark 165 194 204 210 c7c7c7
+mark 210 194 247 210 c7c7c7
+mark 22 37 100 49 c7c7c7
+mark 22 54 100 66 c7c7c7
+mark 22 70 100 82 c7c7c7
+mark 22 87 100 99 c7c7c7
+mark 22 104 100 116 c7c7c7
+mark 22 126 80 138 c7c7c7
+mark 22 143 100 155 c7c7c7
+mark 22 160 100 171 c7c7c7
+mark 22 177 100 188 c7c7c7
+mark 20 15 54 28 c7c7c7
+mark 172 18 238 66 ae995b 481038 f8f4e8
+mark 189 187 228 199 c7c7c7
+mark 158 108 214 162 c7c7c7
+mark 36 148 224 174 d35429 f8f4e8 208060
+sign 8145742d Singles/For 1 to 6 players
+sign f5f8b296 Couples/For 1 to 3 pairs
+sign d39e2a46 Tournament/Enter the championship!
+sign c3f5c728 Spare Challenge/A mini game for points
+sign 57fd8b3a Members/Save names and faces
+sign 97432466 Records/See your results
+sign eedfcfe0 Gold Lane/Strikes come easily
+sign 6008fcff Front Desk/Back to the modes
+sign de994e3e Platinum Lane/Good for hooks
+sign 9717632e Crystal Lane/Fast and hard to bend
+sign 8e5b7eb6 Platinum
+sign 051cfdd1 Crystal
+sign d2ad954f Gold
+sign f328987c Front Desk
+sign 4d57856d Gold
+sign fddab823 Choose/Players
+sign 12885dc3 Add a/new/player?
+sign 03c3e89c Prosuke
+sign d680fbf4 Promi
+sign 6ecf158d Amao
+sign 7f889f4d Amako
+sign ae38e09d Boy
+sign 3c962af3 Girl
+sign 03798219 Face
+sign c4f067cf Eyes & Nose
+sign b85548f0 Mouth
+sign 5fe84a03 Hair
+sign 562c0ab8 Skin
+sign 50097415 My Ball
+sign 06409d8c No Handicap
+sign 77f05dfd No Hook
+sign 9add47eb Gutters On
+sign 4a42ef4d Name
+sign e095561e Face
+sign 8a86a320 Eyes & Nose
+sign f76b42d6 Player/Setup
+sign 1c49f91f Done
+sign 06901924 Go back/without/saving.
+sign 4c0cfa86 Swing the ball to start!

@@ -32,6 +32,7 @@ public:
         bool drumSerial = false;   // drum unit: hits arrive as serial bytes on IN1 bit 0 (IO event 0 + timer sampling)
         bool foodSensor = false;   // Bistro Kids' chopping board: input bits 16-19 pick the food (1-9), read as a pulse train on IN1 bit 1
         int camBlobs = 2;
+        bool camBall = false;     // a ball rolled past the camera (Excite Bowling): a flick rolls on after the finger lifts
         bool camPointer = false;  // the finger's place on the picture is where the game puts its cursor (Dragon Quest)
         bool camBar = false;       // two hands: one shape (a bar) when held together, two spots apart          // reflective stickers in view: two gloves / hands, or one sword
         bool camera = false;      // Bandai "Taikan" camera: 32x31 infrared image on ADC channel 0, clocked on IN1 bits 1-2;
@@ -43,6 +44,12 @@ public:
         uint8_t in1Default = 0;   // IN1 bits held high (MAME DIP defaults)
         bool ekara = false;       // e-kara microphone: a cartridge slot below $600000, the microphone on ADC channel 0,
                                   // and buttons and a two-digit display on one matrix over IO0 / IO1 (inputs 0-9 = MAME's EXTRA0 / EXTRA1)
+        bool slowTimer = false;   // the timer at its measured rate (2^(n+2) clocks a count) with a flag that writing 1 clears; the older entries were tuned without
+        bool irMotion = false;    // two infra-red motion controllers (hammer and wristband): inputs 16 / 17 swing or punch, 18 / 19 guard;
+                                  // reports of eight bits arrive on IN1 bit 0 after I/O event 0
+        bool lightGuns = false;   // one or two light guns: places at $6FFC and $7B18, an I/O event each per field
+        bool voices = false;      // microphones on ADC channels 0 and 1; inputs 16 / 17 stand in for a shout
+        int backupRam = 0;        // battery-backed bytes at the end of the work RAM
         bool secondMat = false;                     // option 0 plugs a second dance mat in (IN1 bit 1)
         uint8_t exDefault[3] = { 0, 0, 0 };   // SSD 2002 extended inputs EX0-EX2
     };
@@ -144,7 +151,8 @@ private:
     void renderLine(int line);
     void drawTilemapLine(int which, int line);
     void drawSpritesLine(int line);
-    void drawTileLine(int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line);
+    void drawTileLine(int tile, int bpp, int xpos, int ypos, int drawheight, int drawwidth, int flipx, int flipy, int pal, int zval, int line, int half);
+    int pixelLayout(int& flipx, int& flipy) const;
     void drawBitmapLine(int line);
     void sxPalWrite(int reg, uint8_t d);
     uint8_t sxPalRead(int reg);
@@ -166,6 +174,10 @@ private:
     std::vector<uint8_t> m_cartData;
     uint32_t m_cartLen = 0;
     struct Ekara { uint8_t select, pending, digits[2]; } m_ek = {};
+    struct Ir { int32_t left; uint8_t phase, level, bits, shift, report, code[2]; } m_ir = {};   // phase 0 idle, 1 waiting, 2 sending, 3 between reports
+    void irFrame();
+    void irTick();
+    void ioEvent(int n);
     void ekaraIo0();
     void ekaraIo1();
     uint8_t micSample() const;
@@ -191,6 +203,9 @@ private:
     float m_ax[2] = { -0.45f, 0.45f }, m_ay[2] = { 0.1f, 0.1f };
     float m_bx[2] = { -0.45f, 0.45f }, m_by[2] = { 0.1f, 0.1f };   // where the stickers are now, chasing m_ax / m_ay
     void swordCuts();
+    float m_ballVx = 0, m_ballVy = 0;    // how fast the ball was going when the finger let go
+    int m_ballT = 0;
+    void rollBall();
     int m_cutT = -1; uint32_t m_cutKeys = 0, m_cutWas = 0;         // the cut a button started
     float m_reach[2] = { 0, 0 };   // how far each glove has travelled into a punch, 0..1
     bool m_analogSet = false;
@@ -214,7 +229,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

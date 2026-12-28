@@ -1,0 +1,42 @@
+# Doraemon: TV de Asobou! Manabou! Chou Nouryoku AIUEO Zukan (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 120 28 530 80 ff7300
+mark 208 402 290 430 737373
+mark 364 402 512 430 737373
+mark 140 44 500 100 ff7300
+mark 160 364 306 396 737373
+mark 376 364 530 396 737373
+sign be535156 Great Adventure
+sign 1b5d1a23 Mystery Forest
+sign 56364f53 Mystery Sea
+sign 0982f332 Secret Land
+sign 7a32191e Hiragana
+sign 0c3143b9 Hiragana Board
+sign bcf4918e Hiragana Cards
+sign 459abd5a Hiragana Quiz
+sign 086e73bb Katakana
+sign e9d65276 Katakana Board
+sign 0955fb10 Katakana Cards
+sign a186d796 Katakana Quiz
+sign 14081ba5 English
+sign 2f79ec08 English Board
+sign a6a54ae9 English Cards
+sign 174bd6df English Quiz
+sign 9e29f16c Numbers
+sign 00aa0c69 Number Board
+sign 168bdd6d Number Cards
+sign 295b028d Number Quiz
+sign 3cf875e1 Quizzes
+sign 3e0053e7 Silhouette Quiz
+sign a0ccd804 Block Quiz
+sign 156b2938 Memory Quiz
+sign f4a739f2 Propeller Game
+sign 9a5ffd3f Space Game
+sign 761436b0 3D Picture Book
+sign c0fe711d Doraemon
+sign 761d4b40 Insects
+sign e20e6b0a Dinosaurs
+sign efadb866 Animals
+sign 3ac548bd Choose
+sign 292563a5 OK
+sign 205fb20c Enter your name
+sign 33efe41f Erase

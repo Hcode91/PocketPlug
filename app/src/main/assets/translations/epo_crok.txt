@@ -1,0 +1,54 @@
+# Croket! Itada Kinka! Banker Battle!! (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 42 48 215 65 c40000
+mark 47 74 209 87 3a3a3a
+mark 47 98 209 111 3a3a3a
+mark 47 122 209 135 3a3a3a
+mark 47 170 209 183 3a3a3a
+mark 47 50 209 63 3a3a3a
+mark 42 72 215 89 1587ad,c40000
+mark 42 96 215 113 b56617,1587ad
+mark 42 120 215 137 6f4f79,c40000,c39a1e
+mark 42 168 215 185 c39a1e
+mark 47 146 209 159 3a3a3a
+mark 36 6 226 37 860909 f8f4e8 984010
+mark 14 4 250 42 3a2541 f8f4e8 984010
+mark 14 8 250 46 3a2541 f8f4e8 984010
+mark 30 42 226 62 3c3c2e f8f4e8 2070b0
+mark 8 46 248 84 000000 f8f4e8 304820
+mark 8 124 248 142 c7c7c7
+mark 98 190 182 210 c7c7c7
+mark 112 190 180 210 000000
+mark 44 132 212 150 3a3a3a 401808 802818
+sign 64b466e9 Banker Survival Battle!
+sign 8edfb71c Free Battle!
+sign 237aa2cd Speed Hammer Battle!
+sign 427d12a3 Ranking!
+sign ee3f4b81 Back
+sign 3395c4ce Banker Survival Battle!
+sign 7fcf6b5d Free Battle!
+sign 839d5784 Speed Hammer Battle!
+sign f10f727a Ranking!
+sign f2d3eb53 Back
+sign c288e36b Start from the beginning!
+sign c7585256 Start from the beginning!
+sign 7d46dbd2 No
+sign 1ac31a9b Yes
+sign 95faee38 No
+sign 25eef026 Yes
+sign 56924b72 One Player
+sign a424b0a8 Two Player Battle
+sign 9f986053 One Player
+sign b5fffdc2 Two Player Battle
+sign 5602b422 Choose a Mode!
+sign a7fb06c1 Banker Survival Battle!
+sign 6cc8c629 Battle Code Banker
+sign 241f4710 Free Battle!
+sign 8099695a Speed Hammer Battle!
+sign a4a9f07c Ranking!
+sign 483f2a0a Choose a Fighter
+sign e24cd2c2 Choose a Stage
+sign f4765b1d Use a Battle Code Banker/(sold separately)?
+sign 9bf1b182 Please send the data
+sign 930bb170 Cancel
+sign 3707a2fe Back
+sign f2111f17 Press a controller button!

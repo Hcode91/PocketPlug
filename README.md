@@ -261,6 +261,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Marx Series 300 Electronic Bowling (1978) | `elecbowl` | TI TMS1100, lamps and LEDs | Whole games for one or two, to a perfect 300. The lane's contacts are replaced by a sweeping aim. MAME's output table is made by hand; three more entries were worked out here. Achievements |
 | Electronic Detective (Ideal, 1979) | `elecdet` | TI TMS0980 (MAME's core), LEDs | Cases were solved at all three levels. The key to the answers is on the skin; the original also had paper suspect cards and a manual. Achievements |
 | Electronic I.Q. (Conic, 1979) | `eleciq` | TI TMS1000, LEDs | Whole boards solved, two speeds. Achievement |
+| e-kara (Europe, includes 3 songs) (Takara, 2002) | `ekarag` | SSD XaviX, microphone, two LED digits | Its songs play, and a voice on the microphone is heard with them (tested with a tone). Song cartridges are in but untested |
+| e-kara Pro Headset (US, includes 3 songs) (Takara, 2002) | `ekaraphs` | SSD XaviX, microphone headset | As the European one |
+| Pac Man 2 (Entex, 1981, cyan version) | `epacman2` | Hitachi HD38820, colour VFD | One player, two with the far end as the ghosts, or the demo. Achievements |
+| Strike Kimeruze! Excite Bowling (Epoch, Japan, 2002) | `epo_bowl` | SSD 2000 (XaviX), camera, 24C04 | Whole games bowled: a finger or two throw keys stand in for the ball. English menus. Achievements |
+| Croket! Itada Kinka! Banker Battle!! (Epoch, Japan, 2003) | `epo_crok` | SSD XaviX, infra-red hammer and wristband, 24C04 | MAME marks it not working; here fights, the survival story's start and Speed Hammer run with the hammer. English menus. Achievements |
+| Doraemon-goe de Dokan! Wakuwaku Kuukihou!! (Epoch, Japan, 2002) | `epo_dmon` | SSD 2002 (XaviX), light sensor, microphone, 24C02 | Menus and the dinosaur game played with aiming and shouting. English menus |
+| Doko Demo Doraemon Nihon Ryokou Game DX: Taikan! Doko Dora Grand Prix! (Epoch, Japan, 2004) | `epo_doka` | SSD 2002 (SuperXaviX) with its half-pixel text mode, battery-backed RAM | Several turns of the board game played. English menus |
+| Doraemon: TV de Asobou! Manabou! Chou Nouryoku AIUEO Zukan (Epoch, Japan, 2006) | `epo_dabj` | SSD XaviX 2 with its geometry unit, polygons, timers and speech | MAME marks it not working; here the boards with their 3D pictures and the adventure's start run. English menus |
+| Doraemon Taiko AIUEO Zukan (Epoch, Japan, 2010) | `epo_dab2j` | SSD XaviX 2, as above | MAME marks it not working; here drum songs and the word boards were played. English menus. Achievements |
+| Doraemon Taikan Take-copter! Sora Tobu Daibouken (Epoch, Japan, 2006) | `epo_dtcj` | SSD XaviX 2, as above, 24C04 | MAME marks it not working; here the story's first flight runs. English menus |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -295,7 +305,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 
 ## English translations
 
-Some games in other languages can be played in English: open the menu in the game and choose *Translate to English*. The translations are made by AI and may contain mistakes. They are drawn over the picture while you play, so the ROM isn't changed and voices stay as they are. So far: Bistro Kids and Computer Mah-jong Yakuman (its text line, with every hand name). To correct or add one, see `app/src/main/assets/translations/` (one line per caption; the format is described in `app/src/main/cpp/common/translate.h`).
+Some games in other languages can be played in English: open the menu in the game and choose *Translate to English*. The translations are made by AI and may contain mistakes. They are drawn over the picture while you play, so the ROM isn't changed and voices stay as they are. So far: Bistro Kids and Computer Mah-jong Yakuman (its text line, with every hand name). Kenshin Dragon Quest, Duel Station and Dress Mania TV have speeches and menus in English; Excite Bowling, Croket! Banker Battle and the five Doraemon games by Epoch their menus only. To correct or add one, see `app/src/main/assets/translations/` (one line per caption; the format is described in `app/src/main/cpp/common/translate.h`).
 
 ## Required files
 
@@ -556,6 +566,17 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Conic Electronic I.Q. | `eleciq` | `mp0908` | 1,024 bytes | `db59b82c` |
 | Conic Electronic I.Q. | `eleciq` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
 | Conic Electronic I.Q. | `eleciq` | `tms1000_eleciq_output.pla` | 365 bytes | `b8e04232` |
+| Takara e-kara (Europe, includes 3 songs) | `ekarag` | `ekaragermany.bin` | 2,097,152 bytes | `644f06b0` |
+| Takara e-kara Pro Headset (US, includes 3 songs) | `ekaraphs` | `ekaraheadset.bin` | 2,097,152 bytes | `dd9b3cd7` |
+| Entex Pac Man 2 | `epacman2` | `hd38820a23` | 4,352 bytes | `6eab640f` |
+| Entex Pac Man 2 | `epacman2` | `epacman2.svg` | 262,468 bytes | `95aeee41` |
+| Epoch Strike Kimeruze! Excite Bowling | `epo_bowl` | `bowling.bin` | 2,097,152 bytes | `d34f8d9e` |
+| Epoch Croket! Itada Kinka! Banker Battle!! | `epo_crok` | `sgm3244.u2` | 4,194,304 bytes | `a801779b` |
+| Epoch Doraemon-goe de Dokan! Wakuwaku Kuukihou!! | `epo_dmon` | `doraemon.bin` | 4,194,304 bytes | `d8f5412f` |
+| Epoch Doko Demo Doraemon Nihon Ryokou Game DX: Taikan! Doko Dora Grand Prix! | `epo_doka` | `doka.u1` | 4,194,304 bytes | `853266d2` |
+| Epoch Doraemon: TV de Asobou! Manabou! Chou Nouryoku AIUEO Zukan | `epo_dabj` | `dabj.u3` | 8,388,608 bytes | `9ebc1384` |
+| Epoch Doraemon Taiko AIUEO Zukan | `epo_dab2j` | `dab2j.u4` | 8,388,608 bytes | `e3d12ee6` |
+| Epoch Doraemon Taikan Take-copter! Sora Tobu Daibouken | `epo_dtcj` | `dtcj.u2` | 8,388,608 bytes | `64c2aabb` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

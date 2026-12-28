@@ -1,0 +1,37 @@
+# Doko Demo Doraemon Nihon Ryokou Game DX (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 118 8 424 36 33a2a2,19adad f8f4e0 2090b0
+mark 118 2 424 23 c7c7c7 f8f4e0 2090b0
+mark 86 46 352 70 3f873f
+mark 56 206 122 223 c7c7c7 703020 703020
+mark 176 206 242 223 c7c7c7 703020 703020
+mark 296 206 364 223 c7c7c7 703020 703020
+mark 414 206 474 223 c7c7c7 703020 703020
+mark 166 30 336 48 93814d d8d498 d8d498
+mark 120 23 390 39 6b5e38 d8d498 d8d498
+mark 48 131 130 148 090984 f0f0f0 090984
+mark 48 151 130 188 090984 f0f0f0 090984
+mark 162 131 242 148 090984 f0f0f0 090984
+mark 162 151 242 188 090984 f0f0f0 090984
+mark 272 131 352 148 090984 f0f0f0 090984
+mark 272 151 352 188 090984 f0f0f0 090984
+mark 382 131 466 148 090984 f0f0f0 090984
+mark 382 151 466 188 090984 f0f0f0 090984
+sign 36d4d729 Choose a game!
+sign 30bb0761 Choose players
+sign 78ef052e Name Entry
+sign eb72f5ce Japan Trip Party
+sign bb5083de Name Entry
+sign bc07a322 Doko Dora Grand Prix!
+sign 6ff94b5d Doko Dora Album
+sign 5c65d151 Left
+sign e48d5111 Right
+sign 70d0ed06 OK
+sign 4db9501e Back
+sign 74bcd4b6 Who's playing?
+sign 76268e06 Whose name will you change?
+sign 3d728ca6 Back
+sign 165c75cd Start!
+sign 9a51a9fa None
+sign 33ab3ee6 Join
+sign 82c777e6 Leave
+sign e049cb7d Joined!
