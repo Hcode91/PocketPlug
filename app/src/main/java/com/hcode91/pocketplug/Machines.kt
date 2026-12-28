@@ -3069,7 +3069,7 @@ object Machines {
             setup = listOf(
                 "The game is in Japanese, with letters and numbers in English too. For English menus, tap MENU and choose Translate to English (made by AI, so it may contain mistakes; speech and stories stay Japanese). Not working in MAME yet; it runs here.",
                 "First it asks for a name: touch a few squares of the page, then OK. MENU leaves the title.",
-                "The lever chooses, OK decides. On the boards touch any square: the lever turns the picture, BACK and OK make it smaller and bigger, PICTURE shows another one.",
+                "The wheel chooses, OK decides. On the boards touch any square: the wheel and the red lever turn the picture, BACK and OK make it smaller and bigger, PICTURE shows another one.",
                 "Each square also shows its letter and its number, for the English and number boards. A keyboard types them.",
             ),
         ),

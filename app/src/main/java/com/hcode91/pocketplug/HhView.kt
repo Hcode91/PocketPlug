@@ -404,7 +404,8 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
             } else if (k.kind == HhSkin.Kind.SWITCH) {
                 if (abs(x - k.x) < reach && abs(y - k.y) < k.r * 2f) return i
             } else if (k.bw > 0f) {
-                if (abs(x - k.x) < k.bw / 2 + 20f && abs(y - k.y) < k.bh / 2 + 20f) return i
+                val slop = if (k.code) 1f else 20f     // squares of a page touch each other
+                if (abs(x - k.x) < k.bw / 2 + slop && abs(y - k.y) < k.bh / 2 + slop) return i
             } else if (hypot(x - k.x, y - k.y) < reach) {
                 // a stick and a direction pad side by side: the nearer one takes the thumb
                 val d = hypot(x - k.x, y - k.y) / k.r
