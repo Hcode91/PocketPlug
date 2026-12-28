@@ -160,10 +160,10 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             }
             "ham", "pom" -> {
                 cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
-                val key = if (theme == "ham") 0xFFE05870.toInt() else 0xFF8C5CC0.toInt()
-                btns += Btn(0x20, "◀", W * 0.27f, H * 0.83f, H * 0.055f, key, Color.WHITE); btns += Btn(0x10, "▶", W * 0.49f, H * 0.83f, H * 0.055f, key, Color.WHITE)
-                btns += Btn(4, "▲", W * 0.38f, H * 0.75f, H * 0.055f, key, Color.WHITE); btns += Btn(8, "▼", W * 0.38f, H * 0.91f, H * 0.055f, key, Color.WHITE)
-                btns += Btn(2, "✕", W * 0.80f, H * 0.90f, H * 0.052f, 0xFF4A9CD8.toInt(), Color.WHITE); btns += Btn(1, "○", W * 0.89f, H * 0.77f, H * 0.06f, 0xFFF4B428.toInt(), Color.WHITE)
+                val key = if (theme == "ham") 0xFF3C94A8.toInt() else 0xFFF4DC40.toInt(); val mark = if (theme == "ham") Color.WHITE else 0xFF30384A.toInt()
+                btns += Btn(0x20, "◀", W * 0.27f, H * 0.83f, H * 0.055f, key, mark); btns += Btn(0x10, "▶", W * 0.49f, H * 0.83f, H * 0.055f, key, mark)
+                btns += Btn(4, "▲", W * 0.38f, H * 0.75f, H * 0.055f, key, mark); btns += Btn(8, "▼", W * 0.38f, H * 0.91f, H * 0.055f, key, mark)
+                btns += Btn(2, "✕", W * 0.80f, H * 0.90f, H * 0.052f, if (theme == "ham") 0xFF3C70C8.toInt() else 0xFFF070A8.toInt(), Color.WHITE); btns += Btn(1, "○", W * 0.89f, H * 0.77f, H * 0.06f, if (theme == "ham") 0xFFF07830.toInt() else 0xFFF4DC40.toInt(), mark)
             }
             "aura2" -> {
                 cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
@@ -238,8 +238,8 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             "hero" -> drawHero(c)
             "ninja" -> drawNinjaBox(c)
             "dragon" -> drawUnit(c, 0xFF0E1A3C.toInt(), 0xFF3FA0F0.toInt(), 0xFFF07828.toInt(), 0xFF4A5468.toInt(), 0xFF20283A.toInt())
-            "ham" -> drawUnit(c, 0xFFFFF0D0.toInt(), 0xFFF09030.toInt(), 0xFFE05870.toInt(), 0xFFF8D8A0.toInt(), 0xFFD8A050.toInt())
-            "pom" -> drawUnit(c, 0xFFFFE4F0.toInt(), 0xFFF06CA0.toInt(), 0xFF8CD0F0.toInt(), 0xFFFCC0D8.toInt(), 0xFFE07CA8.toInt())
+            "ham" -> drawUnit(c, 0xFF2C8C94.toInt(), 0xFFF07830.toInt(), 0xFFF8D050.toInt(), 0xFFF8D4A8.toInt(), 0xFFF0B0D8.toInt())
+            "pom" -> drawUnit(c, 0xFFF8E8A0.toInt(), 0xFFE0408C.toInt(), 0xFF50A898.toInt(), 0xFF8CDCE0.toInt(), 0xFF5CBCC8.toInt())
             "aura", "aura2" -> drawUnit(c, 0xFFFFF2C8.toInt(), 0xFFF6B41C.toInt(), 0xFFE8641C.toInt(), 0xFFF07A1C.toInt(), 0xFFB84A08.toInt())
             "explorer" -> drawExplorer(c)
             "parade" -> drawParade(c)
@@ -570,7 +570,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
 
     private fun drawCamera(c: Canvas, held: Int) {
         val W = width.toFloat()
-        val frame = when (theme) { "onmyou" -> 0xFFB3201B.toInt(); "punch" -> 0xFF5E3B1C.toInt(); "rainbow" -> 0xFFFFFFFF.toInt(); "ninja", "aura", "aura2" -> 0xFFF08A1C.toInt(); "dragon" -> 0xFF3FA0F0.toInt(); "ham" -> 0xFFF09030.toInt(); "pom" -> 0xFFF06CA0.toInt(); else -> 0xFF9AA4AE.toInt() }
+        val frame = when (theme) { "onmyou" -> 0xFFB3201B.toInt(); "punch" -> 0xFF5E3B1C.toInt(); "rainbow" -> 0xFFFFFFFF.toInt(); "ninja", "aura", "aura2" -> 0xFFF08A1C.toInt(); "dragon" -> 0xFF3FA0F0.toInt(); "ham" -> 0xFFF09030.toInt(); "pom" -> 0xFFC8203C.toInt(); else -> 0xFF9AA4AE.toInt() }
         paint.color = 0xCC0B0B12.toInt(); c.drawRoundRect(cam, W * 0.03f, W * 0.03f, paint)
         stroke.color = frame; stroke.strokeWidth = W * 0.008f; c.drawRoundRect(cam, W * 0.03f, W * 0.03f, stroke)
         // faint grid, the camera's 32 x 31 pixels in eights
@@ -588,9 +588,20 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             val r = cam.height() * (if (hit) 0.13f else 0.1f)
             paint.shader = RadialGradient(x, y, r * 1.8f, 0xAAFFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
             c.drawCircle(x, y, r * 1.8f, paint); paint.shader = null
-            paint.color = if (g == 0) 0xFFE8E8F0.toInt() else 0xFFD8DCE6.toInt()
-            c.drawRoundRect(x - r, y - r, x + r, y + r, r * 0.25f, r * 0.25f, paint)
-            paint.color = 0x66FFFFFF; c.drawRect(x - r * 0.7f, y - r * 0.7f, x, y, paint)
+            if (theme == "ham") {
+                // a fluffy white glove with its lilac cuff
+                paint.color = 0xFFA8A0C8.toInt(); c.drawRoundRect(x - r * 0.7f, y + r * 0.5f, x + r * 0.7f, y + r * 1.35f, r * 0.2f, r * 0.2f, paint)
+                paint.color = 0xFFFDFBF4.toInt(); for (k in 0 until 12) { val a = Math.toRadians(k * 30.0); c.drawCircle(x + r * 0.78f * Math.cos(a).toFloat(), y + r * 0.78f * Math.sin(a).toFloat(), r * 0.3f, paint) }; c.drawCircle(x, y, r * 0.85f, paint)
+            } else if (theme == "pom") {
+                // a tinsel pom-pom, a white and a red one, on its ring
+                stroke.color = 0xFFD8C8A8.toInt(); stroke.strokeWidth = r * 0.14f; c.drawCircle(x, y + r * 1.2f, r * 0.26f, stroke)
+                for (k in 0 until 40) { val a = Math.toRadians(k * 9.0); stroke.strokeWidth = r * 0.13f; stroke.color = if (g == 0) (if (k % 2 == 0) 0xFFFFFFFF.toInt() else 0xFFD0D4DC.toInt()) else (if (k % 2 == 0) 0xFFD8203C.toInt() else 0xFF9C0C24.toInt()); val q = r * (if (k % 3 == 0) 1.22f else 1.05f); c.drawLine(x, y, x + q * Math.cos(a).toFloat(), y + q * Math.sin(a).toFloat(), stroke) }
+                paint.color = 0xFFF4F0F0.toInt(); c.drawCircle(x, y, r * 0.42f, paint)
+            } else {
+                paint.color = if (g == 0) 0xFFE8E8F0.toInt() else 0xFFD8DCE6.toInt()
+                c.drawRoundRect(x - r, y - r, x + r, y + r, r * 0.25f, r * 0.25f, paint)
+                paint.color = 0x66FFFFFF; c.drawRect(x - r * 0.7f, y - r * 0.7f, x, y, paint)
+            }
             text.textSize = r * 0.8f; text.color = 0xFF30384A.toInt()
             if (nStickers > 1) c.drawText(if (g == 0) "L" else "R", x, y + r * 0.3f, text)
         }
