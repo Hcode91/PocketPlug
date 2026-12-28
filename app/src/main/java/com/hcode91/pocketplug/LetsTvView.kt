@@ -117,7 +117,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
         }
     }
 
-    private class Btn(val bit: Int, val label: String, var cx: Float = 0f, var cy: Float = 0f, var r: Float = 0f, val fill: Int, val ink: Int)
+    private class Btn(val bit: Int, val label: String, var cx: Float = 0f, var cy: Float = 0f, var r: Float = 0f, val fill: Int, val ink: Int, val square: Boolean = false)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -152,7 +152,12 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
                 btns += Btn(1 shl 16, "A", W * 0.34f, H * 0.83f, H * 0.085f, 0xFFD02828.toInt(), Color.WHITE)
                 btns += Btn(1 shl 19, "B", W * 0.85f, H * 0.83f, H * 0.085f, 0xFF2A56C8.toInt(), Color.WHITE)
             }
-            "ninja", "dragon", "aura" -> {
+            "ninja" -> {                                          // the box's two black keys, X above O
+                cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
+                btns += Btn(1 shl 17, "✕", W * 0.3f, H * 0.79f, H * 0.062f, 0xFF14161C.toInt(), Color.WHITE, square = true)
+                btns += Btn(1 shl 16, "○", W * 0.47f, H * 0.79f, H * 0.062f, 0xFF14161C.toInt(), Color.WHITE, square = true)
+            }
+            "dragon", "aura" -> {
                 // camera window up top, the unit's keys along the bottom
                 cam.set(W * 0.06f, H * 0.05f, W * 0.94f, H * 0.62f)
                 btns += Btn(1 shl 17, "✕", W * 0.3f, H * 0.83f, H * 0.07f, 0xFF20304A.toInt(), 0xFFE8EEF8.toInt())
@@ -213,7 +218,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
             "drums" -> drawDrums(c, held)
             "rainbow" -> drawRainbow(c)
             "hero" -> drawHero(c)
-            "ninja" -> drawUnit(c, 0xFFF4F1EA.toInt(), 0xFFF08A1C.toInt(), 0xFF2E6FD8.toInt(), 0xFF3A62C8.toInt(), 0xFF1C3A8E.toInt())
+            "ninja" -> drawNinjaBox(c)
             "dragon" -> drawUnit(c, 0xFF0E1A3C.toInt(), 0xFF3FA0F0.toInt(), 0xFFF07828.toInt(), 0xFF4A5468.toInt(), 0xFF20283A.toInt())
             "aura", "aura2" -> drawUnit(c, 0xFFFFF2C8.toInt(), 0xFFF6B41C.toInt(), 0xFFE8641C.toInt(), 0xFFF07A1C.toInt(), 0xFFB84A08.toInt())
             "explorer" -> drawExplorer(c)
@@ -412,6 +417,30 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
         paint.color = 0x88FFFFFF.toInt(); c.drawCircle(lx - lr * 0.2f, ly - lr * 0.2f, lr * 0.14f, paint)
     }
 
+    /** Naruto's blue box: the lens with its four screws, the two keys, a seam, a plain lid label and the orange strip along the front */
+    private fun drawNinjaBox(c: Canvas) {
+        val W = width.toFloat(); val H = height.toFloat()
+        c.drawColor(0xFFF4F1EA.toInt())
+        stroke.color = 0xFFF08A1C.toInt(); stroke.strokeWidth = H * 0.05f; c.drawArc(-W * 0.2f, -H * 0.3f, W * 1.2f, H * 1.3f, 200f, 140f, false, stroke)
+        val l = W * 0.04f; val t = H * 0.66f; val r = W * 0.96f; val b = H * 0.985f; val q = W * 0.015f
+        paint.color = 0x44000000; c.drawRoundRect(l + 6, t + 8, r + 6, b + 8, q, q, paint)
+        paint.color = 0xFF2C5EB8.toInt(); c.drawRoundRect(l, t, r, b, q, q, paint)
+        paint.color = 0xFF1E4488.toInt(); c.drawRect(l, H * 0.885f, r, b - q, paint); c.drawRoundRect(l, b - q * 3, r, b, q, q, paint)
+        stroke.color = 0xFF183870.toInt(); stroke.strokeWidth = H * 0.008f; c.drawLine(W * 0.575f, t, W * 0.575f, b, stroke)
+        // the lens
+        val x = W * 0.145f; val y = H * 0.79f; val s = H * 0.075f
+        paint.color = 0xFF17181C.toInt(); c.drawRect(x - s, y - s, x + s, y + s, paint)
+        paint.color = 0xFFC8B070.toInt(); for (sx in intArrayOf(-1, 1)) for (sy in intArrayOf(-1, 1)) c.drawCircle(x + sx * s * 0.72f, y + sy * s * 0.72f, s * 0.12f, paint)
+        paint.color = 0xFF3A4A6A.toInt(); c.drawCircle(x, y, s * 0.42f, paint); paint.color = 0x99FFFFFF.toInt(); c.drawCircle(x - s * 0.14f, y - s * 0.14f, s * 0.1f, paint)
+        // the lid's label, a plain whirl
+        c.save(); c.clipRect(W * 0.61f, H * 0.695f, W * 0.925f, H * 0.86f); c.drawColor(0xFFD8431C.toInt())
+        val cx = W * 0.77f; val cy = H * 0.778f
+        for (k in 5 downTo 1) { paint.color = if (k % 2 == 0) 0xFFF6B41C.toInt() else 0xFF1C9C8C.toInt(); c.drawOval(cx - k * W * 0.045f, cy - k * H * 0.03f, cx + k * W * 0.045f, cy + k * H * 0.03f, paint) }
+        c.restore()
+        paint.color = 0xFFF08A1C.toInt(); c.drawRect(W * 0.61f, H * 0.905f, W * 0.94f, H * 0.965f, paint)
+        paint.color = 0xFFF6C060.toInt(); for (k in 0 until 7) c.drawCircle(W * (0.64f + k * 0.045f), H * 0.935f, H * 0.012f, paint)
+    }
+
     private fun drawExplorer(c: Canvas) {
         val W = width.toFloat(); val H = height.toFloat()
         // an old map: parchment, a dotted route, mountains and a compass rose
@@ -548,6 +577,12 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
     }
 
     private fun drawButton(c: Canvas, b: Btn, down: Boolean) {
+        if (b.square) {
+            paint.color = 0x44000000; c.drawRoundRect(b.cx - b.r * 0.92f, b.cy - b.r * 0.86f, b.cx + b.r * 1.04f, b.cy + b.r * 1.08f, b.r * 0.2f, b.r * 0.2f, paint)
+            paint.color = if (down) 0xFF3A3E4A.toInt() else b.fill; c.drawRoundRect(b.cx - b.r, b.cy - b.r, b.cx + b.r, b.cy + b.r, b.r * 0.2f, b.r * 0.2f, paint)
+            text.textSize = b.r * 1.1f; text.color = b.ink; c.drawText(b.label, b.cx, b.cy + text.textSize * 0.36f, text)
+            return
+        }
         paint.color = 0x44000000; c.drawCircle(b.cx + b.r * 0.06f, b.cy + b.r * 0.1f, b.r, paint)
         val base = b.fill
         paint.color = Color.BLACK   // (the shadow's see-through colour would thin the key out)
