@@ -550,7 +550,7 @@ uint16_t Spg2xxCore::porta_r()
         return v;
     }
     if (m_cfg.board == 19) return uint16_t((m_inputs >> 7 & 1) << 8 | (m_inputs >> 8 & 1) << 12);     // the shoulder buttons
-    if (m_cfg.board == 20) return uint16_t(~m_inputs & 0x03ff) | 0xfc00;
+    if (m_cfg.board == 20 || m_cfg.board == 25) return uint16_t(~m_inputs & 0x03ff) | 0xfc00;
     if (m_cfg.board == 15) return uint16_t((~m_inputs & 0xefff) | m_i2c08.read() << 12);      // inputs wired straight to port A, active low
     if (m_cfg.board == 16) {
         // Thunder Action's weapon, active low. Inputs: 0 trigger / start, 1 music, 2 reload (the trigger, pointed away),
@@ -651,6 +651,7 @@ uint16_t Spg2xxCore::portb_r()
     if (m_cfg.board == 18) return 0x0080;      // the batteries are fine
     if (m_cfg.board == 19) return uint16_t((m_inputs & 0x07) | (m_inputs >> 3 & 1) << 7 | (m_inputs & 0x70));     // right is bit 7
     if (m_cfg.board == 20) return 0xffff;
+    if (m_cfg.board == 25) return uint16_t(m_i2c24.read() << 1 | (m_tetrLatch & 1) << 6);
     if (m_cfg.board == 8 || m_cfg.board == 17) return uint16_t(m_inputs & 0x7f);   // "P2", active high: up, down, left, right, buttons 1-3
     // "P2", active high: up, down, left, right, buttons 1-3; bits 7-15 idle high
     if (m_cfg.board == 6) return uint16_t(0xff80 | (m_inputs & 0x7f));
@@ -820,6 +821,16 @@ void Spg2xxCore::portb_w(uint16_t data, uint16_t dir)
     if (m_cfg.board == 22) {
         if (dir & 2) m_i2c08.scl_(data >> 1 & 1);
         if (dir & 1) m_i2c08.sda(data & 1);
+        m_prev_portb = data;
+        return;
+    }
+    if (m_cfg.board == 25) {
+        // epo_tetr_game_state::epo_tetr_portb_w: bit 0 clock and bit 1 data of the EEPROM, 4 latches the second pad, 5 shifts it
+        if (dir & 1) m_i2c24.scl_(data & 1);
+        if (dir & 2) m_i2c24.sda(data >> 1 & 1);
+        const uint16_t rise = data & ~m_prev_portb & dir;
+        if (rise & 0x10) m_tetrLatch = uint16_t(~(m_inputs >> 16) & 0xff);
+        if (rise & 0x20) m_tetrLatch >>= 1;
         m_prev_portb = data;
         return;
     }
@@ -1068,6 +1079,7 @@ bool Spg2xxCore::saveState(std::vector<uint8_t>& out)
     if (m_cfg.i2cSave) w.put(m_i2c24);
     if (m_cfg.board == 15 || m_cfg.board == 22) w.put(m_i2c08);
     if (m_cfg.board == 20) w.put(m_eep16);
+    if (m_cfg.board == 25) { w.put(m_i2c24); w.put(m_tetrLatch); w.put(m_prev_portb); }
     if (!m_sram.empty()) w.raw(m_sram.data(), m_sram.size() * 2);
     for (auto* t : m_machine.m_timers) {
         w.put(t->m_start); w.put(t->m_expire); w.put(t->m_period); w.put(t->m_param); w.put(t->m_enabled); w.put(t->m_seq);
@@ -1087,6 +1099,7 @@ bool Spg2xxCore::loadState(const std::vector<uint8_t>& in)
     if (m_cfg.i2cSave) r.get(m_i2c24);
     if (m_cfg.board == 15 || m_cfg.board == 22) r.get(m_i2c08);
     if (m_cfg.board == 20) r.get(m_eep16);
+    if (m_cfg.board == 25) { r.get(m_i2c24); r.get(m_tetrLatch); r.get(m_prev_portb); }
     if (!m_sram.empty()) r.raw(m_sram.data(), m_sram.size() * 2);
     for (auto* t : m_machine.m_timers) {
         r.get(t->m_start); r.get(t->m_expire); r.get(t->m_period); r.get(t->m_param); r.get(t->m_enabled); r.get(t->m_seq);

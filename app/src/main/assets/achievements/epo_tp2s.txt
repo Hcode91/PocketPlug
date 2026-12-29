@@ -1,0 +1,3 @@
+# Epoch Tokyo Friend Park II Special!, Wall Crash: 0x65b and 0x2304 are the total, 0x64f the jumps done, 0xbe is 0 when player 1 plays and not the demo
+wall | Stuck On You | Score 20 on the Wall Crash wall | 10 | u8[0x65b]>=20 && u8[0x65b]<=200 && u8[0x2304]==u8[0x65b] && u8[0x64f]>=1 && u8[0x64f]<=4 && u8[0xbe]==0 @60
+hundred | High Jump | Reach 100 points in Wall Crash | 30 | u8[0x65b]>=100 && u8[0x65b]<=200 && u8[0x2304]==u8[0x65b] && u8[0x64f]>=1 && u8[0x64f]<=4 && u8[0xbe]==0 @60

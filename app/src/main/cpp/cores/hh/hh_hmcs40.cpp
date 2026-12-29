@@ -15,7 +15,7 @@ struct InBit { uint16_t mask; int src; };
 struct InRow { InBit bits[4]; };
 
 enum { P2_LEFT = 14, P2_RIGHT = 15, P2_FIRE = 16 };   // second player's stick (bits 12-15) and button
-enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN, EGALAXN2, EINVADER2, EPACMAN2 };
+enum Kind { ALNATTCK, BAMBBALL, BBTIME, BDORAMON, BFRISKYT, BMBOXING, BPENGO, BULTRMAN, BZAXXON, CDKONG, CGALAXN, CMSPACMN, CPACMAN, EGALAXN2, EINVADER2, EPACMAN2, ETURTLES, ESTARGTE };
 
 }
 
@@ -119,6 +119,23 @@ const Hmcs40Game kGames[] = {
         { { { 0x01, LEFT }, { 0x02, RIGHT2 } } },
         { { { 0x01, B1 }, { 0x02, P2_FIRE } } },
     } },
+    // Entex Turtles (1982): HD38820A43 and a COP411L for the sound; D1-D6 select the inputs on INT0 / INT1.
+    // Options: 0 players (0 one, 1 two, 2 demo), 1 difficulty, 3 the speed knob (0 slow, 1 middle, 2 fast)
+    { "eturtles", ETURTLES, HMCS40::HMCS45, false, 400000, "hd38820a43", "eturtles.svg", 15, 28, 5, {
+        { { { 0x01, UP }, { 0x02, DOWN2 } } },
+        { { { 0x01, DOWN }, { 0x02, UP2 } } },
+        { { { 0x01, LEFT }, { 0x02, RIGHT2 } } },
+        { { { 0x01, RIGHT }, { 0x02, LEFT2 } } },
+        { { { 0x02, B1 } } },
+    } },
+    // Entex Stargate (1982): HD38820A42 and a COP411L, on Turtles' board. B1 turn round, B2 smart bomb, B3 thrust, B4 fire, B5 inviso
+    { "estargte", ESTARGTE, HMCS40::HMCS45, false, 400000, "hd38820a42", "estargte.svg", 14, 28, 5, {
+        { { { 0x01, B5 }, { 0x02, B2 } } },
+        { { { 0x01, B4 }, { 0x02, B1 } } },
+        { { { 0x01, UP }, { 0x02, DOWN } } },
+        { { { 0x01, B3 } } },
+        { { { 0x01, OPT + 0 }, { 0x02, OPT + 1 } } },
+    } },
     { "cdkong", CDKONG, HMCS40::HMCS45, false, 400000, "hd38820a45", "cdkong.svg", 11, 28, 0, {} },
 };
 
@@ -132,7 +149,7 @@ const Hmcs40Game* find(const std::string& id)
 
 bool HhHmcs40Core::known(const std::string& game) { return find(game) != nullptr; }
 
-HhHmcs40Core::HhHmcs40Core(const std::string& game) : m_g(find(game))
+HhHmcs40Core::HhHmcs40Core(const std::string& game) : m_g(find(game)), m_copRom(0x200, 0), m_cop(this, m_copRom.data(), Cop420::Small())
 {
     std::memset(&m_s, 0, sizeof(m_s));
 }
@@ -143,6 +160,13 @@ bool HhHmcs40Core::load(const std::vector<RomFile>& roms, std::string& error)
     const RomFile* rom = nullptr;
     for (auto& r : roms) if (r.name == m_g->rom) rom = &r;
     if (!rom) { error = std::string("Missing ") + m_g->rom; return false; }
+    if (hasCop()) {
+        const char* name = m_g->kind == ETURTLES ? "cop411l-ked_n" : "cop411l-kec_n";
+        const RomFile* sub = nullptr;
+        for (auto& r : roms) if (r.name == name && r.data.size() == m_copRom.size()) sub = &r;
+        if (!sub) { error = std::string("Missing ") + name; return false; }
+        std::memcpy(m_copRom.data(), sub->data.data(), m_copRom.size());
+    }
     if (!loadScreen(roms, m_g->svg, m_g->rows, m_g->cols, error)) return false;
     // MAME region: the first 0x1000 bytes at 0, then 0x100 bytes of pattern ROM at 0x1e80
     // (HMCS42/43: 0x800 bytes at 0, then 0x80 at 0xf00, in a 0x1000 region)
@@ -163,7 +187,36 @@ void HhHmcs40Core::reset()
 {
     std::memset(&m_s, 0, sizeof(m_s));
     m_cpu.reset();
+    if (hasCop()) { m_copIrq = 0; m_copVol = m_g->kind == ESTARGTE ? 8 / 15.0 : 1.0; m_copDue = 0; m_cop.reset(); }
     inputsChanged();
+}
+
+bool HhHmcs40Core::hasCop() const { return m_g && (m_g->kind == ETURTLES || m_g->kind == ESTARGTE); }
+
+int HhHmcs40Core::runCpu(int n)
+{
+    if (!hasCop()) return m_cpu.run(n);
+    // the two chips talk with single lines: an instruction of the first, then as many of the second as fit in its time
+    const double ratio = (m_g->kind == ETURTLES ? 215000.0 : 195000.0) / 4.0 / m_hz;
+    int done = 0;
+    while (done < n) {
+        const int c = m_cpu.run(1);
+        done += c;
+        for (m_copDue += c * ratio; m_copDue >= 1.0; m_copDue -= 1.0) m_cop.step();
+    }
+    return done;
+}
+
+uint8_t HhHmcs40Core::copReadL()
+{
+    return uint8_t(m_s.r[0] | (m_g->kind == ESTARGTE ? (m_s.d & 1) << 7 : 0));      // Stargate's acknowledge is on L7, Turtles' on G0
+}
+
+void HhHmcs40Core::copWriteG(uint8_t g)
+{
+    if (m_g->kind != ESTARGTE) return;
+    m_copVol = ((g & 7) | 8) / 15.0;
+    speakerLevel(m_copSk * m_copVol);
 }
 
 uint16_t HhHmcs40Core::readInputs(int columns) const
@@ -190,6 +243,18 @@ void HhHmcs40Core::setInterrupt(int line, bool state)
 void HhHmcs40Core::inputsChanged()
 {
     switch (m_g->kind) {
+    case ETURTLES: case ESTARGTE: {
+        static const double knob[3] = { 325000, 400000, 475000 };
+        setClock(knob[m_opt[3] >= 0 && m_opt[3] < 3 ? m_opt[3] : 1] / 4.0);
+        uint16_t v = readInputs(5);
+        if (m_g->kind == ETURTLES) {
+            if ((m_s.inpMux & 0x10) && !m_opt[1]) v |= 1;
+            if (m_s.inpMux & 0x20) v |= uint16_t(m_opt[0] == 1 ? 1 : m_opt[0] == 2 ? 2 : 0);
+        }
+        setInterrupt(0, (v & 1) || m_copIrq);
+        setInterrupt(1, v & 2);
+        break;
+    }
     case BBTIME: setInterrupt(0, readInputs(5) != 0); setInterrupt(1, in(B1)); break;
     case BPENGO: setInterrupt(0, readInputs(4) != 0); setInterrupt(1, in(B1)); break;
     case BDORAMON: setInterrupt(0, in(LEFT)); setInterrupt(1, in(B1)); break;
@@ -204,7 +269,8 @@ void HhHmcs40Core::inputsChanged()
 
 void HhHmcs40Core::updateDisplay()
 {
-    m_disp.matrix(now(), m_s.grid, m_s.plate);
+    if (m_g->kind == ETURTLES) m_disp.matrix(now(), m_s.grid, m_s.plate | (m_s.d >> 10 & 1) << 7);     // D10 shares R13's plate
+    else m_disp.matrix(now(), m_s.grid, m_s.plate);
 }
 
 uint8_t HhHmcs40Core::readR(int index)
@@ -271,6 +337,8 @@ void HhHmcs40Core::writeR(int index, uint8_t data)
         [[fallthrough]];
     case BBTIME:
     case BPENGO:
+    case ETURTLES:
+    case ESTARGTE:
         if (index < 7) {
             // R0x-R6x: vfd plate
             int shift = index * 4;
@@ -329,6 +397,13 @@ void HhHmcs40Core::writeD(uint16_t data, uint16_t mask)
     (void)mask;
     m_s.d = data;
     switch (m_g->kind) {
+    case ETURTLES: case ESTARGTE: {
+        const uint8_t mux = data >> 1 & 0x3f;       // D1-D6: input mux (INT0, INT1)
+        if (mux != m_s.inpMux) { m_s.inpMux = mux; inputsChanged(); }
+        m_s.grid = data >> (m_g->kind == ETURTLES ? 1 : 2) & 0x7fff;     // D1-D15: vfd grid
+        updateDisplay();
+        break;
+    }
     case ALNATTCK:
         speaker(data >> 4 & 1);                     // D4: speaker
         m_s.inpMux = data >> 7 & 0x7f;              // D7-D13: input mux
@@ -448,19 +523,21 @@ bool HhHmcs40Core::saveState(std::vector<uint8_t>& out)
     put(&m_s, sizeof(m_s));
     put(&m_disp, sizeof(m_disp));
     put(&m_spk, sizeof(m_spk));
+    if (hasCop()) { put(&m_cop.st, sizeof(m_cop.st)); put(&m_copIrq, 1); put(&m_copSk, 1); put(&m_copVol, 8); put(&m_copDue, 8); }
     return true;
 }
 
 bool HhHmcs40Core::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != 4 + sizeof(m_cpu.s) + sizeof(m_s) + sizeof(m_disp) + sizeof(m_spk)) return false;
+    if (in.size() != 4 + sizeof(m_cpu.s) + sizeof(m_s) + sizeof(m_disp) + sizeof(m_spk) + (hasCop() ? sizeof(m_cop.st) + 18 : 0)) return false;
     uint32_t magic; std::memcpy(&magic, in.data(), 4);
     if (magic != 0x30344d48) return false;
     const uint8_t* p = in.data() + 4;
     std::memcpy(&m_cpu.s, p, sizeof(m_cpu.s)); p += sizeof(m_cpu.s);
     std::memcpy(&m_s, p, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(&m_disp, p, sizeof(m_disp)); p += sizeof(m_disp);
-    std::memcpy(&m_spk, p, sizeof(m_spk));
+    std::memcpy(&m_spk, p, sizeof(m_spk)); p += sizeof(m_spk);
+    if (hasCop()) { std::memcpy(&m_cop.st, p, sizeof(m_cop.st)); p += sizeof(m_cop.st); m_copIrq = p[0]; m_copSk = p[1]; std::memcpy(&m_copVol, p + 2, 8); std::memcpy(&m_copDue, p + 10, 8); }
     m_spkPos = double(now());
     m_audio.clear();
     return true;

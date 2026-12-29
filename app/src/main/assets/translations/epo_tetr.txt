@@ -1,0 +1,21 @@
+# Minna no Tetris (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 108 29 262 54 ce0073 ff73bd ff73bd
+mark 130 72 226 89 ff6b00 ffd629 ffd629
+mark 126 111 226 128 29ad18 42ff4a 42ff4a
+mark 126 150 226 167 7bbdff e8f4ff e8f4ff
+mark 126 189 226 206 3942ff 8c8cff 8c8cff
+mark 122 33 228 50 ce0073 ff9cce ff9cce
+mark 108 68 262 93 ff6b00 ffd629 ffd629
+mark 108 107 262 132 29ad18 42ff4a 42ff4a
+mark 108 146 262 171 006bff e8f4ff e8f4ff
+mark 108 185 262 210 3939ff 8c8cff 8c8cff
+sign 92d74f37 Quick Game
+sign 802cfd58 One Player
+sign 37689ce0 Two Players
+sign 7e2a0b27 Options
+sign 42198dea Ranking
+sign 44773b16 Quick Game
+sign 8952491b One Player
+sign bd83d95e Two Players
+sign afc1cbf9 Options
+sign f17c6297 Ranking

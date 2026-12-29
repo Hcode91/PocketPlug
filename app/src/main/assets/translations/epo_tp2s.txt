@@ -1,0 +1,20 @@
+# Tokyo Friend Park II Special! (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 44 14 216 43 4b2e4b c8c8c8 c0a040
+mark 50 139 210 165 c7c7c7 403048 c0a040
+mark 42 189 83 201 0b0b0b
+mark 145 189 181 201 0b0b0b
+mark 64 204 99 218 0b0b0b
+mark 160 204 195 218 0b0b0b
+sign 4e5e45f6 Choose a Mode
+sign 4af897e8 Difficulty
+sign 2bc5c3db Players
+sign 99a21854 Choose a Character
+sign 0426cb23 Enter a Name
+sign d7f90a49 TFP2 Mode
+sign 2a3701fb Special Mode
+sign 8d48421f Results
+sign 2a626166 Versus Mode
+sign 59d03bf0 Free Play Mode
+sign c1ccfa37 OK
+sign 491c8137 Back
+sign af1b5fe7 Pick

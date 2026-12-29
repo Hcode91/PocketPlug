@@ -1,0 +1,5 @@
+# Epoch Tennis x Fitness, a tennis match: 0x29b1 / 0x29b2 are the points and 0x29af the games won of player 1 and the other side; 0x78 is 0 in the demo, 0x40-0x41 are 70, 147 during a match
+point | First Point | Win a point in a match | 10 | u8[0x29b1]>=1 && u8[0x29b1]<=5 && u8[0x29b2]<=5 && u8[0x29af]<=7 && u8[0x78]>=1 && u8[0x40]==70 && u8[0x41]==147 @30
+thirty | Thirty Up | Win two points in a game | 20 | u8[0x29b1]>=2 && u8[0x29b1]<=5 && u8[0x29b2]<=5 && u8[0x29af]<=7 && u8[0x78]>=1 && u8[0x40]==70 && u8[0x41]==147 @30
+forty | Forty Up | Win three points in a game | 30 | u8[0x29b1]>=3 && u8[0x29b1]<=5 && u8[0x29b2]<=5 && u8[0x29af]<=7 && u8[0x78]>=1 && u8[0x40]==70 && u8[0x41]==147 @30
+game | Game to You | Win a game | 50 | u8[0x29af]>=1 && u8[0x29b1]<=5 && u8[0x29b2]<=5 && u8[0x29af]<=7 && u8[0x78]>=1 && u8[0x40]==70 && u8[0x41]==147 @30

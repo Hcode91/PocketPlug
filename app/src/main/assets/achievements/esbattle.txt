@@ -1,0 +1,4 @@
+# Entex Space Battle (TMS1000): the first player's hits are RAM nibble 56
+hit | Direct Hit | Hit a ship | 10 | u8[56]>=1 && u8[56]<=9 @20
+four | Gunner | Hit four ships in a battle | 25 | u8[56]>=4 && u8[56]<=9 @20
+eight | Fleet Buster | Hit eight ships in a battle | 60 | u8[56]>=8 && u8[56]<=9 @20

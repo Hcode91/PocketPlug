@@ -8,8 +8,9 @@
 #pragma once
 #include "hh_base.h"
 #include "../../common/hmcs40.h"
+#include "../../common/cop420.h"
 
-class HhHmcs40Core : public HhBase, private HMCS40::Io {
+class HhHmcs40Core : public HhBase, private HMCS40::Io, private Cop420::Bus {
 public:
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.s.ram, sizeof(m_cpu.s.ram) }); }
     explicit HhHmcs40Core(const std::string& game);
@@ -21,7 +22,7 @@ public:
     static bool known(const std::string& game);
 
 private:
-    int runCpu(int n) override { return m_cpu.run(n); }
+    int runCpu(int n) override;
     uint64_t now() const override { return m_cpu.cycles(); }
     void inputsChanged() override;
 
@@ -43,6 +44,17 @@ private:
         uint8_t intLine[2];
     } m_s;
     void setInterrupt(int line, bool state);
+    // Entex Turtles and Stargate: a COP411 makes the sound and answers on INT0
+    bool hasCop() const;
+    uint8_t copReadL() override;
+    uint8_t copReadG() override { return m_s.d & 1; }
+    void copWriteG(uint8_t g) override;
+    void copWriteD(uint8_t d) override { m_copIrq = ~d & 1; inputsChanged(); }
+    void copWriteSk(int s) override { m_copSk = s ? 0 : 1; speakerLevel(m_copSk * m_copVol); }
+    std::vector<uint8_t> m_copRom;
+    Cop420 m_cop;
+    uint8_t m_copIrq = 0, m_copSk = 0;
+    double m_copVol = 1.0, m_copDue = 0;       // volume; its cycles still to run
     // Coleco Donkey Kong: when R13 last turned the speaker volume up (cycles); not saved, it only shapes the sound
     uint64_t m_volSet = 0;
 };

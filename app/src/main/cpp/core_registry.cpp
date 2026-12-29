@@ -513,6 +513,35 @@ Core* createCore(const std::string& id)
         if (id == "epo_mini") { c.i2cSize = 0x400; c.i2cPage = 16; }
         return new XavixCore(c);
     }
+    if (id == "epo_tetr") {   // Epoch Minna no Tetris (SPG24x, 4 MB, 24C02, two pads)
+        Spg2xxConfig c;
+        c.romName = "mx29lv320mb.bin";
+        c.romSize = 0x400000;
+        c.board = 25;
+        c.pal = false;
+        return new Spg2xxCore(c);
+    }
+    if (id == "epo_tfp2" || id == "epo_tp2s" || id == "epo_tp2p") {   // Epoch Tokyo Friend Park II, Special! and Perfect!: SSD XaviX, two mats of three pads (24C08, then battery-backed RAM)
+        XavixCore::Config c;
+        c.romName = id == "epo_tfp2" ? "funpark2.u1" : id == "epo_tp2s" ? "tf2j.u3" : "grandslam.u3";
+        c.romSize = id == "epo_tp2p" ? 0x800000 : 0x400000;
+        if (id == "epo_tfp2") { c.i2cSize = 0x400; c.i2cPage = 16; } else c.backupRam = 0x4000;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_tfit") {   // Epoch Excite Sports Tennis x Fitness: SSD 2002, 4 MB, 24C04, two infra-red rackets
+        XavixCore::Config c;
+        c.romName = "tennisfitness.bin";
+        c.romSize = 0x400000;
+        c.cpu = 1;
+        c.superXavix = true;
+        c.i2cSize = 0x200;
+        c.i2cPage = 16;
+        c.irMotion = c.slowTimer = true;
+        c.irKind = 5;
+        c.irBit = 0x8d * 64 * 2;
+        return new XavixCore(c);
+    }
     if (id == "epo_guru") {   // Epoch Gururin World: SSD XaviX, 4 MB, battery-backed RAM, a pedal crank
         XavixCore::Config c;
         c.romName = "gururinworld.bin";

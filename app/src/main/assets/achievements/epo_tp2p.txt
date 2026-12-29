@@ -1,0 +1,3 @@
+# Epoch Tokyo Friend Park II Perfect!, Wall Crash: 0x2313 is the total, 0x230d and 0x5e6 the jump (0-3), 0xbf is 0 when player 1 plays and not the demo; 0x785-0x787 are 46, 66, 86 in this attraction
+wall | Stuck On You | Score 20 on the Wall Crash wall | 10 | u8[0x2313]>=20 && u8[0x2313]<=200 && u8[0x230d]<=3 && u8[0x5e6]==u8[0x230d] && u8[0xbf]==0 && u8[0x785]==46 && u8[0x786]==66 && u8[0x787]==86 @60
+sixty | High Jump | Reach 60 points in Wall Crash | 30 | u8[0x2313]>=60 && u8[0x2313]<=200 && u8[0x230d]<=3 && u8[0x5e6]==u8[0x230d] && u8[0xbf]==0 && u8[0x785]==46 && u8[0x786]==66 && u8[0x787]==86 @60

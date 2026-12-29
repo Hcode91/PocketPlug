@@ -55,12 +55,13 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "dataman" -> dataMan()
     "dancmix3", "dbdancem", "ddmmeg12", "ddmsup", "ddr33v", "ddrdismx", "ddrfammt", "ddrstraw", "decathln" -> danceMatSkin(id)
     "d9_500" -> tallPocket(0xFFD9D6CC, 0xFFB2AEA2, 0xFFA01E46)
-    "ebball", "ebball2", "ebball3", "ebknight", "ebaskb2", "dxfootb", "efball", "edracula", "easports", "efootb4", "einvader", "einvader2", "egalaxn2", "einspace", "elecbowl", "elecdet", "eleciq", "elbaskb",
+    "ebball", "ebball2", "ebball3", "ebknight", "ebaskb2", "dxfootb", "efball", "edracula", "easports", "efootb4", "einvader", "einvader2", "egalaxn2", "einspace", "esoccer", "esbattle", "eturtles", "estargte", "elecbowl", "elecdet", "eleciq", "elbaskb",
     "ekara" -> ballGameSkin(id)
     "ekarag", "ekaraphs", "epacman2", "epo_bowl", "epo_crok", "epo_dab2j", "epo_dabj", "epo_dmon", "epo_doka", "epo_dtcj",
     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3", "epo_ebox", "epo_esdx", "epo_esht", "epo_fish", "epo_efdx", "epo_es2j",
     "epo_golf", "epo_guru", "epo_hamd", "epo_kabj", "epo_mail", "epo_mj", "epo_mms", "epo_mmsp",
-    "epo_stad", "epo_strk", "epo_tenn", "epo_quiz", "epo_sdb", "epo_rgfj", "epo_ntpj", "epo_pabj", "epo_sskj", "epo_ssk2" -> plugToySkin(id)
+    "epo_stad", "epo_strk", "epo_tenn", "epo_quiz", "epo_sdb", "epo_rgfj", "epo_ntpj", "epo_pabj", "epo_sskj", "epo_ssk2",
+    "epo_tetr", "epo_tfit", "epo_tfp2", "epo_tp2s", "epo_tp2p" -> plugToySkin(id)
     "dvnimbus", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2953", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
     else -> monsterPetSkin(id)
 }

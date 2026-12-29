@@ -256,6 +256,10 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Color Football 4 (Entex, 1980) | `efootb4` | TI TMS1670, VFD digits, 60 LEDs | A field of red and green lamp pairs, one or two players, two levels. Achievements |
 | Galaxian 2 (Entex, 1981) | `egalaxn2` | Hitachi HD38820, colour VFD | One player, or two from opposite ends. Achievements |
 | Invader From Space (Epoch, 1980) | `einspace` | NEC uPD552C, colour VFD | SELECT, then START. Achievements |
+| Electronic Soccer (Entex, 1979) | `esoccer` | TI TMS1000, LEDs | Goals scored. Achievements |
+| Space Battle (Entex, 1979) | `esbattle` | TI TMS1000, LEDs | Ships shot down. Achievements |
+| Stargate (Entex, 1982) | `estargte` | Hitachi HD38820, colour VFD, COP411L for the sound | Played with sound. Achievements |
+| Turtles (Entex, 1982) | `eturtles` | Hitachi HD38820, colour VFD, COP411L for the sound | Played with sound. Achievements |
 | Space Invader (Entex, 1980) | `einvader` | TI TMS1100, LEDs | Two levels. Achievements |
 | Super Space Invader 2 (Entex, 1982) | `einvader2` | Hitachi HD38800, colour VFD | One player, or two side by side. Achievements |
 | e-kara (Takara, 2000) | `ekara` | SSD XaviX, microphone, two LED digits | Starts and asks for a cartridge, as MAME's does. Song cartridges, the digits and singing through the phone's microphone are in but untested: no cartridge dump was at hand. Cartridges' own memory chips aren't connected |
@@ -296,6 +300,11 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Home Run Datouze! Excite Stadium (Epoch, Japan, 2000) | `epo_stad` | SSD XaviX, infra-red bat | MAME marks it not working; here the home run derby is played. English menus. Achievements |
 | Goal Kimeruze! Excite Striker (Epoch, Japan, 2001) | `epo_strk` | SSD XaviX, infra-red kick sensors | MAME marks it not working; here the V Goal Challenge is played, goals and all. Achievements |
 | Ace Kimeruze! Excite Tennis (Epoch, Japan, 2002) | `epo_tenn` | SSD XaviX, infra-red rackets | A match played into its second game. English menus. Achievements |
+| Minna no Tetris (Epoch, Japan, 2007) | `epo_tetr` | SunPlus SPG24x, 24C02 | Nine lines cleared in a game. English menus. Achievements |
+| Excite Sports Tennis x Fitness (Epoch, Japan, 2004) | `epo_tfit` | SSD 2002 (SuperXaviX), infra-red rackets, 24C04 | MAME marks it not working; here two tennis matches are played. English main menu. Achievements |
+| Tokyo Friend Park II (Epoch, Japan, 2003) | `epo_tfp2` | SSD XaviX, foot mat, 24C08 | Wall Crash played, and the start of the next game. English menus. Achievements |
+| Tokyo Friend Park II Special! (Epoch, Japan, 2005) | `epo_tp2s` | SSD XaviX, two foot mats, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
+| Tokyo Friend Park II Perfect! Mezase! Grand Slam!! (Epoch, Japan, 2007) | `epo_tp2p` | SSD XaviX, foot mat, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
 | All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio (Epoch, Japan, 2004) | `epo_quiz` | SSD XaviX, four stations of four pads, battery-backed RAM | The opening and the first question answered; needs Japanese |
 | Super Dash Ball (Epoch, Japan, 2004) | `epo_sdb` | SSD 2000 (XaviX), two trackballs, battery-backed RAM | Adventure Ball's first course ridden for a minute. Achievements |
 | Ryo Ishikawa Excite Golf (Epoch, Japan, 2010) | `epo_rgfj` | SSD 2002 (SuperXaviX), camera, 24C08 | Tee shots at three strengths on the first hole; no hole finished in the tests yet |
@@ -581,6 +590,18 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Entex Galaxian 2 | `egalaxn2` | `egalaxn2.svg` | 507,935 bytes | `e6df6664` |
 | Epoch Invader From Space | `einspace` | `d552c_054` | 1,024 bytes | `913d9c13` |
 | Epoch Invader From Space | `einspace` | `einspace.svg` | 110,894 bytes | `1ec324b8` |
+| Entex Electronic Soccer | `esoccer` | `mp0158.ic1` | 1,024 bytes | `ae4581ea` |
+| Entex Electronic Soccer | `esoccer` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Entex Electronic Soccer | `esoccer` | `tms1000_esoccer_output.pla` | 365 bytes | `c6eeabbd` |
+| Entex Space Battle | `esbattle` | `en-6004_mp0920` | 1,024 bytes | `7460c179` |
+| Entex Space Battle | `esbattle` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Entex Space Battle | `esbattle` | `tms1000_esbattle_output.pla` | 365 bytes | `861b45a2` |
+| Entex Stargate | `estargte` | `hd38820a42` | 4,352 bytes | `5f6d55a6` |
+| Entex Stargate | `estargte` | `cop411l-kec_n` | 512 bytes | `fbd3c2d3` |
+| Entex Stargate | `estargte` | `estargte.svg` | 462,205 bytes | `e67defb1` |
+| Entex Turtles | `eturtles` | `hd38820a43` | 4,352 bytes | `446aa4e2` |
+| Entex Turtles | `eturtles` | `cop411l-ked_n` | 512 bytes | `503d26e9` |
+| Entex Turtles | `eturtles` | `eturtles.svg` | 1,027,549 bytes | `34c16de6` |
 | Entex Space Invader | `einvader` | `mp1211` | 2,048 bytes | `b6efbe8e` |
 | Entex Space Invader | `einvader` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
 | Entex Space Invader | `einvader` | `tms1100_einvader_output.pla` | 365 bytes | `490158e1` |
@@ -635,6 +656,11 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Goal Kimeruze! Excite Striker | `epo_strk` | `excitestriker.u4` | 2,097,152 bytes | `0f37ca15` |
 | Epoch Ace Kimeruze! Excite Tennis | `epo_tenn` | `excitetennis.u4` | 1,048,576 bytes | `10b0e1dd` |
 | Epoch Ace Kimeruze! Excite Tennis | `epo_tenn` | `excitetennis.u2` | 2,097,152 bytes | `6c2cdc90` |
+| Epoch Minna no Tetris | `epo_tetr` | `mx29lv320mb.bin` | 4,194,304 bytes | `b4ad30e0` |
+| Epoch Excite Sports Tennis x Fitness | `epo_tfit` | `tennisfitness.bin` | 4,194,304 bytes | `cbf65bd2` |
+| Epoch Tokyo Friend Park II | `epo_tfp2` | `funpark2.u1` | 4,194,304 bytes | `97ad5183` |
+| Epoch Tokyo Friend Park II Special! | `epo_tp2s` | `tf2j.u3` | 4,194,304 bytes | `db2f124c` |
+| Epoch Tokyo Friend Park II Perfect! Mezase! Grand Slam!! | `epo_tp2p` | `grandslam.u3` | 8,388,608 bytes | `d458ee01` |
 | Epoch All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio | `epo_quiz` | `quizmaster.u1` | 4,194,304 bytes | `e91868b8` |
 | Epoch Super Dash Ball | `epo_sdb` | `superdashball.bin` | 4,194,304 bytes | `a004a764` |
 | Epoch Ryo Ishikawa Excite Golf | `epo_rgfj` | `rgfj.u1` | 8,388,608 bytes | `96c9563a` |

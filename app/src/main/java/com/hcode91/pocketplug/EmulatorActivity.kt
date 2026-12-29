@@ -1327,6 +1327,7 @@ class EmulatorActivity : Activity() {
         machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
         machine.id == "drgqst" || machine.id == "duelmast" || machine.id == "epo_dtcj" || machine.id == "epo_doka" || machine.id == "epo_bowl" ||
         machine.id == "epo_crok" || machine.id == "epo_dmon" || machine.id == "epo_golf" || machine.id == "epo_mini" || machine.id == "epo_guru" || machine.id == "epo_mail" ||
+        machine.id == "epo_tetr" || machine.id == "epo_tfit" || machine.id == "epo_tfp2" || machine.id == "epo_tp2s" || machine.id == "epo_tp2p" ||
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j"
@@ -1398,6 +1399,7 @@ class EmulatorActivity : Activity() {
                     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
                     "epo_golf", "epo_rgfj" -> 1 shl (16 + n)
                     "epo_stad" -> 1 shl 16
+                    "epo_tfit" -> 1 shl (18 + n)
                     "epo_strk", "epo_tenn" -> 1 shl if (n > 0) 16 else 20
                     "epo_sskj", "epo_ssk2" -> 16 shl 24
                     "epo_hamd" -> { left = !left; 1 shl if (left) 16 else 17 }
@@ -1415,7 +1417,7 @@ class EmulatorActivity : Activity() {
 
     private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
         machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd" ||
-        machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_sskj" || machine.id == "epo_ssk2"
+        machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_tfit" || machine.id == "epo_sskj" || machine.id == "epo_ssk2"
     private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
     private fun updateSwing() {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager

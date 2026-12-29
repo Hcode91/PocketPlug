@@ -52,6 +52,7 @@ public:
                                   // reports of eight bits arrive on IN1 bit 0 after I/O event 0
         int irKind = 0;           // 0 the hammer and wristband; 1 boxing gloves: 16 / 17 left and right punch, 18 / 19 guards;
                                   // 2 rackets: 16 / 17 hard swings of players 1 and 2, 18 / 19 their buttons, 20 / 21 soft swings;
+                                  // 5 Tennis x Fitness: 16 / 17 the first racket's buttons, 18-20 its swing, gentle to hard; 21-25 the second's
                                   // 4 a bare flash for every swing of the bat (16)
                                   // 3 ball and bat: 16-19 the ball's four keys, 20-22 a soft, medium and hard throw, 23 swing, 24 bunt
         int irBit = 0xe5 * 32 * 2;   // clocks a bit

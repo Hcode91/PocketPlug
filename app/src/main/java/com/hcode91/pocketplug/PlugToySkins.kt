@@ -47,6 +47,11 @@ internal fun plugToySkin(id: String): HhSkin? = when (id) {
     "epo_strk" -> kickSensors()
     "epo_tenn" -> tennisRackets()
     "epo_quiz" -> quizMats()
+    "epo_tetr" -> blockPads()
+    "epo_tfit" -> fitnessRackets()
+    "epo_tfp2" -> friendMats(0)
+    "epo_tp2s" -> friendMats(1)
+    "epo_tp2p" -> friendMats(2)
     "epo_sdb" -> rollingBalls()
     "epo_ntpj" -> pianoComputer()
     "epo_sskj", "epo_ssk2" -> barAndMat(id == "epo_ssk2")
@@ -1084,6 +1089,86 @@ private fun barAndMat(second: Boolean): HhSkin {
             }
             ovalUnit(c, p, s, 500f, 436f, 148f, 66f, if (second) 0xFFE8641C.toInt() else 0xFFC8202C.toInt(), if (second) 0xFF58A8D8.toInt() else 0xFF28304C.toInt(), if (second) 0xFF3C8C34.toInt() else 0xFFB46428.toInt())
             c.drawText("left goes back, right decides, tip to choose", 500f, 30f, type(24f, CAPTION))
+        },
+    )
+}
+
+/** The falling blocks game: the first player's pad, and a small one for the second. */
+private fun blockPads(): HhSkin {
+    val white = 0xFFF2F4F8.toInt(); val edge = 0xFFA4ACBC.toInt(); val blue = 0xFF2C6CD0.toInt(); val red = 0xFFE03C3C.toInt(); val grey = 0xFF5C6474.toInt()
+    val dark = 0xFF2A3040.toInt()
+    return HhSkin(
+        1000f, 1040f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 616f),
+        controls = listOf(
+            pill(190f, 74f, 280f, 84f, grey, 0x80, "L", 44f), pill(810f, 74f, 280f, 84f, grey, 0x100, "R", 44f),
+            Control(Kind.STICK, 225f, 350f, 165f, color = dark, base = edge, pad = Pad.CROSS, eightWay = false),
+            round(875f, 290f, 82f, red, 0x20, "A", edge, 44f, INK), round(690f, 400f, 82f, blue, 0x40, "B", edge, 44f, INK), pill(500f, 540f, 190f, 64f, grey, 0x10, "START", 30f),
+            Control(Kind.STICK, 160f, 830f, 104f, color = dark, base = edge, pad = Pad.CROSS, eightWay = false, dirs = intArrayOf(1 shl 20, 1 shl 21, 1 shl 22, 1 shl 23)),
+            pill(420f, 760f, 130f, 70f, grey, 1 shl 16, "L", 34f), pill(570f, 760f, 130f, 70f, grey, 1 shl 17, "R", 34f), pill(495f, 890f, 210f, 62f, grey, 0x200, "START", 28f),
+            pill(890f, 780f, 116f, 116f, red, 1 shl 19, "A", 44f), pill(750f, 870f, 116f, 116f, blue, 1 shl 18, "B", 44f)),
+        drawBody = { c, p, s ->
+            shell(c, p, s, box(20f, 110f, 980f, 580f, 200f), 110f, 580f, white, edge); shell(c, p, s, box(20f, 690f, 980f, 980f, 140f), 690f, 980f, white, edge)
+            // blocks printed on the case
+            val cols = intArrayOf(0xFFF4C430.toInt(), 0xFF34B0E0.toInt(), 0xFF8C54C8.toInt(), 0xFF44B858.toInt())
+            for ((i, q) in listOf(0 to 0, 1 to 0, 1 to 1, 2 to 1).withIndex()) { p.color = cols[i]; c.drawRoundRect(446f + q.first * 38f, 220f + q.second * 38f, 480f + q.first * 38f, 254f + q.second * 38f, 6f, 6f, p) }
+            c.drawText("1P", 500f, 170f, type(38f, blue)); c.drawText("2P", 640f, 962f, type(30f, red)); c.drawText("UP DROPS A BLOCK", 225f, 562f, type(20f, grey))
+        },
+    )
+}
+
+/** The tennis and fitness set: a white unit, a pink racket and a blue one, each with a round and a square key. */
+private fun fitnessRackets(): HhSkin {
+    val body = 0xFFEAEDF2.toInt(); val pink = 0xFFE8508C.toInt(); val blue = 0xFF2C78D0.toInt(); val white = 0xFFF2F3F4.toInt(); val black = 0xFF24262C.toInt()
+    fun racket(c: Canvas, p: Paint, s: Paint, x: Float, turn: Float, col: Int) {
+        c.save(); c.rotate(turn, x, 640f); s.color = 0xD0FFFFFF.toInt(); s.strokeWidth = 4f
+        c.save(); c.clipPath(Path().apply { addOval(x - 112f, 470f, x + 112f, 730f, Path.Direction.CW) }); for (k in -6..6) c.drawLine(x + k * 18f, 460f, x + k * 18f, 740f, s); for (k in 0..14) c.drawLine(x - 120f, 472f + k * 19f, x + 120f, 472f + k * 19f, s); c.restore()
+        shell(c, p, s, box(x - 30f, 730f, x + 30f, 950f, 20f), 730f, 950f, col, darker(col)); shell(c, p, s, box(x - 26f, 820f, x + 26f, 956f, 16f), 820f, 956f, black, 0xFF08080A.toInt())
+        s.color = darker(col); s.strokeWidth = 30f; c.drawOval(x - 118f, 464f, x + 118f, 736f, s); s.color = col; s.strokeWidth = 22f; c.drawOval(x - 118f, 464f, x + 118f, 736f, s)
+        p.color = white; c.drawCircle(x, 768f, 12f, p); c.drawRect(x - 10f, 790f, x + 10f, 810f, p); c.restore()
+    }
+    return HhSkin(
+        1000f, 1260f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1216f),
+        controls = unitKeys(pink, 0xFFA8B0BC.toInt(), "OK", blue, blue) + listOf(
+            act(500f, 500f, 200f, 96f, 0xFF38A060.toInt(), 1 shl 18, "SOFT", 38f), act(500f, 616f, 200f, 96f, 0xFFF0B030.toInt(), 1 shl 19, "MEDIUM", 36f, INK), act(500f, 732f, 200f, 96f, 0xFFD8302C.toInt(), 1 shl 20, "HARD", 38f),
+            act(500f, 860f, 200f, 104f, pink, 1 shl 16, "● TOSS", 38f), act(500f, 978f, 200f, 90f, pink, 1 shl 17, "■ SLICE", 34f),
+            act(155f, 1110f, 250f, 100f, blue, 1 shl 21, "2P ●", 38f), act(415f, 1110f, 200f, 100f, blue, 1 shl 22, "2P ■", 38f), act(645f, 1110f, 190f, 100f, blue, 1 shl 23, "2P SOFT", 34f), act(870f, 1110f, 200f, 100f, blue, 1 shl 25, "2P HARD", 34f)),
+        drawBody = { c, p, s ->
+            domeUnit(c, p, s, 500f, 215f, body, 0xFF9AA4B4.toInt(), blue, intArrayOf(0xFF3CA850.toInt(), 0xFF70C470.toInt(), 0xFFF0D040.toInt()), false)
+            racket(c, p, s, 205f, 8f, pink); racket(c, p, s, 795f, -8f, blue); c.drawText("1P", 100f, 1010f, type(34f, CAPTION)); c.drawText("2P", 900f, 1010f, type(34f, CAPTION))
+        },
+    )
+}
+
+/** The three attraction-park games: two feet and a round key for each player. [kind] 0 has every pad in its own colour, 1 a red and a blue mat, 2 one long mat. */
+private fun friendMats(kind: Int): HhSkin {
+    val pads = when (kind) {
+        0 -> intArrayOf(0xFFE03A34.toInt(), 0xFF2C6CD8.toInt(), 0xFFF08C28.toInt(), 0xFF34A850.toInt(), 0xFFF070A8.toInt(), 0xFF8040B0.toInt())
+        1 -> intArrayOf(0xFFF08888.toInt(), 0xFFF08888.toInt(), 0xFFF0A030.toInt(), 0xFF5C74D8.toInt(), 0xFF5C74D8.toInt(), 0xFF44A858.toInt())
+        else -> intArrayOf(0xFFF0A828.toInt(), 0xFFF0A828.toInt(), 0xFFE04848.toInt(), 0xFF3CA8C8.toInt(), 0xFF3CA8C8.toInt(), 0xFFE04848.toInt())
+    }
+    val cloth = when (kind) { 0 -> intArrayOf(0xFFF4F0DC.toInt(), 0xFFF4F0DC.toInt()); 1 -> intArrayOf(0xFFD83038.toInt(), 0xFF2A3CA8.toInt()); else -> intArrayOf(0xFF2C9C8C.toInt(), 0xFF2C9C8C.toInt()) }
+    val black = 0xFF1C1C22.toInt()
+    fun y0(m: Int) = 36f + m * 500f
+    fun feet(m: Int) = listOf(
+        Control(Kind.BUTTON, 262f, y0(m) + 300f, 160f, bw = 400f, bh = 320f, form = Form.OVAL, clear = true, bit = 1 shl (m * 3)), Control(Kind.BUTTON, 738f, y0(m) + 300f, 160f, bw = 400f, bh = 320f, form = Form.OVAL, clear = true, bit = 2 shl (m * 3)),
+        pill(500f, y0(m) + 78f, 260f, 104f, pads[m * 3 + 2], 4 shl (m * 3), if (m == 0) "OK" else "2P OK", 44f))
+    return HhSkin(
+        1000f, 1080f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1048f),
+        controls = feet(0) + feet(1),
+        drawBody = { c, p, s ->
+            if (kind == 2) shell(c, p, s, box(12f, 14f, 988f, 1016f, 36f), 14f, 1016f, 0xFFF4F0E4.toInt(), 0xFFB0A890.toInt())
+            for (m in 0..1) {
+                val y = y0(m); val o = box(24f, y - 10f, 976f, y + 474f, 30f); shell(c, p, s, o, y - 10f, y + 474f, cloth[m], darker(cloth[m]))
+                c.save(); c.clipPath(o); p.color = 0x24FFFFFF; for (i in 0 until 9) c.drawPath(Path().apply { moveTo(-60f + i * 130f, y + 480f); lineTo(0f + i * 130f, y + 480f); lineTo(200f + i * 130f, y - 20f); lineTo(140f + i * 130f, y - 20f); close() }, p); c.restore()
+                for (f in 0..1) {
+                    val x = 262f + f * 476f; val cy = y + 300f; val col = pads[m * 3 + f]
+                    p.color = SNOW; c.drawOval(x - 212f, cy - 168f, x + 212f, cy + 168f, p); p.color = col; c.drawOval(x - 200f, cy - 156f, x + 200f, cy + 156f, p); s.color = darker(col); s.strokeWidth = 7f; c.drawOval(x - 150f, cy - 114f, x + 150f, cy + 114f, s)
+                    // a footprint
+                    val d = if (f == 0) 1f else -1f; p.color = if (kind == 1) 0xE0FFFFFF.toInt() else black
+                    c.drawOval(x - 34f, cy - 28f, x + 34f, cy + 30f, p); c.drawOval(x - 24f - d * 4f, cy + 14f, x + 24f - d * 4f, cy + 78f, p); for (t in 0 until 5) c.drawCircle(x + d * (30f - t * 15f), cy - 48f - (if (t == 0) 4f else 0f) + t * 3f, 11f - t * 1.3f, p)
+                }
+                c.drawText(if (m == 0) "1P" else "2P", 92f, y + 66f, type(48f, if (kind == 0) black else SNOW))
+            }
         },
     )
 }

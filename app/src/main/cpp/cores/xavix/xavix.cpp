@@ -385,6 +385,15 @@ void XavixCore::irFrame()
     } else if (m_cfg.irKind == 4) {
         const uint32_t was = m_swung; m_swung = in & 1;
         m_ir.code[0] = (in & 1) && !was ? 0x100 : 0; m_ir.code[1] = 0;
+    } else if (m_cfg.irKind == 5) {
+        // both rackets always report (MAME xavix_io_tfit_rackets): which one, the swing's strength, the two buttons, odd parity
+        for (int i = 0; i < 2; i++) {
+            const uint32_t b = in >> (5 * i) & 0x1f;
+            const uint32_t strength = b & 0x10 ? 3 : b & 8 ? 2 : b & 4 ? 1 : 0;
+            uint32_t d = 0x80 | uint32_t(i) | strength << 1 | (b & 1) << 6 | (b & 2) << 4;
+            d |= __builtin_popcount(d & 0x67) & 1 ? 0x08 : 0x10;
+            m_ir.code[i] = (d ^ 0xff) << 5 | (d & 1) << 4 | 0x0f;
+        }
     } else for (int i = 0; i < 2; i++) {
         const bool swing = in >> i & 1, guard = in >> (2 + i) & 1, soft = in >> (4 + i) & 1;
         const int strength = m_cfg.irKind == 0 ? 3 : m_cfg.irKind == 1 ? (swing ? 1 : 0) : swing ? 3 : soft ? 1 : 0;
@@ -398,21 +407,22 @@ void XavixCore::irFrame()
 void XavixCore::irTick()
 {
     const int32_t BIT_TIME = m_cfg.irBit;
+    const int top = m_cfg.irKind == 5 ? 12 : 7;
     const bool framed = m_cfg.irKind == 3;       // a start cell, then the bits from the lowest up, then a stop cell
     auto start = [&](int from) {
         while (from < 2 && !m_ir.code[from]) from++;
         if (from > 1) { m_ir.phase = 0; m_ir.level = 1; return; }
-        m_ir.report = uint8_t(from); m_ir.shift = m_ir.code[from]; m_ir.bits = uint8_t(framed ? (from ? 8 : 15) + 1 : m_cfg.irKind == 4 ? 9 : 8);
+        m_ir.report = uint8_t(from); m_ir.shift = m_ir.code[from]; m_ir.bits = uint8_t(framed ? (from ? 8 : 15) + 1 : m_cfg.irKind == 4 ? 9 : m_cfg.irKind == 5 ? 13 : 8);
         m_ir.phase = 2;
         if (framed) { m_ir.level = 0; m_ir.left += 0x83 * 64 * 2; }
-        else { m_ir.level = m_ir.shift >> 7 & 1; m_ir.left += BIT_TIME; }
+        else { m_ir.level = m_ir.shift >> top & 1; m_ir.left += BIT_TIME; }
         ioEvent(0);
     };
     if (m_ir.phase == 1) start(0);
     else if (m_ir.phase == 3) start(m_ir.report + 1);
     else if (--m_ir.bits) {
         if (framed) { m_ir.level = m_ir.shift & 1; m_ir.shift >>= 1; }
-        else { m_ir.shift <<= 1; m_ir.level = m_ir.shift >> 7 & 1; }
+        else { m_ir.shift <<= 1; m_ir.level = m_ir.shift >> top & 1; }
         m_ir.left += BIT_TIME;
     } else {
         m_ir.level = 1;

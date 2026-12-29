@@ -742,6 +742,68 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_N -> if (id == "epo_stad") 0 else 1 shl 19
                 else -> 0
             }
+            "esoccer" -> when (code) {                            // the pad runs, A kicks; R1 is player 2's kick
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_M -> 0x20
+                else -> keyBit(code) and 0xF
+            }
+            "esbattle" -> when (code) {                           // A and B fire, X launches; L1, R1 and Y for player 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_1 -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_2 -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_3 -> 0x40
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_I -> 0x80
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_O -> 0x100
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_P -> 0x200
+                else -> 0
+            }
+            "eturtles" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_Z -> 0x10
+                else -> keyBit(code) and 0xF
+            }
+            "estargte" -> when (code) {                           // A fires, B turns round, X or right thrusts, Y the smart bomb, L1 inviso
+                KeyEvent.KEYCODE_DPAD_UP -> 1
+                KeyEvent.KEYCODE_DPAD_DOWN -> 2
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X -> 0x10
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> 0x20
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SHIFT_LEFT -> 0x40
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x80
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_V -> 0x100
+                else -> 0
+            }
+            "epo_tetr" -> when (code) {
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_DEL -> 0x40
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q -> 0x80
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_W -> 0x100
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x10
+                KeyEvent.KEYCODE_BUTTON_SELECT -> 0x200
+                else -> keyBit(code) and 0xF
+            }
+            "epo_tfit" -> when (code) {                           // A is the racket's round key, B the square one, X / Y / R1 soft, medium and hard; START and SELECT the unit's OK and BACK
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DEL -> 2
+                KeyEvent.KEYCODE_DPAD_UP -> 0x10
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x20
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x40
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x80
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_C -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_V -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 1 shl 18
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SPACE -> 1 shl 20
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_N -> 1 shl 21
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_M -> 1 shl 25
+                else -> 0
+            }
+            "epo_tfp2", "epo_tp2s", "epo_tp2p" -> when (code) {   // left and right are the feet, A decides; X, B and Y for player 2
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Z -> 1
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_X -> 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 4
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_N -> 8
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_M -> 0x10
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_DEL -> 0x20
+                else -> 0
+            }
             "epo_quiz" -> when (code) {                           // the answers by their colours: B red, X blue, Y yellow, A green; 1-4 on a keyboard, the letter rows for the others
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_DEL -> 1
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START -> 8

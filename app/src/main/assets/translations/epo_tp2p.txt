@@ -1,0 +1,33 @@
+# Tokyo Friend Park II Perfect! (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 40 7 244 38 684c31 d0d0d0 d0d0d0
+mark 30 138 226 176 c7c7c7 3098c0 3098c0
+mark 40 151 216 184 1c602d,49352e,3d3d88 a090a8 d0d0d0
+mark 32 151 224 184 490e2b a090a8 d0d0d0
+mark 12 55 50 66 1c3a23,2e2e2e c8c8c8 c8c8c8
+mark 76 55 114 66 3a3a3a,49352e c8c8c8 c8c8c8
+mark 136 55 186 66 232323,490e2b c8c8c8 c8c8c8
+mark 206 55 246 66 464646,3d3d88 c8c8c8 c8c8c8
+mark 94 187 128 198 2b201c e0e0e0 e0e0e0
+mark 134 187 168 198 2b201c e0e0e0 e0e0e0
+mark 91 204 126 217 2b201c e0e0e0 e0e0e0
+mark 133 204 168 217 2b201c e0e0e0 e0e0e0
+sign f5121fb7 Choose a Mode
+sign f21cf2cb Players
+sign d981a554 Choose a Character
+sign 216ff33a Enter a Name
+sign 17149ee2 TFP2 Mode
+sign 55c442b2 Make Your Own Show
+sign bdbc6f62 Free Play Mode
+sign d94e5294 Versus Mode
+sign 7bae4759 Team Versus Mode
+sign 47f1ecf5 One Player
+sign 9fba0f86 Two Players
+sign 9b4281ee Three Players
+sign d5541274 Four Players
+sign 531503a9 One
+sign e7f03f36 Two
+sign 66e9706c Three
+sign a27fdfbc Four
+sign 263d2ba7 OK
+sign 040becf2 Back
+sign ec10cdb0 Pick

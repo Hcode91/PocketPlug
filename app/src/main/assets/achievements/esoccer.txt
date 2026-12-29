@@ -1,0 +1,4 @@
+# Entex Electronic Soccer (TMS1000): the first player's goals are RAM nibble 25
+goal | On the Board | Score your first goal | 10 | u8[25]>=1 && u8[25]<=9 @20
+three | Hat Trick | Score three goals in a game | 30 | u8[25]>=3 && u8[25]<=9 @20
+five | Top of the League | Score five goals in a game | 60 | u8[25]>=5 && u8[25]<=9 @20

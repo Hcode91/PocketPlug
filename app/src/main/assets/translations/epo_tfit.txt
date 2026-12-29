@@ -1,0 +1,15 @@
+# Excite Sports Tennis x Fitness (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 146 143 368 161 9a0b2f e8e8f0 202030
+mark 8 122 230 140 090984 e8e8f0 202030
+mark 4 84 226 102 090984 e8e8f0 202030
+mark 146 64 368 82 090984 e8e8f0 202030
+mark 284 84 506 102 090984 e8e8f0 202030
+mark 281 122 503 140 090984 e8e8f0 202030
+sign f8aa2e12 Excite Tennis
+sign 1ea90b62 Story
+sign 66316a0e Mini Games
+sign 0a574626 Options
+sign 6915ce65 Tennis Workout
+sign 6e32f2d9 Squash
+sign 3c8a29f6 Excite Tennis
+sign 6537846e Excite Tennis

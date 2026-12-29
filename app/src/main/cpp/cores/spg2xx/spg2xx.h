@@ -439,6 +439,7 @@ struct Spg2xxConfig {
                                   // 22 = Dream Life Superstar: the same pad, port A bit 12 picks the 8 MB half, a 24C08 on port B
                                   // 23 = pads on port A as wired, on an SPG28x (drumsups)
     bool i2cSave = false;
+    // 25 = Epoch Minna no Tetris (epo_tetr): pad 1 on port A (active low), pad 2 through a shift register and a 24C02 on port B
     // 24 = JAKKS EA Sports Classics (SPG110): two pads on port A, RAM behind the ROM
     int motionBase = 0;           // board 11: the first of the 16 bytes its racket or gloves can send
     bool spg110 = false;          // the SPG110: own video, 8 sound channels, other interrupt lines
@@ -577,11 +578,13 @@ public:
     int m_current_bank = 0;
     I2cMem24C02 m_i2c24;
     I2cMem24C08 m_i2c08;
+    uint16_t m_tetrLatch = 0;           // board 25: the second pad's bits still to come
     uint8_t m_eep16[0x800] = {};
     uint8_t* saveChip(size_t& n)
     {
         if (m_cfg.board == 24) { n = 0x20000; return reinterpret_cast<uint8_t*>(m_sram.data()); }
         if (m_cfg.board == 21) { n = sizeof(m_eeprom.mem); return reinterpret_cast<uint8_t*>(m_eeprom.mem); }
+        if (m_cfg.board == 25) { n = sizeof(m_i2c24.data); return m_i2c24.data; }
         n = m_cfg.i2cSave ? sizeof(m_i2c24.data) : m_cfg.board == 15 || m_cfg.board == 22 ? sizeof(m_i2c08.data) : sizeof(m_eep16);
         return m_cfg.i2cSave ? m_i2c24.data : m_cfg.board == 15 || m_cfg.board == 22 ? m_i2c08.data : m_cfg.board == 20 ? m_eep16 : nullptr;
     }

@@ -27,6 +27,9 @@ public:
     };
 
     // big: a COP444L / COP404L (2 KB of ROM, 128 x 4 bits of RAM and the XABR instruction)
+    // small: a COP410L / COP411L (512 bytes of ROM, 32 x 4 bits of RAM, two levels of stack, no IN pins; its instructions are a part of the COP420's)
+    struct Small {};
+    Cop420(Bus* bus, const uint8_t* rom, Small) : m_bus(bus), m_rom(rom), m_pcMask(0x1ff), m_ramMask(0x37), m_featuremask(1) { std::memset(&st, 0, sizeof(st)); st.opcode = 0x44; }
     Cop420(Bus* bus, const uint8_t* rom, bool big = false)
         : m_bus(bus), m_rom(rom), m_pcMask(big ? 0x7ff : 0x3ff), m_ramMask(big ? 0x7f : 0x3f), m_featuremask(big ? 4 : 2) { std::memset(&st, 0, sizeof(st)); st.opcode = 0x44; }
     void reset();
@@ -124,7 +127,7 @@ private:
     void serial_tick();
     void inil_tick();
     void PUSH(uint16_t data) { st.sc = st.sb; st.sb = st.sa; st.sa = data; }
-    void POP() { st.pc = st.sa; st.sa = st.sb; st.sb = st.sc; }
+    void POP() { st.pc = st.sa; st.sa = st.sb; if (m_featuremask != 1) st.sb = st.sc; }
     void WRITE_Q(uint8_t data) { st.q = data; if (st.en >> 2 & 1) { st.lOut = st.q; m_bus->copWriteL(st.q); } }
     void WRITE_G(uint8_t data) { st.g = data; m_bus->copWriteG(data & 0xf); }
     void WRITE_EN(uint8_t data);
@@ -135,6 +138,6 @@ private:
     const uint16_t m_pcMask;
     const uint8_t m_ramMask;
     const bool m_has_microbus = false, m_has_counter = true, m_has_inil = true;
-    const uint8_t m_featuremask;           // COP420_FEATURE or COP444L_FEATURE
+    const uint8_t m_featuremask;           // COP410_FEATURE, COP420_FEATURE or COP444L_FEATURE
     const uint8_t m_in_mask = 0xf;
 };

@@ -1,0 +1,5 @@
+# Epoch Minna no Tetris: u16[0x158] is the lines cleared, u16[0x56] 3 once the player has gone past the title (0 in the demo)
+line | First Line | Clear a line | 10 | u16[0x158]>=1 && u16[0x158]<=999 && u16[0x56]==3 @20
+five | Stacking Up | Clear 5 lines in a game | 20 | u16[0x158]>=5 && u16[0x158]<=999 && u16[0x56]==3 @20
+twenty | Tidy Mind | Clear 20 lines in a game | 40 | u16[0x158]>=20 && u16[0x158]<=999 && u16[0x56]==3 @20
+fifty | Block Master | Clear 50 lines in a game | 80 | u16[0x158]>=50 && u16[0x158]<=999 && u16[0x56]==3 @20
