@@ -1,0 +1,25 @@
+# Ace Kimeruze! Excite Tennis (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 9 104 119 117 a80b0b c7c7c7 c7c7c7
+mark 9 120 119 133 573861 b0adbb b0adbb
+mark 9 136 119 149 573861 b0adbb b0adbb
+mark 9 152 119 165 573861 b0adbb b0adbb
+mark 9 104 119 117 573861 b0adbb b0adbb
+mark 9 120 119 133 a80b0b c7c7c7 c7c7c7
+mark 9 136 119 149 a80b0b c7c7c7 c7c7c7
+mark 9 152 119 165 a80b0b c7c7c7 c7c7c7
+mark 32 24 66 38 a80b0b c7c7c7 c7c7c7
+mark 20 144 57 158 804196 c7c7c7 c7c7c7
+mark 212 104 246 117 4d2fa8 c7c7c7 c7c7c7
+mark 104 24 154 41 b5b520 430404 430404
+mark 104 104 154 121 b5b520 2a0e7d 2a0e7d
+sign 699fbf86 Excite Tennis
+sign 0ab0403f Excite Open
+sign d8e7c1eb Panel Crash
+sign 22c6958d Training
+sign 223502e4 Choose
+sign 1550e8e0 Games
+sign 67f7a105 Choose
+sign c6f19b7c Men's Am.
+sign 8f1df647 Women's Am.
+sign 8614dfae Men's Am.
+sign 6e932f2c Women's Am.

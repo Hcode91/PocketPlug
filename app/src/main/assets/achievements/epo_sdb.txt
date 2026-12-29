@@ -1,0 +1,5 @@
+# Epoch Super Dash Ball: 0x2a65 is the hundreds of the score in decimal; 0x70 / 0x71 name the game that is on, 250 / 155 the Adventure Ball (the demo has others)
+crystal | First Crystal | Break a crystal in Adventure Ball | 10 | u8[0x2a65]>=1 && u8[0x2a65]<=0x99 && u8[0x70]==250 && u8[0x71]==155 @20
+five | Rolling Along | Score 500 points in Adventure Ball | 20 | u8[0x2a65]>=5 && u8[0x2a65]<=0x99 && u8[0x70]==250 && u8[0x71]==155 @20
+thousand | Four Figures | Score 1,000 points in Adventure Ball | 35 | u8[0x2a65]>=0x10 && u8[0x2a65]<=0x99 && u8[0x70]==250 && u8[0x71]==155 @20
+more | Crystal Collector | Score 2,500 points in Adventure Ball | 70 | u8[0x2a65]>=0x25 && u8[0x2a65]<=0x99 && u8[0x70]==250 && u8[0x71]==155 @20

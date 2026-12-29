@@ -401,14 +401,14 @@ void Translator::sign(const Fb& f, Mark& m)
     for (uint32_t c : m.inks) { int k = 0; for (int y = m.y0; y < m.y1; y++) for (int x = m.x0; x < m.x1; x++) k += at(y * f.w + x) == c; if (k > n) { n = k; ink = c; } }
     if (n < 24) { m.dots.clear(); return; }
     int same = 0; for (int i : m.dots) same += at(i) == ink;
-    if (m.dots.empty() || same * 10 < int(m.dots.size()) * 8 || n * 10 > int(m.dots.size()) * 12) {
-        m.dots.clear(); m.bx0 = m.x1; m.by0 = m.y1; m.bx1 = m.by1 = 0;
+    if (same != int(m.dots.size()) || n != same || !n) {      // changed: another sign, or the same one with something over a part of it
+        std::vector<int> dots; int bx0 = m.x1, by0 = m.y1, bx1 = 0, by1 = 0;
         for (int y = m.y0; y < m.y1; y++) for (int x = m.x0; x < m.x1; x++) if (at(y * f.w + x) == ink) {
-            m.dots.push_back(y * f.w + x); m.bx0 = std::min(m.bx0, x); m.bx1 = std::max(m.bx1, x + 1); m.by0 = std::min(m.by0, y); m.by1 = std::max(m.by1, y + 1); }
-        uint32_t h = 2166136261u; for (int i : m.dots) hash(h, uint32_t((i / f.w - m.by0) << 9 | (i % f.w - m.bx0)));
+            dots.push_back(y * f.w + x); bx0 = std::min(bx0, x); bx1 = std::max(bx1, x + 1); by0 = std::min(by0, y); by1 = std::max(by1, y + 1); }
+        uint32_t h = 2166136261u; for (int i : dots) hash(h, uint32_t((i / f.w - by0) << 9 | (i % f.w - bx0)));
         auto it = m_signs.find(h);
-        if (it == m_signs.end()) { m.dots.clear(); return; }
-        m.text = it->second;
+        if (it != m_signs.end()) { m.dots = std::move(dots); m.bx0 = bx0; m.by0 = by0; m.bx1 = bx1; m.by1 = by1; m.text = it->second; }
+        else if (m.dots.empty() || same * 10 < int(m.dots.size()) * 8 || n * 10 > int(m.dots.size()) * 12) { m.dots.clear(); return; }
     }
     int x0 = m.bx0 - 3, y0 = m.by0 - 3, x1 = m.bx1 + 3, y1 = m.by1 + 3;
     auto lines = split(m.text);

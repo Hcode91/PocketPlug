@@ -1,0 +1,6 @@
+# Epoch Excite Stadium: 0x2361 is the metres hit so far in the home run derby; 0x5e / 0x5f name the game that is on, 35 / 42 the derby (the demo has others)
+homer | Out of the Park | Hit a home run in the derby | 15 | u16[0x2361]>=80 && u16[0x2361]<=3000 && u8[0x5e]==35 && u8[0x5f]==42 @20
+two | Back to Back | Reach 250 metres in one derby | 30 | u16[0x2361]>=250 && u16[0x2361]<=3000 && u8[0x5e]==35 && u8[0x5f]==42 @20
+board | On the Board | Beat the 300 metres on the scoreboard | 40 | u16[0x2361]>300 && u16[0x2361]<=3000 && u8[0x5e]==35 && u8[0x5f]==42 @20
+half | Half a Kilometre | Reach 500 metres in one derby | 60 | u16[0x2361]>=500 && u16[0x2361]<=3000 && u8[0x5e]==35 && u8[0x5f]==42 @20
+slugger | Slugger | Reach 900 metres in one derby | 100 | u16[0x2361]>=900 && u16[0x2361]<=3000 && u8[0x5e]==35 && u8[0x5f]==42 @20

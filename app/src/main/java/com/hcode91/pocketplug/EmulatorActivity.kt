@@ -58,6 +58,7 @@ class EmulatorActivity : Activity() {
     private var keychain: KeychainGameView? = null
     private var hh: HhView? = null
     private var padTv: HhView? = null
+    private var rolled = 0
     private val linkedFds = ArrayList<android.os.ParcelFileDescriptor>()
     private var chess: ChessComputerView? = null
     private var kit: KitBoardView? = null
@@ -133,7 +134,7 @@ class EmulatorActivity : Activity() {
     private val touchSources = IntArray(4)
     @Volatile private var touchInputs = 0
     @Volatile private var keyInputs = 0
-    private val sheetKeys get() = machine.id == "epo_mail" || machine.id == "epo_kabj"
+    private val sheetKeys get() = machine.id == "epo_mail" || machine.id == "epo_kabj" || machine.id == "epo_ntpj" || machine.id == "epo_pabj"
     @Volatile private var running = false
     @Volatile private var paused = false
     private var thread: Thread? = null
@@ -1296,6 +1297,7 @@ class EmulatorActivity : Activity() {
         machine.id == "easports" || machine.id == "dreamlif" || machine.id == "dsgnwrld" || machine.id == "dreamlss" || machine.id == "dressmtv" ||
         machine.id == "drgqst" || machine.id == "duelmast" || machine.id == "epo_dtcj" || machine.id == "epo_doka" || machine.id == "epo_bowl" ||
         machine.id == "epo_crok" || machine.id == "epo_dmon" || machine.id == "epo_golf" || machine.id == "epo_mini" || machine.id == "epo_guru" || machine.id == "epo_mail" ||
+        machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
@@ -1364,7 +1366,10 @@ class EmulatorActivity : Activity() {
                 val n = if (peak > 3.2) 2 else if (peak > 2.2) 1 else 0
                 val b = when (machine.id) {
                     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
-                    "epo_golf" -> 1 shl (16 + n)
+                    "epo_golf", "epo_rgfj" -> 1 shl (16 + n)
+                    "epo_stad" -> 1 shl 16
+                    "epo_strk", "epo_tenn" -> 1 shl if (n > 0) 16 else 20
+                    "epo_sskj", "epo_ssk2" -> 16 shl 24
                     "epo_hamd" -> { left = !left; 1 shl if (left) 16 else 17 }
                     "epo_ebox" -> { left = !left; 1 shl if (left) 16 else 17 }
                     "epo_esdx", "epo_esht" -> 1 shl 23 or (1 shl 20 + n)   // the bat, or a pitch, whichever is held
@@ -1379,7 +1384,8 @@ class EmulatorActivity : Activity() {
     }
 
     private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
-        machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd"
+        machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd" ||
+        machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_sskj" || machine.id == "epo_ssk2"
     private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
     private fun updateSwing() {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -2899,6 +2905,15 @@ class EmulatorActivity : Activity() {
                     if (townsStickX != 0f || townsStickY != 0f) synchronized(mouseLock) { mouseDx += townsStickX * 6f; mouseDy += townsStickY * 6f }
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
+                }
+                if (machine.id == "epo_sdb" || machine.id == "epo_ntpj") padTv?.let { v ->
+                    // the balls and the mouse that are dragged on the picture of the toy
+                    val full = if (machine.id == "epo_sdb") 40f else 14f
+                    for (b in 0 until if (machine.id == "epo_sdb") 2 else 1) {
+                        val (dx, dy) = v.takeRoll(b); val on = dx != 0f || dy != 0f
+                        if (on || rolled and (1 shl b) != 0) Native.setAnalog(handle, b, (dx / full).coerceIn(-1f, 1f), (dy / full).coerceIn(-1f, 1f))
+                        rolled = if (on) rolled or (1 shl b) else rolled and (1 shl b).inv()
+                    }
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))

@@ -24,6 +24,7 @@ public:
         int lines = 400;
         bool gloves = false;              // Bandai's unit that watches two gloves (setAnalog 0 and 1)
         bool book = false;                // the page of touch squares (input bits 24-30: the square's number + 1)
+        int bar = 0;                      // a bar held in both hands, sending its five switches by infra-red (input bits 24-28: 4 right side down, 8 left side down): 1 Sasuke & Kinniku Battle, 2 Muscle Stadium
         bool propeller = false;           // the take-copter's tilt (setAnalog 0, or input bits 24-27: forward, back, left, right)
     };
     explicit Xavix2Core(const Config& c);
@@ -54,11 +55,12 @@ private:
     const uint8_t* flat(uint32_t a) const
     {
         if (a < 0xfffc) return m_s.ram + a;
+        if (m_cacheLeft && a + 4 - m_cacheAt < 12) return nullptr;
         a &= 0xbfffffff;
         return a >= 0x10000 && a < 0xfffffc ? m_rom.data() + a : nullptr;
     }
     uint16_t rd16(uint32_t a) { if (const uint8_t* p = flat(a)) return uint16_t(p[0] | (p[1] << 8)); return a >= 0xffffe000u ? uint16_t(ioRead(a, 2)) : uint16_t(rd8(a) | (rd8(a + 1) << 8)); }
-    uint32_t rd32(uint32_t a) { if (const uint8_t* p = flat(a)) return p[0] | (p[1] << 8) | (p[2] << 16) | (uint32_t(p[3]) << 24); return a >= 0xffffe000u ? ioRead(a, 4) : (rd8(a) | (rd8(a + 1) << 8) | (rd8(a + 2) << 16) | (uint32_t(rd8(a + 3)) << 24)); }
+    uint32_t rd32(uint32_t a) { if (m_cfg.full && a < 0x10000) a &= ~3u; if (const uint8_t* p = flat(a)) return p[0] | (p[1] << 8) | (p[2] << 16) | (uint32_t(p[3]) << 24); return a >= 0xffffe000u ? ioRead(a, 4) : (rd8(a) | (rd8(a + 1) << 8) | (rd8(a + 2) << 16) | (uint32_t(rd8(a + 3)) << 24)); }
     uint64_t rd64(uint32_t a) { return rd32(a) | (uint64_t(rd32(a + 4)) << 32); }
     void wr8(uint32_t a, uint8_t d);
     void setPalette(uint32_t a, uint16_t d);
@@ -84,6 +86,9 @@ private:
     void gpuUpdate(uint16_t count, uint16_t adr);
     void pioUpdate();
     uint32_t pioRead();
+    // where the geometry unit puts the middle of the picture, times two (kept in the state's place for the other sound chip's first voice)
+    uint32_t& midX() { return m_s.voice[0].pos; }
+    uint32_t& midY() { return m_s.voice[0].frac; }
     int m_pad = -1, m_tilt = 0;
     void drawSprite(uint64_t cmd);
     void drawPolygon(const uint32_t* w);
@@ -103,6 +108,7 @@ private:
     uint32_t m_inputs = 0;
     int64_t m_icount = 0;
     uint32_t m_prevPc = 0;
+    uint32_t m_cacheAt = 0; uint8_t m_cache[8] = {}, m_cacheHas = 0; int m_cacheLeft = 0;   // the last bytes written over the ROM
 
     struct State {
         uint8_t ram[0x10000];

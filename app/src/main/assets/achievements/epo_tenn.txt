@@ -1,0 +1,6 @@
+# Epoch Excite Tennis: 0x388a / 0x388b are the points and 0x388c the games won of player 1 and the other side; 0x3863 is 128 when the machine plays for player 1, as in the demo
+point | First Point | Win a point | 10 | u8[0x388a]>=1 && u8[0x388a]<=40 && u8[0x5f]==112 && u8[0x3863]==0 @20
+forty | Forty Up | Win three points in a game | 15 | u8[0x388a]>=3 && u8[0x388a]<=40 && u8[0x5f]==112 && u8[0x3863]==0 @20
+lead | In Control | Lead by three points to none | 25 | u8[0x388a]>=3 && u8[0x388b]==0 && u8[0x388a]<=40 && u8[0x5f]==112 && u8[0x3863]==0 @20
+game | Game to You | Win a game | 40 | u8[0x388c]>=1 && u8[0x388c]<=7 && u8[0x388a]<=40 && u8[0x5f]==112 && u8[0x3863]==0 @20
+match | Match Point | Win two games in a match | 80 | u8[0x388c]>=2 && u8[0x388c]<=7 && u8[0x388a]<=40 && u8[0x5f]==112 && u8[0x3863]==0 @20

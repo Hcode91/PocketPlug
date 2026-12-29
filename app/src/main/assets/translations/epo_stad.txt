@@ -1,0 +1,56 @@
+# Home Run Datouze! Excite Stadium (Epoch): English, translated by AI. Format: cpp/common/translate.h
+mark 108 14 242 38 090984 a8a81e a8a81e
+mark 84 14 242 38 090984 a8a81e a8a81e
+mark 82 14 242 38 090984 a8a81e a8a81e
+mark 66 56 192 75 232323 a8a81e a8a81e
+mark 66 80 192 99 232323 c7c7c7 c7c7c7
+mark 66 104 192 123 232323 c7c7c7 c7c7c7
+mark 66 128 192 147 232323 c7c7c7 c7c7c7
+mark 66 56 192 75 232323 c7c7c7 c7c7c7
+mark 66 80 192 99 232323 a8a81e a8a81e
+mark 66 104 192 123 232323 a8a81e a8a81e
+mark 66 128 192 147 232323 a8a81e a8a81e
+mark 56 48 190 65 232323 a8a81e a8a81e
+mark 56 72 190 89 232323 c7c7c7 c7c7c7
+mark 56 97 190 114 232323 c7c7c7 c7c7c7
+mark 56 121 190 138 232323 c7c7c7 c7c7c7
+mark 56 48 190 65 232323 c7c7c7 c7c7c7
+mark 56 72 190 89 232323 a8a81e a8a81e
+mark 56 97 190 114 232323 a8a81e a8a81e
+mark 56 121 190 138 232323 a8a81e a8a81e
+mark 35 47 91 66 232323 a8a81e a8a81e
+mark 35 71 91 90 232323 c7c7c7 c7c7c7
+mark 35 96 91 115 232323 c7c7c7 c7c7c7
+mark 35 120 91 139 232323 c7c7c7 c7c7c7
+mark 35 144 91 163 232323 c7c7c7 c7c7c7
+mark 35 47 91 66 232323 c7c7c7 c7c7c7
+mark 35 71 91 90 232323 a8a81e a8a81e
+mark 35 96 91 115 232323 a8a81e a8a81e
+mark 35 120 91 139 232323 a8a81e a8a81e
+mark 35 144 91 163 232323 a8a81e a8a81e
+mark 98 51 152 72 090984 a8a81e a8a81e
+mark 162 51 226 72 090984 a8a81e a8a81e
+mark 40 190 84 210 ea0000 a56a2e a56a2e
+mark 116 190 164 210 090984 a8a81e a8a81e
+sign 665c99d8 Choose a Game
+sign 42bf35d2 Players
+sign 1f0aee69 Batting Side
+sign 9bf5c4f8 Pitch Speed
+sign 09b1713f Choose a Stadium
+sign 0147c4c0 Home Run Derby
+sign 5e988259 Excite League
+sign 6dfce7a4 Challenge Hitter
+sign ccf6eab9 Game Settings
+sign 5ccf0683 Excite Dome
+sign 144d6607 Monkey Land Park
+sign aa397152 Dream Stadium
+sign 3958f5f3 Plaza Field
+sign 1e04d39c Slow
+sign 7d1c3443 Medium
+sign 35e77cd6 Fast
+sign 1392ad71 Very Fast
+sign ba99196b Mixed
+sign 4880e43d Right
+sign 3484aad1 Left
+sign ccbce8cf Next
+sign d3d7517c Back

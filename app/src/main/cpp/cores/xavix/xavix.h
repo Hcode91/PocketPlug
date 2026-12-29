@@ -18,6 +18,8 @@
 #include <vector>
 #include <cstring>
 #include "xavix_sound.h"
+#include "xavix_piano.h"
+#include <memory>
 
 class XavixCore : public Core {
 public:
@@ -49,6 +51,7 @@ public:
                                   // reports of eight bits arrive on IN1 bit 0 after I/O event 0
         int irKind = 0;           // 0 the hammer and wristband; 1 boxing gloves: 16 / 17 left and right punch, 18 / 19 guards;
                                   // 2 rackets: 16 / 17 hard swings of players 1 and 2, 18 / 19 their buttons, 20 / 21 soft swings;
+                                  // 4 a bare flash for every swing of the bat (16)
                                   // 3 ball and bat: 16-19 the ball's four keys, 20-22 a soft, medium and hard throw, 23 swing, 24 bunt
         int irBit = 0xe5 * 32 * 2;   // clocks a bit
         bool reel = false;        // a fishing rod: input 16 winds the reel, 17 winds it slowly (IN0 bit 2 turns over), 18 / 19 a gentle and a hard swing (ADC channel 0)
@@ -65,10 +68,16 @@ public:
         bool lightGuns = false;   // one or two light guns: places at $6FFC and $7B18, an I/O event each per field
         bool voices = false;      // microphones on ADC channels 0 and 1; inputs 16 / 17 stand in for a shout
         int backupRam = 0;        // battery-backed bytes at the end of the work RAM
+        bool padAdc = false;      // Quiz Kettieban: inputs 16-19 are the fourth player's pads, on ADC channels 0, 6, 1 and 4
+        int balls = 0;            // trackballs on the four counters: 1 = two of them (setAnalog 0 / 1 or inputs 16-23), 2 = a mouse on counters 2 and 3
+        bool camTimed = false;    // the camera runs on its own clock, started by commands over IO0, and reports each picture's end as I/O event 1
+        bool exPad = false;       // the unit's keys (inputs 0-7) on EX2
+        bool piano = false;       // Piano PC: typing keys, two hand controls, a clock and a piano on EX0 / EX1, a 24C64 on EX2, a mouse;
+                                  // inputs 0-23 are the piano from F3 up, bits 24-30 a key (1-64), a hand control's switch (65-74) or the mouse's (75), bit 31 shift
         bool secondMat = false;                     // option 0 plugs a second dance mat in (IN1 bit 1)
         uint8_t exDefault[3] = { 0, 0, 0 };   // SSD 2002 extended inputs EX0-EX2
     };
-    explicit XavixCore(const Config& c) : m_cfg(c) {}
+    explicit XavixCore(const Config& c) : m_cfg(c) { if (c.piano) { m_piano = std::make_unique<XavixPiano>(); std::memset(static_cast<void*>(m_piano.get()), 0, sizeof(XavixPiano)); std::memset(m_piano->mem, 0xff, sizeof(m_piano->mem)); } if (c.balls) m_ax[0] = m_ay[0] = m_ax[1] = m_ay[1] = 0; }
 
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
@@ -194,6 +203,15 @@ private:
     void irTick();
     struct Rod { uint8_t phase, wait, swing; uint8_t pad; } m_rod = {};
     struct Swipe { int32_t left; uint32_t pattern; uint8_t count, index, pad[2]; } m_swipe = {};
+    struct Eye { int32_t left; uint8_t bus, control, status, pixel, row, column, running, led; } m_eye = {};
+    void eyeSetup();
+    void eyeControl();
+    void eyeTick();
+    uint8_t m_ball[4] = {};
+    void rollBalls();
+    std::unique_ptr<XavixPiano> m_piano;
+    void pianoLines();
+    uint32_t m_swung = 0;
     struct Dial { uint8_t count, held, wait; int8_t swing; } m_dial = {};
     void dialFrame();
     void swingClub();
@@ -254,7 +272,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) + (m_cfg.camTimed ? sizeof(m_eye) : 0) : m_cfg.balls ? sizeof(m_ball) + (m_piano ? sizeof(XavixPiano) : 0) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

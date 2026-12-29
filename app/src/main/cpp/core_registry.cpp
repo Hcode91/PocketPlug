@@ -376,14 +376,16 @@ Core* createCore(const std::string& id)
         c.secondMat = true;
         return new XavixCore(c);
     }
-    if (id == "epo_dabj" || id == "epo_dab2j" || id == "epo_dtcj") {   // Epoch Doraemon games on the XaviX 2
+    if (id == "epo_dabj" || id == "epo_dab2j" || id == "epo_dtcj" || id == "epo_sskj" || id == "epo_ssk2" || id == "epo_pabj") {   // Epoch Doraemon games on the XaviX 2
         Xavix2Core::Config c;
-        c.romName = id == "epo_dabj" ? "dabj.u3" : id == "epo_dab2j" ? "dab2j.u4" : "dtcj.u2";
+        c.romName = id == "epo_sskj" ? "sskj.u2" : id == "epo_ssk2" ? "ssk2.u2" : id == "epo_pabj" ? "pabj.u3" : id == "epo_dabj" ? "dabj.u3" : id == "epo_dab2j" ? "dab2j.u4" : "dtcj.u2";
         c.full = true;
-        c.book = id != "epo_dtcj";
+        const bool sports = id == "epo_sskj" || id == "epo_ssk2";
+        c.book = id != "epo_dtcj" && !sports;
         c.propeller = id == "epo_dtcj";
-        c.i2cSize = id == "epo_dtcj" ? 0x200 : 0;   // the 24C04 on lines 16 / 17
-        c.sclBit = 16; c.sdaBit = 17;
+        c.bar = id == "epo_sskj" ? 1 : id == "epo_ssk2" ? 2 : 0;
+        c.i2cSize = id == "epo_dtcj" || sports ? 0x200 : 0;   // the 24C04 on lines 16 / 17
+        c.sclBit = sports ? 17 : 16; c.sdaBit = sports ? 16 : 17;
         c.lines = id == "epo_dabj" ? 448 : 480;
         return new Xavix2Core(c);
     }
@@ -448,6 +450,55 @@ Core* createCore(const std::string& id)
         c.i2cPage = 8;
         c.lightGuns = c.voices = true;
         c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_stad" || id == "epo_strk" || id == "epo_tenn") {   // Epoch Excite Stadium, Striker and Tennis: SSD XaviX, infra-red bat, kick sensors and rackets
+        XavixCore::Config c;
+        c.romName = id == "epo_stad" ? "excitestadium.bin" : id == "epo_strk" ? "excitestriker.u5" : "excitetennis.u4";
+        c.romSize = id == "epo_stad" ? 0x200000 : 0x100000;
+        if (id != "epo_stad") { c.romName2 = id == "epo_strk" ? "excitestriker.u4" : "excitetennis.u2"; c.romAt2 = 0x400000; }
+        c.irMotion = c.slowTimer = true;
+        c.irKind = id == "epo_stad" ? 4 : 2;
+        if (id == "epo_stad") c.irBit = (0x0b << 8) * 2;
+        return new XavixCore(c);
+    }
+    if (id == "epo_quiz") {   // Epoch Quiz Ketteiban: SSD XaviX, 4 MB, battery-backed RAM, four stations of four pads
+        XavixCore::Config c;
+        c.romName = "quizmaster.u1";
+        c.romSize = 0x400000;
+        c.backupRam = 0x4000;
+        c.padAdc = c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_sdb") {    // Epoch Super Dash Ball: SSD 2000, 4 MB, battery-backed RAM, two ball-and-roller controllers
+        XavixCore::Config c;
+        c.romName = "superdashball.bin";
+        c.romSize = 0x400000;
+        c.cpu = 1;
+        c.backupRam = 0x4000;
+        c.balls = 1;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
+    if (id == "epo_rgfj") {   // Epoch Ryo Ishikawa Excite Golf: SSD 2002, 8 MB, 24C08, a camera on the floor
+        XavixCore::Config c;
+        c.romName = "rgfj.u1";
+        c.romSize = 0x800000;
+        c.cpu = 1;
+        c.superXavix = true;
+        c.i2cSize = 0x400;
+        c.i2cPage = 16;
+        c.camera = c.camTimed = c.camSwing = c.exPad = c.slowTimer = true;
+        c.camBlobs = 1;
+        return new XavixCore(c);
+    }
+    if (id == "epo_ntpj") {   // Epoch Hello Kitty Piano PC: SSD 2002, 8 MB, 24C64, a keyboard, a piano and a mouse
+        XavixCore::Config c;
+        c.romName = "ntpj.u6";
+        c.romSize = 0x800000;
+        c.cpu = 1;
+        c.superXavix = c.piano = c.slowTimer = true;
+        c.balls = 2;
         return new XavixCore(c);
     }
     if (id == "epo_golf" || id == "epo_hamc" || id == "epo_mini") {   // Epoch Excite Golf, Ham-Ham Dai Circus and mini-moni. Party!: SSD 2000, 4 MB, a camera on the floor or the TV

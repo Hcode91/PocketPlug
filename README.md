@@ -293,6 +293,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | TV Mahjong Shoudan Taikyoku: 4-nin Uchi (Epoch, Japan, 2003) | `epo_mj` | SSD XaviX, dial and call keys, 24C02 | A match played as far as South 4. Achievements |
 | mini-moni. Stage! Dance Dapyon! (Epoch, Japan, 2002) | `epo_mms` | SSD XaviX, dance mat for two, 24C02 | The dance played with its score. Achievements |
 | mini-moni. Stage! Dance Dapyon! Plus (Epoch, Japan, 2003) | `epo_mmsp` | SSD XaviX, dance mat for two, 24C02 | The dance and the race through town played. Achievements |
+| Home Run Datouze! Excite Stadium (Epoch, Japan, 2000) | `epo_stad` | SSD XaviX, infra-red bat | MAME marks it not working; here the home run derby is played. English menus. Achievements |
+| Goal Kimeruze! Excite Striker (Epoch, Japan, 2001) | `epo_strk` | SSD XaviX, infra-red kick sensors | MAME marks it not working; here the V Goal Challenge is played, goals and all. Achievements |
+| Ace Kimeruze! Excite Tennis (Epoch, Japan, 2002) | `epo_tenn` | SSD XaviX, infra-red rackets | A match played into its second game. English menus. Achievements |
+| All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio (Epoch, Japan, 2004) | `epo_quiz` | SSD XaviX, four stations of four pads, battery-backed RAM | The opening and the first question answered; needs Japanese |
+| Super Dash Ball (Epoch, Japan, 2004) | `epo_sdb` | SSD 2000 (XaviX), two trackballs, battery-backed RAM | Adventure Ball's first course ridden for a minute. Achievements |
+| Ryo Ishikawa Excite Golf (Epoch, Japan, 2010) | `epo_rgfj` | SSD 2002 (SuperXaviX), camera, 24C08 | Tee shots at three strengths on the first hole; no hole finished in the tests yet |
+| Hello Kitty Piano PC (Epoch, Japan, 2008) | `epo_ntpj` | SSD 2002 (SuperXaviX), 64-key keyboard, piano, mouse, 24C64 | MAME marks it not working; here the desktop, the mouse, the piano and the lessons work. The dump has known bad bytes |
+| Sasuke & Kinniku Battle!! Sportsman No. 1 Ketteisen (Epoch, Japan, 2006) | `epo_sskj` | XaviX 2 (SSD 2002-2003), foot mat and bar, 24C04 | MAME marks it not working; here the menus and the first obstacle of the first course are played |
+| Kyuukyoku! Muscle Stadium! Sasuke Kanzen Seiha (Epoch, Japan, 2008) | `epo_ssk2` | XaviX 2 (SSD 2002-2003), foot mat and bar, 24C04 | MAME marks it not working; here the menus and the first obstacle of the first course are played |
+| TV de Asobou! Manabou! Pooh-san to Issho: ABC AIUEO Zukan (Epoch, Japan, 2007) | `epo_pabj` | XaviX 2 (SSD 2002-2003), 66-square touch book | MAME marks it not working; here the name entry, the menus and the kana, English and number boards work |
 | Digital Pocket Hand Held System 20-in-1, model 8213 | `dphh8213` | Sitronix ST2302U, ST7735 LCD, 2 MB flash, a menu chip | MAME marks it not working; here the chip that guards the menu answers, and all 20 games were started. Achievements for six games |
 | Digital Pocket Hand Held System 230-in-1, model 8630 | `dphh8630` | Sitronix ST2302U, ST7735 LCD, SPI flash | All 105 different games were started. Achievements for seven games |
 | Digital Pocket Hand Held System 268-in-1, model 8633 | `dphh8633` | Sitronix ST2302U, ST7735 LCD, SPI flash | MAME marks it not working; here all 163 different games were started. Achievements for six games |
@@ -620,6 +630,18 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch TV Mahjong Shoudan Taikyoku: 4-nin Uchi | `epo_mj` | `marj.u4` | 2,097,152 bytes | `4e496424` |
 | Epoch mini-moni. Stage! Dance Dapyon! | `epo_mms` | `mmnj-main-4.u4` | 4,194,304 bytes | `22f14ca2` |
 | Epoch mini-moni. Stage! Dance Dapyon! Plus | `epo_mmsp` | `mm1j main-00.u1` | 4,194,304 bytes | `65b40a27` |
+| Epoch Home Run Datouze! Excite Stadium | `epo_stad` | `excitestadium.bin` | 2,097,152 bytes | `b58035b9` |
+| Epoch Goal Kimeruze! Excite Striker | `epo_strk` | `excitestriker.u5` | 1,048,576 bytes | `fa3f95fd` |
+| Epoch Goal Kimeruze! Excite Striker | `epo_strk` | `excitestriker.u4` | 2,097,152 bytes | `0f37ca15` |
+| Epoch Ace Kimeruze! Excite Tennis | `epo_tenn` | `excitetennis.u4` | 1,048,576 bytes | `10b0e1dd` |
+| Epoch Ace Kimeruze! Excite Tennis | `epo_tenn` | `excitetennis.u2` | 2,097,152 bytes | `6c2cdc90` |
+| Epoch All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio | `epo_quiz` | `quizmaster.u1` | 4,194,304 bytes | `e91868b8` |
+| Epoch Super Dash Ball | `epo_sdb` | `superdashball.bin` | 4,194,304 bytes | `a004a764` |
+| Epoch Ryo Ishikawa Excite Golf | `epo_rgfj` | `rgfj.u1` | 8,388,608 bytes | `96c9563a` |
+| Epoch Hello Kitty Piano PC | `epo_ntpj` | `ntpj.u6` | 8,388,608 bytes | `6ce02166` |
+| Epoch Sasuke & Kinniku Battle!! Sportsman No. 1 Ketteisen | `epo_sskj` | `sskj.u2` | 8,388,608 bytes | `3344b2fc` |
+| Epoch Kyuukyoku! Muscle Stadium! Sasuke Kanzen Seiha | `epo_ssk2` | `ssk2.u2` | 8,388,608 bytes | `d5902e48` |
+| Epoch TV de Asobou! Manabou! Pooh-san to Issho: ABC AIUEO Zukan | `epo_pabj` | `pabj.u3` | 8,388,608 bytes | `ac46991c` |
 | Digital Pocket Hand Held System 20-in-1 (Model 8213) | `dphh8213` | `mx29lv160cb.u1` | 2,097,152 bytes | `c8e7e355` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `bg25q16.bin` | 2,097,152 bytes | `277850d5` |
 | Digital Pocket Hand Held System 230-in-1 (Model 8630) | `dphh8630` | `st2x_internal_type1.bin` | 8,192 bytes | `f4dc1fc2` |

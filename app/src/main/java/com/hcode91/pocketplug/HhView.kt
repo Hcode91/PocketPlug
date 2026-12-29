@@ -453,6 +453,11 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
         }
     }
 
+    private val rollAt = HashMap<Int, PointF>()
+    private val roll = FloatArray(4)
+    /** how far ball [n] was dragged since the last call, in the skin's own units */
+    fun takeRoll(n: Int): Pair<Float, Float> = synchronized(roll) { (roll[n * 2] to roll[n * 2 + 1]).also { roll[n * 2] = 0f; roll[n * 2 + 1] = 0f } }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {
@@ -482,6 +487,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                             pointers[id] = h
                             if (k.reset) { onReset?.invoke(); performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); invalidate() }
                             if (k.kind == HhSkin.Kind.STICK) stickDir[id] = stickBits(k, e.getX(i), e.getY(i))
+                            if (k.ball >= 0) rollAt[id] = PointF(e.getX(i), e.getY(i))
                             update()
                         }
                     }
@@ -493,6 +499,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                     val idx = pointers[id] ?: continue
                     val k = skin.controls[idx]
                     if (k.kind == HhSkin.Kind.STICK) stickDir[id] = stickBits(k, e.getX(i), e.getY(i))
+                    if (k.ball >= 0) rollAt[id]?.let { synchronized(roll) { roll[k.ball * 2] += (e.getX(i) - it.x) / sc; roll[k.ball * 2 + 1] += (e.getY(i) - it.y) / sc }; it.set(e.getX(i), e.getY(i)) }
                 }
                 update()
             }
@@ -635,7 +642,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_4 -> 0x80
                 else -> 0
             }
-            "epo_dabj" -> when (code) {                           // the lever, red, yellow, and START for the book's MENU
+            "epo_dabj", "epo_pabj" -> when (code) {                           // the lever, red, yellow, and START for the book's MENU
                 KeyEvent.KEYCODE_DPAD_LEFT -> 0x10000
                 KeyEvent.KEYCODE_DPAD_RIGHT -> 0x8000
                 KeyEvent.KEYCODE_DPAD_UP -> 0x20000
@@ -714,6 +721,85 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Z -> 1 shl 16
                 KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X -> 1 shl 17
                 KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_C -> 1 shl 18
+                else -> 0
+            }
+            "epo_rgfj" -> when (code) {                           // as the first golf game, with the arrows the other way about
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x10
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x20
+                else -> keyBit("epo_golf", code)
+            }
+            "epo_stad", "epo_strk", "epo_tenn" -> when (code) {   // A is O, B is X; X soft, Y hard, L1 the sensor's or racket's button; the baseball bat takes any of them
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER -> 1
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 2
+                KeyEvent.KEYCODE_DPAD_UP -> 0x10
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x20
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x40
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x80
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> if (id == "epo_stad") 1 shl 16 else 1 shl 20
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 1 shl 16
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_C -> if (id == "epo_stad") 1 shl 16 else 1 shl 18
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_M -> if (id == "epo_stad") 0 else 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_N -> if (id == "epo_stad") 0 else 1 shl 19
+                else -> 0
+            }
+            "epo_quiz" -> when (code) {                           // the answers by their colours: B red, X blue, Y yellow, A green; 1-4 on a keyboard, the letter rows for the others
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_DEL -> 1
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_START -> 8
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_3, KeyEvent.KEYCODE_DPAD_LEFT -> 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_4, KeyEvent.KEYCODE_DPAD_RIGHT -> 4
+                KeyEvent.KEYCODE_Q -> 1 shl 4
+                KeyEvent.KEYCODE_W -> 1 shl 7
+                KeyEvent.KEYCODE_E -> 1 shl 5
+                KeyEvent.KEYCODE_R -> 1 shl 6
+                KeyEvent.KEYCODE_A -> 1 shl 9
+                KeyEvent.KEYCODE_S -> 1 shl 14
+                KeyEvent.KEYCODE_D -> 1 shl 10
+                KeyEvent.KEYCODE_F -> 1 shl 13
+                KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_X -> 1 shl 17
+                KeyEvent.KEYCODE_C -> 1 shl 18
+                KeyEvent.KEYCODE_V -> 1 shl 19
+                else -> 0
+            }
+            "epo_sdb" -> when (code) {                            // the D-pad rolls the ball, A jumps; W A S D and Q for player 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_SPACE -> 1 shl 8
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_Q -> 1 shl 4
+                KeyEvent.KEYCODE_DPAD_UP -> 1 shl 16
+                KeyEvent.KEYCODE_DPAD_DOWN -> 1 shl 17
+                KeyEvent.KEYCODE_DPAD_LEFT -> 1 shl 18
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 1 shl 19
+                KeyEvent.KEYCODE_W -> 1 shl 20
+                KeyEvent.KEYCODE_S -> 1 shl 21
+                KeyEvent.KEYCODE_A -> 1 shl 22
+                KeyEvent.KEYCODE_D -> 1 shl 23
+                else -> 0
+            }
+            "epo_sskj", "epo_ssk2" -> when (code) {               // B and A (or L1 and R1) are the feet, left and right tip the bar, Y shakes it
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_Z -> 0x4000
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_X -> 0x8000
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BUTTON_L2 -> 8 shl 24
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_R2 -> 4 shl 24
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_SPACE -> 16 shl 24
+                else -> 0
+            }
+            "epo_ntpj" -> when (code) {                           // the D-pad moves the mouse and A clicks; a keyboard types
+                KeyEvent.KEYCODE_DPAD_UP -> 76 shl 24
+                KeyEvent.KEYCODE_DPAD_DOWN -> 77 shl 24
+                KeyEvent.KEYCODE_DPAD_LEFT -> 78 shl 24
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 79 shl 24
+                KeyEvent.KEYCODE_BUTTON_A -> 75 shl 24
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE -> 12 shl 24
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 11 shl 24
+                KeyEvent.KEYCODE_DEL -> 9 shl 24
+                KeyEvent.KEYCODE_SPACE -> 1 shl 24
+                KeyEvent.KEYCODE_COMMA -> 29 shl 24
+                KeyEvent.KEYCODE_MINUS -> 30 shl 24
+                KeyEvent.KEYCODE_PERIOD -> 31 shl 24
+                KeyEvent.KEYCODE_SLASH -> 32 shl 24
+                KeyEvent.KEYCODE_SEMICOLON -> 28 shl 24
+                KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> 1 shl 31
+                in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z -> 34 + (code - KeyEvent.KEYCODE_A) shl 24
+                in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> 17 + (code - KeyEvent.KEYCODE_0) shl 24
                 else -> 0
             }
             "epo_guru" -> when (code) {                           // A jumps, R1 pedals, R2 pedals fast, L1 pedals back
@@ -1234,6 +1320,8 @@ class HhSkin(
         val reset: Boolean = false,
         /** [bit] is a number in bits 24-30 (a square of a touch book, one at a time) instead of a line of its own */
         val code: Boolean = false,
+        /** a ball or a mouse: dragging over it rolls it ([HhView.takeRoll]) */
+        val ball: Int = -1,
     )
 
     companion object {

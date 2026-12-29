@@ -1,0 +1,5 @@
+# Epoch Excite Striker: 0x313b (0x313a above it) is the score of the V Goal Challenge; 0x5f / 0x60 name the game that is on, 132 / 232 the challenge (the demo has others)
+goal | First Goal | Score in the V Goal Challenge | 10 | u8[0x313b]>=10 && u8[0x313a]==0 && u8[0x5f]==132 && u8[0x60]==232 @20
+three | Hat-trick | Reach 30 points in one challenge | 25 | u8[0x313b]>=30 && u8[0x313a]==0 && u8[0x5f]==132 && u8[0x60]==232 @20
+sixty | On Target | Reach 60 points in one challenge | 40 | u8[0x313b]>=60 && u8[0x313a]==0 && u8[0x5f]==132 && u8[0x60]==232 @20
+board | Top Scorer | Beat the 100 points on the scoreboard | 80 | u8[0x313b]>100 && u8[0x313a]==0 && u8[0x5f]==132 && u8[0x60]==232 @20

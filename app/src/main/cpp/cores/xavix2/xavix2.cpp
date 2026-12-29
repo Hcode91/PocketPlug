@@ -89,6 +89,7 @@ uint8_t Xavix2Core::rd8(uint32_t a)
     if (wlo >= 0 && a >= uint32_t(wlo) && a <= uint32_t(whi)) { static std::set<uint64_t> seen; if (seen.insert((uint64_t(a) << 32) | m_s.pc).second) fprintf(stderr, "rd %04x pc %08x\n", a, m_s.pc); }
 #endif
     if (a < 0x10000) return m_s.ram[a];
+    if (m_cacheLeft && a - m_cacheAt < 8 && (m_cacheHas >> (a - m_cacheAt) & 1)) return m_cache[a - m_cacheAt];
     if (a < 0x01000000) return m_rom[a];
     if (a >= 0x40000000 && a < 0x41000000) return m_rom[a - 0x40000000];
     if (a >= 0xc0000000 && a < 0xc0000800 && !m_cfg.full) return uint8_t(m_s.palette[(a & 0x7ff) >> 2] >> ((a & 3) * 8));
@@ -105,6 +106,11 @@ void Xavix2Core::wr8(uint32_t a, uint8_t d)
     if (wlo >= 0 && a >= uint32_t(wlo) && a <= uint32_t(whi)) { static std::set<uint64_t> seen; if (seen.insert((uint64_t(a) << 32) | m_s.pc).second) fprintf(stderr, "wr %04x = %02x pc %08x\n", a, d, m_s.pc); }
 #endif
     if (a < 0x10000) { m_s.ram[a] = d; return; }
+    if (a < 0x01000000 && m_cfg.full) {   // Muscle Stadium writes a pointer over one in its ROM and reads it straight back: the CPU's cache still has it
+        if (!m_cacheLeft || a - m_cacheAt >= 8) { m_cacheAt = a; m_cacheHas = 0; }
+        m_cache[a - m_cacheAt] = d; m_cacheHas |= uint8_t(1 << (a - m_cacheAt)); m_cacheLeft = 200;
+        return;
+    }
 #ifdef XAVIX_DEBUG
     if (const char* e = getenv("X2SNDV")) { uint32_t v = atoi(e), b = 0xc0010000 + v * 64; if (a >= b && a < b + 64) fprintf(stderr, "f%d vw +%02x = %02x\n", x2Frame, a - b, d); }
 #endif
@@ -116,6 +122,9 @@ void Xavix2Core::wr8(uint32_t a, uint8_t d)
 void Xavix2Core::setPalette(uint32_t a, uint16_t d)
 {
     const uint32_t i = (a & 0x7ff) >> 2;
+#ifdef XAVIX_DEBUG
+    if (getenv("X2PALS") && x2Frame >= atoi(getenv("X2PALS"))) fprintf(stderr, "sp f%d %03x=%04x pc %08x\n", x2Frame, i, d, m_s.pc);
+#endif
     m_s.vram[i * 4] = uint8_t(d); m_s.vram[i * 4 + 1] = uint8_t(d >> 8);
     m_s.palette[i] = (d & 0x8000) ? 0 : (rgb555(d) | 0xff000000u);
     // a colour with the top bit set is light added to what is behind it; $8421, one step of each, is the games' "nothing here"
@@ -140,6 +149,7 @@ void Xavix2Core::wr32(uint32_t a, uint32_t d)
 #endif
     if (a >= 0xc0000000 && a < 0xc0000800) { setPalette(a, uint16_t(d)); return; }
     if (a >= 0xffffe000) { ioWrite(a, d, 4); return; }
+    if (m_cfg.full && a < 0x10000) a &= ~3u;      // the RAM is 32 bits wide: a clearing loop of Muscle Stadium's steps by two past its end
     wr16(a, uint16_t(d)); wr16(a + 2, uint16_t(d >> 16));
 }
 
@@ -152,6 +162,7 @@ uint32_t Xavix2Core::rgb555(uint16_t c)
 
 #ifdef XAVIX_DEBUG
 static uint32_t* x2Pch = nullptr;
+static uint32_t x2Tr[4096], x2Ti = 0;
 #endif
 
 uint32_t Xavix2Core::ioRead(uint32_t a, int size)
@@ -263,6 +274,8 @@ void Xavix2Core::ioWrite(uint32_t a, uint32_t d, int size)
     case 0xffffe840: combine16(m_s.focal); break;
     case 0xffffe844: combine16(m_s.zNear); break;
     case 0xffffe846: combine16(m_s.zFar); break;
+    case 0xffffe848: if (m_cfg.full) midX() = d & 0xffff; break;
+    case 0xffffe84a: if (m_cfg.full) midY() = d & 0xffff; break;
     case 0xffffe84c: if (a == base) m_s.gMode = uint8_t(d); break;
     case 0xffffe850: case 0xffffe852: case 0xffffe854: if (size >= 2) m_s.light[(base - 0xffffe850) / 2] = int16_t(d); break;
     case 0xffffe856: if (a == base) m_s.ambient = uint8_t(d); break;
@@ -511,6 +524,8 @@ void Xavix2Core::geometry(uint8_t cmd)
 {
     const uint32_t n = uint32_t(m_s.gCount) + 1;
     const int32_t* m = m_s.mtx;
+    const int64_t unit = m_cfg.bar == 1 ? 32 : 4;   // how large one step of a packed point is: the first Sasuke game uses a larger one
+    const float mx = float(midX() ? midX() : 0x800), my = float(midY() ? midY() : 0x400);
     auto brightness = [&](uint32_t nrm) -> int {
         if (!(m_s.gMode & 0x10)) return 31;
         const float x = float(packed(nrm, 22)), y = float(packed(nrm, 12)), z = float(packed(nrm, 2));
@@ -521,20 +536,25 @@ void Xavix2Core::geometry(uint8_t cmd)
         d = len > 0 ? d / (std::sqrt(len) * 32768.0f) : 0;
         return std::clamp(int(float(m_s.ambient) + (31.0f - float(m_s.ambient)) * std::max(0.0f, d) + 0.5f), 0, 31);
     };
+#ifdef XAVIX_DEBUG
+    if (getenv("X2G") && x2Frame == atoi(getenv("X2G"))) { fprintf(stderr, "geo %02x mode %02x %02x n%u src %x dst %x out %x:", cmd, m_s.gMode, m_s.ambient, n, m_s.gSrc, m_s.gDst, m_s.gOut); for (int i = 0; i < 12; i++) fprintf(stderr, " %.3f", double(m[i]) / ((i & 3) == 3 || (cmd & 0x3f) == 0x10 ? 65536 : 256)); 
+      if ((cmd & 0x3f) == 0x0c || cmd == 1) for (uint32_t i = 0; i < std::min(n, 3u); i++) { uint32_t v = rd32(m_s.gSrc + 4 * i); fprintf(stderr, " (%d %d %d)", packed(v, 22), packed(v, 12), packed(v, 2)); }
+      if ((cmd & 0x3f) == 0x10) for (int i = 0; i < 12; i++) fprintf(stderr, " a%.3f", int32_t(rd32(m_s.gSrc + 4 * i)) / 65536.0); fprintf(stderr, "\n"); }
+#endif
     switch (cmd & 0x3f) {
     case 0x0c:
         for (uint32_t i = 0; i < n; i++) {
             const uint32_t v = rd32(m_s.gSrc + 4 * i);
             const int64_t p[3] = { packed(v, 22), packed(v, 12), packed(v, 2) };
             int64_t t[3];
-            for (int k = 0; k < 3; k++) t[k] = ((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) >> 1) + m[k * 4 + 3];
+            for (int k = 0; k < 3; k++) t[k] = ((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) * unit >> 3) + m[k * 4 + 3];
             const uint32_t out = m_s.gDst + 8 * i;
             const float z = float(t[2]);
             float sx = 0, sy = 0;
             if (z > 0) { sx = float(t[0]) / z * float(m_s.focal); sy = float(t[1]) / z * float(m_s.focal); }
             wr32(out, uint32_t(int32_t(t[2])));
-            wr16(out + 4, uint16_t(int(std::clamp((512.0f + sy) * 2, -30000.0f, 30000.0f))));
-            wr16(out + 6, uint16_t(int(std::clamp((1024.0f + sx) * 2, -30000.0f, 30000.0f))));
+            wr16(out + 4, uint16_t(int(std::clamp(sy * 2 + my, -30000.0f, 30000.0f))));
+            wr16(out + 6, uint16_t(int(std::clamp(sx * 2 + mx, -30000.0f, 30000.0f))));
         }
         break;
     case 0x01:                  // points as 0x0c moves them, but not projected: z, y, x
@@ -542,7 +562,7 @@ void Xavix2Core::geometry(uint8_t cmd)
             const uint32_t v = rd32(m_s.gSrc + 4 * i);
             const int64_t p[3] = { packed(v, 22), packed(v, 12), packed(v, 2) };
             for (int k = 0; k < 3; k++)
-                wr32(m_s.gDst + 12 * i + 8 - 4 * k, uint32_t(int32_t(((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) >> 1) + m[k * 4 + 3])));
+                wr32(m_s.gDst + 12 * i + 8 - 4 * k, uint32_t(int32_t(((p[0] * m[k * 4] + p[1] * m[k * 4 + 1] + p[2] * m[k * 4 + 2]) * unit >> 3) + m[k * 4 + 3])));
         }
         break;
     case 0x02:                  // only projected, z, y, x in and as 0x0c out, but counted from the middle of the picture
@@ -552,8 +572,20 @@ void Xavix2Core::geometry(uint8_t cmd)
             const float z = float(t[2]), f = z > 0 ? float(m_s.focal) / z : 0;
             const uint32_t out = m_s.gDst + 8 * i;
             wr32(out, uint32_t(t[2]));
+#ifdef XAVIX_DEBUG
+            if (getenv("X2G") && x2Frame == atoi(getenv("X2G"))) fprintf(stderr, "proj %.3f %.3f %.3f focal %x\n", t[0] / 65536.0, t[1] / 65536.0, t[2] / 65536.0, m_s.focal);
+#endif
             wr16(out + 4, uint16_t(int(std::clamp(float(t[1]) * f * 2, -30000.0f, 30000.0f))));
             wr16(out + 6, uint16_t(int(std::clamp(float(t[0]) * f * 2, -30000.0f, 30000.0f))));
+        }
+        break;
+    case 0x03:                  // what 0x02 leaves, moved to where the middle of the picture is
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t in = m_s.gSrc + 8 * i, out = m_s.gDst + 8 * i;
+            const uint32_t z = rd32(in); const int y = int16_t(rd16(in + 4)), x = int16_t(rd16(in + 6));
+            wr32(out, z);
+            wr16(out + 4, uint16_t(std::clamp(int(my) + y, -30000, 30000)));
+            wr16(out + 6, uint16_t(std::clamp(int(mx) + x, -30000, 30000)));
         }
         break;
     case 0x07:                  // directions turned by the matrix, as the light registers want them: z, y, x
@@ -592,16 +624,22 @@ void Xavix2Core::geometry(uint8_t cmd)
                 z[k] = int32_t(rd32(v)); y[k] = int16_t(rd16(v + 4)) >> 1; x[k] = int16_t(rd16(v + 6)) >> 1;
             }
             const int32_t zn = std::max<int32_t>(int32_t(m_s.zNear) << 8, 0x1000);
+#ifdef XAVIX_DEBUG
+            if (getenv("X2G") && x2Frame == atoi(getenv("X2G"))) fprintf(stderr, "tri cmd %02x %d,%d z%x  %d,%d z%x  %d,%d z%x near %x far %x focal %x src %x\n", cmd, x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2], m_s.zNear, m_s.zFar, m_s.focal, m_s.gSrc);
+#endif
             if (z[0] < zn || z[1] < zn || z[2] < zn) continue;
             if (int64_t(z[0]) > int64_t(m_s.zFar) << 16) continue;
             if (std::min({ x[0], x[1], x[2] }) < 0 || std::max({ x[0], x[1], x[2] }) > 0x7ff || std::min({ y[0], y[1], y[2] }) < 0 || std::max({ y[0], y[1], y[2] }) > 0x3ff) continue;
             const int area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
-            if ((cmd & 0x40) && area < 0) continue;
+            if ((cmd & 0x40) && area < (m_cfg.bar == 1 ? -1 : 0)) continue;   // the first Sasuke game sends one-dot triangles that way round to place their sprites
             uint32_t w0 = rd32(a), w2 = rd32(a + 8), w3 = rd32(a + 12);
             // depth: a small floating number, four bits of size and eight of the value, as the games work it out for their sprites
-            uint32_t d = uint32_t((int64_t(z[0]) + z[1] + z[2]) / 3) >> 3;
+            uint32_t d = uint32_t((int64_t(z[0]) + z[1] + z[2]) / 3) >> (m_cfg.bar == 2 ? 7 : 3);   // Muscle Stadium fades the far part of its course by it, from $200 to $350
             int top = 31; while (top > 8 && !(d >> top)) top--;
             int depth = std::clamp((top - 8) << 8 | int(d >> (top - 8) & 0xff), 0, 0xfff) + (int32_t(w3 << 5) >> 20);
+#ifdef XAVIX_DEBUG
+            if (getenv("X2G") && x2Frame == atoi(getenv("X2G"))) fprintf(stderr, "dep %x w0 %08x w2 %08x w3 %08x\n", unsigned(depth), w0, w2, w3);
+#endif
             if (!(w0 & 1)) {
                 const uint32_t rb = uint32_t(std::clamp<int64_t>(int64_t(z[0]) * 64 / z[1], 1, 255)), rc = uint32_t(std::clamp<int64_t>(int64_t(z[0]) * 64 / z[2], 1, 255));
                 w2 = (w2 & ~0xffu) | rb;
@@ -690,7 +728,7 @@ void Xavix2Core::buildPacket()
 void Xavix2Core::setInputs(uint32_t pressed)
 {
     if (m_cfg.book) { m_pad = std::min(int(pressed >> 24 & 0x7f) - 1, 65); pressed &= 0xffffff; }
-    if (m_cfg.propeller) { m_tilt = int(pressed >> 24 & 15); pressed &= 0xffffff; }
+    if (m_cfg.propeller || m_cfg.bar) { m_tilt = int(pressed >> 24 & (m_cfg.bar ? 31 : 15)); pressed &= 0xffffff; }
     m_inputs = pressed;
 }
 
@@ -917,6 +955,8 @@ void Xavix2Core::execute(int64_t cycles)
         uint32_t pc = m_s.pc;
 #ifdef XAVIX_DEBUG
         if (x2Pch) x2Pch[(pc & 0xffffff) >> 4]++;
+        if ((pc > 0x5c0 && pc < 0x40000000) || (pc >> 24) == 0x40 && pc > 0x40001000) x2Tr[x2Ti++ & 4095] = pc;
+        { static int bp = getenv("X2BP") ? int(strtoul(getenv("X2BP"), 0, 16)) : 0, bf = getenv("X2BF") ? atoi(getenv("X2BF")) : 0; if (bp && (pc & 0xffffff) == uint32_t(bp) && x2Frame >= bf) fprintf(stderr, "bp f%d %06x r %x %x %x %x %x %x sp %x lr %x\n", x2Frame, pc, m_s.r[0], m_s.r[1], m_s.r[2], m_s.r[3], m_s.r[4], m_s.r[5], m_s.r[6], m_s.r[7]); }
         { static int wa = -2; static uint8_t last; if (wa == -2) { const char* e = getenv("X2CHG"); wa = e ? int(strtoul(e, 0, 16)) : -1; if (wa >= 0) last = m_s.ram[wa]; }
           if (wa >= 0 && m_s.ram[wa] != last) { fprintf(stderr, "chg %04x %02x->%02x before pc %08x prev %08x f%d\n", wa, last, m_s.ram[wa], pc, m_prevPc, x2Frame); last = m_s.ram[wa]; } m_prevPc = pc; }
         { // X2IRQTR=n: print the PCs of the first n instructions after each of the first interrupts
@@ -959,6 +999,7 @@ void Xavix2Core::execute(int64_t cycles)
         }
         uint32_t npc = pc + nb;
         m_icount -= nb;
+        if (m_cacheLeft) m_cacheLeft--;
         if (m_s.dmaLeft > 0 && (m_s.dmaLeft -= nb) <= 0) { m_s.dmaLeft = 0; irqRaise(IRQ_DMA); }
         switch (op >> 24) {
         case 0x00: case 0x01: r[r1(op)] = doAdd(r[r2(op)], val19s(op)); break;
@@ -1103,7 +1144,7 @@ void Xavix2Core::execute(int64_t cycles)
         case 0xf9: hr[4] |= F_I; m_s.eiCount = 2; break;
         case 0xfc: break;
 #ifdef XAVIX_DEBUG
-        default: { static std::set<uint32_t> u; if (u.insert(op >> 24).second) fprintf(stderr, "unknown op %08x at %08x f%d\n", op, pc, x2Frame); break; }
+        default: { static std::set<uint32_t> u; if (u.insert(op >> 24).second) { fprintf(stderr, "unknown op %08x at %08x f%d\n", op, pc, x2Frame); if (getenv("X2TR") && x2Frame > atoi(getenv("X2TR"))) { for (int i = 0; i < 4096; i++) fprintf(stderr, "%06x ", x2Tr[(x2Ti + i) & 4095]); fprintf(stderr, "\n"); } } break; }
 #endif
         case 0xfe:
             m_s.wait = 1;
@@ -1122,7 +1163,7 @@ void Xavix2Core::showPicture()
     // show the window, clear the surface to the background colour
     const int height = frameHeight();
     const int hx = m_cfg.full && m_s.hscale == 0x10 ? 1 : 0, hy = m_cfg.full && m_s.lines240 ? 1 : 0;   // 320 across, 240 down
-    const int dx = 0x400 - (320 >> hx), dy = std::clamp((hy ? m_s.orgY + 120 : 0x200) - ((height / 2) >> hy), 0, SDH - height);
+    const int dx = m_cfg.full && m_s.orgX ? std::min<int>(m_s.orgX, SDW - 640) : 0x400 - (320 >> hx), dy = std::clamp((hy ? m_s.orgY + 120 : 0x200) - ((height / 2) >> hy), 0, SDH - height);
     m_clip[0] = dx; m_clip[1] = dy; m_clip[2] = dx + (640 >> hx); m_clip[3] = dy + (height >> hy);
     if (m_cfg.full) composePicture();
 #ifdef XAVIX_DEBUG
@@ -1154,6 +1195,12 @@ void Xavix2Core::runFrame()
         if ((m_tilt & 8) || (on && m_ax[0] > 0.35f)) id |= 0x40;
         m_s.ram[0x2e0] = id; m_s.ram[0x2e1] = 1;
     }
+    // the bar the same way: the first game looks the thirty bits it has received up in a table of its own, the second one's
+    // decoder leaves the switches in a byte
+    if (m_cfg.bar == 1 && (m_s.intEnabled & 0x404) == 0x404) {
+        std::memcpy(m_s.ram + 0xd8, m_rom.data() + 0x10600 + m_tilt * 4, 4);
+        m_s.ram[0xd5] = 1;
+    } else if (m_cfg.bar == 2 && (m_s.intEnabled & 0x404) == 0x404) m_s.ram[0x1b] = uint8_t(m_tilt);
     const int64_t perFrame = int64_t(CPU_CLOCK / 60.0);
     const int64_t slice = perFrame / 64;
     for (int i = 0; i < 64; i++) {

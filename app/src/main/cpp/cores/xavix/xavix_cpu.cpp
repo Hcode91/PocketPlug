@@ -8,6 +8,11 @@
 // page and the stack are always the low bus, with $FE / $FF reading and
 // writing the code and data bank registers.
 
+#ifdef XAVIX_DEBUG
+#include <map>
+#include <cstdio>
+int g_xpcs = 0;
+#endif
 #include "xavix.h"
 
 enum { FC = 0x01, FZ = 0x02, FI = 0x04, FD = 0x08, FB = 0x10, FU = 0x20, FV = 0x40, FN = 0x80 };
@@ -140,6 +145,10 @@ void XavixCore::cpuInterrupt(bool nmi, bool brk)
 
 int XavixCore::cpuStep()
 {
+#ifdef XAVIX_DEBUG
+    if (g_xpcs) { static std::map<uint32_t,int> n; if (g_xpcs == 2) { for (auto& p : n) fprintf(stderr, "pcs %02x:%04x %d\n", p.first >> 16, p.first & 0xffff, p.second); n.clear(); g_xpcs = 0; } else n[m_cpu.codebank << 16 | m_cpu.pc]++; }
+#endif
+
     Cpu& c = m_cpu;
     if (c.nmiPending) {
         c.nmiPending = 0;
