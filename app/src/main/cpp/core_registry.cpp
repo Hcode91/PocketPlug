@@ -97,6 +97,7 @@
 #include "cores/tm990/tm990.h"
 #include "cores/loopy/loopy.h"
 #include "cores/vdream/vdream.h"
+#include "cores/poems/poems.h"
 
 Core* createCore(const std::string& id)
 {
@@ -660,6 +661,12 @@ Core* createCore(const std::string& id)
         c.romSize = id == "ekara" ? 0x100000 : 0x200000;
         c.ekara = true;
         return new XavixCore(c);
+    }
+    if (id == "ewalk2tv") {      // Konami Kenshinkeikaku TV (Hudson / Konami POEMS chip, 4 MB, a link to a pedometer)
+        PoemsCore::Config c;
+        c.romName = "poem.u2";
+        c.pedometer = true;
+        return new PoemsCore(c);
     }
     if (id == "evio") {          // Tomy evio (SSD XaviX, 2 MB, a violin with two bows and song cartridges)
         XavixCore::Config c;

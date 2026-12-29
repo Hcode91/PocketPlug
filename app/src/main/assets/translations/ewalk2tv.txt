@@ -1,0 +1,309 @@
+# Kenshinkeikaku TV (Konami): English, translated by AI. Format: cpp/common/translate.h
+mark 90 12 230 28 003100 b5e752 b5e752
+mark 33 50 109 70 ffffff 103070 103070
+mark 33 82 109 102 ffffff 103070 103070
+mark 33 115 109 135 ffffff 103070 103070
+mark 33 147 109 167 ffffff 103070 103070
+mark 33 115 147 135 ffffff 103070 103070
+mark 30 192 292 208 004210,0021ff,0831ff add6ad add6ad
+mark 42 66 202 172 001852 e7f7ff e7f7ff
+mark 42 54 194 176 002952 efe7ff efe7ff
+mark 42 54 184 176 522100 ffefef ffefef
+mark 42 66 184 172 523100 ffefd6 ffefd6
+mark 42 66 206 176 522100 ffefce ffefce
+mark 42 66 198 176 00394a d6f7d6 d6f7d6
+mark 90 10 232 34 182139 d6d6e7 d6d6e7
+mark 94 47 226 65 ffffff 3098e8 3098e8
+mark 94 75 226 93 ffffff 3098e8 3098e8
+mark 94 103 226 121 ffffff 3098e8 3098e8
+mark 94 131 226 149 ffffff 3098e8 3098e8
+mark 100 159 220 177 ffffff 9ce7d6 9ce7d6
+mark 100 123 220 141 ffffff 9ce7de 9ce7de
+mark 46 194 276 212 101831,000831 cecee7 cecee7
+mark 43 8 231 23 08189c b5b5f7 b5b5f7
+mark 43 8 192 23 08189c b5b5f7 b5b5f7
+mark 43 8 208 23 08189c b5b5f7 b5b5f7
+mark 43 8 200 23 08189c,000894 b5b5f7 b5b5f7
+mark 43 8 198 23 08189c b5b5f7 b5b5f7
+mark 9 44 50 62 ffffff 424aff 424aff
+mark 9 76 50 94 ffffff 424aff 424aff
+mark 9 108 50 126 ffffff 424aff 424aff
+mark 9 140 50 158 ffffff 424aff 424aff
+mark 104 84 300 100 ff0000 ffc600 ffc600
+mark 100 84 296 100 ff0000 ffc600 ffc600
+mark 74 180 250 198 001852 e7f7ff e7f7ff
+mark 74 180 250 198 002952 efe7ff efe7ff
+mark 74 180 250 198 522100 ffefef ffefef
+mark 74 180 250 198 522100 ffefd6 ffefd6
+mark 74 180 250 198 080000 ffefce ffefce
+mark 74 180 250 198 00394a d6f7d6 d6f7d6
+mark 18 146 107 164 ffffff 2060c8 2060c8
+mark 116 146 205 164 ffffff 2060c8 2060c8
+mark 18 178 107 196 ffffff 2060c8 2060c8
+mark 116 178 205 196 ffffff 2060c8 2060c8
+mark 150 33 219 49 3952ce e0f0ff e0f0ff
+mark 150 53 210 64 3952ce e0f0ff e0f0ff
+mark 46 80 130 97 3952ce e0f0ff e0f0ff
+mark 14 121 62 135 7b7b7b f0f8ff f0f8ff
+mark 214 146 303 164 ffffff 2060c8 2060c8
+mark 214 178 303 196 ffffff 2060c8 2060c8
+mark 84 22 236 46 182139 d6d6e7 d6d6e7
+mark 94 59 226 77 ffffff 5858c0 5858c0
+mark 94 91 226 109 ffffff 5858c0 5858c0
+mark 46 156 276 186 101831 cecee7 cecee7
+mark 40 168 280 186 525273 efefef efefef
+mark 64 29 150 43 000073 e79cf7 e79cf7
+mark 64 48 150 59 000073 e79cf7 e79cf7
+mark 64 61 150 75 000073 e79cf7 e79cf7
+mark 64 77 150 91 000073 e79cf7 e79cf7
+mark 64 101 150 115 000073 8cadf7 8cadf7
+mark 64 117 150 131 000073 8cadf7 8cadf7
+mark 64 133 150 147 000073 8cadf7 8cadf7
+mark 64 149 150 163 000073 8cadf7 8cadf7
+mark 64 176 150 190 080000 ffad18 ffad18
+mark 22 40 44 82 29296b ceceef ceceef
+mark 22 112 44 154 29296b ceceef ceceef
+mark 160 184 186 199 000073 ceceef ceceef
+mark 232 184 262 199 000073 ceceef ceceef
+mark 264 201 314 216 000073 ceceef ceceef
+mark 184 22 302 40 4a4a4a f79418 f79418
+mark 18 44 304 94 4a4a4a f7e7ef f7e7ef
+mark 78 118 206 202 4a4a4a e7f7d6 e7f7d6
+mark 18 44 304 94 4a4a4a e7efef e7efef
+mark 99 118 206 202 4a4a4a e7f7d6 e7f7d6
+mark 18 44 304 94 4a4a4a f7e7e7 f7e7e7
+mark 18 44 304 94 4a4a4a f7f7e7 f7f7e7
+mark 18 44 304 94 4a4a4a efe7ef efe7ef
+mark 20 18 148 46 4a4a4a f79418 f79418
+mark 20 98 148 126 4a4a4a f79418 f79418
+mark 238 14 299 29 212121 ade7a5 ade7a5
+mark 238 94 299 109 212121 ade7a5 ade7a5
+mark 34 54 292 90 73847b f7f7e7 f7f7e7
+mark 34 134 292 170 73847b f7f7e7 f7f7e7
+mark 51 196 144 209 212121 f7f7ff f7f7ff
+mark 176 194 266 210 212121 f7f7ff f7f7ff
+mark 22 18 176 42 00427b ffffff ffffff
+mark 270 20 300 42 00427b b5def7 b5def7
+mark 24 42 119 56 212121 ffffff ffffff
+mark 174 42 234 56 212121 ffffff ffffff
+mark 28 57 292 73 103963 b5def7 b5def7
+mark 184 14 266 42 00427b ffff00 ffff00
+mark 226 104 274 120 5a5a5a ffffff ffffff
+mark 98 125 167 141 5a5a5a ffffff ffffff
+mark 130 149 179 165 5a5a5a ffffff ffffff
+mark 78 173 124 189 5a5a5a ffffff ffffff
+mark 216 149 280 165 5a5a5a ffffff ffffff
+mark 217 173 279 189 5a5a5a ffffff ffffff
+mark 28 96 76 142 ff9429 e7f7d6 e7f7d6
+mark 40 96 284 142 313131 e7f7d6 e7f7d6
+mark 60 46 196 92 313131 f7d6bd f7d6bd
+mark 62 158 212 180 313131 f7d6bd f7d6bd
+mark 22 16 157 32 212121 ffffff ffffff
+mark 20 88 76 104 080808 d6cebd d6cebd
+mark 174 168 244 184 000000 d6cebd d6cebd
+mark 172 193 308 211 d63118 d6cebd d6cebd
+mark 243 9 268 22 000894 b5b5f7 b5b5f7
+mark 283 9 307 22 3139ad b5b5f7 b5b5f7
+mark 24 199 56 214 000894 94d6ff 94d6ff
+mark 120 199 152 214 000894 94d6ff 94d6ff
+mark 215 199 252 214 000894 94d6ff 94d6ff
+mark 204 9 231 22 000894 b5b5f7 b5b5f7
+mark 244 9 273 22 000894 b5b5f7 b5b5f7
+mark 284 9 312 22 000894 b5b5f7 b5b5f7
+mark 9 199 40 214 08189c 94d6ff 94d6ff
+mark 80 199 112 214 08189c 94d6ff 94d6ff
+mark 152 199 185 214 08189c 94d6ff 94d6ff
+mark 225 199 258 214 08189c 94d6ff 94d6ff
+mark 22 199 54 214 000894 9cd6ff 9cd6ff
+mark 113 199 152 214 000894 9cd6ff 9cd6ff
+mark 208 199 246 214 000894 9cd6ff 9cd6ff
+mark 218 9 246 22 000894 b5b5f7 b5b5f7
+mark 262 9 306 22 000894 b5b5f7 b5b5f7
+mark 220 9 286 22 000894 b5b5f7 b5b5f7
+mark 82 199 160 214 000894 94d6ff 94d6ff
+mark 208 9 250 22 000894 b5b5f7 b5b5f7
+mark 270 9 316 22 000894 b5b5f7 b5b5f7
+mark 28 199 76 214 000894 9cd6ff 9cd6ff
+mark 172 199 220 214 000894 9cd6ff 9cd6ff
+mark 60 168 98 184 000894 b5b5f7 b5b5f7
+mark 238 168 310 184 000894 b5b5f7 b5b5f7
+mark 256 168 310 184 000894 b5b5f7 b5b5f7
+mark 213 168 248 184 ff0000 b5b5f7 b5b5f7
+mark 221 168 258 184 ff0000 b5b5f7 b5b5f7
+mark 248 168 316 184 000894 b5b5f7 b5b5f7
+mark 258 168 316 184 000894 b5b5f7 b5b5f7
+mark 110 60 212 94 ffffff 00187b 00187b
+mark 26 98 302 158 ffffff 00187b 00187b
+mark 270 17 310 32 004a8c ffbd00 ffbd00
+mark 184 142 210 162 522100 ffefef ffefef
+mark 184 108 208 146 523100 ffefd6 ffefd6
+sign 633f611d Personal Details
+sign 4263ee34 Weight
+sign ec3e1d3e Body fat
+sign 216f4b81 BP, high
+sign 8487828a BP, low
+sign fbabcc34 Height
+sign 7e5a3560 Born
+sign e3466d20 Sex
+sign b64424f5 Step goal
+sign 4a80a4e5 Date
+sign 0eac260e Visceral fat
+sign c70571cf Enter your weight
+sign 31a8f788 Enter your body fat
+sign 710ff10f Enter your usual high blood pressure
+sign 9323350b Enter your usual low blood pressure
+sign 5a7f4b3f Enter your height
+sign ee7d30df Enter your date of birth
+sign a5ae9479 Choose your sex
+sign 422ee2b2 Set your daily step goal
+sign d6d044d1 Set today's date
+sign 77215e10 Up and Down change, OK enters
+sign 366173ed Up and Down change, OK for next
+sign 34786036 Up and Down choose, OK enters
+sign 6966ef64 Graphs of your steps and/calories by hour, day,/week and month. Use/them to check your/exercise and plan/the training to come.
+sign 240904e1 Update your weight,/body fat, step goal/and so on. For good/records, do it often./You can set the clock/here too.
+sign 96a59238 Enter a day of meals/and exercise with/icons, and see how/the calories balance./Use it every day as/a calorie diary.
+sign f64f99a0 Answer a few easy/questions to check/the age of your/body. Walk to get/fitter and keep it/young.
+sign bdfc3ca6 Your build from your/body data, and advice/on exercise to keep/you healthy. Know your/body and train the/right way.
+sign 68c00f22 Walk from Nihonbashi/to Kyoto past the/Edo period's post/towns. The distance/you walk is recorded/as your journey.
+sign bcffa0b5 Graphs
+sign 737bf635 Steps
+sign b719a507 Weight and Fat
+sign b15c3c7d Visceral Fat Index
+sign 74864f55 Blood Pressure
+sign dac6d575 End
+sign d2563691 Graphs of steps and calories
+sign 50e55889 Your weight and body fat so far
+sign d563a44b Your visceral fat index so far
+sign 5951d9cd Your blood pressure so far
+sign cd18d373 Leave the graphs
+sign 9008aa13 Steps by hour
+sign 709a3700 Calories by hour
+sign 46f6d5d3 Calories by day
+sign ea9260d3 Calories by week
+sign 3d00c165 Calories by month
+sign bf87ab0e Weight, fat: measured
+sign c078e94d Weight, fat: daily
+sign e41592b7 Weight, fat: weekly
+sign 51024ec1 Weight, fat: monthly
+sign 269486bd Visceral fat: measured
+sign 8145d621 Visceral fat: daily
+sign 8afa2001 Blood pressure: measured
+sign b00e354c Blood pressure: daily
+sign 73ef801a Blood pressure: weekly
+sign 5d8924d6 Hour
+sign a45e03f1 Day
+sign 622c9309 Week
+sign 81639495 Month
+sign bd220838 Day
+sign be93ba21 Week
+sign 6b5fa0c5 Month
+sign 4a5984b1 Meas.
+sign 23f62590 No data recorded
+sign 72411599 Press OK
+sign b81aa242 Graphs
+sign dd960d0e My Details
+sign 59925060 Body Age
+sign 3066643f Advice
+sign 3760967d Yesterday
+sign 46bb28bd Goal
+sign a947d238 Today's steps
+sign 0168de1d Menu
+sign 8fa3f4aa Calories
+sign 9b7e14cc Tokaido
+sign b5c4c40a Tokaido
+sign da4d445c Tokaido
+sign 65affaba Tokaido
+sign 1755f33c Calorie Check
+sign 63249f02 Enter or Edit
+sign b7c1b514 See the List
+sign 7411b63e Enter or edit a day of calories
+sign 084eb11f See the days entered so far
+sign 306498b9 Leave the calorie check
+sign 2b63d613 A day already entered is replaced
+sign 13b1afa6 Shop food
+sign 3ce2fe55 Eating out
+sign 29d3f824 Home cooking
+sign 89e2ac1a Snacks, drinks
+sign 4afb3e1d Daily life
+sign 838ff7dc Work
+sign 48603db3 Sport
+sign c01b0286 Leisure
+sign 8ee8fb6d Save
+sign 007fae57 In
+sign 133f572c Out
+sign ce1e066b In
+sign 55850d36 Out
+sign e0f13ee4 in kcal
+sign 90ffc3b8 Body age check
+sign d32c953d Say you walk fast for 20 minutes./How fit are you for your age?
+sign 0dc18344 Far below average/Below average/Average/Above average/Far above average
+sign 234176aa Were you good at distance running as a child?
+sign 72c68e12 Bad at it/Average/Good at it
+sign 1ab6bbeb How often have you exercised lately?
+sign 0d506929 Not at all/1 or 2 times a month/1 or 2 times a week/4 or 5 times a week
+sign 31058f08 Say you dash through a station or up/its stairs. How do your heart and lungs feel?
+sign 6b2f9aac Very strained/Rather strained/Like anyone/Fairly easy/Very easy
+sign 25468989 How many cigarettes do you/smoke a day?
+sign ce528c5a None/1 to 5/5 to 10/10 to 20/20 or more
+sign a1256df7 Body age
+sign a5bc7356 Stamina age
+sign 5b4a975f vs real age
+sign caa44b1a Your body as an age, from your/answers, details and walking.
+sign 6ae9d9cd Your fitness as an age, from your/answers and sports club tests.
+sign 831aca8e Answer again
+sign fd9bd591 End
+sign c09aebbe Your build is
+sign e7cab2c8  
+sign 234f768c Body index (BMI)
+sign 5476bdd9 Body fat
+sign 21fbc8c4 Estimated from your BMI and body fat
+sign 84b95058 Ideal
+sign 5a7bcb25 Overweight
+sign b587b653 Hidden fat
+sign 9c681ae3 Ideal
+sign 50e85429 Slim
+sign 3e58e135 Sporty
+sign c7e241bf Athlete
+sign b8e8216c  
+sign c150e3e3 You're well balanced. With more muscle/you'll put on weight less easily.
+sign 1d695f4c You haven't walked/1000 steps today yet.
+sign a9c8bc9a Walk some more!
+sign 49a593ec 53 Stations of the Tokaido
+sign 1c4488e7 To Kyoto
+sign ad1c8ca9 To Nihonbashi
+sign 0cd23c93 Press OK
+sign d4ec6bf3 Walk
+sign 9b238e4a Run
+sign 971bf31d Walked
+sign 9f1d1590 Ran
+sign 0bd9df52 Total
+sign 71963cf0 Steps
+sign a353d03d Club
+sign 644675db Home
+sign dfbb5641 Steps
+sign db6b353a Club
+sign b80671f1 Home
+sign e66af0b6 Total
+sign 8730f2fc Weight
+sign ce4e5259 Fat
+sign 8e335255 Fat
+sign 5eecd946 Weight
+sign 3652869f Fat
+sign 7880bf0b Visceral fat
+sign d0b039e8 Visceral fat
+sign 28723217 High
+sign 30bf2246 Low
+sign 58bf5935 High
+sign 9000e136 Low
+sign 2d8572d2 This week
+sign de60bebc Averages
+sign 9727a775 measured
+sign eb8a4c88 OK:
+sign a737341e Calories
+sign 4d72e88b Steps
+sign dc05998e Caution
+sign 2e473dd4 Don't unplug the pedometer/or switch off while in use./Your data could be lost.
+sign ceaa955b Linking
+sign faa9911d  
+sign 402dffad  

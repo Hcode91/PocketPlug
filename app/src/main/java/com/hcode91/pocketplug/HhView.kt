@@ -742,6 +742,16 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_N -> if (id == "epo_stad") 0 else 1 shl 19
                 else -> 0
             }
+            "ewalk2tv" -> when (code) {                           // A is OK, B goes back or ends, X or Y is a step for the pedometer
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x10
+                KeyEvent.KEYCODE_DPAD_UP -> 0x200
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x400
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x1000
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DEL -> 0x10000
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SPACE -> 1 shl 17
+                else -> 0
+            }
             "evio" -> when (code) {                               // up and down choose, A is OK, B goes back; the sticks and left / right draw the bow, the shoulders are vibrato
                 KeyEvent.KEYCODE_DPAD_DOWN -> 1
                 KeyEvent.KEYCODE_DPAD_UP -> 2

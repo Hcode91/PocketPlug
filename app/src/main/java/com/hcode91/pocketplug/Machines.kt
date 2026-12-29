@@ -3608,6 +3608,24 @@ object Machines {
             ),
         ),
         MachineDef(
+            id = "ewalk2tv",
+            title = "Konami Kenshinkeikaku TV (for e-walkeylife2)",
+            subtitle = "2006 health planner for the TV: graphs of your steps, a calorie diary, a fitness check and a walk along the old Tokaido road (MAME set: ewalk2tv)",
+            chip = "Hudson / Konami POEMS (Tensilica Xtensa), 4 MB",
+            region = "Japan",
+            year = "2006",
+            roms = listOf(
+                RomSpec("poem.u2", 0x400000L, 0x933ed5fdL),
+            ),
+            skin = Skin.PAD_TV,
+            setup = listOf(
+                "It's in Japanese. For English menus, tap MENU and choose Translate to English (made by AI, so it may contain mistakes).",
+                "The first time, fill in each line from top to bottom: OK to start changing a line, ▲ and ▼ to change it, OK to confirm. The last line ends.",
+                "The real one reads a pedometer. Here PocketPlug stands in for it, with the phone's date and time. Tap STEP for a step (X on a gamepad), or walk with the phone: MENU, Count steps with the phone. Steps count only while the game is open.",
+                "The pedometer's steps and your details are kept when you leave. The step count on the main menu is read again each time you come back to it.",
+            ),
+        ),
+        MachineDef(
             id = "exsprt48",
             title = "Excite Sports Wireless Interactive TV Game 48-in-1",
             subtitle = "Wireless pads for the TV with 48 games: ball sports, racing, hunting, athletics, arcade and brain games (MAME set: exsprt48)",

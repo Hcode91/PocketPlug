@@ -201,6 +201,7 @@ class EmulatorActivity : Activity() {
         if (Translations.isOn(this, machine.id)) applyTranslation(true)
         if (machine.skin == Skin.DS) startDs(if (machine.media == MediaKind.CARTRIDGE && paths.size > RomStore.present(this, machine).size) paths.last() else null)
         if (hasSaveChip && saveChipFile().exists()) Native.mediaInsert(handle, 0, saveChipFile().absolutePath)
+        if (machine.id == "ewalk2tv") setZodiacClock()            // the pedometer's clock goes on while the app is closed
         if (machine.id == "epo_mail") getSharedPreferences("settings", MODE_PRIVATE).getInt("epo_mail_mascot", 0).let { if (it in 1..12) plugMascot(it) }
 
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
@@ -1331,7 +1332,7 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_tetr" || machine.id == "epo_tfit" || machine.id == "epo_tfp2" || machine.id == "epo_tp2s" || machine.id == "epo_tp2p" ||
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
-        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio"
+        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -1390,16 +1391,17 @@ class EmulatorActivity : Activity() {
             val g = Math.sqrt((e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]).toDouble()) / SensorManager.GRAVITY_EARTH
             val now = SystemClock.uptimeMillis()
             if (now < quietUntil) return
-            if (since == 0L) { if (g > 1.6) { since = now; peak = g } else return }
+            if (since == 0L) { if (g > if (walks) 1.22 else 1.6) { since = now; peak = g } else return }
             peak = maxOf(peak, g)
             // decided 60 ms into the swing, so the hit stays in time with the ball
             if (now - since >= 60) {
-                since = 0L; quietUntil = now + if (machine.id == "epo_hamd") 160 else 350
+                since = 0L; quietUntil = now + if (machine.id == "epo_hamd") 160 else if (walks) 230 else 350
                 val n = if (peak > 3.2) 2 else if (peak > 2.2) 1 else 0
                 val b = when (machine.id) {
                     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
                     "epo_golf", "epo_rgfj" -> 1 shl (16 + n)
                     "epo_stad" -> 1 shl 16
+                    "ewalk2tv" -> 1 shl 17                     // a step
                     "epo_tfit" -> 1 shl (18 + n)
                     "epo_strk", "epo_tenn" -> 1 shl if (n > 0) 16 else 20
                     "epo_sskj", "epo_ssk2" -> 16 shl 24
@@ -1418,7 +1420,8 @@ class EmulatorActivity : Activity() {
 
     private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
         machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd" ||
-        machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_tfit" || machine.id == "epo_sskj" || machine.id == "epo_ssk2"
+        machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_tfit" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" || walks
+    private val walks get() = machine.id == "ewalk2tv"
     private fun swingOn() = racketGame && getSharedPreferences("settings", MODE_PRIVATE).getBoolean("swing_${machine.id}", false)
     private fun updateSwing() {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -1506,6 +1509,7 @@ class EmulatorActivity : Activity() {
             if (handle != 0L) synchronized(coreLock) { setZodiacClock() }
             startToyCamera()
         }
+        if (walks && handle != 0L) synchronized(coreLock) { setZodiacClock() }
         if (skinRoot != null) updateScreens()
         if (ds != null) startDsMic()
         startSingMic()
@@ -3516,7 +3520,7 @@ class EmulatorActivity : Activity() {
         }
         if (machine.id == "epo_mail") items += "Memory mascot: ${if (mascotIn > 0) MASCOTS[mascotIn - 1] else "none"}..." to { pickMascot() }
         if (ScanCards.forMachine(machine.id).isNotEmpty()) items += "Choose a card to scan..." to { paused = false; pickCard() }
-        if (racketGame) items += (if (swingOn()) "Swing the phone to play: on" else "Swing the phone to play: off") to {
+        if (racketGame) items += ((if (walks) "Count steps with the phone" else "Swing the phone to play") + if (swingOn()) ": on" else ": off") to {
             val on = !swingOn()
             getSharedPreferences("settings", MODE_PRIVATE).edit().putBoolean("swing_${machine.id}", on).apply()
             updateSwing()

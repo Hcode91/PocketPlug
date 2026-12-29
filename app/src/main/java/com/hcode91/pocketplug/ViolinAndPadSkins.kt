@@ -17,7 +17,7 @@ import com.hcode91.pocketplug.HhSkin.LedKind
 import com.hcode91.pocketplug.HhSkin.Pad
 
 /*
- * A toy violin for the TV, consoles and a TV set with many games inside, and two sports games of 1979. Not drawn after
+ * A toy violin for the TV, consoles and a TV set with many games inside, two sports games of 1979 and a health planner. Not drawn after
  * photos: PocketPlug's own designs with the keys the real units have. The lamps are where they are on the real units
  * (the positions come from MAME's layouts, CC0). No makers' names, game logos or characters.
  */
@@ -29,6 +29,7 @@ internal fun violinAndPadSkin(id: String): HhSkin? = when (id) {
     "f5_620" -> longPocket()
     "f2pbball" -> ballPark()
     "f3in1" -> threeFields()
+    "ewalk2tv" -> walkingBox()
     else -> null
 }
 
@@ -91,6 +92,33 @@ private fun violin(): HhSkin {
                 p.color = 0xFFC9CED8.toInt(); c.drawRoundRect(954f, y - 48f * h, 990f, y - 18f * h, 6f, 6f, p)
             }
             c.drawText("DRAG THE BOW FROM SIDE TO SIDE", 500f, 704f, type(27f, white)); c.drawText("2P BOW", 500f, 1084f, type(26f, 0xFFB8B4AC.toInt()))
+        },
+    )
+}
+
+/** The health planner: a small square box with a round pad of five keys (its shape as in the game's own picture of it), and the
+ *  pedometer it reads beside it: a tap on that is a step. */
+private fun walkingBox(): HhSkin {
+    val white = 0xFFF1F3F5.toInt(); val edge = 0xFFA9B0B8.toInt(); val key = 0xFF8B929C.toInt(); val ink = 0xFF4A525E.toInt(); val green = 0xFF5FA83C.toInt()
+    fun arrow(x: Float, y: Float, w: Float, h: Float, bit: Int, face: String) = Control(Kind.BUTTON, x, y, minOf(w, h) / 2, bw = w, bh = h, form = Form.PILL, color = key, bit = bit, face = face, faceSize = 44f)
+    return HhSkin(
+        1000f, 900f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(930f, 60f),
+        controls = listOf(
+            arrow(330f, 190f, 190f, 110f, 0x200, "▲"), arrow(330f, 510f, 190f, 110f, 0x10, "▼"), arrow(170f, 350f, 110f, 190f, 0x1000, "◀"), arrow(490f, 350f, 110f, 190f, 0x400, "▶"),
+            disc(330f, 350f, 88f, green, 0x8000, "OK", 54f), bar(330f, 716f, 260f, 84f, key, 0x10000, "BACK / END", ink),
+            Control(Kind.BUTTON, 820f, 610f, 92f, bw = 184f, bh = 184f, form = Form.PILL, color = 0xFFE8862A.toInt(), bit = 1 shl 17, face = "STEP", faceSize = 48f)),
+        drawBody = { c, p, s ->
+            shell(c, p, s, box(20f, 40f, 640f, 850f, 70f), 40f, 850f, white, edge)
+            p.color = 0xFFDDE1E6.toInt(); c.drawCircle(330f, 350f, 268f, p); s.color = edge; s.strokeWidth = 5f; c.drawCircle(330f, 350f, 268f, s)
+            p.color = 0xFF3A4048.toInt(); c.drawRoundRect(170f, 812f, 490f, 832f, 8f, 8f, p)
+            // the pedometer, its cable and its little window
+            s.color = 0xFF3A4048.toInt(); s.strokeWidth = 14f; c.drawPath(Path().apply { moveTo(636f, 780f); cubicTo(740f, 860f, 820f, 860f, 820f, 760f) }, s)
+            shell(c, p, s, box(690f, 220f, 950f, 770f, 120f), 220f, 770f, 0xFFDCE6EE.toInt(), edge)
+            p.color = 0xFF8FA08A.toInt(); c.drawRoundRect(726f, 300f, 914f, 430f, 18f, 18f, p); s.color = 0xFF55604F.toInt(); s.strokeWidth = 5f; c.drawRoundRect(726f, 300f, 914f, 430f, 18f, 18f, s)
+            // two footprints
+            p.color = 0xFF2E3A2C.toInt()
+            for ((x, y) in listOf(786f to 372f, 846f to 350f)) { c.drawOval(x - 15f, y - 26f, x + 15f, y + 14f, p); c.drawOval(x - 11f, y + 18f, x + 11f, y + 40f, p) }
+            c.drawText("PEDOMETER", 820f, 480f, type(28f, ink))
         },
     )
 }
