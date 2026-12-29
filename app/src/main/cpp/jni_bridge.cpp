@@ -278,9 +278,11 @@ Java_com_hcode91_pocketplug_Native_translate(JNIEnv* env, jclass, jlong h, jstri
 {
     Core* c = (Core*)(intptr_t)h;
     s_trans.erase(c);
+    std::string err;
+    const std::string own = text ? jstr(env, text) : std::string();
+    if (c->translate(text ? &own : nullptr, err)) return err.empty() ? nullptr : env->NewStringUTF(err.c_str());
     if (!text) return nullptr;
     Translator t;
-    std::string err;
     if (!t.parse(jstr(env, text), err)) return env->NewStringUTF(err.c_str());
     s_trans[c] = std::move(t);
     return nullptr;

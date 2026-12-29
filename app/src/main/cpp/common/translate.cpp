@@ -165,6 +165,9 @@ void Translator::textLine(const Fb& f, const uint8_t* codes)
     }
 }
 
+int Translator::size(int z) { return TF_SIZE[z]; }
+int Translator::cap(int z) { return TF_CAP[z]; }
+
 int Translator::width(const std::string& s, int z)
 {
     int w = 0; for (unsigned char c : s) if (c >= 32 && c < 127) w += TF_ADV[z][c - 32]; return w;

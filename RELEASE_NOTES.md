@@ -1,6 +1,6 @@
-**New in 1.35.0** (everything since 1.16.0)
+**New in 1.36.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred and forty-nine more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred and fifty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -104,10 +104,11 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred
 - **DVTech Nimbus 176-in-1** (2012), a pocket console from Russia: 77 of its games run. The other 99 are missing from the only known dump, or damaged in it.
 - **Coleco Pac-Man** now shows the walls of its maze.
 
-**A violin, a fairy camera, a health planner and four more consoles full of games**
+**A globe for the TV, a violin, a fairy camera, a health planner and four more consoles full of games**
 
 - **Tomy evio** (2003), a toy violin for the TV: drag the bow across it in time with the notes. Six songs are inside, and song cartridges can be added (these are untested). MAME can't run it yet.
 - **Sega Toys Rilu Rilu Fairilu Camera** (2016): look for fairies through your phone's camera, take pictures in frames and play the key slots, all by touching its picture. MAME only has a placeholder for it.
+- **Epoch TV Globe** (2009), a globe with a pen that shows what you touch on the TV: countries, capitals, flags, world heritage sites, dinosaurs and beetles, with a quiz and two games. Turn the globe on the screen with a finger, pinch to make it larger and tap a place, or find it by its English name. Menus, names and facts can be in English; the longer articles and the O-X Game's questions stay in Japanese. MAME can't run it yet.
 - **Konami Kenshinkeikaku TV** (2006), a health planner for the TV: graphs of your steps, a calorie diary, a fitness check and a walk along the old Tokaido road. It reads a pedometer, so PocketPlug has one: tap STEP, or carry the phone and let it count. MAME can't run it yet.
 - **Fonas 2 Player Baseball** and **3 in 1: Football, Basketball, Soccer** (1979), two LED handhelds.
 - **Family Pocket 638-in-1** (2017), with a switch between its two lists, and the **F5 620-in-1**, whose list repeats after 288 games. MAME can't run the F5 yet.
@@ -137,9 +138,9 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
-- New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. The menus of the four ping pong games, Excite Boxing, Excite Golf, Excite Stadium, Excite Tennis, Minna no Tetris, the three Tokyo Friend Parks, the Ham-chans, the evio, the Fairilu Camera and Kenshinkeikaku TV, and the main menus of Gururin World and Tennis x Fitness, can be too. Some lettering that is part of the pictures stays Japanese, and so do the voices.
+- New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. The menus of the four ping pong games, Excite Boxing, Excite Golf, Excite Stadium, Excite Tennis, Minna no Tetris, the three Tokyo Friend Parks, the Ham-chans, the evio, the Fairilu Camera, Kenshinkeikaku TV and the TV Globe, and the main menus of Gururin World and Tennis x Fitness, can be too. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score, the Fairilu Camera, Kenshinkeikaku TV, the FC Compact, the F5, the Family Pocket and the Excite Sports 48-in-1. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze, the Blue Dragon and Dragon Ball Z units, the first Tokyo Friend Park II and the nine in the violin and fairy camera section are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score, the Fairilu Camera, Kenshinkeikaku TV, the FC Compact, the F5, the Family Pocket and the Excite Sports 48-in-1. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze, the Blue Dragon and Dragon Ball Z units, the first Tokyo Friend Park II and the ten in the violin and fairy camera section are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -149,6 +150,6 @@ All of these have achievements except the FM TOWNS, the e-karas, four of the Dor
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.35.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.36.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

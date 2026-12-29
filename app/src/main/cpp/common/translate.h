@@ -51,19 +51,23 @@ public:
     bool parse(const std::string& text, std::string& error);
     void apply(uint32_t* fb, int w, int h, const std::vector<MemRegion>& mem);
 
+    // its letters, for cores that write English into the game's own pictures; z = 0 (large) to 6 (small)
+    struct Fb { uint32_t* p; int w, h; };
+    static int width(const std::string& s, int z);
+    static int fit(const std::string& s, int w, int h, int most);
+    static void draw(const Fb& f, const std::string& s, int z, int x, int y, uint32_t ink, int sx = 1, int sy = 1);
+    static int size(int z);
+    static int cap(int z);
+
 private:
     struct Caption { int lines; std::vector<std::string> text; };
     struct Board { int x0, y0, x1, y1, l2, y2; std::vector<std::pair<int, int>> probes; uint32_t seen = 0; uint16_t addr = 0; };
     struct Slot { int x0, y0, x1, y1, size; };
-    struct Fb { uint32_t* p; int w, h; };
     void caption(const Fb& f, Board& b, uint16_t addr);
     void word(const Fb& f, const Slot& s);
     void window(const Fb& f, const std::vector<MemRegion>& mem);
     void page(const Fb& f, const uint8_t* p);
     void textLine(const Fb& f, const uint8_t* codes);
-    static int width(const std::string& s, int size);
-    static int fit(const std::string& s, int w, int h, int most);
-    static void draw(const Fb& f, const std::string& s, int size, int x, int y, uint32_t ink, int sx = 1, int sy = 1);
     int m_pointer = -1;
     std::vector<Board> m_boards;
     std::vector<Slot> m_slots;

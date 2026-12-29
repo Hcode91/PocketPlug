@@ -307,6 +307,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Tokyo Friend Park II Perfect! Mezase! Grand Slam!! (Epoch, Japan, 2007) | `epo_tp2p` | SSD XaviX, foot mat, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
 | Tomy evio (Japan, 2003) | `evio` | SSD XaviX, two bow sensors, song cartridges, kept RAM | MAME marks it not working; here a song was played with the bow to its rank. English menus. Achievements |
 | Konami Kenshinkeikaku TV (for e-walkeylife2) (Japan, 2006) | `ewalk2tv` | Hudson / Konami POEMS chip (Tensilica Xtensa), 320x224, 32 voices, a serial link to a pedometer | MAME marks it not working; here every item of its menu opens, with sound, and a stand-in pedometer counts steps. English menus |
+| Epoch TV Globe (Japan, 2009) | `eptvglob` | LSI Logic / Koto ZEVIO (ARM926), 480x360, 3D graphics, 64 voices, 128 MB of NAND flash, a pen that reads printed dots and a globe with an angle sensor | MAME marks it not working; here all 14 channels open and the quiz and both games play. A globe on the screen to turn and touch. English menus, names and facts |
 | Excite Sports Wireless Interactive TV Game 48-in-1 (200?) | `exsprt48` | VT1682, NTSC, 32 MB, two pads | The whole menu seen, and its baseball played with sound |
 | Fonas 2 Player Baseball (1979) | `f2pbball` | TI TMS1000, LEDs | A whole game of nine innings against the machine. Achievements |
 | Fonas 3 in 1: Football, Basketball, Soccer (1979) | `f3in1` | TI TMS1100, LEDs in two brightnesses | Points scored in all three sports. Achievements |
@@ -672,6 +673,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Tokyo Friend Park II Perfect! Mezase! Grand Slam!! | `epo_tp2p` | `grandslam.u3` | 8,388,608 bytes | `d458ee01` |
 | Tomy evio | `evio` | `evio.bin` | 2,097,152 bytes | `ee22c764` |
 | Konami Kenshinkeikaku TV (for e-walkeylife2) | `ewalk2tv` | `poem.u2` | 4,194,304 bytes | `933ed5fd` |
+| Epoch TV Globe | `eptvglob` | `a25l010.ic4` | 131,072 bytes | `2e28c7a6` |
+| | | `k9f1g08u0b.ic8` | 138,412,032 bytes | `f1880c56` |
 | Excite Sports Wireless Interactive TV Game 48-in-1 | `exsprt48` | `excitesportgames_48.bin` | 33,554,432 bytes | `1bf239a0` |
 | Fonas 2 Player Baseball | `f2pbball` | `mp0154` | 1,024 bytes | `c5b45ace` |
 | Fonas 2 Player Baseball | `f2pbball` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |

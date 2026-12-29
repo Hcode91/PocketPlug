@@ -1,0 +1,3170 @@
+# English for the Epoch TV Globe, made by AI. Format: cpp/cores/zevio/globe_english.h
+K
+D map 2a2020 ffffff 13 c n
+D area ffffff ff5000 15 c n
+D white ffffff - 17 l k
+D title ffffff - 24 l n
+D region ffffff - 17 c k
+D dark 202020 - 12 l n
+D small ffffff - 12 l n
+D quest 202020 - 17 l k
+D start ffffff f04010 24 c k
+D good 18c040 ffffff 24 c k
+D late ff7000 401000 24 c k
+D wrong c050f0 ffffff 24 c k
+D now e84020 ffffff 24 c k
+D best 2080f0 ffffff 24 c k
+D end ffffff 000000 12 c k
+M title #5386aad Clear data
+M title #1e04d8a About TV Globe
+M title #7332f2b No
+M title #793f1dd Yes
+M title #5b9909d Continents and Oceans
+M title #f5a48c Countries and Regions
+M title #721f8bf Capitals of the World
+M title #26dccae Prefectures of Japan
+M title #2e8d652 World Top Tens
+M title #7a4e243 Flags of the World
+M title #446858b World Heritage
+M title #10ab19a Beetles and Stag Beetles
+M title #6deeda9 Dinosaurs
+M title #392d9b8 World Quiz
+M title #17647ce Challenge Games
+M title #7e7aa0 Options
+M title #1ac7302 Search
+M title #14fa26 Panel Try
+M title #5a9abfd O-X Game
+M now #18596ba This time
+M best #67ccafb Best
+M start #6da7359 Start!!
+M good #3c9ef8a Correct!
+M late #3654190 Time's up!
+M wrong #5bfece9 Wrong!
+M quest #10c19c Answer
+M end #556d987 End
+E #53cf7a F 0 0 20 99 30 2 ; F 44 0 40 99 30 2 ; T 0 2 22 22 17 l 202020 No.
+E #3bc0b08 F 8 3 112 11 7 4 ; T 8 2 112 13 11 c ffffff Please touch
+E #21e1fcc F 32 0 56 34 30 2 ; T 32 4 54 26 13 c ffffff Again
+B #16eb5c 15 5a9ab8 1c4a60 ffffff Quit
+B #1c018e8 15 5a9ab8 1c4a60 ffffff Start
+B #59ea857 17 ffc820 ffa800 302010 How to play
+B #377c13c 17 ffc820 ffa800 302010 Start
+E #3bf978e F 184 90 130 44 100 80 ; F 90 170 300 104 100 80 ; T 188 94 150 36 24 l 202020 Caution ; T 90 176 300 90 17 c 202020 Play in a bright room and/sit as far from the TV/as you can.
+E #6ab5ac F 27 21 272 31 330 45 ; F 25 53 316 53 200 98 ; T 32 24 260 26 17 l 402010 How to play Panel Try ; T 28 56 310 46 15 l 402010 Touch the letters on the keyboard with the/pen to turn over the panels that move. ; F 80 150 50 20 78 160 ; T 78 148 56 22 13 c 201010 Touch
+E #9a76cc F 27 21 272 31 330 45 ; F 25 53 316 53 200 108 ; T 32 24 260 26 17 l 402010 How to play Panel Try ; T 28 56 310 46 15 l 402010 A star under a panel blows away/the panels around it.
+E #ca37ec F 27 21 272 31 330 45 ; F 25 53 316 76 60 150 ; T 32 24 260 26 17 l 402010 How to play Panel Try ; T 28 56 310 72 15 l 402010 Look through the gaps and say which photo/is hidden there. To answer, touch one of/these pads.
+E #45d2de3 F 27 21 272 31 330 45 ; F 25 53 318 32 200 150 ; F 25 85 98 26 200 150 ; F 151 85 192 26 200 150 ; F 25 111 126 30 200 150 ; F 180 111 163 30 200 150 ; T 32 24 260 26 17 l 402010 How to play the O-X Game ; T 28 60 310 22 15 l 402010 Read the sentence. If you think it is right, ; T 28 88 94 22 15 r 402010 touch ; T 154 88 150 22 15 l 402010 on the keyboard. ; T 28 112 122 22 15 r 402010 If it is wrong, ; T 182 112 150 22 15 l 402010 touch this.
+E #3314da F 14 18 54 66 18 16 ; F 97 18 54 66 101 16 ; F 180 18 54 66 184 16 ; F 66 100 122 42 60 100 ; T 14 18 54 66 24 c 201020 PA ; T 97 18 54 66 24 c 201020 NE ; T 180 18 54 66 24 c 201020 L ; T 66 100 122 40 24 c ffffff TRY
+E #13f0852 F 12 15 40 47 18 14 ; F 75 15 40 47 83 14 ; F 138 15 40 47 146 14 ; F 52 77 92 32 48 78 ; T 11 14 41 50 24 c 201020 PA ; T 74 14 42 50 24 c 201020 NE ; T 137 14 42 50 24 c 201020 L ; T 52 77 92 30 24 c ffffff TRY
+E #7c1bbd1 F 112 98 45 24 160 40 ; F 114 79 36 20 160 40 ; F 148 76 84 46 160 40 ; T 146 80 84 40 24 c 201020 GAME
+E #164300e F 84 74 40 14 141 45 ; F 84 59 27 16 141 45 ; F 110 57 66 32 141 45 ; T 112 58 64 30 24 c 201020 GAME
+E amedas_back.mtx F 374 132 50 24 372 131 ; F 366 156 58 9 372 131 ; F 374 164 50 15 372 131 ; T 376 140 48 14 11 l 202020 Temp. ; T 376 163 48 14 11 l 202020 Rain ; F 55 170 22 14 50 175
+E stda_moji.mtx F 0 0 210 60 0 0 ; T 0 4 208 50 15 c 202020 This channel/doesn't use the TV.
+E ch13_help.mtx F 8 16 374 180 12 16 ; T 8 30 374 30 17 c 202020 How to play ; T 8 90 374 60 17 c 202020 Answer each question/by touching the globe.
+E ch13_pass.mtx F 28 0 44 28 27 1 ; T 29 2 42 24 15 l 202020 Pass
+E ch13_q_city.mtx P 14 6 212 48 18 1 ; O 14 6 212 46 17 c 202020 Find the Capital
+E ch13_q_country.mtx P 14 6 212 48 18 1 ; O 14 6 212 46 17 c 202020 Find the Country
+E ch13_q_flag.mtx P 14 6 212 48 18 1 ; O 14 6 212 46 17 c 202020 Find the Flag
+M area area_africa.mtx Africa
+M area area_america_n.mtx North America
+M area area_america_s.mtx South America
+M area area_asia.mtx Asia
+M area area_euro.mtx Europe
+M area area_oceania.mtx Oceania
+M map ch04_aru.mtx Aru Islands
+M map ch04_andamanislands.mtx Andaman Islands
+M map ch04_eurasia.mtx Eurasia
+M map ch04_ogasawara.mtx Ogasawara Islands
+M map ch04_okidaitoushima.mtx Oki-Daito Island
+M map ch04_okinotorishima.mtx Okinotorishima
+M map ch04_kai.mtx Kai Islands
+M map ch04_karafuto.mtx Sakhalin
+M map ch04_karimantan.mtx Borneo
+M map ch04_kyushuisland.mtx Kyushu
+M map ch04_kerugeren.mtx Kerguelen Islands
+M map ch04_samaru.mtx Samar
+M map ch04_shikokuisland.mtx Shikoku
+M map ch04_sumatora.mtx Sumatra
+M map ch04_suravesi.mtx Sulawesi
+M map ch04_sunba.mtx Sumba
+M map ch04_sunbawa.mtx Sumbawa
+M map ch04_zeverunayazemurya.mtx Severnaya Zemlya
+M map ch04_sokotora.mtx Socotra
+M map ch04_taiwan.mtx Taiwan
+M map ch04_taninbal.mtx Tanimbar Islands
+M map ch04_chishima.mtx Kuril Islands
+M map ch04_timol.mtx Timor
+M map ch04_naha.mtx Okinawa
+M map ch04_nikobalislands.mtx Nicobar Islands
+M map ch04_neguros.mtx Negros
+M map ch04_novosivirusuku.mtx New Siberian Islands
+M map ch04_kainan.mtx Hainan
+M map ch04_parawan.mtx Palawan
+M map ch04_bali.mtx Bali
+M map ch04_banka.mtx Bangka
+M map ch04_froresu.mtx Flores
+M map ch04_hokkaidoisland.mtx Hokkaido
+M map ch04_honshuisland.mtx Honshu
+M map ch04_marukku.mtx Maluku Islands
+M map ch04_minamitorishima.mtx Minamitorishima
+M map ch04_mindanao.mtx Mindanao
+M map ch04_mindoro.mtx Mindoro
+M map ch04_munntawai.mtx Mentawai Islands
+M map ch04_kureta.mtx Crete
+M map ch04_korusika.mtx Corsica
+M map ch04_sarudlinya.mtx Sardinia
+M map ch04_sitilia.mtx Sicily
+M map ch04_subarubal.mtx Svalbard
+M map ch04_zeryrfranzayoshifa.mtx Franz Josef Land
+M map ch04_noveyazemurya.mtx Novaya Zemlya
+M map ch04_fero.mtx Faroe Islands
+M map ch04_mashorika.mtx Majorca
+M map ch04_kanaria.mtx Canary Islands
+M map ch04_africa.mtx Africa
+M map ch04_mayotto.mtx Mayotte
+M map ch04_reunion.mtx Reunion
+M map ch04_northamerica.mtx North America
+M map ch04_aryushan.mtx Aleutian Islands
+M map ch04_victoria.mtx Victoria Island
+M map ch04_queensharot.mtx Queen Charlotte Is.
+M map ch04_greenland.mtx Greenland
+M map ch04_kotyaku.mtx Kodiak Island
+M map ch04_sausanputon.mtx Southampton Island
+M map ch04_devon.mtx Devon Island
+M map ch04_nyufandorando.mtx Newfoundland
+M map ch04_baffin.mtx Baffin Island
+M map ch04_bamyuda.mtx Bermuda
+M map ch04_bankuba.mtx Vancouver Island
+M map ch04_banks.mtx Banks Island
+M map ch04_westindiaislands.mtx West Indies
+M map ch04_garapagos.mtx Galapagos Islands
+M map ch04_southamerica.mtx South America
+M map ch04_shouthsandwich.mtx South Sandwich Is.
+M map ch04_southgeogea.mtx South Georgia
+M map ch04_fuegoisland.mtx Tierra del Fuego
+M map ch04_forkland.mtx Falkland Islands
+M map ch04_easter.mtx Easter Island
+M map ch04_kiritimaty.mtx Kiritimati
+M map ch04_tasmania.mtx Tasmania
+M map ch04_tahiti.mtx Tahiti
+M map ch04_tuk.mtx Chuuk Islands
+M map ch04_toamotu.mtx Tuamotu Islands
+M map ch04_newcaredonia.mtx New Caledonia
+M map ch04_nyuginia.mtx New Guinea
+M map ch04_vavarev.mtx Vanua Levu
+M map ch04_viterev.mtx Viti Levu
+M map ch04_bikini.mtx Bikini Atoll
+M map ch04_bismark.mtx Bismarck Islands
+M map ch04_bugenbil.mtx Bougainville
+M map ch04_borabora.mtx Bora Bora
+M map ch04_minamiisland.mtx South Island
+M map ch04_kitaisland.mtx North Island
+M map ch04_murorua.mtx Moruroa
+M map ch04_yappu.mtx Yap
+M map ch04_azorez.mtx Azores
+M map ch04_alexander.mtx Alexander Island
+M map ch04_southokuni.mtx South Orkney Is.
+M map ch04_southshetland.mtx South Shetland Is.
+M map ch04_antarctica.mtx Antarctica
+M map ch04_austraria.mtx Australia
+M map ch04_hawaii.mtx Hawaiian Islands
+M map ch04_madeira.mtx Madeira
+M map ch04_mariana.mtx Mariana Islands
+M map ch04_elzmiaisland.mtx Ellesmere Island
+M map ch04_phuketisland.mtx Phuket
+M map ch04_penanisland.mtx Penang
+M map ch04_java.mtx Java
+M map ch04_ruson.mtx Luzon
+M map ch04_madagasukaru.mtx Madagascar
+M map ch04_ponpei.mtx Pohnpei
+M map ch04_morishasu.mtx Mauritius
+M map ch04_morudibu.mtx Maldives
+M map ch04_seishel.mtx Seychelles
+M map ch04_komoro.mtx Comoros
+M map ch04_berudemisaki.mtx Cape Verde
+M map ch04_gilbart.mtx Gilbert Islands
+M map ch04_soromon.mtx Solomon Islands
+M map ch04_tubaruisland.mtx Tuvalu
+M map ch04_newheburideizu.mtx New Hebrides
+M map ch04_parao.mtx Palau
+M map ch04_marshar.mtx Marshall Islands
+M map ch04_nauruisland.mtx Nauru
+M map ch04_tongatap.mtx Tongatapu
+M map ch04_upol.mtx Upolu
+M map ch04_arabiasea.mtx Arabian Sea
+M map ch04_amandansea.mtx Andaman Sea
+M map ch04_indsea.mtx Indian Ocean
+M map ch04_wedelsea.mtx Weddell Sea
+M map ch04_ohotuksea.mtx Sea of Okhotsk
+M map ch04_karasea.mtx Kara Sea
+M map ch04_californiasea.mtx Gulf of California
+M map ch04_karibsea.mtx Caribbean Sea
+M map ch04_northatlantic.mtx North Atlantic Ocean
+M map ch04_northpacific.mtx North Pacific Ocean
+M map ch04_giniasea.mtx Gulf of Guinea
+M map ch04_yellowsea.mtx Yellow Sea
+M map ch04_redsea.mtx Red Sea
+M map ch04_koralsea.mtx Coral Sea
+M map ch04_tasmansea.mtx Tasman Sea
+M map ch04_chichukaisea.mtx Mediterranean Sea
+M map ch04_nihonsea.mtx Sea of Japan
+M map ch04_norwaysea.mtx Norwegian Sea
+M map ch04_baffinsea.mtx Baffin Bay
+M map ch04_hadsonsea.mtx Hudson Bay
+M map ch04_baltosea.mtx Baltic Sea
+M map ch04_barenzsea.mtx Barents Sea
+M map ch04_higashishinasea.mtx East China Sea
+M map ch04_seberiasea.mtx East Siberian Sea
+M map ch04_beringsea.mtx Bering Sea
+M map ch04_pershasea.mtx Persian Gulf
+M map ch04_bengalsea.mtx Bay of Bengal
+M map ch04_bofortsea.mtx Beaufort Sea
+M map ch04_hokkaisea.mtx North Sea
+M map ch04_northsea.mtx Arctic Ocean
+M map ch04_shouthchinasea.mtx South China Sea
+M map ch04_southatlantic.mtx South Atlantic Ocean
+M map ch04_southpacific.mtx South Pacific Ocean
+M map ch04_mexcosea.mtx Gulf of Mexico
+M map ch04_raptepsea.mtx Laptev Sea
+M map ch04_rapradolsea.mtx Labrador Sea
+M map ch04_rossea.mtx Ross Sea
+M map ch04_nankyokusea.mtx Southern Ocean
+M map ch04_kaspiy.mtx Caspian Sea
+M map ch04_kokkaisea.mtx Black Sea
+M map ch04_surusea.mtx Sulu Sea
+M map ch04_celebessea.mtx Celebes Sea
+M map ch04_thailandsea.mtx Gulf of Thailand
+M map ch04_jawasea.mtx Java Sea
+M map ch04_floressea.mtx Flores Sea
+M map ch04_pandasea.mtx Banda Sea
+M map ch04_timorsea.mtx Timor Sea
+M map ch04_arafurasea.mtx Arafura Sea
+M map ch04_carpentariasea.mtx Gulf of Carpentaria
+M map ch04_solomonsea.mtx Solomon Sea
+M map ch05_aze.mtx Azerbaijan
+M map ch09_aze.mtx Azerbaijan
+M map ch05_afg.mtx Afghanistan
+M map ch09_afg.mtx Afghanistan
+M map ch05_are.mtx United Arab Emirates
+M map ch09_are.mtx United Arab Emirates
+M map ch05_arm.mtx Armenia
+M map ch09_arm.mtx Armenia
+M map ch05_yem.mtx Yemen
+M map ch09_yem.mtx Yemen
+M map ch05_isr.mtx Israel
+M map ch09_isr.mtx Israel
+M map ch05_irq.mtx Iraq
+M map ch09_irq.mtx Iraq
+M map ch05_irn.mtx Iran
+M map ch09_irn.mtx Iran
+M map ch05_ind.mtx India
+M map ch09_ind.mtx India
+M map ch05_idn.mtx Indonesia
+M map ch09_idn.mtx Indonesia
+M map ch05_uzb.mtx Uzbekistan
+M map ch09_uzb.mtx Uzbekistan
+M map ch05_omn.mtx Oman
+M map ch09_omn.mtx Oman
+M map ch05_kaz.mtx Kazakhstan
+M map ch09_kaz.mtx Kazakhstan
+M map ch05_qat.mtx Qatar
+M map ch09_qat.mtx Qatar
+M map ch05_khm.mtx Cambodia
+M map ch09_khm.mtx Cambodia
+M map ch05_cyp.mtx Cyprus
+M map ch09_cyp.mtx Cyprus
+M map ch05_kgz.mtx Kyrgyzstan
+M map ch09_kgz.mtx Kyrgyzstan
+M map ch05_kwt.mtx Kuwait
+M map ch09_kwt.mtx Kuwait
+M map ch05_geo.mtx Georgia
+M map ch09_geo.mtx Georgia
+M map ch05_sau.mtx Saudi Arabia
+M map ch09_sau.mtx Saudi Arabia
+M map ch05_syr.mtx Syria
+M map ch09_syr.mtx Syria
+M map ch05_sgp.mtx Singapore
+M map ch09_sgp.mtx Singapore
+M map ch05_lka.mtx Sri Lanka
+M map ch09_lka.mtx Sri Lanka
+M map ch05_tha.mtx Thailand
+M map ch09_tha.mtx Thailand
+M map ch05_kor.mtx South Korea
+M map ch09_kor.mtx South Korea
+M map ch05_tjk.mtx Tajikistan
+M map ch09_tjk.mtx Tajikistan
+M map ch05_chn.mtx China
+M map ch09_chn.mtx China
+M map ch05_prk.mtx North Korea
+M map ch09_prk.mtx North Korea
+M map ch05_tkm.mtx Turkmenistan
+M map ch09_tkm.mtx Turkmenistan
+M map ch05_tur.mtx Turkey
+M map ch09_tur.mtx Turkey
+M map ch05_jpn.mtx Japan
+M map ch09_jpn.mtx Japan
+M map ch05_npl.mtx Nepal
+M map ch09_npl.mtx Nepal
+M map ch05_bhr.mtx Bahrain
+M map ch09_bhr.mtx Bahrain
+M map ch05_pak.mtx Pakistan
+M map ch09_pak.mtx Pakistan
+M map ch05_bgd.mtx Bangladesh
+M map ch09_bgd.mtx Bangladesh
+M map ch05_tls.mtx East Timor
+M map ch09_tls.mtx East Timor
+M map ch05_phl.mtx Philippines
+M map ch09_phl.mtx Philippines
+M map ch05_btn.mtx Bhutan
+M map ch09_btn.mtx Bhutan
+M map ch05_brn.mtx Brunei
+M map ch09_brn.mtx Brunei
+M map ch05_vnm.mtx Vietnam
+M map ch09_vnm.mtx Vietnam
+M map ch05_mys.mtx Malaysia
+M map ch09_mys.mtx Malaysia
+M map ch05_mmr.mtx Myanmar
+M map ch09_mmr.mtx Myanmar
+M map ch05_mdv.mtx Maldives
+M map ch09_mdv.mtx Maldives
+M map ch05_mng.mtx Mongolia
+M map ch09_mng.mtx Mongolia
+M map ch05_jor.mtx Jordan
+M map ch09_jor.mtx Jordan
+M map ch05_lao.mtx Laos
+M map ch09_lao.mtx Laos
+M map ch05_lbn.mtx Lebanon
+M map ch09_lbn.mtx Lebanon
+M map ch05_isl.mtx Iceland
+M map ch09_isl.mtx Iceland
+M map ch05_irl.mtx Ireland
+M map ch09_irl.mtx Ireland
+M map ch05_alb.mtx Albania
+M map ch09_alb.mtx Albania
+M map ch05_and.mtx Andorra
+M map ch09_and.mtx Andorra
+M map ch05_gbr.mtx United Kingdom
+M map ch09_gbr.mtx United Kingdom
+M map ch05_ita.mtx Italy
+M map ch09_ita.mtx Italy
+M map ch05_ukr.mtx Ukraine
+M map ch09_ukr.mtx Ukraine
+M map ch05_est.mtx Estonia
+M map ch09_est.mtx Estonia
+M map ch05_aut.mtx Austria
+M map ch09_aut.mtx Austria
+M map ch05_nld.mtx Netherlands
+M map ch09_nld.mtx Netherlands
+M map ch05_grc.mtx Greece
+M map ch09_grc.mtx Greece
+M map ch05_hrv.mtx Croatia
+M map ch09_hrv.mtx Croatia
+M map ch05_ksv.mtx Kosovo
+M map ch09_ksv.mtx Kosovo
+M map ch05_smr.mtx San Marino
+M map ch09_smr.mtx San Marino
+M map ch05_che.mtx Switzerland
+M map ch09_che.mtx Switzerland
+M map ch05_swe.mtx Sweden
+M map ch09_swe.mtx Sweden
+M map ch05_esp.mtx Spain
+M map ch09_esp.mtx Spain
+M map ch05_svk.mtx Slovakia
+M map ch09_svk.mtx Slovakia
+M map ch05_svn.mtx Slovenia
+M map ch09_svn.mtx Slovenia
+M map ch05_srb.mtx Serbia
+M map ch09_srb.mtx Serbia
+M map ch05_cze.mtx Czech Republic
+M map ch09_cze.mtx Czech Republic
+M map ch05_dnk.mtx Denmark
+M map ch09_dnk.mtx Denmark
+M map ch05_deu.mtx Germany
+M map ch09_deu.mtx Germany
+M map ch05_nor.mtx Norway
+M map ch09_nor.mtx Norway
+M map ch05_vat.mtx Vatican City
+M map ch09_vat.mtx Vatican City
+M map ch05_hun.mtx Hungary
+M map ch09_hun.mtx Hungary
+M map ch05_fin.mtx Finland
+M map ch09_fin.mtx Finland
+M map ch05_fra.mtx France
+M map ch09_fra.mtx France
+M map ch05_bgr.mtx Bulgaria
+M map ch09_bgr.mtx Bulgaria
+M map ch05_blr.mtx Belarus
+M map ch09_blr.mtx Belarus
+M map ch05_bel.mtx Belgium
+M map ch09_bel.mtx Belgium
+M map ch05_pol.mtx Poland
+M map ch09_pol.mtx Poland
+M map ch05_bih.mtx Bosnia and Herzegovina
+M map ch09_bih.mtx Bosnia and Herzegovina
+M map ch05_prt.mtx Portugal
+M map ch09_prt.mtx Portugal
+M map ch05_mkd.mtx Macedonia
+M map ch09_mkd.mtx Macedonia
+M map ch05_mlt.mtx Malta
+M map ch09_mlt.mtx Malta
+M map ch05_mco.mtx Monaco
+M map ch09_mco.mtx Monaco
+M map ch05_mda.mtx Moldova
+M map ch09_mda.mtx Moldova
+M map ch05_mne.mtx Montenegro
+M map ch09_mne.mtx Montenegro
+M map ch05_lva.mtx Latvia
+M map ch09_lva.mtx Latvia
+M map ch05_ltu.mtx Lithuania
+M map ch09_ltu.mtx Lithuania
+M map ch05_lie.mtx Liechtenstein
+M map ch09_lie.mtx Liechtenstein
+M map ch05_rou.mtx Romania
+M map ch09_rou.mtx Romania
+M map ch05_lux.mtx Luxembourg
+M map ch09_lux.mtx Luxembourg
+M map ch05_rus.mtx Russia
+M map ch09_rus.mtx Russia
+M map ch05_dza.mtx Algeria
+M map ch09_dza.mtx Algeria
+M map ch05_ago.mtx Angola
+M map ch09_ago.mtx Angola
+M map ch05_uga.mtx Uganda
+M map ch09_uga.mtx Uganda
+M map ch05_egy.mtx Egypt
+M map ch09_egy.mtx Egypt
+M map ch05_eth.mtx Ethiopia
+M map ch09_eth.mtx Ethiopia
+M map ch05_eri.mtx Eritrea
+M map ch09_eri.mtx Eritrea
+M map ch05_gha.mtx Ghana
+M map ch09_gha.mtx Ghana
+M map ch05_cpv.mtx Cape Verde
+M map ch09_cpv.mtx Cape Verde
+M map ch05_gab.mtx Gabon
+M map ch09_gab.mtx Gabon
+M map ch05_cmr.mtx Cameroon
+M map ch09_cmr.mtx Cameroon
+M map ch05_gmb.mtx Gambia
+M map ch09_gmb.mtx Gambia
+M map ch05_gin.mtx Guinea
+M map ch09_gin.mtx Guinea
+M map ch05_gnb.mtx Guinea-Bissau
+M map ch09_gnb.mtx Guinea-Bissau
+M map ch05_ken.mtx Kenya
+M map ch09_ken.mtx Kenya
+M map ch05_civ.mtx Ivory Coast
+M map ch09_civ.mtx Ivory Coast
+M map ch05_com.mtx Comoros
+M map ch09_com.mtx Comoros
+M map ch05_cog.mtx Congo
+M map ch09_cog.mtx Congo
+M map ch05_cod.mtx DR Congo
+M map ch09_cod.mtx DR Congo
+M map ch05_stp.mtx Sao Tome and Principe
+M map ch09_stp.mtx Sao Tome and Principe
+M map ch05_zmb.mtx Zambia
+M map ch09_zmb.mtx Zambia
+M map ch05_sle.mtx Sierra Leone
+M map ch09_sle.mtx Sierra Leone
+M map ch05_dji.mtx Djibouti
+M map ch09_dji.mtx Djibouti
+M map ch05_zwe.mtx Zimbabwe
+M map ch09_zwe.mtx Zimbabwe
+M map ch05_sdn.mtx Sudan
+M map ch09_sdn.mtx Sudan
+M map ch05_swz.mtx Swaziland
+M map ch09_swz.mtx Swaziland
+M map ch05_syc.mtx Seychelles
+M map ch09_syc.mtx Seychelles
+M map ch05_gnq.mtx Equatorial Guinea
+M map ch09_gnq.mtx Equatorial Guinea
+M map ch05_sen.mtx Senegal
+M map ch09_sen.mtx Senegal
+M map ch05_som.mtx Somalia
+M map ch09_som.mtx Somalia
+M map ch05_tza.mtx Tanzania
+M map ch09_tza.mtx Tanzania
+M map ch05_tcd.mtx Chad
+M map ch09_tcd.mtx Chad
+M map ch05_caf.mtx Central African Republic
+M map ch09_caf.mtx Central African Republic
+M map ch05_tun.mtx Tunisia
+M map ch09_tun.mtx Tunisia
+M map ch05_tgo.mtx Togo
+M map ch09_tgo.mtx Togo
+M map ch05_nga.mtx Nigeria
+M map ch09_nga.mtx Nigeria
+M map ch05_nam.mtx Namibia
+M map ch09_nam.mtx Namibia
+M map ch05_ner.mtx Niger
+M map ch09_ner.mtx Niger
+M map ch05_bfa.mtx Burkina Faso
+M map ch09_bfa.mtx Burkina Faso
+M map ch05_bdi.mtx Burundi
+M map ch09_bdi.mtx Burundi
+M map ch05_ben.mtx Benin
+M map ch09_ben.mtx Benin
+M map ch05_bwa.mtx Botswana
+M map ch09_bwa.mtx Botswana
+M map ch05_mdg.mtx Madagascar
+M map ch09_mdg.mtx Madagascar
+M map ch05_mwi.mtx Malawi
+M map ch09_mwi.mtx Malawi
+M map ch05_mli.mtx Mali
+M map ch09_mli.mtx Mali
+M map ch05_zaf.mtx South Africa
+M map ch09_zaf.mtx South Africa
+M map ch05_mus.mtx Mauritius
+M map ch09_mus.mtx Mauritius
+M map ch05_mrt.mtx Mauritania
+M map ch09_mrt.mtx Mauritania
+M map ch05_moz.mtx Mozambique
+M map ch09_moz.mtx Mozambique
+M map ch05_mar.mtx Morocco
+M map ch09_mar.mtx Morocco
+M map ch05_lby.mtx Libya
+M map ch09_lby.mtx Libya
+M map ch05_lbr.mtx Liberia
+M map ch09_lbr.mtx Liberia
+M map ch05_rwa.mtx Rwanda
+M map ch09_rwa.mtx Rwanda
+M map ch05_lso.mtx Lesotho
+M map ch09_lso.mtx Lesotho
+M map ch05_usa.mtx United States
+M map ch09_usa.mtx United States
+M map ch05_atg.mtx Antigua and Barbuda
+M map ch09_atg.mtx Antigua and Barbuda
+M map ch05_slv.mtx El Salvador
+M map ch09_slv.mtx El Salvador
+M map ch05_can.mtx Canada
+M map ch09_can.mtx Canada
+M map ch05_cub.mtx Cuba
+M map ch09_cub.mtx Cuba
+M map ch05_gtm.mtx Guatemala
+M map ch09_gtm.mtx Guatemala
+M map ch05_grd.mtx Grenada
+M map ch09_grd.mtx Grenada
+M map ch05_cri.mtx Costa Rica
+M map ch09_cri.mtx Costa Rica
+M map ch05_jam.mtx Jamaica
+M map ch09_jam.mtx Jamaica
+M map ch05_kna.mtx Saint Kitts and Nevis
+M map ch09_kna.mtx Saint Kitts and Nevis
+M map ch05_vct.mtx Saint Vincent
+M map ch09_vct.mtx Saint Vincent
+M map ch05_lca.mtx Saint Lucia
+M map ch09_lca.mtx Saint Lucia
+M map ch05_dom.mtx Dominican Republic
+M map ch09_dom.mtx Dominican Republic
+M map ch05_dma.mtx Dominica
+M map ch09_dma.mtx Dominica
+M map ch05_tto.mtx Trinidad and Tobago
+M map ch09_tto.mtx Trinidad and Tobago
+M map ch05_nic.mtx Nicaragua
+M map ch09_nic.mtx Nicaragua
+M map ch05_hti.mtx Haiti
+M map ch09_hti.mtx Haiti
+M map ch05_bhs.mtx Bahamas
+M map ch09_bhs.mtx Bahamas
+M map ch05_brb.mtx Barbados
+M map ch09_brb.mtx Barbados
+M map ch05_blz.mtx Belize
+M map ch09_blz.mtx Belize
+M map ch05_hnd.mtx Honduras
+M map ch09_hnd.mtx Honduras
+M map ch05_mex.mtx Mexico
+M map ch09_mex.mtx Mexico
+M map ch05_arg.mtx Argentina
+M map ch09_arg.mtx Argentina
+M map ch05_ury.mtx Uruguay
+M map ch09_ury.mtx Uruguay
+M map ch05_ecu.mtx Ecuador
+M map ch09_ecu.mtx Ecuador
+M map ch05_guy.mtx Guyana
+M map ch09_guy.mtx Guyana
+M map ch05_col.mtx Colombia
+M map ch09_col.mtx Colombia
+M map ch05_sur.mtx Suriname
+M map ch09_sur.mtx Suriname
+M map ch05_chl.mtx Chile
+M map ch09_chl.mtx Chile
+M map ch05_pan.mtx Panama
+M map ch09_pan.mtx Panama
+M map ch05_pry.mtx Paraguay
+M map ch09_pry.mtx Paraguay
+M map ch05_bra.mtx Brazil
+M map ch09_bra.mtx Brazil
+M map ch05_ven.mtx Venezuela
+M map ch09_ven.mtx Venezuela
+M map ch05_per.mtx Peru
+M map ch09_per.mtx Peru
+M map ch05_bol.mtx Bolivia
+M map ch09_bol.mtx Bolivia
+M map ch05_aus.mtx Australia
+M map ch09_aus.mtx Australia
+M map ch05_kir.mtx Kiribati
+M map ch09_kir.mtx Kiribati
+M map ch05_wsm.mtx Samoa
+M map ch09_wsm.mtx Samoa
+M map ch05_slb.mtx Solomon Islands
+M map ch09_slb.mtx Solomon Islands
+M map ch05_tuv.mtx Tuvalu
+M map ch09_tuv.mtx Tuvalu
+M map ch05_ton.mtx Tonga
+M map ch09_ton.mtx Tonga
+M map ch05_nru.mtx Nauru
+M map ch09_nru.mtx Nauru
+M map ch05_nzl.mtx New Zealand
+M map ch09_nzl.mtx New Zealand
+M map ch05_vut.mtx Vanuatu
+M map ch09_vut.mtx Vanuatu
+M map ch05_png.mtx Papua New Guinea
+M map ch09_png.mtx Papua New Guinea
+M map ch05_plw.mtx Palau
+M map ch09_plw.mtx Palau
+M map ch05_fji.mtx Fiji
+M map ch09_fji.mtx Fiji
+M map ch05_mhl.mtx Marshall Islands
+M map ch09_mhl.mtx Marshall Islands
+M map ch05_fsm.mtx Micronesia
+M map ch09_fsm.mtx Micronesia
+M map ch06_bakuu.mtx Baku
+M map ch06_kabuh.mtx Kabul
+M map ch06_abuda.mtx Abu Dhabi
+M map ch06_eleba.mtx Yerevan
+M map ch06_sanua.mtx Sanaa
+M map ch06_erusa.mtx Jerusalem
+M map ch06_bagda.mtx Baghdad
+M map ch06_teher.mtx Tehran
+M map ch06_delhi.mtx Delhi
+M map ch06_jakar.mtx Jakarta
+M map ch06_tasike.mtx Tashkent
+M map ch06_masuk.mtx Muscat
+M map ch06_asuta.mtx Astana
+M map ch06_dohha.mtx Doha
+M map ch06_punon.mtx Phnom Penh
+M map ch06_nikos.mtx Nicosia
+M map ch06_bishuk.mtx Bishkek
+M map ch06_queht.mtx Kuwait City
+M map ch06_toribi.mtx Tbilisi
+M map ch06_riyad.mtx Riyadh
+M map ch06_damas.mtx Damascus
+M map ch06_singa.mtx Singapore
+M map ch06_surij.mtx Sri Jayawardenepura Kotte
+M map ch06_bangk.mtx Bangkok
+M map ch06_seoul.mtx Seoul
+M map ch06_dusha.mtx Dushanbe
+M map ch06_pekin.mtx Beijing
+M map ch06_pyony.mtx Pyongyang
+M map ch06_asiga.mtx Ashgabat
+M map ch06_ankar.mtx Ankara
+M map ch06_tokyo.mtx Tokyo
+M map ch06_katom.mtx Kathmandu
+M map ch06_manam.mtx Manama
+M map ch06_isurd.mtx Islamabad
+M map ch06_dakka.mtx Dhaka
+M map ch06_dhiri.mtx Dili
+M map ch06_manir.mtx Manila
+M map ch06_thinp.mtx Thimphu
+M map ch06_banda.mtx Bandar Seri Begawan
+M map ch06_hanoi.mtx Hanoi
+M map ch06_kuala.mtx Kuala Lumpur
+M map ch06_nehbi.mtx Naypyidaw
+M map ch06_mare.mtx Male
+M map ch06_uranb.mtx Ulaanbaatar
+M map ch06_anman.mtx Amman
+M map ch06_bienc.mtx Vientiane
+M map ch06_beirut.mtx Beirut
+M map ch06_reiky.mtx Reykjavik
+M map ch06_dabur.mtx Dublin
+M map ch06_thiran.mtx Tirana
+M map ch06_andor.mtx Andorra la Vella
+M map ch06_rondo.mtx London
+M map ch06_roma.mtx Rome
+M map ch06_kiefu.mtx Kiev
+M map ch06_tarin.mtx Tallinn
+M map ch06_wihn.mtx Vienna
+M map ch06_amste.mtx Amsterdam
+M map ch06_atene.mtx Athens
+M map ch06_sagur.mtx Zagreb
+M map ch06_burish.mtx Pristina
+M map ch06_sanmn.mtx San Marino
+M map ch06_berun.mtx Bern
+M map ch06_stock.mtx Stockholm
+M map ch06_mador.mtx Madrid
+M map ch06_purati.mtx Bratislava
+M map ch06_ryubu.mtx Ljubljana
+M map ch06_beogu.mtx Belgrade
+M map ch06_purah.mtx Prague
+M map ch06_kopen.mtx Copenhagen
+M map ch06_beruri.mtx Berlin
+M map ch06_oslo.mtx Oslo
+M map ch06_bachik.mtx Vatican City
+M map ch06_butap.mtx Budapest
+M map ch06_helsk.mtx Helsinki
+M map ch06_paris.mtx Paris
+M map ch06_sofia.mtx Sofia
+M map ch06_minsu.mtx Minsk
+M map ch06_bruse.mtx Brussels
+M map ch06_warush.mtx Warsaw
+M map ch06_sarae.mtx Sarajevo
+M map ch06_risubo.mtx Lisbon
+M map ch06_sukobi.mtx Skopje
+M map ch06_barett.mtx Valletta
+M map ch06_monac.mtx Monaco
+M map ch06_kisini.mtx Chisinau
+M map ch06_bodog.mtx Podgorica
+M map ch06_riga.mtx Riga
+M map ch06_birini.mtx Vilnius
+M map ch06_fadow.mtx Vaduz
+M map ch06_bukar.mtx Bucharest
+M map ch06_luxse.mtx Luxembourg
+M map ch06_moscw.mtx Moscow
+M map ch06_aruje.mtx Algiers
+M map ch06_ruanda.mtx Luanda
+M map ch06_kanpa.mtx Kampala
+M map ch06_kairo.mtx Cairo
+M map ch06_adhis.mtx Addis Ababa
+M map ch06_asuma.mtx Asmara
+M map ch06_akura.mtx Accra
+M map ch06_purai.mtx Praia
+M map ch06_rihbr.mtx Libreville
+M map ch06_yaund.mtx Yaounde
+M map ch06_banjy.mtx Banjul
+M map ch06_konak.mtx Conakry
+M map ch06_pisau.mtx Bissau
+M map ch06_nairb.mtx Nairobi
+M map ch06_yamus.mtx Yamoussoukro
+M map ch06_moron.mtx Moroni
+M map ch06_puraz.mtx Brazzaville
+M map ch06_kinsh.mtx Kinshasa
+M map ch06_santm.mtx Sao Tome
+M map ch06_rukas.mtx Lusaka
+M map ch06_freet.mtx Freetown
+M map ch06_jibuc.mtx Djibouti
+M map ch06_harar.mtx Harare
+M map ch06_harut.mtx Khartoum
+M map ch06_mubab.mtx Mbabane
+M map ch06_victo.mtx Victoria
+M map ch06_marab.mtx Malabo
+M map ch06_dakar.mtx Dakar
+M map ch06_mogad.mtx Mogadishu
+M map ch06_darue.mtx Dar es Salaam
+M map ch06_unjya.mtx N'Djamena
+M map ch06_bangi.mtx Bangui
+M map ch06_chuni.mtx Tunis
+M map ch06_rome.mtx Lome
+M map ch06_abuja.mtx Abuja
+M map ch06_wintf.mtx Windhoek
+M map ch06_niame.mtx Niamey
+M map ch06_wagad.mtx Ouagadougou
+M map ch06_bushu.mtx Bujumbura
+M map ch06_portn.mtx Porto-Novo
+M map ch06_habor.mtx Gaborone
+M map ch06_antan.mtx Antananarivo
+M map ch06_riron.mtx Lilongwe
+M map ch06_bamak.mtx Bamako
+M map ch06_preto.mtx Pretoria
+M map ch06_pohtr.mtx Port Louis
+M map ch06_nuaks.mtx Nouakchott
+M map ch06_maput.mtx Maputo
+M map ch06_rabat.mtx Rabat
+M map ch06_torip.mtx Tripoli
+M map ch06_monro.mtx Monrovia
+M map ch06_kigar.mtx Kigali
+M map ch06_masel.mtx Maseru
+M map ch06_wasig.mtx Washington, D.C.
+M map ch06_sento.mtx Saint John's
+M map ch06_sansa.mtx San Salvador
+M map ch06_otawa.mtx Ottawa
+M map ch06_haban.mtx Havana
+M map ch06_guate.mtx Guatemala City
+M map ch06_sentjh.mtx Saint George's
+M map ch06_sanjo.mtx San Jose
+M map ch06_kston.mtx Kingston
+M map ch06_baset.mtx Basseterre
+M map ch06_ktaun.mtx Kingstown
+M map ch06_kasto.mtx Castries
+M map ch06_sdomig.mtx Santo Domingo
+M map ch06_rozoh.mtx Roseau
+M map ch06_ports.mtx Port of Spain
+M map ch06_manag.mtx Managua
+M map ch06_portp.mtx Port-au-Prince
+M map ch06_sasso.mtx Nassau
+M map ch06_burig.mtx Bridgetown
+M map ch06_berum.mtx Belmopan
+M map ch06_tegus.mtx Tegucigalpa
+M map ch06_mexco.mtx Mexico City
+M map ch06_bueno.mtx Buenos Aires
+M map ch06_monte.mtx Montevideo
+M map ch06_kito.mtx Quito
+M map ch06_jyoji.mtx Georgetown
+M map ch06_bogot.mtx Bogota
+M map ch06_param.mtx Paramaribo
+M map ch06_stiag.mtx Santiago
+M map ch06_panam.mtx Panama City
+M map ch06_asunc.mtx Asuncion
+M map ch06_buraj.mtx Brasilia
+M map ch06_karak.mtx Caracas
+M map ch06_rima.mtx Lima
+M map ch06_rapas.mtx La Paz
+M map ch06_canbe.mtx Canberra
+M map ch06_taraw.mtx Tarawa
+M map ch06_tapia.mtx Apia
+M map ch06_honia.mtx Honiara
+M map ch06_funaf.mtx Funafuti
+M map ch06_nukua.mtx Nuku'alofa
+M map ch06_yaren.mtx Yaren
+M map ch06_welin.mtx Wellington
+M map ch06_pohtb.mtx Port Vila
+M map ch06_pohtm.mtx Port Moresby
+M map ch06_maruk.mtx Melekeok
+M map ch06_suba.mtx Suva
+M map ch06_majyu.mtx Majuro
+M map ch06_parik.mtx Palikir
+M map ch10_moji_abusimbel.mtx Nubian Monuments (Abu Simbel)
+M map ch10_moji_acropolis.mtx Acropolis, Athens
+M map ch10_moji_ajanta.mtx Ajanta Caves
+M map ch10_moji_alberobello.mtx The Trulli of Alberobello
+M map ch10_moji_aletsch.mtx Jungfrau-Aletsch-Bietschhorn
+M map ch10_moji_alhambra.mtx Alhambra, Granada
+M map ch10_moji_altamira.mtx Cave of Altamira
+M map ch10_moji_amazon.mtx Central Amazon Conservation Complex
+M map ch10_moji_angkor.mtx Angkor
+M map ch10_moji_ayersrock.mtx Uluru-Kata Tjuta National Park
+M map ch10_moji_bam.mtx Bam and its Cultural Landscape
+M map ch10_moji_bamiyan.mtx Bamiyan Valley
+M map ch10_moji_berlin.mtx Palaces and Parks of Potsdam and Berlin
+M map ch10_moji_borobudur.mtx Borobudur Temple Compounds
+M map ch10_moji_canaima.mtx Canaima National Park
+M map ch10_moji_canterbury.mtx Canterbury Cathedral
+M map ch10_moji_chichen.mtx Pre-Hispanic City of Chichen-Itza
+M map ch10_moji_cologne.mtx Cologne Cathedral
+M map ch10_moji_cordilleras.mtx Rice Terraces of the Cordilleras
+M map ch10_moji_davinci.mtx Santa Maria delle Grazie
+M map ch10_moji_delphi.mtx Archaeological Site of Delphi
+M map ch10_moji_elbe.mtx Dresden Elbe Valley
+M map ch10_moji_florence.mtx Historic Centre of Florence
+M map ch10_moji_galapagos.mtx Galapagos Islands
+M map ch10_moji_gaudi.mtx Works of Antoni Gaudi
+M map ch10_moji_genbakudome.mtx Hiroshima Peace Memorial
+M map ch10_moji_glaciares.mtx Los Glaciares
+M map ch10_moji_goreme.mtx Goreme National Park
+M map ch10_moji_grandcanyon.mtx Grand Canyon National Park
+M map ch10_moji_greatbarrier.mtx Great Barrier Reef
+M map ch10_moji_greatwall.mtx The Great Wall
+M map ch10_moji_greenwich.mtx Maritime Greenwich
+M map ch10_moji_hawaii.mtx Hawaii Volcanoes National Park
+M map ch10_moji_himeji.mtx Himeji Castle
+M map ch10_moji_horyuji.mtx Horyuji Temple
+M map ch10_moji_huanglong.mtx Huanglong Scenic Area
+M map ch10_moji_iguas.mtx Iguacu National Park
+M map ch10_moji_istanbul.mtx Historic Areas of Istanbul
+M map ch10_moji_itsukushima.mtx Itsukushima Shrine
+M map ch10_moji_iwami.mtx Iwami Ginzan Silver Mine
+M map ch10_moji_kii.mtx Kii Mountain Range
+M map ch10_moji_komodo.mtx Komodo National Park
+M map ch10_moji_kremlin.mtx Kremlin and Red Square
+M map ch10_moji_kyoto.mtx Monuments of Ancient Kyoto
+M map ch10_moji_liberty.mtx Statue of Liberty
+M map ch10_moji_londontower.mtx Tower of London
+M map ch10_moji_machupicchu.mtx Historic Sanctuary of Machu Picchu
+M map ch10_moji_messel.mtx Messel Pit Fossil Site
+M map ch10_moji_meteora.mtx Meteora
+M map ch10_moji_mogaocaves.mtx Mogao Caves
+M map ch10_moji_mohenjodaro.mtx Ruins at Moenjodaro
+M map ch10_moji_montsaint.mtx Mont-Saint-Michel
+M map ch10_moji_nara.mtx Monuments of Ancient Nara
+M map ch10_moji_nasca.mtx Nasca Lines
+M map ch10_moji_nikko.mtx Shrines and Temples of Nikko
+M map ch10_moji_olympia.mtx Archaeological Site of Olympia
+M map ch10_moji_operahouse.mtx Sydney Opera House
+M map ch10_moji_palmyra.mtx Site of Palmyra
+M map ch10_moji_persepolis.mtx Persepolis
+M map ch10_moji_petra.mtx Petra
+M map ch10_moji_piazza.mtx Piazza del Duomo, Pisa
+M map ch10_moji_pompeii.mtx Pompeii
+M map ch10_moji_porto.mtx Historic Centre of Porto
+M map ch10_moji_potala.mtx Potala Palace, Lhasa
+M map ch10_moji_praha.mtx Historic Centre of Prague
+M map ch10_moji_pyramid.mtx Memphis and its Pyramids
+M map ch10_moji_qin.mtx Mausoleum of the First Qin Emperor
+M map ch10_moji_rapanui.mtx Rapa Nui National Park
+M map ch10_moji_rockies.mtx Canadian Rocky Mountain Parks
+M map ch10_moji_rome.mtx Historic Centre of Rome
+M map ch10_moji_ryukyu.mtx Sites of the Ryukyu Kingdom
+M map ch10_moji_saintpetersburg.mtx Historic Centre of Saint Petersburg
+M map ch10_moji_salzburg.mtx Historic Centre of Salzburg
+M map ch10_moji_samarra.mtx Samarra Archaeological City
+M map ch10_moji_seine.mtx Paris, Banks of the Seine
+M map ch10_moji_seokguram.mtx Seokguram and Bulguksa Temple
+M map ch10_moji_serengeti.mtx Serengeti National Park
+M map ch10_moji_shirakami.mtx Shirakami-Sanchi
+M map ch10_moji_shirakawa.mtx Shirakawa-go and Gokayama
+M map ch10_moji_shiretoko.mtx Shiretoko
+M map ch10_moji_stonehenge.mtx Stonehenge
+M map ch10_moji_sukhotai.mtx Historic Town of Sukhothai
+M map ch10_moji_tajmahal.mtx Taj Mahal
+M map ch10_moji_tasmania.mtx Tasmanian Wilderness
+M map ch10_moji_teotihuacan.mtx Pre-Hispanic City of Teotihuacan
+M map ch10_moji_thebes.mtx Ancient Thebes
+M map ch10_moji_toledo.mtx Historic City of Toledo
+M map ch10_moji_vatican.mtx Vatican City
+M map ch10_moji_venice.mtx Venice and its Lagoon
+M map ch10_moji_versailles.mtx Palace of Versailles
+M map ch10_moji_victoriafalls.mtx Victoria Falls
+M map ch10_moji_wahipounamu.mtx Te Wahipounamu
+M map ch10_moji_wien.mtx Historic Centre of Vienna
+M map ch10_moji_yakushima.mtx Yakushima
+M map ch10_moji_yellowstone.mtx Yellowstone National Park
+M map ch10_moji_yosemite.mtx Yosemite National Park
+M map ch10_moji_zimbabwe.mtx Great Zimbabwe National Monument
+M region ch10_afurika.mtx Africa
+M region ch10_ajia.mtx Asia
+M region ch10_hokubei.mtx N. America
+M region ch10_nanbei.mtx S. America
+M region ch10_osutoraria.mtx Oceania
+M region ch10_yoropa.mtx Europe
+M map ch11_moji_antaeusukuaw.mtx Antaeus Stag Beetle
+M map ch11_moji_atorasukabuto.mtx Atlas Beetle
+M map ch11_moji_barifutamata.mtx Parry's Fork-horned Stag Beetle
+M map ch11_moji_dedeeerukuwa.mtx Didier's Stag Beetle
+M map ch11_moji_elaphusmiyama.mtx Elaphus Lucanus Stag Beetle
+M map ch11_moji_erafusu.mtx Elaphus Slender Stag Beetle
+M map ch11_moji_femorarisu.mtx Femoralis Shining Stag Beetle
+M map ch11_moji_girafanokokuwa.mtx Giraffe Stag Beetle
+M map ch11_moji_gohonkabuto.mtx Five-horned Beetle
+M map ch11_moji_gurantosirokabuto.mtx Grant's White Beetle
+M map ch11_moji_herakuresukabuto.mtx Hercules Beetle
+M map ch11_moji_himekabuto.mtx Little Rhinoceros Beetle
+M map ch11_moji_japanhirata.mtx Flat Stag Beetle
+M map ch11_moji_kentaookabuto.mtx Centaurus Beetle
+M map ch11_moji_kogasira.mtx Kogashira Stag Beetle
+M map ch11_moji_kohkasasukabuto.mtx Caucasus Beetle
+M map ch11_moji_marumune.mtx Round-chested Beetle
+M map ch11_moji_mengatakuwa.mtx Melly's Mask Stag Beetle
+M map ch11_moji_miyamakuwa.mtx Miyama Stag Beetle
+M map ch11_moji_morenkanpu.mtx Moellenkamp's Golden Stag Beetle
+M map ch11_moji_nepuchunkabuto.mtx Neptune Beetle
+M map ch11_moji_nihonkabuto.mtx Japanese Rhinoceros Beetle
+M map ch11_moji_nihonnokokuwa.mtx Saw Stag Beetle
+M map ch11_moji_nihonookuwa.mtx Great Stag Beetle
+M map ch11_moji_nijikuwa.mtx Rainbow Stag Beetle
+M map ch11_moji_nokogiri.mtx Saw-armed Rhinoceros Beetle
+M map ch11_moji_oosika.mtx Westwood's Great Deer Stag Beetle
+M map ch11_moji_shennkuringu.mtx Schenkling's Great Stag Beetle
+M map ch11_moji_tarandosukuwa.mtx Tarandus Stag Beetle
+M map ch11_moji_tiwanmiyama.mtx Taiwan Miyama Stag Beetle
+M map ch11_moji_yoroppamiyamakuwa.mtx European Stag Beetle
+M map ch11_moji_zoukabuto.mtx Elephant Beetle
+M region ch11_afurika.mtx Africa
+M region ch11_ajia.mtx Asia
+M region ch11_hokubei.mtx N. America
+M region ch11_nanbei.mtx S. America
+M region ch11_osutoraria.mtx Oceania
+M region ch11_yoropa.mtx Europe
+M map ch12_moji_akurokanto.mtx Acrocanthosaurus
+M map ch12_moji_alo.mtx Allosaurus
+M map ch12_moji_ankiro.mtx Ankylosaurus
+M map ch12_moji_apato.mtx Apatosaurus
+M map ch12_moji_argentino.mtx Argentinosaurus
+M map ch12_moji_arkeop.mtx Archaeopteryx
+M map ch12_moji_burakio.mtx Brachiosaurus
+M map ch12_moji_dimero.mtx Dimetrodon
+M map ch12_moji_dinonix.mtx Deinonychus
+M map ch12_moji_diprodox.mtx Diplodocus
+M map ch12_moji_dirofo.mtx Dilophosaurus
+M map ch12_moji_doroike.mtx Dromiceiomimus
+M map ch12_moji_edafo.mtx Edaphosaurus
+M map ch12_moji_edomonto.mtx Edmontosaurus
+M map ch12_moji_erasumo.mtx Elasmosaurus
+M map ch12_moji_euoproke.mtx Euoplocephalus
+M map ch12_moji_fayango.mtx Huayangosaurus
+M map ch12_moji_fukui.mtx Fukuiraptor
+M map ch12_moji_giganoto.mtx Giganotosaurus
+M map ch12_moji_iguano.mtx Iguanodon
+M map ch12_moji_ikuchio.mtx Ichthyosaurus
+M map ch12_moji_kamara.mtx Camarasaurus
+M map ch12_moji_karato.mtx Ceratosaurus
+M map ch12_moji_karukarodont.mtx Carcharodontosaurus
+M map ch12_moji_karuno.mtx Carnotaurus
+M map ch12_moji_kentoro.mtx Kentrosaurus
+M map ch12_moji_koero.mtx Coelophysis
+M map ch12_moji_konpsog.mtx Compsognathus
+M map ch12_moji_kuetual.mtx Quetzalcoatlus
+M map ch12_moji_mamenti.mtx Mamenchisaurus
+M map ch12_moji_megaro.mtx Megalosaurus
+M map ch12_moji_molfo.mtx Monolophosaurus
+M map ch12_moji_oruni.mtx Ornithomimus
+M map ch12_moji_oviraptl.mtx Oviraptor
+M map ch12_moji_pakikero.mtx Pachycephalosaurus
+M map ch12_moji_patago.mtx Patagosaurus
+M map ch12_moji_perekani.mtx Pelecanimimus
+M map ch12_moji_purateo.mtx Plateosaurus
+M map ch12_moji_puteranodon.mtx Pteranodon
+M map ch12_moji_ranfo.mtx Rhamphorhynchus
+M map ch12_moji_resoto.mtx Lesothosaurus
+M map ch12_moji_roeto.mtx Rhoetosaurus
+M map ch12_moji_seizumo.mtx Seismosaurus
+M map ch12_moji_shoni.mtx Shonisaurus
+M map ch12_moji_shuno.mtx Shunosaurus
+M map ch12_moji_spino.mtx Spinosaurus
+M map ch12_moji_sukomimusu.mtx Suchomimus
+M map ch12_moji_super.mtx Supersaurus
+M map ch12_moji_sutego.mtx Stegosaurus
+M map ch12_moji_suzuki.mtx Futabasaurus suzukii
+M map ch12_moji_talbo.mtx Tarbosaurus
+M map ch12_moji_tejirino.mtx Therizinosaurus
+M map ch12_moji_titano.mtx Titanosaurus
+M map ch12_moji_torikera.mtx Triceratops
+M map ch12_moji_trex.mtx Tyrannosaurus
+M map ch12_moji_velokira.mtx Velociraptor
+M map ch12_moji_yudimoru.mtx Eudimorphodon
+M map ch12_moji_zunngari.mtx Dsungaripterus
+M region ch12_afurika.mtx Africa
+M region ch12_ajia.mtx Asia
+M region ch12_hokubei.mtx N. America
+M region ch12_nanbei.mtx S. America
+M region ch12_osutoraria.mtx Oceania
+M region ch12_yoropa.mtx Europe
+M region ch09_afurika.mtx Africa
+M region ch09_ajia.mtx Asia
+M region ch09_hokubei.mtx N. America
+M region ch09_nanbei.mtx S. America
+M region ch09_osutoraria.mtx Oceania
+M region ch09_yoropa.mtx Europe
+M map ch96_moji_abarachialake.mtx Appalachian Mts.
+M map ch96_moji_adenriv.mtx Gulf of Aden
+M map ch96_moji_aegeansea.mtx Aegean Sea
+M map ch96_moji_agarascape.mtx Cape Agulhas
+M map ch96_moji_agaregaisland.mtx Agalega Islands
+M map ch96_moji_ahagarumount.mtx Ahaggar Mountains
+M map ch96_moji_akonkaguamount.mtx Aconcagua
+M map ch96_moji_amazonriv.mtx Amazon River
+M map ch96_moji_americanhiland.mtx American Highland
+M map ch96_moji_amiranto.mtx Amirante Islands
+M map ch96_moji_amnzensea.mtx Amundsen Sea
+M map ch96_moji_amudariariv.mtx Amu Darya
+M map ch96_moji_amururiv.mtx Amur River
+M map ch96_moji_amusuterudamuisland.mtx Amsterdam Island
+M map ch96_moji_anatoriaupland.mtx Anatolian Plateau
+M map ch96_moji_andesuriv.mtx Andes
+M map ch96_moji_angarariv.mtx Angara River
+M map ch96_moji_annanpnsl.mtx Annamite Range
+M map ch96_moji_antibopodesisland.mtx Antipodes Islands
+M map ch96_moji_arabiapnsl.mtx Arabian Peninsula
+M map ch96_moji_ararusea.mtx Aral Sea
+M map ch96_moji_araskamount.mtx Alaska Range
+M map ch96_moji_araskapnsl.mtx Alaska Peninsula
+M map ch96_moji_araskasea.mtx Gulf of Alaska
+M map ch96_moji_arnemlandpnsl.mtx Arnhem Land
+M map ch96_moji_arudabura.mtx Aldabra Islands
+M map ch96_moji_arudankogen.mtx Aldan Highlands
+M map ch96_moji_arutaimount.mtx Altai Mountains
+M map ch96_moji_aryushan.mtx Aleutian Trench
+M map ch96_moji_asenshon.mtx Ascension Island
+M map ch96_moji_atakamasand.mtx Atacama Desert
+M map ch96_moji_atlasmount.mtx Atlas Mountains
+M map ch96_moji_azofriv.mtx Sea of Azov
+M map ch96_moji_bahama.mtx Bahama Islands
+M map ch96_moji_baikarulake.mtx Lake Baikal
+M map ch96_moji_balmascape.mtx Cape Palmas
+M map ch96_moji_balowcape.mtx Point Barrow
+M map ch96_moji_bareneyisland.mtx Balleny Islands
+M map ch96_moji_baruhashilake.mtx Lake Balkhash
+M map ch96_moji_bashistr.mtx Bashi Channel
+M map ch96_moji_basstr.mtx Bass Strait
+M map ch96_moji_batanisland.mtx Batan Islands
+M map ch96_moji_beringstr.mtx Bering Strait
+M map ch96_moji_beringushauzen.mtx Bellingshausen Sea
+M map ch96_moji_beruhoyansuku.mtx Verkhoyansk Range
+M map ch96_moji_biskesea.mtx Bay of Biscay
+M map ch96_moji_bluenairu.mtx Blue Nile
+M map ch96_moji_bountieisland.mtx Bounty Islands
+M map ch96_moji_brazilkogen.mtx Brazilian Highlands
+M map ch96_moji_bristolsea.mtx Bristol Bay
+M map ch96_moji_bubeisland.mtx Bouvet Island
+M map ch96_moji_buramaputorariv.mtx Brahmaputra River
+M map ch96_moji_cariforniapnsl.mtx Baja California
+M map ch96_moji_chadolake.mtx Lake Chad
+M map ch96_moji_chagosisland.mtx Chagos Islands
+M map ch96_moji_chaidambonchi.mtx Qaidam Basin
+M map ch96_moji_chatamisland.mtx Chatham Islands
+M map ch96_moji_chesterfieldisland.mtx Chesterfield Islands
+M map ch96_moji_chichikakariv.mtx Lake Titicaca
+M map ch96_moji_chierinmount.mtx Qilian Mountains
+M map ch96_moji_chieroisland.mtx Chiloe Island
+M map ch96_moji_chigrisriv.mtx Tigris River
+M map ch96_moji_chinhailake.mtx Qinghai Lake
+M map ch96_moji_chishimastr.mtx Kuril-Kamchatka Trench
+M map ch96_moji_choko.mtx Yangtze River
+M map ch96_moji_chonosu.mtx Chonos Archipelago
+M map ch96_moji_christmas.mtx Christmas Island
+M map ch96_moji_chutoko.mtx Chukotka Mountains
+M map ch96_moji_colombiariv.mtx Columbia River
+M map ch96_moji_congobonchi.mtx Congo Basin
+M map ch96_moji_congoriv.mtx Congo River
+M map ch96_moji_coroladriv.mtx Colorado River
+M map ch96_moji_cororadkogen.mtx Colorado Plateau
+M map ch96_moji_cortsland.mtx Coats Land
+M map ch96_moji_curasoisland.mtx Curacao
+M map ch96_moji_cynguriv.mtx Xingu River
+M map ch96_moji_daiantlil.mtx Greater Antilles
+M map ch96_moji_daiindiasand.mtx Great Indian Desert
+M map ch96_moji_daisannseibonchi.mtx Great Artesian Basin
+M map ch96_moji_daisinannrin.mtx Greater Khingan Range
+M map ch96_moji_daisundaisland.mtx Greater Sunda Islands
+M map ch96_moji_davisstr.mtx Davis Strait
+M map ch96_moji_decankogen.mtx Deccan Plateau
+M map ch96_moji_denmarkstr.mtx Denmark Strait
+M map ch96_moji_deuseyisland.mtx Ducie Island
+M map ch96_moji_donauriv.mtx Danube River
+M map ch96_moji_donnriv.mtx Don River
+M map ch96_moji_dorakensubag.mtx Drakensberg
+M map ch96_moji_drakestr.mtx Drake Passage
+M map ch96_moji_ealake.mtx Lake Eyre
+M map ch96_moji_elblucemt.mtx Mount Elbrus
+M map ch96_moji_elburuzumout.mtx Elburz Mountains
+M map ch96_moji_ellylake.mtx Lake Erie
+M map ch96_moji_elswarsland.mtx Ellsworth Land
+M map ch96_moji_enderbyland.mtx Enderby Land
+M map ch96_moji_englandstr.mtx English Channel
+M map ch96_moji_eniseiriv.mtx Yenisei River
+M map ch96_moji_etiopiakogen.mtx Ethiopian Highlands
+M map ch96_moji_etorohu.mtx Iturup (Etorofu)
+M map ch96_moji_everest.mtx Mount Everest
+M map ch96_moji_eyawadyriv.mtx Irrawaddy River
+M map ch96_moji_fanfelnandes.mtx Juan Fernandez Is.
+M map ch96_moji_fenixisland.mtx Phoenix Islands
+M map ch96_moji_frankoriv.mtx Cape Blanco
+M map ch96_moji_froridapnls.mtx Florida Peninsula
+M map ch96_moji_froridastr.mtx Straits of Florida
+M map ch96_moji_fujisan.mtx Mount Fuji
+M map ch96_moji_furezarisland.mtx Fraser Island
+M map ch96_moji_gadarukanaru.mtx Guadalcanal
+M map ch96_moji_ganbiaisland.mtx Gambier Islands
+M map ch96_moji_ganges.mtx Ganges River
+M map ch96_moji_giana.mtx Guiana
+M map ch96_moji_gianakouchi.mtx Guiana Highlands
+M map ch96_moji_gibraltarstr.mtx Strait of Gibraltar
+M map ch96_moji_gobi.mtx Gobi Desert
+M map ch96_moji_godabari.mtx Godavari River
+M map ch96_moji_gorfisland.mtx Gough Island
+M map ch96_moji_greadsandie.mtx Great Sandy Desert
+M map ch96_moji_greataustrariasea.mtx Great Australian Bight
+M map ch96_moji_greatbariareaf.mtx Great Barrier Reef
+M map ch96_moji_greatbazen.mtx Great Basin
+M map ch96_moji_greatbearlake.mtx Great Bear Lake
+M map ch96_moji_greatbidingmount.mtx Great Dividing Range
+M map ch96_moji_greatplanes.mtx Great Plains
+M map ch96_moji_greatsaltlake.mtx Great Salt Lake
+M map ch96_moji_greatslavelake.mtx Great Slave Lake
+M map ch96_moji_greatvictriamount.mtx Great Victoria Desert
+M map ch96_moji_guadroupisland.mtx Guadeloupe
+M map ch96_moji_guam.mtx Guam
+M map ch96_moji_habomai.mtx Habomai Islands
+M map ch96_moji_hadoisland.mtx Heard Island
+M map ch96_moji_hafuncape.mtx Cape Hafun
+M map ch96_moji_hamazleymount.mtx Hamersley Range
+M map ch96_moji_harumahara.mtx Halmahera
+M map ch96_moji_hawaiiisland.mtx Hawaii Island
+M map ch96_moji_hendarsonisland.mtx Henderson Island
+M map ch96_moji_himarayamount.mtx Himalayas
+M map ch96_moji_horncapa.mtx Cape Horn
+M map ch96_moji_hudsonstr.mtx Hudson Strait
+M map ch96_moji_huronlake.mtx Lake Huron
+M map ch96_moji_iberiapnsl.mtx Iberian Peninsula
+M map ch96_moji_indasriv.mtx Indus River
+M map ch96_moji_indchinapnsl.mtx Indochina Peninsula
+M map ch96_moji_indiapnsl.mtx Indian Peninsula
+M map ch96_moji_irankogen.mtx Iranian Plateau
+M map ch96_moji_izuislands.mtx Izu Islands
+M map ch96_moji_javisisland.mtx Jarvis Island
+M map ch96_moji_jayamount.mtx Puncak Jaya
+M map ch96_moji_jonstonisland.mtx Johnston Island
+M map ch96_moji_jubariv.mtx Jubba River
+M map ch96_moji_kafkas.mtx Caucasus Mountains
+M map ch96_moji_kaikochili.mtx Chile Trench
+M map ch96_moji_kamaucape.mtx Cape Ca Mau
+M map ch96_moji_kamchaka.mtx Kamchatka Peninsula
+M map ch96_moji_kanpechesea.mtx Bay of Campeche
+M map ch96_moji_karagorummount.mtx Karakoram Range
+M map ch96_moji_karaharisand.mtx Kalahari Desert
+M map ch96_moji_karorin.mtx Caroline Islands
+M map ch96_moji_kazafstep.mtx Kazakh Steppe
+M map ch96_moji_kazafukogen.mtx Kazakh Uplands
+M map ch96_moji_kerumadicdeep.mtx Kermadec Trench
+M map ch96_moji_kerumadicisland.mtx Kermadec Islands
+M map ch96_moji_kibohou.mtx Cape of Good Hope
+M map ch96_moji_kilimanjaro.mtx Mount Kilimanjaro
+M map ch96_moji_kokoisland.mtx Cocos Island
+M map ch96_moji_kokosisland.mtx Cocos Islands
+M map ch96_moji_kokuryukou.mtx Heilong River
+M map ch96_moji_komandoru.mtx Commander Islands
+M map ch96_moji_komorincape.mtx Cape Comorin
+M map ch96_moji_kora.mtx Kola Peninsula
+M map ch96_moji_koruimariv.mtx Kolyma River
+M map ch96_moji_kosumoredo.mtx Cosmoledo Islands
+M map ch96_moji_krippertonisland.mtx Clipperton Island
+M map ch96_moji_kukkuisland.mtx Cook Islands
+M map ch96_moji_kukkumount.mtx Aoraki / Mount Cook
+M map ch96_moji_kunashiri.mtx Kunashir (Kunashiri)
+M map ch96_moji_kuneneriv.mtx Kunene River
+M map ch96_moji_kunrunmount.mtx Kunlun Mountains
+M map ch96_moji_kurozeisland.mtx Crozet Islands
+M map ch96_moji_lambartice.mtx Lambert Glacier
+M map ch96_moji_larikisland.mtx Ralik Chain
+M map ch96_moji_lbaruharisand.mtx Rub' al Khali
+M map ch96_moji_lenariv.mtx Lena River
+M map ch96_moji_lineisland.mtx Line Islands
+M map ch96_moji_lineriv.mtx Rhine River
+M map ch96_moji_madeirariv.mtx Madeira River
+M map ch96_moji_mageranstr.mtx Strait of Magellan
+M map ch96_moji_makkengiriv.mtx Mackenzie River
+M map ch96_moji_makkinrimount.mtx Mount McKinley
+M map ch96_moji_makoriisland.mtx Macquarie Island
+M map ch96_moji_makunedal.mtx Macdonnell Ranges
+M map ch96_moji_malkease.mtx Marquesas Islands
+M map ch96_moji_maltinicisland.mtx Martinique
+M map ch96_moji_manihiki.mtx Manihiki
+M map ch96_moji_maracastr.mtx Strait of Malacca
+M map ch96_moji_marajoisland.mtx Marajo Island
+M map ch96_moji_marakaibolake.mtx Lake Maracaibo
+M map ch96_moji_marauilake.mtx Lake Malawi
+M map ch96_moji_marepnsl.mtx Malay Peninsula
+M map ch96_moji_marianadeep.mtx Mariana Trench
+M map ch96_moji_marivaland.mtx Marie Byrd Land
+M map ch96_moji_marleyriv.mtx Murray River
+M map ch96_moji_masukaren.mtx Mascarene Islands
+M map ch96_moji_matgrosso.mtx Mato Grosso Plateau
+M map ch96_moji_mauiisland.mtx Maui
+M map ch96_moji_mekonriv.mtx Mekong River
+M map ch96_moji_mexicokogen.mtx Mexican Plateau
+M map ch96_moji_micronisland.mtx Miquelon
+M map ch96_moji_midrosiaupland.mtx Central Russian Upland
+M map ch96_moji_midsiberiahiland.mtx Central Siberian Plateau
+M map ch96_moji_midwayisland.mtx Midway Islands
+M map ch96_moji_millennium.mtx Millennium Island
+M map ch96_moji_misiganlake.mtx Lake Michigan
+M map ch96_moji_misissipilake.mtx Mississippi River
+M map ch96_moji_mizulilake.mtx Missouri River
+M map ch96_moji_moldenisland.mtx Malden Island
+M map ch96_moji_mozanbiku.mtx Mozambique Channel
+M map ch96_moji_nairuriv.mtx Nile River
+M map ch96_moji_namibusand.mtx Namib Desert
+M map ch96_moji_nankyokupnsl.mtx Antarctic Peninsula
+M map ch96_moji_nanseikaikou.mtx Ryukyu Trench
+M map ch96_moji_nasslsea.mtx Lake Nasser
+M map ch96_moji_natsuna.mtx Natuna Islands
+M map ch96_moji_negrorivarg.mtx Negro River
+M map ch96_moji_negrorivbra.mtx Rio Negro
+M map ch96_moji_nerusonriv.mtx Nelson River
+M map ch96_moji_newbriten.mtx New Britain
+M map ch96_moji_nihonkaikou.mtx Japan Trench
+M map ch96_moji_nijeruriv.mtx Niger River
+M map ch96_moji_niueisland.mtx Niue
+M map ch96_moji_norl.mtx North Cape
+M map ch96_moji_northmarianaisland.mtx Northern Mariana Islands
+M map ch96_moji_northsiberialowland.mtx North Siberian Lowland
+M map ch96_moji_oahuisland.mtx Oahu
+M map ch96_moji_obiriv.mtx Ob River
+M map ch96_moji_omansea.mtx Gulf of Oman
+M map ch96_moji_onega.mtx Lake Onega
+M map ch96_moji_ontariolake.mtx Lake Ontario
+M map ch96_moji_orangeriv.mtx Orange River
+M map ch96_moji_orinokoriv.mtx Orinoco River
+M map ch96_moji_orklandisland.mtx Auckland Islands
+M map ch96_moji_osteisland.mtx Hoste Island
+M map ch96_moji_ovs.mtx Uvs Lake
+M map ch96_moji_pamilkogen.mtx Pamirs
+M map ch96_moji_panamacanal.mtx Panama Canal
+M map ch96_moji_paragayriv.mtx Paraguay River
+M map ch96_moji_paranariv.mtx Parana River
+M map ch96_moji_patagonia.mtx Patagonia
+M map ch96_moji_peltriko.mtx Puerto Rico
+M map ch96_moji_perukaiko.mtx Peru Trench
+M map ch96_moji_philipkaikou.mtx Philippine Trench
+M map ch96_moji_pitkeanisland.mtx Pitcairn Island
+M map ch96_moji_porporiv.mtx Lake Poopo
+M map ch96_moji_poyanriv.mtx Poyang Lake
+M map ch96_moji_princeedward.mtx Prince Edward Island
+M map ch96_moji_queenerizabesu.mtx Queen Elizabeth Islands
+M map ch96_moji_queenmodeland.mtx Queen Maud Land
+M map ch96_moji_raburadolkogen.mtx Labrador Plateau
+M map ch96_moji_raburadolpnsl.mtx Labrador Peninsula
+M map ch96_moji_radoga.mtx Lake Ladoga
+M map ch96_moji_rakkadiv.mtx Laccadive Islands
+M map ch96_moji_rapratariv.mtx Rio de la Plata
+M map ch96_moji_rarotongaisland.mtx Rarotonga
+M map ch96_moji_ratakisland.mtx Ratak Chain
+M map ch96_moji_ravaisland.mtx Rapa Island
+M map ch96_moji_rebiyahedo.mtx Revillagigedo Islands
+M map ch96_moji_rinnpopo.mtx Limpopo River
+M map ch96_moji_riogranderiv.mtx Rio Grande
+M map ch96_moji_riviasand.mtx Libyan Desert
+M map ch96_moji_robunorulake.mtx Lop Nur
+M map ch96_moji_rockey.mtx Rocky Mountains
+M map ch96_moji_rokacape.mtx Cabo da Roca
+M map ch96_moji_rolensialake.mtx Laurentian Plateau
+M map ch96_moji_ronbokustr.mtx Lombok Strait
+M map ch96_moji_rosiapiece.mtx Kaliningrad (Russia)
+M map ch96_moji_ruincape.mtx Cape Leeuwin
+M map ch96_moji_ruiziart.mtx Louisiade Archipelago
+M map ch96_moji_ryuzoholmsea.mtx Lutzow-Holm Bay
+M map ch96_moji_sahara.mtx Sahara Desert
+M map ch96_moji_saintherena.mtx Saint Helena
+M map ch96_moji_saintrolensriv.mtx Saint Lawrence River
+M map ch96_moji_saipan.mtx Saipan
+M map ch96_moji_sanferisk.mtx San Felix Island
+M map ch96_moji_sanfranciscoriv.mtx Sao Francisco River
+M map ch96_moji_sanlkascape.mtx Cape San Lucas
+M map ch96_moji_sanporlisland.mtx Saint Paul Island
+M map ch96_moji_santacruzisland.mtx Santa Cruz Islands
+M map ch96_moji_saraigomesu.mtx Sala y Gomez Island
+M map ch96_moji_savai.mtx Savai'i
+M map ch96_moji_scotisland.mtx Scott Island
+M map ch96_moji_seiron.mtx Ceylon
+M map ch96_moji_senegalriv.mtx Senegal River
+M map ch96_moji_shankogen.mtx Shan Plateau
+M map ch96_moji_shikotan.mtx Shikotan
+M map ch96_moji_shoantlil.mtx Lesser Antilles
+M map ch96_moji_sieranebadamount.mtx Sierra Nevada
+M map ch96_moji_simpsonsand.mtx Simpson Desert
+M map ch96_moji_sirudariariv.mtx Syr Darya
+M map ch96_moji_smallsunda.mtx Lesser Sunda Islands
+M map ch96_moji_somariapnsl.mtx Somali Peninsula
+M map ch96_moji_sosieteisland.mtx Society Islands
+M map ch96_moji_spensarsea.mtx Spencer Gulf
+M map ch96_moji_speriorlake.mtx Lake Superior
+M map ch96_moji_spitzbergen.mtx Spitsbergen
+M map ch96_moji_starback.mtx Starbuck Island
+M map ch96_moji_suchowan.mtx Sichuan Basin
+M map ch96_moji_suezcanal.mtx Suez Canal
+M map ch96_moji_sukandinabia.mtx Scandinavian Peninsula
+M map ch96_moji_sundastr.mtx Sunda Strait
+M map ch96_moji_surutosea.mtx Gulf of Sidra
+M map ch96_moji_tabajosriv.mtx Tapajos River
+M map ch96_moji_taimilcape.mtx Taymyr Peninsula
+M map ch96_moji_takumarakansand.mtx Taklamakan Desert
+M map ch96_moji_tanakourirone.mtx Ronne Ice Shelf
+M map ch96_moji_tanalake.mtx Lake Tana
+M map ch96_moji_tanganigalake.mtx Lake Tanganyika
+M map ch96_moji_tarimbonchi.mtx Tarim Basin
+M map ch96_moji_tarimriv.mtx Tarim River
+M map ch96_moji_tenibestymount.mtx Tibesti Mountains
+M map ch96_moji_tenshanmount.mtx Tian Shan
+M map ch96_moji_tibetkogen.mtx Tibetan Plateau
+M map ch96_moji_tokanchinsuriv.mtx Tocantins River
+M map ch96_moji_tokerauisland.mtx Tokelau
+M map ch96_moji_tolkanalake.mtx Lake Turkana
+M map ch96_moji_tonchinlake.mtx Dongting Lake
+M map ch96_moji_tongadeep.mtx Tonga Trench
+M map ch96_moji_tongareba.mtx Penrhyn Island
+M map ch96_moji_tonresaplake.mtx Tonle Sap
+M map ch96_moji_torintadeisland.mtx Trindade Island
+M map ch96_moji_torisutandakunya.mtx Tristan da Cunha
+M map ch96_moji_toubuai.mtx Tubuai Islands
+M map ch96_moji_toulfanbonchi.mtx Turpan Basin
+M map ch96_moji_toutourai.mtx Tutuila
+M map ch96_moji_tressea.mtx Torres Strait
+M map ch96_moji_tsushimakaikyo.mtx Tsushima Strait
+M map ch96_moji_ubangiriv.mtx Ubangi River
+M map ch96_moji_ugidysand.mtx Erg Iguidi
+M map ch96_moji_ukayaririv.mtx Ucayali River
+M map ch96_moji_ural.mtx Ural Mountains
+M map ch96_moji_urangeli.mtx Wrangel Island
+M map ch96_moji_urgayriv.mtx Uruguay River
+M map ch96_moji_victorialake.mtx Lake Victoria
+M map ch96_moji_victorialand.mtx Victoria Land
+M map ch96_moji_vinsonmasif.mtx Vinson Massif
+M map ch96_moji_volgariv.mtx Volga River
+M map ch96_moji_voltalake.mtx Lake Volta
+M map ch96_moji_wakeisland.mtx Wake Island
+M map ch96_moji_westsahara.mtx Western Sahara
+M map ch96_moji_westsiberia.mtx West Siberian Plain
+M map ch96_moji_whitenairu.mtx White Nile
+M map ch96_moji_whitesea.mtx White Sea
+M map ch96_moji_wilksland.mtx Wilkes Land
+M map ch96_moji_winipeglake.mtx Lake Winnipeg
+M map ch96_moji_worisisland.mtx Wallis Islands
+M map ch96_moji_yamatomount.mtx Yamato Mountains
+M map ch96_moji_yanmaien.mtx Jan Mayen
+M map ch96_moji_yellowriv.mtx Yellow River
+M map ch96_moji_yorkcape.mtx Cape York
+M map ch96_moji_yorkpnsl.mtx Cape York Peninsula
+M map ch96_moji_youfratesriv.mtx Euphrates River
+M map ch96_moji_yukatanpnsl.mtx Yucatan Peninsula
+M map ch96_moji_yukatanstr.mtx Yucatan Channel
+M map ch96_moji_yukonriv.mtx Yukon River
+M map ch96_moji_yunkoikogen.mtx Yungui Plateau
+M map ch96_moji_zanbejiriv.mtx Zambezi River
+M map ch98_moji_abeche.mtx Abeche
+M map ch98_moji_abidjan.mtx Abidjan
+M map ch98_moji_acapulco.mtx Acapulco
+M map ch98_moji_acoruna.mtx A Coruna
+M map ch98_moji_adana.mtx Adana
+M map ch98_moji_adelaide.mtx Adelaide
+M map ch98_moji_aden.mtx Aden
+M map ch98_moji_agadez.mtx Agadez
+M map ch98_moji_ahmadabad.mtx Ahmadabad
+M map ch98_moji_ahvaz.mtx Ahvaz
+M map ch98_moji_akita.mtx Akita
+M map ch98_moji_aktau.mtx Aktau
+M map ch98_moji_akureyri.mtx Akureyri
+M map ch98_moji_albany.mtx Albany
+M map ch98_moji_albuquerque.mtx Albuquerque
+M map ch98_moji_alicesprings.mtx Alice Springs
+M map ch98_moji_aliskandariyah.mtx Alexandria
+M map ch98_moji_almaty.mtx Almaty
+M map ch98_moji_amarillo.mtx Amarillo
+M map ch98_moji_ambon.mtx Ambon
+M map ch98_moji_amritsar.mtx Amritsar
+M map ch98_moji_anadyr.mtx Anadyr
+M map ch98_moji_anchorage.mtx Anchorage
+M map ch98_moji_annaba.mtx Annaba
+M map ch98_moji_antofagasta.mtx Antofagasta
+M map ch98_moji_aomori.mtx Aomori
+M map ch98_moji_aqabah.mtx Aqabah
+M map ch98_moji_aracaju.mtx Aracaju
+M map ch98_moji_aralsk.mtx Aralsk
+M map ch98_moji_arequipa.mtx Arequipa
+M map ch98_moji_arkhangelsk.mtx Arkhangelsk
+M map ch98_moji_asahikawa.mtx Asahikawa
+M map ch98_moji_astrakhan.mtx Astrakhan
+M map ch98_moji_asukakicih.mtx Asuka Station
+M map ch98_moji_aswan.mtx Aswan
+M map ch98_moji_aterau.mtx Aterau
+M map ch98_moji_atlanta.mtx Atlanta
+M map ch98_moji_baguio.mtx Baguio
+M map ch98_moji_bahiablanca.mtx Bahia Blanca
+M map ch98_moji_baikonur.mtx Baikonur
+M map ch98_moji_bandareabbas.mtx Bandar Abbas
+M map ch98_moji_bandarlampung.mtx Bandar Lampung
+M map ch98_moji_bandung.mtx Bandung
+M map ch98_moji_banjalamashin.mtx Banjarmasin
+M map ch98_moji_baotou.mtx Baotou
+M map ch98_moji_barcelona.mtx Barcelona
+M map ch98_moji_barnaul.mtx Barnaul
+M map ch98_moji_basrah.mtx Basrah
+M map ch98_moji_batonrouge.mtx Baton Rouge
+M map ch98_moji_bechar.mtx Bechar
+M map ch98_moji_beira.mtx Beira
+M map ch98_moji_belem.mtx Belem
+M map ch98_moji_belfast.mtx Belfast
+M map ch98_moji_belohorizonte.mtx Belo Horizonte
+M map ch98_moji_bengaluru.mtx Bangalore
+M map ch98_moji_benghzi.mtx Benghazi
+M map ch98_moji_bergen.mtx Bergen
+M map ch98_moji_bhopal.mtx Bhopal
+M map ch98_moji_bhubaneshwar.mtx Bhubaneshwar
+M map ch98_moji_bilbao.mtx Bilbao
+M map ch98_moji_bilma.mtx Bilma
+M map ch98_moji_birmingham.mtx Birmingham
+M map ch98_moji_bismarck.mtx Bismarck
+M map ch98_moji_blantyre.mtx Blantyre
+M map ch98_moji_boavista.mtx Boa Vista
+M map ch98_moji_bobodioulasso.mtx Bobo-Dioulasso
+M map ch98_moji_boise.mtx Boise
+M map ch98_moji_bordeaux.mtx Bordeaux
+M map ch98_moji_boston.mtx Boston
+M map ch98_moji_bratsk.mtx Bratsk
+M map ch98_moji_brest.mtx Brest
+M map ch98_moji_brisbane.mtx Brisbane
+M map ch98_moji_brokenhill.mtx Broken Hill
+M map ch98_moji_buffalo.mtx Buffalo
+M map ch98_moji_bulawayo.mtx Bulawayo
+M map ch98_moji_bunbury.mtx Bunbury
+M map ch98_moji_bursa.mtx Bursa
+M map ch98_moji_busan.mtx Busan
+M map ch98_moji_cabinda.mtx Cabinda
+M map ch98_moji_cairns.mtx Cairns
+M map ch98_moji_calgary.mtx Calgary
+M map ch98_moji_cali.mtx Cali
+M map ch98_moji_callao.mtx Callao
+M map ch98_moji_campogrande.mtx Campo Grande
+M map ch98_moji_capecanaveral.mtx Cape Canaveral
+M map ch98_moji_capetown.mtx Cape Town
+M map ch98_moji_cartagena.mtx Cartagena
+M map ch98_moji_casablanca.mtx Casablanca
+M map ch98_moji_cebu.mtx Cebu
+M map ch98_moji_celijabinsk.mtx Chelyabinsk
+M map ch98_moji_changchun.mtx Changchun
+M map ch98_moji_charlotte.mtx Charlotte
+M map ch98_moji_charlottetown.mtx Charlottetown
+M map ch98_moji_chengdu.mtx Chengdu
+M map ch98_moji_chennai.mtx Chennai
+M map ch98_moji_chiangmai.mtx Chiang Mai
+M map ch98_moji_chicago.mtx Chicago
+M map ch98_moji_chihuahua.mtx Chihuahua
+M map ch98_moji_chita.mtx Chita
+M map ch98_moji_chittagong.mtx Chittagong
+M map ch98_moji_chongqing.mtx Chongqing
+M map ch98_moji_christchurch.mtx Christchurch
+M map ch98_moji_churchill.mtx Churchill
+M map ch98_moji_cicigar.mtx Qiqihar
+M map ch98_moji_clumbiausa.mtx Columbia
+M map ch98_moji_colombo.mtx Colombo
+M map ch98_moji_comodororivadavia.mtx Comodoro Rivadavia
+M map ch98_moji_concepcion.mtx Concepcion
+M map ch98_moji_cordoba.mtx Cordoba
+M map ch98_moji_corrientes.mtx Corrientes
+M map ch98_moji_cuiaba.mtx Cuiaba
+M map ch98_moji_curitiba.mtx Curitiba
+M map ch98_moji_cusco.mtx Cusco
+M map ch98_moji_dakhla.mtx Dakhla
+M map ch98_moji_dali.mtx Dali
+M map ch98_moji_dalian.mtx Dalian
+M map ch98_moji_dallas.mtx Dallas
+M map ch98_moji_dammam.mtx Dammam
+M map ch98_moji_danang.mtx Da Nang
+M map ch98_moji_darwin.mtx Darwin
+M map ch98_moji_dashoguz.mtx Dashoguz
+M map ch98_moji_davao.mtx Davao
+M map ch98_moji_denpasar.mtx Denpasar
+M map ch98_moji_denvar.mtx Denver
+M map ch98_moji_derby.mtx Derby
+M map ch98_moji_desmoines.mtx Des Moines
+M map ch98_moji_detroit.mtx Detroit
+M map ch98_moji_dodoma.mtx Dodoma
+M map ch98_moji_domefujikichi.mtx Dome Fuji Station
+M map ch98_moji_donetsk.mtx Donetsk
+M map ch98_moji_douala.mtx Douala
+M map ch98_moji_dubayy.mtx Dubai
+M map ch98_moji_dunedin.mtx Dunedin
+M map ch98_moji_dunhuang.mtx Dunhuang
+M map ch98_moji_durban.mtx Durban
+M map ch98_moji_eastlondon.mtx East London
+M map ch98_moji_edinburgh.mtx Edinburgh
+M map ch98_moji_edomonton.mtx Edmonton
+M map ch98_moji_elaaiun.mtx El Aaiun
+M map ch98_moji_elpaso.mtx El Paso
+M map ch98_moji_enugu.mtx Enugu
+M map ch98_moji_erzurum.mtx Erzurum
+M map ch98_moji_esfahan.mtx Esfahan
+M map ch98_moji_fairbanks.mtx Fairbanks
+M map ch98_moji_fez.mtx Fez
+M map ch98_moji_florianopolis.mtx Florianopolis
+M map ch98_moji_fortaleza.mtx Fortaleza
+M map ch98_moji_fortgeorge.mtx Fort George
+M map ch98_moji_freemantle.mtx Fremantle
+M map ch98_moji_fukuoka.mtx Fukuoka
+M map ch98_moji_gansu.mtx Lanzhou
+M map ch98_moji_garoua.mtx Garoua
+M map ch98_moji_gaza.mtx Gaza
+M map ch98_moji_gdansk.mtx Gdansk
+M map ch98_moji_geelong.mtx Geelong
+M map ch98_moji_georgetownbenan.mtx George Town
+M map ch98_moji_geraldton.mtx Geraldton
+M map ch98_moji_ghadames.mtx Ghadames
+M map ch98_moji_ghats.mtx Ghats
+M map ch98_moji_giza.mtx Giza
+M map ch98_moji_glasgow.mtx Glasgow
+M map ch98_moji_goiania.mtx Goiania
+M map ch98_moji_goldcoast.mtx Gold Coast
+M map ch98_moji_goteborg.mtx Goteborg
+M map ch98_moji_granada.mtx Granada
+M map ch98_moji_groznyj.mtx Grozny
+M map ch98_moji_guadalajara.mtx Guadalajara
+M map ch98_moji_guangzhou.mtx Guangzhou
+M map ch98_moji_guayaquil.mtx Guayaquil
+M map ch98_moji_guilin.mtx Guilin
+M map ch98_moji_guiyang.mtx Guiyang
+M map ch98_moji_haikou.mtx Haikou
+M map ch98_moji_halab.mtx Aleppo
+M map ch98_moji_halifax.mtx Halifax
+M map ch98_moji_hamburg.mtx Hamburg
+M map ch98_moji_hami.mtx Hami
+M map ch98_moji_hangzhou.mtx Hangzhou
+M map ch98_moji_harbin.mtx Harbin
+M map ch98_moji_hargeisa.mtx Hargeisa
+M map ch98_moji_harrisburg.mtx Harrisburg
+M map ch98_moji_hatanga.mtx Hatanga
+M map ch98_moji_heart.mtx Herat
+M map ch98_moji_heitian.mtx Hotan
+M map ch98_moji_hiroshima.mtx Hiroshima
+M map ch98_moji_hobart.mtx Hobart
+M map ch98_moji_hochiminh.mtx Ho Chi Minh City
+M map ch98_moji_hokchiu.mtx Fuzhou
+M map ch98_moji_homel.mtx Homel
+M map ch98_moji_hongkong.mtx Hong Kong
+M map ch98_moji_honolulu.mtx Honolulu
+M map ch98_moji_houston.mtx Houston
+M map ch98_moji_huambo.mtx Huambo
+M map ch98_moji_huanuco.mtx Huanuco
+M map ch98_moji_hue.mtx Hue
+M map ch98_moji_hyderabadindia.mtx Hyderabad
+M map ch98_moji_hyderabadpak.mtx Hyderabad
+M map ch98_moji_ibadan.mtx Ibadan
+M map ch98_moji_iloilo.mtx Iloilo
+M map ch98_moji_imphal.mtx Imphal
+M map ch98_moji_inhambane.mtx Inhambane
+M map ch98_moji_ining.mtx Yining
+M map ch98_moji_insalah.mtx In Salah
+M map ch98_moji_inuvik.mtx Inuvik
+M map ch98_moji_invercargill.mtx Invercargill
+M map ch98_moji_iqaluit.mtx Iqaluit
+M map ch98_moji_iquique.mtx Iquique
+M map ch98_moji_iquitos.mtx Iquitos
+M map ch98_moji_iraklio.mtx Iraklio
+M map ch98_moji_irkutsk.mtx Irkutsk
+M map ch98_moji_istanbul.mtx Istanbul
+M map ch98_moji_izmir.mtx Izmir
+M map ch98_moji_jacksonville.mtx Jacksonville
+M map ch98_moji_jaffna.mtx Jaffna
+M map ch98_moji_jaipur.mtx Jaipur
+M map ch98_moji_jawf.mtx Al Jawf
+M map ch98_moji_jayapura.mtx Jayapura
+M map ch98_moji_jeddah.mtx Jeddah
+M map ch98_moji_jeneau.mtx Juneau
+M map ch98_moji_jiamusi.mtx Jiamusi
+M map ch98_moji_jilin.mtx Jilin
+M map ch98_moji_jinan.mtx Jinan
+M map ch98_moji_jiuquan.mtx Jiuquan
+M map ch98_moji_jodhopur.mtx Jodhopur
+M map ch98_moji_johannesburg.mtx Johannesburg
+M map ch98_moji_juba.mtx Juba
+M map ch98_moji_kagoshima.mtx Kagoshima
+M map ch98_moji_kalgoorlie.mtx Kalgoorlie
+M map ch98_moji_kamchatskaya.mtx Petropavlovsk-Kam.
+M map ch98_moji_kanazawa.mtx Kanazawa
+M map ch98_moji_kandahar.mtx Kandahar
+M map ch98_moji_kano.mtx Kano
+M map ch98_moji_kanpur.mtx Kanpur
+M map ch98_moji_kansas.mtx Kansas City
+M map ch98_moji_kaohsiung.mtx Kaohsiung
+M map ch98_moji_karachi.mtx Karachi
+M map ch98_moji_karaganda.mtx Karaganda
+M map ch98_moji_kashi.mtx Kashi
+M map ch98_moji_kazan.mtx Kazan
+M map ch98_moji_kemerovo.mtx Kemerovo
+M map ch98_moji_kermanshah.mtx Kermanshah
+M map ch98_moji_khabarovsk.mtx Khabarovsk
+M map ch98_moji_kharkiv.mtx Kharkiv
+M map ch98_moji_khonkaen.mtx Khon Kaen
+M map ch98_moji_kikwit.mtx Kikwit
+M map ch98_moji_kimberley.mtx Kimberley
+M map ch98_moji_kirkuk.mtx Kirkuk
+M map ch98_moji_kisangani.mtx Kisangani
+M map ch98_moji_kochi.mtx Kochi
+M map ch98_moji_kolkata.mtx Kolkata
+M map ch98_moji_koln.mtx Koln
+M map ch98_moji_kolwezi.mtx Kolwezi
+M map ch98_moji_kotabharu.mtx Kota Bharu
+M map ch98_moji_kotakinabalu.mtx Kota Kinabalu
+M map ch98_moji_krakow.mtx Krakow
+M map ch98_moji_krasnodar.mtx Krasnodar
+M map ch98_moji_krasnoyarsk.mtx Krasnoyarsk
+M map ch98_moji_kunming.mtx Kunming
+M map ch98_moji_kupang.mtx Kupang
+M map ch98_moji_kushiro.mtx Kushiro
+M map ch98_moji_kuujjuaq.mtx Kuujjuaq
+M map ch98_moji_kwangju.mtx Gwangju
+M map ch98_moji_kyoto.mtx Kyoto
+M map ch98_moji_lae.mtx Lae
+M map ch98_moji_lagos.mtx Lagos
+M map ch98_moji_lahore.mtx Lahore
+M map ch98_moji_laplata.mtx La Plata
+M map ch98_moji_laspalmas.mtx Las Palmas
+M map ch98_moji_lasvegas.mtx Las Vegas
+M map ch98_moji_lehavre.mtx Le Havre
+M map ch98_moji_lhasa.mtx Lhasa
+M map ch98_moji_littlerock.mtx Little Rock
+M map ch98_moji_livingstonezmb.mtx Livingstone
+M map ch98_moji_lobito.mtx Lobito
+M map ch98_moji_losangels.mtx Los Angeles
+M map ch98_moji_lubumbashi.mtx Lubumbashi
+M map ch98_moji_lucknow.mtx Lucknow
+M map ch98_moji_luderitz.mtx Luderitz
+M map ch98_moji_lulea.mtx Lulea
+M map ch98_moji_luxor.mtx Luxor
+M map ch98_moji_lyon.mtx Lyon
+M map ch98_moji_macao.mtx Macau
+M map ch98_moji_maceio.mtx Maceio
+M map ch98_moji_madurai.mtx Madurai
+M map ch98_moji_magadan.mtx Magadan
+M map ch98_moji_mahajanga.mtx Mahajanga
+M map ch98_moji_makassar.mtx Makassar
+M map ch98_moji_malaga.mtx Malaga
+M map ch98_moji_manaus.mtx Manaus
+M map ch98_moji_manchester.mtx Manchester
+M map ch98_moji_mandalay.mtx Mandalay
+M map ch98_moji_manjuur.mtx Manzhouli
+M map ch98_moji_maracaibo.mtx Maracaibo
+M map ch98_moji_mardelplata.mtx Mar del Plata
+M map ch98_moji_marseille.mtx Marseille
+M map ch98_moji_mashad.mtx Mashhad
+M map ch98_moji_mazaresarif.mtx Mazar-e Sharif
+M map ch98_moji_mbeya.mtx Mbeya
+M map ch98_moji_mbujimayi.mtx Mbuji-Mayi
+M map ch98_moji_mecca.mtx Mecca
+M map ch98_moji_medan.mtx Medan
+M map ch98_moji_medellin.mtx Medellin
+M map ch98_moji_medina.mtx Medina
+M map ch98_moji_melbourne.mtx Melbourne
+M map ch98_moji_memphis.mtx Memphis
+M map ch98_moji_merauke.mtx Merauke
+M map ch98_moji_meridamex.mtx Merida
+M map ch98_moji_meridaven.mtx Merida
+M map ch98_moji_mexicali.mtx Mexicali
+M map ch98_moji_miami.mtx Miami
+M map ch98_moji_milano.mtx Milan
+M map ch98_moji_minneapolis.mtx Minneapolis
+M map ch98_moji_mizuhokichi.mtx Mizuho Station
+M map ch98_moji_moca.mtx Mocha
+M map ch98_moji_mocambique.mtx Mozambique
+M map ch98_moji_mombasa.mtx Mombasa
+M map ch98_moji_monterreymex.mtx Monterrey
+M map ch98_moji_montesclaros.mtx Montes Claros
+M map ch98_moji_montgomery.mtx Montgomery
+M map ch98_moji_montreal.mtx Montreal
+M map ch98_moji_moosonee.mtx Moosonee
+M map ch98_moji_mosul.mtx Mosul
+M map ch98_moji_mountisa.mtx Mount Isa
+M map ch98_moji_multan.mtx Multan
+M map ch98_moji_mumbai.mtx Mumbai
+M map ch98_moji_munchen.mtx Munich
+M map ch98_moji_murmansk.mtx Murmansk
+M map ch98_moji_nacala.mtx Nacala
+M map ch98_moji_nagasaki.mtx Nagasaki
+M map ch98_moji_nagoya.mtx Nagoya
+M map ch98_moji_naha.mtx Naha
+M map ch98_moji_namibe.mtx Namibe
+M map ch98_moji_nanjing.mtx Nanjing
+M map ch98_moji_nanning.mtx Nanning
+M map ch98_moji_nantes.mtx Nantes
+M map ch98_moji_napoli.mtx Naples
+M map ch98_moji_nashville.mtx Nashville
+M map ch98_moji_natal.mtx Natal
+M map ch98_moji_nazca.mtx Nazca
+M map ch98_moji_ndora.mtx Ndola
+M map ch98_moji_newcastleaus.mtx Newcastle
+M map ch98_moji_neworleans.mtx New Orleans
+M map ch98_moji_newyork.mtx New York
+M map ch98_moji_nguigmi.mtx Nguigmi
+M map ch98_moji_niigata.mtx Niigata
+M map ch98_moji_niznijnovogorod.mtx Nizhny Novgorod
+M map ch98_moji_nome.mtx Nome
+M map ch98_moji_norilsk.mtx Norilsk
+M map ch98_moji_nouadhibou.mtx Nouadhibou
+M map ch98_moji_noumea.mtx Noumea
+M map ch98_moji_novosibirsk.mtx Novosibirsk
+M map ch98_moji_nuuk.mtx Nuuk
+M map ch98_moji_nyala.mtx Nyala
+M map ch98_moji_oakland.mtx Oakland
+M map ch98_moji_odessa.mtx Odessa
+M map ch98_moji_ohotsk.mtx Okhotsk
+M map ch98_moji_ojmjakon.mtx Oymyakon
+M map ch98_moji_oklahomacity.mtx Oklahoma City
+M map ch98_moji_omaha.mtx Omaha
+M map ch98_moji_omdurman.mtx Omdurman
+M map ch98_moji_omsk.mtx Omsk
+M map ch98_moji_oran.mtx Oran
+M map ch98_moji_orlando.mtx Orlando
+M map ch98_moji_osaka.mtx Osaka
+M map ch98_moji_oulu.mtx Oulu
+M map ch98_moji_padang.mtx Padang
+M map ch98_moji_palembang.mtx Palembang
+M map ch98_moji_palermo.mtx Palermo
+M map ch98_moji_palestinian.mtx Palestine
+M map ch98_moji_panaji.mtx Panaji
+M map ch98_moji_papeete.mtx Papeete
+M map ch98_moji_patna.mtx Patna
+M map ch98_moji_penza.mtx Penza
+M map ch98_moji_perm.mtx Perm
+M map ch98_moji_perth.mtx Perth
+M map ch98_moji_peshawar.mtx Peshawar
+M map ch98_moji_petropavlosk.mtx Petropavlovsk
+M map ch98_moji_philadelphia.mtx Philadelphia
+M map ch98_moji_phoenix.mtx Phoenix
+M map ch98_moji_phuket.mtx Phuket
+M map ch98_moji_pittsburg.mtx Pittsburgh
+M map ch98_moji_plymouth.mtx Plymouth
+M map ch98_moji_pointenoire.mtx Pointe-Noire
+M map ch98_moji_pontianak.mtx Pontianak
+M map ch98_moji_portelizabeth.mtx Port Elizabeth
+M map ch98_moji_portheadland.mtx Port Hedland
+M map ch98_moji_portland.mtx Portland
+M map ch98_moji_porto.mtx Porto
+M map ch98_moji_portoalegre.mtx Porto Alegre
+M map ch98_moji_portovelho.mtx Porto Velho
+M map ch98_moji_portsudan.mtx Port Sudan
+M map ch98_moji_potosi.mtx Potosi
+M map ch98_moji_puebla.mtx Puebla
+M map ch98_moji_pune.mtx Pune
+M map ch98_moji_puntaarenas.mtx Punta Arenas
+M map ch98_moji_pyay.mtx Pyay
+M map ch98_moji_qaanaaq.mtx Qaanaaq
+M map ch98_moji_qingdao.mtx Qingdao
+M map ch98_moji_quaqortoq.mtx Quaqortoq
+M map ch98_moji_quebec.mtx Quebec
+M map ch98_moji_quetta.mtx Quetta
+M map ch98_moji_quezon.mtx Quezon City
+M map ch98_moji_rabaul.mtx Rabaul
+M map ch98_moji_recife.mtx Recife
+M map ch98_moji_regina.mtx Regina
+M map ch98_moji_richmond.mtx Richmond
+M map ch98_moji_riobranco.mtx Rio Branco
+M map ch98_moji_riodejaneiro.mtx Rio de Janeiro
+M map ch98_moji_rockhampton.mtx Rockhampton
+M map ch98_moji_rorvik.mtx Rorvik
+M map ch98_moji_rosario.mtx Rosario
+M map ch98_moji_rostov.mtx Rostov
+M map ch98_moji_sacramento.mtx Sacramento
+M map ch98_moji_saintdenis.mtx Saint-Denis
+M map ch98_moji_saintjohns.mtx Saint John's
+M map ch98_moji_saintpaul.mtx Saint Paul
+M map ch98_moji_saitama.mtx Saitama
+M map ch98_moji_sajnsand.mtx Sainshand
+M map ch98_moji_salalah.mtx Salalah
+M map ch98_moji_saltlake.mtx Salt Lake City
+M map ch98_moji_salvador.mtx Salvador
+M map ch98_moji_samara.mtx Samara
+M map ch98_moji_samarqand.mtx Samarqand
+M map ch98_moji_samsun.mtx Samsun
+M map ch98_moji_sanantonio.mtx San Antonio
+M map ch98_moji_sandiego.mtx San Diego
+M map ch98_moji_sanfrancisco.mtx San Francisco
+M map ch98_moji_sanjuan.mtx San Juan
+M map ch98_moji_sanktpeterburg.mtx Saint Petersburg
+M map ch98_moji_sanmigueldetucuman.mtx San Miguel de Tucuman
+M map ch98_moji_santacruzbol.mtx Santa Cruz
+M map ch98_moji_santaren.mtx Santaren
+M map ch98_moji_santos.mtx Santos
+M map ch98_moji_saoluis.mtx Sao Luis
+M map ch98_moji_saopaulo.mtx Sao Paulo
+M map ch98_moji_sapporo.mtx Sapporo
+M map ch98_moji_saskatoon.mtx Saskatoon
+M map ch98_moji_savannah.mtx Savannah
+M map ch98_moji_seattle.mtx Seattle
+M map ch98_moji_semarang.mtx Semarang
+M map ch98_moji_semipalatinsk.mtx Semipalatinsk
+M map ch98_moji_senndai.mtx Sendai
+M map ch98_moji_serov.mtx Serov
+M map ch98_moji_sevilla.mtx Seville
+M map ch98_moji_shanghai.mtx Shanghai
+M map ch98_moji_shenyang.mtx Shenyang
+M map ch98_moji_shillong.mtx Shillong
+M map ch98_moji_shiraz.mtx Shiraz
+M map ch98_moji_shizuoka.mtx Shizuoka
+M map ch98_moji_showakichi.mtx Showa Station
+M map ch98_moji_sittway.mtx Sittway
+M map ch98_moji_sorong.mtx Solon
+M map ch98_moji_spokane.mtx Spokane
+M map ch98_moji_ssmarie.mtx Sault Ste. Marie
+M map ch98_moji_surabaja.mtx Surabaja
+M map ch98_moji_surat.mtx Surat
+M map ch98_moji_sydney.mtx Sydney
+M map ch98_moji_tabora.mtx Tabora
+M map ch98_moji_tabriz.mtx Tabriz
+M map ch98_moji_taipei.mtx Taipei
+M map ch98_moji_taiyuan.mtx Taiyuan
+M map ch98_moji_tallahassee.mtx Tallahassee
+M map ch98_moji_tampico.mtx Tampico
+M map ch98_moji_tanpa.mtx Tanpa
+M map ch98_moji_teegu.mtx Daegu
+M map ch98_moji_teresina.mtx Teresina
+M map ch98_moji_tianjin.mtx Tianjin
+M map ch98_moji_tijuana.mtx Tijuana
+M map ch98_moji_tiksi.mtx Tiksi
+M map ch98_moji_tindouf.mtx Tindouf
+M map ch98_moji_toamasina.mtx Toamasina
+M map ch98_moji_tobruk.mtx Tobruk
+M map ch98_moji_tombouctou.mtx Timbuktu
+M map ch98_moji_townsville.mtx Townsville
+M map ch98_moji_trivandrum.mtx Trivandrum
+M map ch98_moji_trondheim.mtx Trondheim
+M map ch98_moji_tronto.mtx Toronto
+M map ch98_moji_trujillo.mtx Trujillo
+M map ch98_moji_tshikapa.mtx Tshikapa
+M map ch98_moji_tulanal.mtx Toliara
+M map ch98_moji_tyumen.mtx Tyumen
+M map ch98_moji_uelen.mtx Uelen
+M map ch98_moji_ufa.mtx Ufa
+M map ch98_moji_ulistai.mtx Altay
+M map ch98_moji_uralsk.mtx Uralsk
+M map ch98_moji_urumqi.mtx Urumqi
+M map ch98_moji_ushuaia.mtx Ushuaia
+M map ch98_moji_valdivia.mtx Valdivia
+M map ch98_moji_valencia.mtx Valencia
+M map ch98_moji_valparaiso.mtx Valparaiso
+M map ch98_moji_vancouver.mtx Vancouver
+M map ch98_moji_varanasi.mtx Varanasi
+M map ch98_moji_veracruz.mtx Veracruz
+M map ch98_moji_verkhoyansk.mtx Verkhoyansk
+M map ch98_moji_victoriacanada.mtx Victoria
+M map ch98_moji_vijayawada.mtx Vijayawada
+M map ch98_moji_vishakahapatnam.mtx Visakhapatnam
+M map ch98_moji_vitoria.mtx Vitoria
+M map ch98_moji_vladivostok.mtx Vladivostok
+M map ch98_moji_volgograd.mtx Volgograd
+M map ch98_moji_vorkuta.mtx Vorkuta
+M map ch98_moji_voronez.mtx Voronez
+M map ch98_moji_wau.mtx Wau
+M map ch98_moji_wewak.mtx Wewak
+M map ch98_moji_whitehorse.mtx Whitehorse
+M map ch98_moji_winipeg.mtx Winipeg
+M map ch98_moji_wuhan.mtx Wuhan
+M map ch98_moji_xian.mtx Xian
+M map ch98_moji_xining.mtx Xining
+M map ch98_moji_yakutsk.mtx Yakutsk
+M map ch98_moji_yangon.mtx Yangon
+M map ch98_moji_yekaterinburg.mtx Yekaterinburg
+M map ch98_moji_yellowknife.mtx Yellowknife
+M map ch98_moji_zanzibar.mtx Zanzibar
+M map ch98_moji_zhengzhou.mtx Zhengzhou
+M map ch98_moji_zinder.mtx Zinder
+M map ch99_moji_africa.mtx Africa
+M map ch99_moji_asia.mtx Asia
+M map ch99_moji_dateline.mtx Date Line
+M map ch99_moji_equator.mtx Equator
+M map ch99_moji_europe.mtx Europe
+M map ch99_moji_melanesia.mtx Melanesia
+M map ch99_moji_micronesia.mtx Micronesia
+M map ch99_moji_middleeast.mtx Middle East
+M map ch99_moji_northamerica.mtx North America
+M map ch99_moji_northcapricorn.mtx Tropic of Cancer
+M map ch99_moji_northpole.mtx North Pole
+M map ch99_moji_oceania.mtx Oceania
+M map ch99_moji_polynesia.mtx Polynesia
+M map ch99_moji_southamerica.mtx South America
+M map ch99_moji_southcapricorn.mtx Tropic of Capricorn
+M map ch99_moji_southpole.mtx South Pole
+M map ch99_moji_northarea.mtx Arctic
+M map ch99_moji_southarea.mtx Antarctic
+E ch07_sagaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Saga
+E ch07_saitamaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Saitama
+E ch07_hyogoken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Hyogo
+E ch07_nagasakiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Nagasaki
+E ch07_ishikawaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Ishikawa
+E ch07_yakayamaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Wakayama
+E ch07_kumamotoken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kumamoto
+E ch07_naganoken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Nagano
+E ch07_aichiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Aichi
+E ch07_okinawaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Okinawa
+E ch07_tokyoto.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Tokyo
+E ch07_fukushimaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Fukushima
+E ch07_aomoriken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Aomori
+E ch07_fukuokaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Fukuoka
+E ch07_naraken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Nara
+E ch07_gummaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Gunma
+E ch07_kanagawaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kanagawa
+E ch07_kagoshimaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kagoshima
+E ch07_niigataken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Niigata
+E ch07_shizuokaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Shizuoka
+E ch07_yamanashiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Yamanashi
+E ch07_tokushimaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Tokushima
+E ch07_ooitaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Oita
+E ch07_akitaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Akita
+E ch07_yamaguchiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Yamaguchi
+E ch07_ehimeken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Ehime
+E ch07_hokkaido.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Hokkaido
+E ch07_kagawaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kagawa
+E ch07_osakafu.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Osaka
+E ch07_mieken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Mie
+E ch07_fukuiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Fukui
+E ch07_toyamaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Toyama
+E ch07_okayamaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Okayama
+E ch07_hiroshimaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Hiroshima
+E ch07_miyazakiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Miyazaki
+E ch07_ibaragiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Ibaraki
+E ch07_shigaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Shiga
+E ch07_kyotafu.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kyoto
+E ch07_tottori.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Tottori
+E ch07_tochigiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Tochigi
+E ch07_chibaken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Chiba
+E ch07_iwateken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Iwate
+E ch07_gifuken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Gifu
+E ch07_miyagiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Miyagi
+E ch07_kochiken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Kochi
+E ch07_shimaneken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Shimane
+E ch07_yamagataken.mtx P 8 6 112 32 12 4 ; O 8 4 112 34 17 c 202020 Yamagata
+E ch07_loc_chubu.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Chubu
+E ch07_are_chubu.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Chubu
+E ch07_loc_chugoku.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Chugoku
+E ch07_are_chugoku.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Chugoku
+E ch07_loc_hokkai.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Hokkaido
+E ch07_are_hokkai.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Hokkaido
+E ch07_loc_kantou.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Kanto
+E ch07_are_kantou.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Kanto
+E ch07_loc_kinki.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Kinki
+E ch07_are_kinki.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Kinki
+E ch07_loc_kyusyu.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Kyushu
+E ch07_are_kyusyu.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Kyushu
+E ch07_loc_okinawa.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Okinawa
+E ch07_are_okinawa.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Okinawa
+E ch07_loc_shikoku.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Shikoku
+E ch07_are_shikoku.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Shikoku
+E ch07_loc_touhoku.mtx P 8 7 112 40 12 4 ; O 8 6 112 40 17 c 202020 Tohoku
+E ch07_are_touhoku.mtx F 30 0 162 32 26 2 ; T 30 6 160 24 17 r ffffff Tohoku
+E ch08_select_01.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Largest countries
+M title ch08_title_01.mtx Largest countries
+E ch08_select_02.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Smallest countries
+M title ch08_title_02.mtx Smallest countries
+E ch08_select_03.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most people
+M title ch08_title_03.mtx Most people
+E ch08_select_04.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Fewest people
+M title ch08_title_04.mtx Fewest people
+E ch08_select_05.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Longest rivers
+M title ch08_title_05.mtx Longest rivers
+E ch08_select_06.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Highest mountains
+M title ch08_title_06.mtx Highest mountains
+E ch08_select_07.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Largest lakes
+M title ch08_title_07.mtx Largest lakes
+E ch08_select_08.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Longest lives (men)
+M title ch08_title_08.mtx Longest lives (men)
+E ch08_select_09.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Longest lives (women)
+M title ch08_title_09.mtx Longest lives (women)
+E ch08_select_10.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Food self-sufficiency
+M title ch08_title_10.mtx Food self-sufficiency
+E ch08_select_11.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most oil imported
+M title ch08_title_11.mtx Most oil imported
+E ch08_select_12.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Energy used per person
+M title ch08_title_12.mtx Energy used per person
+E ch08_select_13.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Share of CO2 emissions
+M title ch08_title_13.mtx Share of CO2 emissions
+E ch08_select_14.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Payments to the UN
+M title ch08_title_14.mtx Payments to the UN
+E ch08_select_15.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most electricity used
+M title ch08_title_15.mtx Most electricity used
+E ch08_select_16.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most rice grown
+M title ch08_title_16.mtx Most rice grown
+E ch08_select_17.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most wheat grown
+M title ch08_title_17.mtx Most wheat grown
+E ch08_select_18.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most barley grown
+M title ch08_title_18.mtx Most barley grown
+E ch08_select_19.mtx P 40 7 312 36 10 30 ; O 20 6 352 38 17 c 202020 Most maize grown
+M title ch08_title_19.mtx Most maize grown
+M dark ch08_ameri.mtx United States
+M dark ch08_arze.mtx Argentina
+M dark ch08_aus.mtx Australia
+M dark ch08_bachi.mtx Vatican City
+M dark ch08_bangura.mtx Bangladesh
+M dark ch08_belg.mtx Belgium
+M dark ch08_braz.mtx Brazil
+M dark ch08_canada.mtx Canada
+M dark ch08_china.mtx China
+M dark ch08_daikan.mtx South Korea
+M dark ch08_dominika.mtx Dominica
+M dark ch08_fili.mtx Philippines
+M dark ch08_france.mtx France
+M dark ch08_hang.mtx Hungary
+M dark ch08_hong.mtx Hong Kong
+M dark ch08_ice.mtx Iceland
+M dark ch08_ind.mtx India
+M dark ch08_indne.mtx Indonesia
+M dark ch08_ingland.mtx United Kingdom
+M dark ch08_iran.mtx Iran
+M dark ch08_israel.mtx Israel
+M dark ch08_itari.mtx Italy
+M dark ch08_jarman.mtx Germany
+M dark ch08_jp.mtx Japan
+M dark ch08_kazafu.mtx Kazakhstan
+M dark ch08_lake_01.mtx Caspian Sea
+M dark ch08_lake_02.mtx Lake Superior
+M dark ch08_lake_03.mtx Lake Victoria
+M dark ch08_lake_04.mtx Aral Sea
+M dark ch08_lake_05.mtx Lake Huron
+M dark ch08_lake_06.mtx Lake Michigan
+M dark ch08_lake_07.mtx Lake Tanganyika
+M dark ch08_lake_08.mtx Lake Baikal
+M dark ch08_lake_09.mtx Great Bear Lake
+M dark ch08_lake_10.mtx Great Slave Lake
+M dark ch08_lake_jp.mtx Lake Biwa
+M dark ch08_malta.mtx Malta
+M dark ch08_marsha.mtx Marshall Islands
+M dark ch08_mex.mtx Mexico
+M dark ch08_moldiv.mtx Maldives
+M dark ch08_monaco.mtx Monaco
+M dark ch08_mt_01.mtx Everest (Chomolungma)
+M dark ch08_mt_02.mtx K2 (Chogori)
+M dark ch08_mt_03.mtx Kangchenjunga
+M dark ch08_mt_04.mtx Lhotse
+M dark ch08_mt_05.mtx Makalu
+M dark ch08_mt_06.mtx Cho Oyu
+M dark ch08_mt_07.mtx Dhaulagiri
+M dark ch08_mt_08.mtx Manaslu
+M dark ch08_mt_09.mtx Nanga Parbat
+M dark ch08_mt_10.mtx Annapurna
+M dark ch08_mt_jp.mtx Mount Fuji
+M dark ch08_myan.mtx Myanmar
+M dark ch08_naije.mtx Nigeria
+M dark ch08_naul.mtx Nauru
+M dark ch08_newz.mtx New Zealand
+M dark ch08_nodata.mtx No data
+M dark ch08_nolway.mtx Norway
+M dark ch08_orand.mtx Netherlands
+M dark ch08_paki.mtx Pakistan
+M dark ch08_para.mtx Palau
+M dark ch08_rihi.mtx Liechtenstein
+M dark ch08_riv_01.mtx Nile
+M dark ch08_riv_02.mtx Amazon
+M dark ch08_riv_03.mtx Yangtze
+M dark ch08_riv_04.mtx Mississippi
+M dark ch08_riv_05.mtx Yenisei
+M dark ch08_riv_06.mtx Yellow River
+M dark ch08_riv_07.mtx Ob
+M dark ch08_riv_08.mtx Rio de la Plata (Parana)
+M dark ch08_riv_09.mtx Congo
+M dark ch08_riv_10.mtx Amur
+M dark ch08_riv_jp.mtx Shinano
+M dark ch08_ru.mtx Russia
+M dark ch08_rumania.mtx Romania
+M dark ch08_sanmari.mtx San Marino
+M dark ch08_sauji.mtx Saudi Arabia
+M dark ch08_sent.mtx St. Kitts and Nevis
+M dark ch08_singa.mtx Singapore
+M dark ch08_sis.mtx Switzerland
+M dark ch08_southafu.mtx South Africa
+M dark ch08_spein.mtx Spain
+M dark ch08_sudan.mtx Sudan
+M dark ch08_swed.mtx Sweden
+M dark ch08_tai.mtx Thailand
+M dark ch08_tolco.mtx Turkey
+M dark ch08_tsubal.mtx Tuvalu
+M dark ch08_ukura.mtx Ukraine
+M dark ch08_vet.mtx Vietnam
+M small ch08_by_atomic.mtx Japan Atomic Energy Relations Org., 2006
+M small ch08_by_gaimu2005.mtx Foreign Ministry website, 2005
+M small ch08_by_gaimu2008.mtx Foreign Ministry website, 2008
+M small ch08_by_gaimu_kakkoku.mtx Foreign Ministry website, Countries
+M small ch08_by_gaimusekai2007.mtx UN World Population Report, 2007
+M small ch08_by_gaimutoukei2007.mtx UN Statistics Division, 2007
+M small ch08_by_kokusei2006.mtx World Statistics (Sekai Kokusei Zue), 2006/07
+M small ch08_by_nourin2003.mtx Agriculture Ministry, 2003
+M small ch08_by_soumu2004.mtx Interior Ministry website, 2004
+M small ch08_by_tenmon2009.mtx Chronological Scientific Tables, 2009
+M small ch08_by_toukeiken.mtx Statistics Bureau of Japan
+M small ch08_by_unfpa2007.mtx UN Population Fund (UNFPA), June 2007
+M small ch08_by_wdi.mtx World Bank, WDI Online, 2008
+M small ch08_unit_age.mtx Age (years)
+M small ch08_unit_co2.mtx CO2 emitted (%)
+M small ch08_unit_jikyuu.mtx Self-sufficiency (%)
+M small ch08_unit_km.mtx Length (km)
+M small ch08_unit_km2.mtx Area (km2)
+M small ch08_unit_kwh.mtx Used (million kWh)
+M small ch08_unit_money.mtx Paid (million dollars)
+M small ch08_unit_oil.mtx Oil equivalent (t a year)
+M small ch08_unit_people.mtx People
+M small ch08_unit_t.mtx Grown (thousand t)
+M small ch08_unit_tall.mtx Height (m)
+M small ch08_unit_people_small.mtx People (about)
+M small ch08_unit_km2_small.mtx Area (km2, about)
+M small ch08_unit_import.mtx Imported (thousand t)
+M small ch08_unit_people_big.mtx People (x 10,000)
+M small ch08_unit_km2_big.mtx Area (x 10,000 km2)
+X ch05_aze.txt title_big=Azerbaijan|officialname=Republic of Azerbaijan|capital=Baku|language=Azerbaijani|cover=86,600 km2|population=8.5 million
+X ch09_aze.txt title_big=Azerbaijan
+X ch06_bakuu.txt title_big=Baku
+X ch05_afg.txt title_big=Afghanistan|officialname=Islamic Republic of Afghanistan|capital=Kabul|language=Dari, Pashto|cover=652,225 km2|population=30 million
+X ch09_afg.txt title_big=Afghanistan
+X ch06_kabuh.txt title_big=Kabul
+X ch05_are.txt title_big=United Arab Emirates|officialname=United Arab Emirates|capital=Abu Dhabi|language=Arabic|cover=83,600 km2|population=4.49 million
+X ch09_are.txt title_big=United Arab Emirates
+X ch06_abuda.txt title_big=Abu Dhabi
+X ch05_arm.txt title_big=Armenia|officialname=Republic of Armenia|capital=Yerevan|language=Armenian|cover=29,800 km2|population=3 million
+X ch09_arm.txt title_big=Armenia
+X ch06_eleba.txt title_big=Yerevan
+X ch05_yem.txt title_big=Yemen|officialname=Republic of Yemen|capital=Sanaa|language=Arabic|cover=555,000 km2|population=22.29 million
+X ch09_yem.txt title_big=Yemen
+X ch06_sanua.txt title_big=Sanaa
+X ch05_isr.txt title_big=Israel|officialname=State of Israel|capital=Jerusalem|language=Hebrew, Arabic|cover=22,000 km2|population=7.05 million
+X ch09_isr.txt title_big=Israel
+X ch06_erusa.txt title_big=Jerusalem
+X ch05_irq.txt title_big=Iraq|officialname=Republic of Iraq|capital=Baghdad|language=Arabic, Kurdish|cover=437,400 km2|population=27.1 million
+X ch09_irq.txt title_big=Iraq
+X ch06_bagda.txt title_big=Baghdad
+X ch05_irn.txt title_big=Iran|officialname=Islamic Republic of Iran|capital=Tehran|language=Persian, Turkic, others|cover=1,648,195 km2|population=70.42 million
+X ch09_irn.txt title_big=Iran
+X ch06_teher.txt title_big=Tehran
+X ch05_ind.txt title_big=India|officialname=India|capital=Delhi|language=Hindi, others|cover=3,287,263 km2|population=1.027 billion
+X ch09_ind.txt title_big=India
+X ch06_delhi.txt title_big=Delhi
+X ch05_idn.txt title_big=Indonesia|officialname=Republic of Indonesia|capital=Jakarta|language=Indonesian|cover=1,890,000 km2|population=228 million
+X ch09_idn.txt title_big=Indonesia
+X ch06_jakar.txt title_big=Jakarta
+X ch05_uzb.txt title_big=Uzbekistan|officialname=Republic of Uzbekistan|capital=Tashkent|language=Uzbek, Russian|cover=447,400 km2|population=27.8 million
+X ch09_uzb.txt title_big=Uzbekistan
+X ch06_tasike.txt title_big=Tashkent
+X ch05_omn.txt title_big=Oman|officialname=Sultanate of Oman|capital=Muscat|language=Arabic, English|cover=310,000 km2|population=2.74 million
+X ch09_omn.txt title_big=Oman
+X ch06_masuk.txt title_big=Muscat
+X ch05_kaz.txt title_big=Kazakhstan|officialname=Republic of Kazakhstan|capital=Astana|language=Kazakh, Russian|cover=2,724,900 km2|population=15.5 million
+X ch09_kaz.txt title_big=Kazakhstan
+X ch06_asuta.txt title_big=Astana
+X ch05_qat.txt title_big=Qatar|officialname=State of Qatar|capital=Doha|language=Arabic|cover=11,427 km2|population=1.45 million
+X ch09_qat.txt title_big=Qatar
+X ch06_dohha.txt title_big=Doha
+X ch05_khm.txt title_big=Cambodia|officialname=Kingdom of Cambodia|capital=Phnom Penh|language=Khmer|cover=181,000 km2|population=13.4 million
+X ch09_khm.txt title_big=Cambodia
+X ch06_punon.txt title_big=Phnom Penh
+X ch05_cyp.txt title_big=Cyprus|officialname=Republic of Cyprus|capital=Nicosia|language=Greek, Turkish|cover=9,251 km2|population=780,000
+X ch09_cyp.txt title_big=Cyprus
+X ch06_nikos.txt title_big=Nicosia
+X ch05_kgz.txt title_big=Kyrgyzstan|officialname=Kyrgyz Republic|capital=Bishkek|language=Kyrgyz, Russian|cover=198,500 km2|population=5.4 million
+X ch09_kgz.txt title_big=Kyrgyzstan
+X ch06_bishuk.txt title_big=Bishkek
+X ch05_kwt.txt title_big=Kuwait|officialname=State of Kuwait|capital=Kuwait City|language=Arabic|cover=17,818 km2|population=3.18 million
+X ch09_kwt.txt title_big=Kuwait
+X ch06_queht.txt title_big=Kuwait City
+X ch05_geo.txt title_big=Georgia|officialname=Georgia|capital=Tbilisi|language=Georgian|cover=69,700 km2|population=4.4 million
+X ch09_geo.txt title_big=Georgia
+X ch06_toribi.txt title_big=Tbilisi
+X ch05_sau.txt title_big=Saudi Arabia|officialname=Kingdom of Saudi Arabia|capital=Riyadh|language=Arabic, English|cover=2,150,000 km2|population=24 million
+X ch09_sau.txt title_big=Saudi Arabia
+X ch06_riyad.txt title_big=Riyadh
+X ch05_syr.txt title_big=Syria|officialname=Syrian Arab Republic|capital=Damascus|language=Arabic, others|cover=185,000 km2|population=18.36 million
+X ch09_syr.txt title_big=Syria
+X ch06_damas.txt title_big=Damascus
+X ch05_sgp.txt title_big=Singapore|officialname=Republic of Singapore|capital=Singapore|language=Malay, English, Chinese, others|cover=699 km2|population=4.59 million
+X ch09_sgp.txt title_big=Singapore
+X ch06_singa.txt title_big=Singapore
+X ch05_lka.txt title_big=Sri Lanka|officialname=Democratic Socialist Republic of Sri Lanka|capital=Sri Jayawardenepura Kotte|language=Sinhala, Tamil|cover=65,607 km2|population=20.01 million
+X ch09_lka.txt title_big=Sri Lanka
+X ch06_surij.txt title_big=Sri Jayawardenepura Kotte
+X ch05_tha.txt title_big=Thailand|officialname=Kingdom of Thailand|capital=Bangkok|language=Thai|cover=514,000 km2|population=63.04 million
+X ch09_tha.txt title_big=Thailand
+X ch06_bangk.txt title_big=Bangkok
+X ch05_kor.txt title_big=South Korea|officialname=Republic of Korea|capital=Seoul|language=Korean|cover=99,274 km2|population=48.46 million
+X ch09_kor.txt title_big=South Korea
+X ch06_seoul.txt title_big=Seoul
+X ch05_tjk.txt title_big=Tajikistan|officialname=Republic of Tajikistan|capital=Dushanbe|language=Tajik, Russian|cover=143,100 km2|population=6.8 million
+X ch09_tjk.txt title_big=Tajikistan
+X ch06_dusha.txt title_big=Dushanbe
+X ch05_chn.txt title_big=China|officialname=People's Republic of China|capital=Beijing|language=Chinese|cover=9,600,000 km2|population=1.3 billion
+X ch09_chn.txt title_big=China
+X ch06_pekin.txt title_big=Beijing
+X ch05_prk.txt title_big=North Korea|officialname=Democratic People's Republic of Korea|capital=Pyongyang|language=Korean|cover=120,000 km2|population=23.07 million
+X ch09_prk.txt title_big=North Korea
+X ch06_pyony.txt title_big=Pyongyang
+X ch05_tkm.txt title_big=Turkmenistan|officialname=Turkmenistan|capital=Ashgabat|language=Turkmen, Russian|cover=488,000 km2|population=5 million
+X ch09_tkm.txt title_big=Turkmenistan
+X ch06_asiga.txt title_big=Ashgabat
+X ch05_tur.txt title_big=Turkey|officialname=Republic of Turkey|capital=Ankara|language=Turkish|cover=780,576 km2|population=72.06 million
+X ch09_tur.txt title_big=Turkey
+X ch06_ankar.txt title_big=Ankara
+X ch05_jpn.txt title_big=Japan|officialname=Japan|capital=Tokyo|language=Japanese|cover=377,923 km2|population=127.8 million
+X ch09_jpn.txt title_big=Japan
+X ch06_tokyo.txt title_big=Tokyo
+X ch05_npl.txt title_big=Nepal|officialname=Federal Democratic Republic of Nepal|capital=Kathmandu|language=Nepali|cover=147,000 km2|population=25.89 million
+X ch09_npl.txt title_big=Nepal
+X ch06_katom.txt title_big=Kathmandu
+X ch05_bhr.txt title_big=Bahrain|officialname=Kingdom of Bahrain|capital=Manama|language=Arabic|cover=720 km2|population=1.05 million
+X ch09_bhr.txt title_big=Bahrain
+X ch06_manam.txt title_big=Manama
+X ch05_pak.txt title_big=Pakistan|officialname=Islamic Republic of Pakistan|capital=Islamabad|language=Urdu|cover=796,000 km2|population=160.9 million
+X ch09_pak.txt title_big=Pakistan
+X ch06_isurd.txt title_big=Islamabad
+X ch05_bgd.txt title_big=Bangladesh|officialname=People's Republic of Bangladesh|capital=Dhaka|language=Bengali|cover=144,000 km2|population=140.5 million
+X ch09_bgd.txt title_big=Bangladesh
+X ch06_dakka.txt title_big=Dhaka
+X ch05_tls.txt title_big=East Timor|officialname=Democratic Republic of Timor-Leste|capital=Dili|language=Tetum, Portuguese, others|cover=14,000 km2|population=1.07 million
+X ch09_tls.txt title_big=East Timor
+X ch06_dhiri.txt title_big=Dili
+X ch05_phl.txt title_big=Philippines|officialname=Republic of the Philippines|capital=Manila|language=Filipino, English|cover=299,404 km2|population=88.57 million
+X ch09_phl.txt title_big=Philippines
+X ch06_manir.txt title_big=Manila
+X ch05_btn.txt title_big=Bhutan|officialname=Kingdom of Bhutan|capital=Thimphu|language=Dzongkha, others|cover=46,500 km2|population=660,000
+X ch09_btn.txt title_big=Bhutan
+X ch06_thinp.txt title_big=Thimphu
+X ch05_brn.txt title_big=Brunei|officialname=Brunei Darussalam|capital=Bandar Seri Begawan|language=Malay, others|cover=5,765 km2|population=380,000
+X ch09_brn.txt title_big=Brunei
+X ch06_banda.txt title_big=Bandar Seri Begawan
+X ch05_vnm.txt title_big=Vietnam|officialname=Socialist Republic of Vietnam|capital=Hanoi|language=Vietnamese|cover=329,241 km2|population=86.16 million
+X ch09_vnm.txt title_big=Vietnam
+X ch06_hanoi.txt title_big=Hanoi
+X ch05_mys.txt title_big=Malaysia|officialname=Malaysia|capital=Kuala Lumpur|language=Malay, others|cover=330,000 km2|population=26.57 million
+X ch09_mys.txt title_big=Malaysia
+X ch06_kuala.txt title_big=Kuala Lumpur
+X ch05_mmr.txt title_big=Myanmar|officialname=Union of Myanmar|capital=Naypyidaw|language=Burmese|cover=680,000 km2|population=53.22 million
+X ch09_mmr.txt title_big=Myanmar
+X ch06_nehbi.txt title_big=Naypyidaw
+X ch05_mdv.txt title_big=Maldives|officialname=Republic of Maldives|capital=Male|language=Dhivehi|cover=298 km2|population=300,000
+X ch09_mdv.txt title_big=Maldives
+X ch06_mare.txt title_big=Male
+X ch05_mng.txt title_big=Mongolia|officialname=Mongolia|capital=Ulaanbaatar|language=Mongolian, Kazakh|cover=1,564,100 km2|population=2.63 million
+X ch09_mng.txt title_big=Mongolia
+X ch06_uranb.txt title_big=Ulaanbaatar
+X ch05_jor.txt title_big=Jordan|officialname=Hashemite Kingdom of Jordan|capital=Amman|language=Arabic, English|cover=89,000 km2|population=5.6 million
+X ch09_jor.txt title_big=Jordan
+X ch06_anman.txt title_big=Amman
+X ch05_lao.txt title_big=Laos|officialname=Lao People's Democratic Republic|capital=Vientiane|language=Lao|cover=240,000 km2|population=5.8 million
+X ch09_lao.txt title_big=Laos
+X ch06_bienc.txt title_big=Vientiane
+X ch05_lbn.txt title_big=Lebanon|officialname=Republic of Lebanon|capital=Beirut|language=Arabic, English, French|cover=10,452 km2|population=4.06 million
+X ch09_lbn.txt title_big=Lebanon
+X ch06_beirut.txt title_big=Beirut
+X ch05_isl.txt title_big=Iceland|officialname=Republic of Iceland|capital=Reykjavik|language=Icelandic|cover=103,000 km2|population=310,000
+X ch09_isl.txt title_big=Iceland
+X ch06_reiky.txt title_big=Reykjavik
+X ch05_irl.txt title_big=Ireland|officialname=Ireland|capital=Dublin|language=Irish, English|cover=70,282 km2|population=4.34 million
+X ch09_irl.txt title_big=Ireland
+X ch06_dabur.txt title_big=Dublin
+X ch05_alb.txt title_big=Albania|officialname=Republic of Albania|capital=Tirana|language=Albanian|cover=28,700 km2|population=3.1 million
+X ch09_alb.txt title_big=Albania
+X ch06_thiran.txt title_big=Tirana
+X ch05_and.txt title_big=Andorra|officialname=Principality of Andorra|capital=Andorra la Vella|language=Catalan, others|cover=468 km2|population=75,000
+X ch09_and.txt title_big=Andorra
+X ch06_andor.txt title_big=Andorra la Vella
+X ch05_gbr.txt title_big=United Kingdom|officialname=United Kingdom of Great Britain and Northern Ireland|capital=London|language=English|cover=243,000 km2|population=60.97 million
+X ch09_gbr.txt title_big=United Kingdom
+X ch06_rondo.txt title_big=London
+X ch05_ita.txt title_big=Italy|officialname=Italian Republic|capital=Rome|language=Italian|cover=301,000 km2|population=58.05 million
+X ch09_ita.txt title_big=Italy
+X ch06_roma.txt title_big=Rome
+X ch05_ukr.txt title_big=Ukraine|officialname=Ukraine|capital=Kiev|language=Ukrainian, Russian|cover=603,700 km2|population=46.38 million
+X ch09_ukr.txt title_big=Ukraine
+X ch06_kiefu.txt title_big=Kiev
+X ch05_est.txt title_big=Estonia|officialname=Republic of Estonia|capital=Tallinn|language=Estonian|cover=45,000 km2|population=1.34 million
+X ch09_est.txt title_big=Estonia
+X ch06_tarin.txt title_big=Tallinn
+X ch05_aut.txt title_big=Austria|officialname=Republic of Austria|capital=Vienna|language=German|cover=84,000 km2|population=8.23 million
+X ch09_aut.txt title_big=Austria
+X ch06_wihn.txt title_big=Vienna
+X ch05_nld.txt title_big=Netherlands|officialname=Kingdom of the Netherlands|capital=Amsterdam|language=Dutch|cover=41,864 km2|population=16.36 million
+X ch09_nld.txt title_big=Netherlands
+X ch06_amste.txt title_big=Amsterdam
+X ch05_grc.txt title_big=Greece|officialname=Hellenic Republic|capital=Athens|language=Greek|cover=130,000 km2|population=11.13 million
+X ch09_grc.txt title_big=Greece
+X ch06_atene.txt title_big=Athens
+X ch05_hrv.txt title_big=Croatia|officialname=Republic of Croatia|capital=Zagreb|language=Croatian|cover=56,542 km2|population=4.44 million
+X ch09_hrv.txt title_big=Croatia
+X ch06_sagur.txt title_big=Zagreb
+X ch05_ksv.txt title_big=Kosovo|officialname=Republic of Kosovo|capital=Pristina|language=Albanian, Serbian|cover=10,887 km2|population=2.07 million
+X ch09_ksv.txt title_big=Kosovo
+X ch06_burish.txt title_big=Pristina
+X ch05_smr.txt title_big=San Marino|officialname=Republic of San Marino|capital=San Marino|language=Italian|cover=61 km2|population=30,000
+X ch09_smr.txt title_big=San Marino
+X ch06_sanmn.txt title_big=San Marino
+X ch05_che.txt title_big=Switzerland|officialname=Swiss Confederation|capital=Bern|language=German, French, others|cover=41,000 km2|population=7.59 million
+X ch09_che.txt title_big=Switzerland
+X ch06_berun.txt title_big=Bern
+X ch05_swe.txt title_big=Sweden|officialname=Kingdom of Sweden|capital=Stockholm|language=Swedish|cover=450,000 km2|population=9.18 million
+X ch09_swe.txt title_big=Sweden
+X ch06_stock.txt title_big=Stockholm
+X ch05_esp.txt title_big=Spain|officialname=Spain|capital=Madrid|language=Spanish|cover=506,000 km2|population=46.16 million
+X ch09_esp.txt title_big=Spain
+X ch06_mador.txt title_big=Madrid
+X ch05_svk.txt title_big=Slovakia|officialname=Slovak Republic|capital=Bratislava|language=Slovak|cover=49,035 km2|population=5.41 million
+X ch09_svk.txt title_big=Slovakia
+X ch06_purati.txt title_big=Bratislava
+X ch05_svn.txt title_big=Slovenia|officialname=Republic of Slovenia|capital=Ljubljana|language=Slovene|cover=20,273 km2|population=2 million
+X ch09_svn.txt title_big=Slovenia
+X ch06_ryubu.txt title_big=Ljubljana
+X ch05_srb.txt title_big=Serbia|officialname=Republic of Serbia|capital=Belgrade|language=Serbian, Hungarian|cover=77,474 km2|population=7.39 million
+X ch09_srb.txt title_big=Serbia
+X ch06_beogu.txt title_big=Belgrade
+X ch05_cze.txt title_big=Czech Republic|officialname=Czech Republic|capital=Prague|language=Czech|cover=78,866 km2|population=10.31 million
+X ch09_cze.txt title_big=Czech Republic
+X ch06_purah.txt title_big=Prague
+X ch05_dnk.txt title_big=Denmark|officialname=Kingdom of Denmark|capital=Copenhagen|language=Danish|cover=43,000 km2|population=5.43 million
+X ch09_dnk.txt title_big=Denmark
+X ch06_kopen.txt title_big=Copenhagen
+X ch05_deu.txt title_big=Germany|officialname=Federal Republic of Germany|capital=Berlin|language=German|cover=357,000 km2|population=82.31 million
+X ch09_deu.txt title_big=Germany
+X ch06_beruri.txt title_big=Berlin
+X ch05_nor.txt title_big=Norway|officialname=Kingdom of Norway|capital=Oslo|language=Norwegian|cover=386,000 km2|population=4.8 million
+X ch09_nor.txt title_big=Norway
+X ch06_oslo.txt title_big=Oslo
+X ch05_vat.txt title_big=Vatican City|officialname=Vatican City State|capital=Vatican City|language=Latin, others|cover=0.44 km2|population=800
+X ch09_vat.txt title_big=Vatican City
+X ch06_bachik.txt title_big=Vatican City
+X ch05_hun.txt title_big=Hungary|officialname=Republic of Hungary|capital=Budapest|language=Hungarian|cover=93,000 km2|population=9.95 million
+X ch09_hun.txt title_big=Hungary
+X ch06_butap.txt title_big=Budapest
+X ch05_fin.txt title_big=Finland|officialname=Republic of Finland|capital=Helsinki|language=Finnish, others|cover=338,000 km2|population=5.3 million
+X ch09_fin.txt title_big=Finland
+X ch06_helsk.txt title_big=Helsinki
+X ch05_fra.txt title_big=France|officialname=French Republic|capital=Paris|language=French|cover=547,000 km2|population=64.5 million
+X ch09_fra.txt title_big=France
+X ch06_paris.txt title_big=Paris
+X ch05_bgr.txt title_big=Bulgaria|officialname=Republic of Bulgaria|capital=Sofia|language=Bulgarian|cover=110,900 km2|population=7.3 million
+X ch09_bgr.txt title_big=Bulgaria
+X ch06_sofia.txt title_big=Sofia
+X ch05_blr.txt title_big=Belarus|officialname=Republic of Belarus|capital=Minsk|language=Belarusian, Russian|cover=207,600 km2|population=9.71 million
+X ch09_blr.txt title_big=Belarus
+X ch06_minsu.txt title_big=Minsk
+X ch05_bel.txt title_big=Belgium|officialname=Kingdom of Belgium|capital=Brussels|language=Dutch, French, others|cover=30,528 km2|population=10.58 million
+X ch09_bel.txt title_big=Belgium
+X ch06_bruse.txt title_big=Brussels
+X ch05_pol.txt title_big=Poland|officialname=Republic of Poland|capital=Warsaw|language=Polish|cover=323,000 km2|population=38.12 million
+X ch09_pol.txt title_big=Poland
+X ch06_warush.txt title_big=Warsaw
+X ch05_bih.txt title_big=Bosnia and Herzegovina|officialname=Bosnia and Herzegovina|capital=Sarajevo|language=Bosnian, Serbian, others|cover=51,000 km2|population=4.38 million
+X ch09_bih.txt title_big=Bosnia and Herzegovina
+X ch06_sarae.txt title_big=Sarajevo
+X ch05_prt.txt title_big=Portugal|officialname=Portuguese Republic|capital=Lisbon|language=Portuguese|cover=91,985 km2|population=10.61 million
+X ch09_prt.txt title_big=Portugal
+X ch06_risubo.txt title_big=Lisbon
+X ch05_mkd.txt title_big=Macedonia|officialname=Former Yugoslav Republic of Macedonia|capital=Skopje|language=Macedonian|cover=25,713 km2|population=2.02 million
+X ch09_mkd.txt title_big=Macedonia
+X ch06_sukobi.txt title_big=Skopje
+X ch05_mlt.txt title_big=Malta|officialname=Republic of Malta|capital=Valletta|language=Maltese, English|cover=316 km2|population=400,000
+X ch09_mlt.txt title_big=Malta
+X ch06_barett.txt title_big=Valletta
+X ch05_mco.txt title_big=Monaco|officialname=Principality of Monaco|capital=Monaco|language=French|cover=2 km2|population=33,000
+X ch09_mco.txt title_big=Monaco
+X ch06_monac.txt title_big=Monaco
+X ch05_mda.txt title_big=Moldova|officialname=Republic of Moldova|capital=Chisinau|language=Moldovan, Russian|cover=33,840 km2|population=3.79 million
+X ch09_mda.txt title_big=Moldova
+X ch06_kisini.txt title_big=Chisinau
+X ch05_mne.txt title_big=Montenegro|officialname=Montenegro|capital=Podgorica|language=Montenegrin, others|cover=13,812 km2|population=600,000
+X ch09_mne.txt title_big=Montenegro
+X ch06_bodog.txt title_big=Podgorica
+X ch05_lva.txt title_big=Latvia|officialname=Republic of Latvia|capital=Riga|language=Latvian|cover=65,000 km2|population=2.26 million
+X ch09_lva.txt title_big=Latvia
+X ch06_riga.txt title_big=Riga
+X ch05_ltu.txt title_big=Lithuania|officialname=Republic of Lithuania|capital=Vilnius|language=Lithuanian|cover=65,000 km2|population=3.37 million
+X ch09_ltu.txt title_big=Lithuania
+X ch06_birini.txt title_big=Vilnius
+X ch05_lie.txt title_big=Liechtenstein|officialname=Principality of Liechtenstein|capital=Vaduz|language=German|cover=160 km2|population=35,000
+X ch09_lie.txt title_big=Liechtenstein
+X ch06_fadow.txt title_big=Vaduz
+X ch05_rou.txt title_big=Romania|officialname=Romania|capital=Bucharest|language=Romanian, Hungarian|cover=238,000 km2|population=21.53 million
+X ch09_rou.txt title_big=Romania
+X ch06_bukar.txt title_big=Bucharest
+X ch05_lux.txt title_big=Luxembourg|officialname=Grand Duchy of Luxembourg|capital=Luxembourg|language=Luxembourgish, others|cover=2,586 km2|population=460,000
+X ch09_lux.txt title_big=Luxembourg
+X ch06_luxse.txt title_big=Luxembourg
+X ch05_rus.txt title_big=Russia|officialname=Russian Federation|capital=Moscow|language=Russian|cover=17,070,000 km2|population=141.9 million
+X ch09_rus.txt title_big=Russia
+X ch06_moscw.txt title_big=Moscow
+X ch05_dza.txt title_big=Algeria|officialname=People's Democratic Republic of Algeria|capital=Algiers|language=Arabic, Berber, others|cover=2,380,000 km2|population=33.85 million
+X ch09_dza.txt title_big=Algeria
+X ch06_aruje.txt title_big=Algiers
+X ch05_ago.txt title_big=Angola|officialname=Republic of Angola|capital=Luanda|language=Portuguese, others|cover=1,247,000 km2|population=16.4 million
+X ch09_ago.txt title_big=Angola
+X ch06_ruanda.txt title_big=Luanda
+X ch05_uga.txt title_big=Uganda|officialname=Republic of Uganda|capital=Kampala|language=English, Swahili, others|cover=241,000 km2|population=29.9 million
+X ch09_uga.txt title_big=Uganda
+X ch06_kanpa.txt title_big=Kampala
+X ch05_egy.txt title_big=Egypt|officialname=Arab Republic of Egypt|capital=Cairo|language=Arabic|cover=1,000,000 km2|population=72.57 million
+X ch09_egy.txt title_big=Egypt
+X ch06_kairo.txt title_big=Cairo
+X ch05_eth.txt title_big=Ethiopia|officialname=Federal Democratic Republic of Ethiopia|capital=Addis Ababa|language=Amharic, English|cover=1,097,000 km2|population=77.2 million
+X ch09_eth.txt title_big=Ethiopia
+X ch06_adhis.txt title_big=Addis Ababa
+X ch05_eri.txt title_big=Eritrea|officialname=State of Eritrea|capital=Asmara|language=Tigrinya, others|cover=117,600 km2|population=4.7 million
+X ch09_eri.txt title_big=Eritrea
+X ch06_asuma.txt title_big=Asmara
+X ch05_gha.txt title_big=Ghana|officialname=Republic of Ghana|capital=Accra|language=English|cover=238,537 km2|population=23 million
+X ch09_gha.txt title_big=Ghana
+X ch06_akura.txt title_big=Accra
+X ch05_cpv.txt title_big=Cape Verde|officialname=Republic of Cape Verde|capital=Praia|language=Portuguese, Creole|cover=4,033 km2|population=520,000
+X ch09_cpv.txt title_big=Cape Verde
+X ch06_purai.txt title_big=Praia
+X ch05_gab.txt title_big=Gabon|officialname=Gabonese Republic|capital=Libreville|language=French|cover=267,667 km2|population=1.3 million
+X ch09_gab.txt title_big=Gabon
+X ch06_rihbr.txt title_big=Libreville
+X ch05_cmr.txt title_big=Cameroon|officialname=Republic of Cameroon|capital=Yaounde|language=French, English, others|cover=475,440 km2|population=18.2 million
+X ch09_cmr.txt title_big=Cameroon
+X ch06_yaund.txt title_big=Yaounde
+X ch05_gmb.txt title_big=Gambia|officialname=Republic of the Gambia|capital=Banjul|language=English, others|cover=11,300 km2|population=1.6 million
+X ch09_gmb.txt title_big=Gambia
+X ch06_banjy.txt title_big=Banjul
+X ch05_gin.txt title_big=Guinea|officialname=Republic of Guinea|capital=Conakry|language=French, others|cover=245,857 km2|population=9.8 million
+X ch09_gin.txt title_big=Guinea
+X ch06_konak.txt title_big=Conakry
+X ch05_gnb.txt title_big=Guinea-Bissau|officialname=Republic of Guinea-Bissau|capital=Bissau|language=Portuguese|cover=36,125 km2|population=1.7 million
+X ch09_gnb.txt title_big=Guinea-Bissau
+X ch06_pisau.txt title_big=Bissau
+X ch05_ken.txt title_big=Kenya|officialname=Republic of Kenya|capital=Nairobi|language=Swahili, English|cover=583,000 km2|population=37.5 million
+X ch09_ken.txt title_big=Kenya
+X ch06_nairb.txt title_big=Nairobi
+X ch05_civ.txt title_big=Ivory Coast|officialname=Republic of Cote d'Ivoire|capital=Yamoussoukro|language=French, others|cover=322,436 km2|population=18.8 million
+X ch09_civ.txt title_big=Ivory Coast
+X ch06_yamus.txt title_big=Yamoussoukro
+X ch05_com.txt title_big=Comoros|officialname=Union of the Comoros|capital=Moroni|language=French, Arabic, others|cover=2,236 km2|population=840,000
+X ch09_com.txt title_big=Comoros
+X ch06_moron.txt title_big=Moroni
+X ch05_cog.txt title_big=Congo|officialname=Republic of the Congo|capital=Brazzaville|language=French, Lingala, others|cover=342,000 km2|population=3.7 million
+X ch09_cog.txt title_big=Congo
+X ch06_puraz.txt title_big=Brazzaville
+X ch05_cod.txt title_big=DR Congo|officialname=Democratic Republic of the Congo|capital=Kinshasa|language=French, others|cover=2,345,000 km2|population=62.4 million
+X ch09_cod.txt title_big=DR Congo
+X ch06_kinsh.txt title_big=Kinshasa
+X ch05_stp.txt title_big=Sao Tome and Principe|officialname=Democratic Republic of Sao Tome and Principe|capital=Sao Tome|language=Portuguese, others|cover=960 km2|population=160,000
+X ch09_stp.txt title_big=Sao Tome and Principe
+X ch06_santm.txt title_big=Sao Tome
+X ch05_zmb.txt title_big=Zambia|officialname=Republic of Zambia|capital=Lusaka|language=English, others|cover=752,610 km2|population=11.9 million
+X ch09_zmb.txt title_big=Zambia
+X ch06_rukas.txt title_big=Lusaka
+X ch05_sle.txt title_big=Sierra Leone|officialname=Republic of Sierra Leone|capital=Freetown|language=English, others|cover=71,740 km2|population=5.8 million
+X ch09_sle.txt title_big=Sierra Leone
+X ch06_freet.txt title_big=Freetown
+X ch05_dji.txt title_big=Djibouti|officialname=Republic of Djibouti|capital=Djibouti|language=Arabic, French|cover=23,200 km2|population=800,000
+X ch09_dji.txt title_big=Djibouti
+X ch06_jibuc.txt title_big=Djibouti
+X ch05_zwe.txt title_big=Zimbabwe|officialname=Republic of Zimbabwe|capital=Harare|language=English, Shona, others|cover=390,000 km2|population=13.2 million
+X ch09_zwe.txt title_big=Zimbabwe
+X ch06_harar.txt title_big=Harare
+X ch05_sdn.txt title_big=Sudan|officialname=Republic of the Sudan|capital=Khartoum|language=Arabic, English|cover=2,500,000 km2|population=38.56 million
+X ch09_sdn.txt title_big=Sudan
+X ch06_harut.txt title_big=Khartoum
+X ch05_swz.txt title_big=Swaziland|officialname=Kingdom of Swaziland|capital=Mbabane|language=English, Swazi|cover=17,000 km2|population=1.1 million
+X ch09_swz.txt title_big=Swaziland
+X ch06_mubab.txt title_big=Mbabane
+X ch05_syc.txt title_big=Seychelles|officialname=Republic of Seychelles|capital=Victoria|language=English, French, Creole|cover=460 km2|population=90,000
+X ch09_syc.txt title_big=Seychelles
+X ch06_victo.txt title_big=Victoria
+X ch05_gnq.txt title_big=Equatorial Guinea|officialname=Republic of Equatorial Guinea|capital=Malabo|language=Spanish, French, others|cover=28,057 km2|population=500,000
+X ch09_gnq.txt title_big=Equatorial Guinea
+X ch06_marab.txt title_big=Malabo
+X ch05_sen.txt title_big=Senegal|officialname=Republic of Senegal|capital=Dakar|language=French, others|cover=197,161 km2|population=12.2 million
+X ch09_sen.txt title_big=Senegal
+X ch06_dakar.txt title_big=Dakar
+X ch05_som.txt title_big=Somalia|officialname=Somalia|capital=Mogadishu|language=Somali, others|cover=638,000 km2|population=8.4 million
+X ch09_som.txt title_big=Somalia
+X ch06_mogad.txt title_big=Mogadishu
+X ch05_tza.txt title_big=Tanzania|officialname=United Republic of Tanzania|capital=Dar es Salaam|language=Swahili, English|cover=945,000 km2|population=40.43 million
+X ch09_tza.txt title_big=Tanzania
+X ch06_darue.txt title_big=Dar es Salaam
+X ch05_tcd.txt title_big=Chad|officialname=Republic of Chad|capital=N'Djamena|language=French, Arabic|cover=1,284,000 km2|population=10.5 million
+X ch09_tcd.txt title_big=Chad
+X ch06_unjya.txt title_big=N'Djamena
+X ch05_caf.txt title_big=Central African Republic|officialname=Central African Republic|capital=Bangui|language=Sango, French|cover=623,000 km2|population=4.3 million
+X ch09_caf.txt title_big=Central African Republic
+X ch06_bangi.txt title_big=Bangui
+X ch05_tun.txt title_big=Tunisia|officialname=Republic of Tunisia|capital=Tunis|language=Arabic, French|cover=163,610 km2|population=10.25 million
+X ch09_tun.txt title_big=Tunisia
+X ch06_chuni.txt title_big=Tunis
+X ch05_tgo.txt title_big=Togo|officialname=Togolese Republic|capital=Lome|language=French, others|cover=56,785 km2|population=6.5 million
+X ch09_tgo.txt title_big=Togo
+X ch06_rome.txt title_big=Lome
+X ch05_nga.txt title_big=Nigeria|officialname=Federal Republic of Nigeria|capital=Abuja|language=English, others|cover=923,773 km2|population=140 million
+X ch09_nga.txt title_big=Nigeria
+X ch06_abuja.txt title_big=Abuja
+X ch05_nam.txt title_big=Namibia|officialname=Republic of Namibia|capital=Windhoek|language=English, others|cover=824,000 km2|population=2.1 million
+X ch09_nam.txt title_big=Namibia
+X ch06_wintf.txt title_big=Windhoek
+X ch05_ner.txt title_big=Niger|officialname=Republic of Niger|capital=Niamey|language=French, others|cover=1,267,000 km2|population=13.7 million
+X ch09_ner.txt title_big=Niger
+X ch06_niame.txt title_big=Niamey
+X ch05_bfa.txt title_big=Burkina Faso|officialname=Burkina Faso|capital=Ouagadougou|language=French, others|cover=274,200 km2|population=14 million
+X ch09_bfa.txt title_big=Burkina Faso
+X ch06_wagad.txt title_big=Ouagadougou
+X ch05_bdi.txt title_big=Burundi|officialname=Republic of Burundi|capital=Bujumbura|language=French, Kirundi|cover=27,800 km2|population=7.8 million
+X ch09_bdi.txt title_big=Burundi
+X ch06_bushu.txt title_big=Bujumbura
+X ch05_ben.txt title_big=Benin|officialname=Republic of Benin|capital=Porto-Novo|language=French|cover=112,622 km2|population=8.8 million
+X ch09_ben.txt title_big=Benin
+X ch06_portn.txt title_big=Porto-Novo
+X ch05_bwa.txt title_big=Botswana|officialname=Republic of Botswana|capital=Gaborone|language=English, Tswana|cover=582,000 km2|population=1.88 million
+X ch09_bwa.txt title_big=Botswana
+X ch06_habor.txt title_big=Gaborone
+X ch05_mdg.txt title_big=Madagascar|officialname=Republic of Madagascar|capital=Antananarivo|language=Malagasy, French, others|cover=587,041 km2|population=19.6 million
+X ch09_mdg.txt title_big=Madagascar
+X ch06_antan.txt title_big=Antananarivo
+X ch05_mwi.txt title_big=Malawi|officialname=Republic of Malawi|capital=Lilongwe|language=Chewa, English, others|cover=118,000 km2|population=13.92 million
+X ch09_mwi.txt title_big=Malawi
+X ch06_riron.txt title_big=Lilongwe
+X ch05_mli.txt title_big=Mali|officialname=Republic of Mali|capital=Bamako|language=French, Bambara|cover=1,240,000 km2|population=12.7 million
+X ch09_mli.txt title_big=Mali
+X ch06_bamak.txt title_big=Bamako
+X ch05_zaf.txt title_big=South Africa|officialname=Republic of South Africa|capital=Pretoria|language=English, others|cover=1,220,000 km2|population=47.6 million
+X ch09_zaf.txt title_big=South Africa
+X ch06_preto.txt title_big=Pretoria
+X ch05_mus.txt title_big=Mauritius|officialname=Republic of Mauritius|capital=Port Louis|language=English, French, others|cover=2,045 km2|population=1.3 million
+X ch09_mus.txt title_big=Mauritius
+X ch06_pohtr.txt title_big=Port Louis
+X ch05_mrt.txt title_big=Mauritania|officialname=Islamic Republic of Mauritania|capital=Nouakchott|language=Arabic, French|cover=1,030,000 km2|population=3.2 million
+X ch09_mrt.txt title_big=Mauritania
+X ch06_nuaks.txt title_big=Nouakchott
+X ch05_moz.txt title_big=Mozambique|officialname=Republic of Mozambique|capital=Maputo|language=Portuguese|cover=802,000 km2|population=20.1 million
+X ch09_moz.txt title_big=Mozambique
+X ch06_maput.txt title_big=Maputo
+X ch05_mar.txt title_big=Morocco|officialname=Kingdom of Morocco|capital=Rabat|language=Arabic, French|cover=446,000 km2|population=30.86 million
+X ch09_mar.txt title_big=Morocco
+X ch06_rabat.txt title_big=Rabat
+X ch05_lby.txt title_big=Libya|officialname=Great Socialist People's Libyan Arab Jamahiriya|capital=Tripoli|language=Arabic|cover=1,760,000 km2|population=5.85 million
+X ch09_lby.txt title_big=Libya
+X ch06_torip.txt title_big=Tripoli
+X ch05_lbr.txt title_big=Liberia|officialname=Republic of Liberia|capital=Monrovia|language=English, others|cover=111,370 km2|population=3.5 million
+X ch09_lbr.txt title_big=Liberia
+X ch06_monro.txt title_big=Monrovia
+X ch05_rwa.txt title_big=Rwanda|officialname=Republic of Rwanda|capital=Kigali|language=French, others|cover=26,300 km2|population=9.73 million
+X ch09_rwa.txt title_big=Rwanda
+X ch06_kigar.txt title_big=Kigali
+X ch05_lso.txt title_big=Lesotho|officialname=Kingdom of Lesotho|capital=Maseru|language=English, Sotho|cover=30,000 km2|population=2 million
+X ch09_lso.txt title_big=Lesotho
+X ch06_masel.txt title_big=Maseru
+X ch05_usa.txt title_big=United States|officialname=United States of America|capital=Washington, D.C.|language=English|cover=9,628,000 km2|population=281.4 million
+X ch09_usa.txt title_big=United States
+X ch06_wasig.txt title_big=Washington, D.C.
+X ch05_atg.txt title_big=Antigua and Barbuda|officialname=Antigua and Barbuda|capital=Saint John's|language=English|cover=442 km2|population=80,000
+X ch09_atg.txt title_big=Antigua and Barbuda
+X ch06_sento.txt title_big=Saint John's
+X ch05_slv.txt title_big=El Salvador|officialname=Republic of El Salvador|capital=San Salvador|language=Spanish|cover=21,040 km2|population=6.85 million
+X ch09_slv.txt title_big=El Salvador
+X ch06_sansa.txt title_big=San Salvador
+X ch05_can.txt title_big=Canada|officialname=Canada|capital=Ottawa|language=English, French|cover=9,971,000 km2|population=31.61 million
+X ch09_can.txt title_big=Canada
+X ch06_otawa.txt title_big=Ottawa
+X ch05_cub.txt title_big=Cuba|officialname=Republic of Cuba|capital=Havana|language=Spanish|cover=110,922 km2|population=11.24 million
+X ch09_cub.txt title_big=Cuba
+X ch06_haban.txt title_big=Havana
+X ch05_gtm.txt title_big=Guatemala|officialname=Republic of Guatemala|capital=Guatemala City|language=Spanish, others|cover=108,889 km2|population=13.68 million
+X ch09_gtm.txt title_big=Guatemala
+X ch06_guate.txt title_big=Guatemala City
+X ch05_grd.txt title_big=Grenada|officialname=Grenada|capital=Saint George's|language=English, others|cover=345 km2|population=110,000
+X ch09_grd.txt title_big=Grenada
+X ch06_sentjh.txt title_big=Saint George's
+X ch05_cri.txt title_big=Costa Rica|officialname=Republic of Costa Rica|capital=San Jose|language=Spanish|cover=51,100 km2|population=4.5 million
+X ch09_cri.txt title_big=Costa Rica
+X ch06_sanjo.txt title_big=San Jose
+X ch05_jam.txt title_big=Jamaica|officialname=Jamaica|capital=Kingston|language=English|cover=11,424 km2|population=2.68 million
+X ch09_jam.txt title_big=Jamaica
+X ch06_kston.txt title_big=Kingston
+X ch05_kna.txt title_big=Saint Kitts and Nevis|officialname=Saint Kitts and Nevis|capital=Basseterre|language=English|cover=262 km2|population=50,000
+X ch09_kna.txt title_big=Saint Kitts and Nevis
+X ch06_baset.txt title_big=Basseterre
+X ch05_vct.txt title_big=Saint Vincent|officialname=Saint Vincent and the Grenadines|capital=Kingstown|language=English, others|cover=389 km2|population=120,000
+X ch09_vct.txt title_big=Saint Vincent
+X ch06_ktaun.txt title_big=Kingstown
+X ch05_lca.txt title_big=Saint Lucia|officialname=Saint Lucia|capital=Castries|language=English, others|cover=616 km2|population=170,000
+X ch09_lca.txt title_big=Saint Lucia
+X ch06_kasto.txt title_big=Castries
+X ch05_dom.txt title_big=Dominican Republic|officialname=Dominican Republic|capital=Santo Domingo|language=Spanish|cover=48,442 km2|population=9.75 million
+X ch09_dom.txt title_big=Dominican Republic
+X ch06_sdomig.txt title_big=Santo Domingo
+X ch05_dma.txt title_big=Dominica|officialname=Commonwealth of Dominica|capital=Roseau|language=English, others|cover=750 km2|population=72,000
+X ch09_dma.txt title_big=Dominica
+X ch06_rozoh.txt title_big=Roseau
+X ch05_tto.txt title_big=Trinidad and Tobago|officialname=Republic of Trinidad and Tobago|capital=Port of Spain|language=English, others|cover=5,128 km2|population=1.3 million
+X ch09_tto.txt title_big=Trinidad and Tobago
+X ch06_ports.txt title_big=Port of Spain
+X ch05_nic.txt title_big=Nicaragua|officialname=Republic of Nicaragua|capital=Managua|language=Spanish|cover=129,541 km2|population=5.14 million
+X ch09_nic.txt title_big=Nicaragua
+X ch06_manag.txt title_big=Managua
+X ch05_hti.txt title_big=Haiti|officialname=Republic of Haiti|capital=Port-au-Prince|language=French, Creole|cover=27,750 km2|population=8.6 million
+X ch09_hti.txt title_big=Haiti
+X ch06_portp.txt title_big=Port-au-Prince
+X ch05_bhs.txt title_big=Bahamas|officialname=Commonwealth of the Bahamas|capital=Nassau|language=English|cover=13,878 km2|population=330,000
+X ch09_bhs.txt title_big=Bahamas
+X ch06_sasso.txt title_big=Nassau
+X ch05_brb.txt title_big=Barbados|officialname=Barbados|capital=Bridgetown|language=English|cover=431 km2|population=270,000
+X ch09_brb.txt title_big=Barbados
+X ch06_burig.txt title_big=Bridgetown
+X ch05_blz.txt title_big=Belize|officialname=Belize|capital=Belmopan|language=English, others|cover=22,963 km2|population=300,000
+X ch09_blz.txt title_big=Belize
+X ch06_berum.txt title_big=Belmopan
+X ch05_hnd.txt title_big=Honduras|officialname=Republic of Honduras|capital=Tegucigalpa|language=Spanish|cover=112,492 km2|population=7.1 million
+X ch09_hnd.txt title_big=Honduras
+X ch06_tegus.txt title_big=Tegucigalpa
+X ch05_mex.txt title_big=Mexico|officialname=United Mexican States|capital=Mexico City|language=Spanish|cover=1,970,000 km2|population=104.2 million
+X ch09_mex.txt title_big=Mexico
+X ch06_mexco.txt title_big=Mexico City
+X ch05_arg.txt title_big=Argentina|officialname=Argentine Republic|capital=Buenos Aires|language=Spanish|cover=2,780,000 km2|population=39.5 million
+X ch09_arg.txt title_big=Argentina
+X ch06_bueno.txt title_big=Buenos Aires
+X ch05_ury.txt title_big=Uruguay|officialname=Oriental Republic of Uruguay|capital=Montevideo|language=Spanish|cover=176,000 km2|population=3.32 million
+X ch09_ury.txt title_big=Uruguay
+X ch06_monte.txt title_big=Montevideo
+X ch05_ecu.txt title_big=Ecuador|officialname=Republic of Ecuador|capital=Quito|language=Spanish|cover=256,000 km2|population=13.3 million
+X ch09_ecu.txt title_big=Ecuador
+X ch06_kito.txt title_big=Quito
+X ch05_guy.txt title_big=Guyana|officialname=Republic of Guyana|capital=Georgetown|language=English, Creole|cover=215,000 km2|population=740,000
+X ch09_guy.txt title_big=Guyana
+X ch06_jyoji.txt title_big=Georgetown
+X ch05_col.txt title_big=Colombia|officialname=Republic of Colombia|capital=Bogota|language=Spanish|cover=1,139,000 km2|population=45.6 million
+X ch09_col.txt title_big=Colombia
+X ch06_bogot.txt title_big=Bogota
+X ch05_sur.txt title_big=Suriname|officialname=Republic of Suriname|capital=Paramaribo|language=Dutch, others|cover=163,820 km2|population=460,000
+X ch09_sur.txt title_big=Suriname
+X ch06_param.txt title_big=Paramaribo
+X ch05_chl.txt title_big=Chile|officialname=Republic of Chile|capital=Santiago|language=Spanish|cover=756,000 km2|population=16.6 million
+X ch09_chl.txt title_big=Chile
+X ch06_stiag.txt title_big=Santiago
+X ch05_pan.txt title_big=Panama|officialname=Republic of Panama|capital=Panama City|language=Spanish|cover=75,517 km2|population=3.3 million
+X ch09_pan.txt title_big=Panama
+X ch06_panam.txt title_big=Panama City
+X ch05_pry.txt title_big=Paraguay|officialname=Republic of Paraguay|capital=Asuncion|language=Spanish, Guarani|cover=406,752 km2|population=6.1 million
+X ch09_pry.txt title_big=Paraguay
+X ch06_asunc.txt title_big=Asuncion
+X ch05_bra.txt title_big=Brazil|officialname=Federative Republic of Brazil|capital=Brasilia|language=Portuguese|cover=8,512,000 km2|population=183.9 million
+X ch09_bra.txt title_big=Brazil
+X ch06_buraj.txt title_big=Brasilia
+X ch05_ven.txt title_big=Venezuela|officialname=Bolivarian Republic of Venezuela|capital=Caracas|language=Spanish|cover=912,050 km2|population=27.5 million
+X ch09_ven.txt title_big=Venezuela
+X ch06_karak.txt title_big=Caracas
+X ch05_per.txt title_big=Peru|officialname=Republic of Peru|capital=Lima|language=Spanish, others|cover=1,290,000 km2|population=27.9 million
+X ch09_per.txt title_big=Peru
+X ch06_rima.txt title_big=Lima
+X ch05_bol.txt title_big=Bolivia|officialname=Republic of Bolivia|capital=La Paz|language=Spanish, others|cover=1,100,000 km2|population=10.02 million
+X ch09_bol.txt title_big=Bolivia
+X ch06_rapas.txt title_big=La Paz
+X ch05_aus.txt title_big=Australia|officialname=Commonwealth of Australia|capital=Canberra|language=English|cover=7,692,024 km2|population=20.63 million
+X ch09_aus.txt title_big=Australia
+X ch06_canbe.txt title_big=Canberra
+X ch05_kir.txt title_big=Kiribati|officialname=Republic of Kiribati|capital=Tarawa|language=Kiribati, English|cover=730 km2|population=92,000
+X ch09_kir.txt title_big=Kiribati
+X ch06_taraw.txt title_big=Tarawa
+X ch05_wsm.txt title_big=Samoa|officialname=Independent State of Samoa|capital=Apia|language=Samoan, English|cover=2,840 km2|population=190,000
+X ch09_wsm.txt title_big=Samoa
+X ch06_tapia.txt title_big=Apia
+X ch05_slb.txt title_big=Solomon Islands|officialname=Solomon Islands|capital=Honiara|language=English, Pidgin|cover=28,900 km2|population=530,000
+X ch09_slb.txt title_big=Solomon Islands
+X ch06_honia.txt title_big=Honiara
+X ch05_tuv.txt title_big=Tuvalu|officialname=Tuvalu|capital=Funafuti|language=English, Tuvaluan|cover=26 km2|population=10,000
+X ch09_tuv.txt title_big=Tuvalu
+X ch06_funaf.txt title_big=Funafuti
+X ch05_ton.txt title_big=Tonga|officialname=Kingdom of Tonga|capital=Nuku'alofa|language=English, Tongan|cover=700 km2|population=100,000
+X ch09_ton.txt title_big=Tonga
+X ch06_nukua.txt title_big=Nuku'alofa
+X ch05_nru.txt title_big=Nauru|officialname=Republic of Nauru|capital=Yaren|language=English, Nauruan|cover=21 km2|population=10,000
+X ch09_nru.txt title_big=Nauru
+X ch06_yaren.txt title_big=Yaren
+X ch05_nzl.txt title_big=New Zealand|officialname=New Zealand|capital=Wellington|language=English, Maori|cover=270,534 km2|population=4.23 million
+X ch09_nzl.txt title_big=New Zealand
+X ch06_welin.txt title_big=Wellington
+X ch05_vut.txt title_big=Vanuatu|officialname=Republic of Vanuatu|capital=Port Vila|language=Bislama, English, French|cover=12,190 km2|population=220,000
+X ch09_vut.txt title_big=Vanuatu
+X ch06_pohtb.txt title_big=Port Vila
+X ch05_png.txt title_big=Papua New Guinea|officialname=Independent State of Papua New Guinea|capital=Port Moresby|language=English, others|cover=462,000 km2|population=6.19 million
+X ch09_png.txt title_big=Papua New Guinea
+X ch06_pohtm.txt title_big=Port Moresby
+X ch05_plw.txt title_big=Palau|officialname=Republic of Palau|capital=Melekeok|language=Palauan, English|cover=488 km2|population=20,000
+X ch09_plw.txt title_big=Palau
+X ch06_maruk.txt title_big=Melekeok
+X ch05_fji.txt title_big=Fiji|officialname=Republic of the Fiji Islands|capital=Suva|language=English, Fijian, others|cover=18,270 km2|population=830,000
+X ch09_fji.txt title_big=Fiji
+X ch06_suba.txt title_big=Suva
+X ch05_mhl.txt title_big=Marshall Islands|officialname=Republic of the Marshall Islands|capital=Majuro|language=Marshallese, English|cover=180 km2|population=53,000
+X ch09_mhl.txt title_big=Marshall Islands
+X ch06_majyu.txt title_big=Majuro
+X ch05_fsm.txt title_big=Micronesia|officialname=Federated States of Micronesia|capital=Palikir|language=English, others|cover=700 km2|population=110,000
+X ch09_fsm.txt title_big=Micronesia
+X ch06_parik.txt title_big=Palikir
+X ch04_eurasia.txt title_big=Eurasia
+X ch04_ogasawara.txt title_big=Ogasawara Islands
+X ch04_okinotorishima.txt title_big=Okinotorishima
+X ch04_karimantan.txt title_big=Borneo
+X ch04_sumatora.txt title_big=Sumatra
+X ch04_kainan.txt title_big=Hainan
+X ch04_bali.txt title_big=Bali
+X ch04_mindanao.txt title_big=Mindanao
+X ch04_kureta.txt title_big=Crete
+X ch04_korusika.txt title_big=Corsica
+X ch04_sitilia.txt title_big=Sicily
+X ch04_africa.txt title_big=Africa
+X ch04_northamerica.txt title_big=North America
+X ch04_aryushan.txt title_big=Aleutian Islands
+X ch04_greenland.txt title_big=Greenland
+X ch04_westindiaislands.txt title_big=West Indies
+X ch04_garapagos.txt title_big=Galapagos Islands
+X ch04_southamerica.txt title_big=South America
+X ch04_easter.txt title_big=Easter Island
+X ch04_tasmania.txt title_big=Tasmania
+X ch04_tahiti.txt title_big=Tahiti
+X ch04_newcaredonia.txt title_big=New Caledonia
+X ch04_nyuginia.txt title_big=New Guinea
+X ch04_antarctica.txt title_big=Antarctica
+X ch04_austraria.txt title_big=Australia
+X ch04_hawaii.txt title_big=Hawaiian Islands
+X ch04_mariana.txt title_big=Mariana Islands
+X ch04_java.txt title_big=Java
+X ch04_ruson.txt title_big=Luzon
+X ch04_arabiasea.txt title_big=Arabian Sea
+X ch04_indsea.txt title_big=Indian Ocean
+X ch04_ohotuksea.txt title_big=Sea of Okhotsk
+X ch04_northatlantic.txt title_big=North Atlantic Ocean
+X ch04_northpacific.txt title_big=North Pacific Ocean
+X ch04_yellowsea.txt title_big=Yellow Sea
+X ch04_redsea.txt title_big=Red Sea
+X ch04_chichukaisea.txt title_big=Mediterranean Sea
+X ch04_nihonsea.txt title_big=Sea of Japan
+X ch04_higashishinasea.txt title_big=East China Sea
+X ch04_pershasea.txt title_big=Persian Gulf
+X ch04_hokkaisea.txt title_big=North Sea
+X ch04_northsea.txt title_big=Arctic Ocean
+X ch04_southatlantic.txt title_big=South Atlantic Ocean
+X ch04_southpacific.txt title_big=South Pacific Ocean
+X ch04_mexcosea.txt title_big=Gulf of Mexico
+X ch04_nankyokusea.txt title_big=Southern Ocean
+X ch10_abusimbel.txt title_big=Nubian Monuments (Abu Simbel)
+X ch10_acropolis.txt title_big=Acropolis, Athens
+X ch10_ajanta.txt title_big=Ajanta Caves
+X ch10_alberobello.txt title_big=The Trulli of Alberobello
+X ch10_aletsch.txt title_big=Jungfrau-Aletsch-Bietschhorn
+X ch10_alhambra.txt title_big=Alhambra, Granada
+X ch10_altamira.txt title_big=Cave of Altamira
+X ch10_amazon.txt title_big=Central Amazon Conservation Complex
+X ch10_angkor.txt title_big=Angkor
+X ch10_ayersrock.txt title_big=Uluru-Kata Tjuta National Park
+X ch10_bam.txt title_big=Bam and its Cultural Landscape
+X ch10_bamiyan.txt title_big=Bamiyan Valley
+X ch10_berlin.txt title_big=Palaces and Parks of Potsdam and Berlin
+X ch10_borobudur.txt title_big=Borobudur Temple Compounds
+X ch10_canaima.txt title_big=Canaima National Park
+X ch10_canterbury.txt title_big=Canterbury Cathedral
+X ch10_chichen.txt title_big=Pre-Hispanic City of Chichen-Itza
+X ch10_cologne.txt title_big=Cologne Cathedral
+X ch10_cordilleras.txt title_big=Rice Terraces of the Cordilleras
+X ch10_davinci.txt title_big=Santa Maria delle Grazie
+X ch10_delphi.txt title_big=Archaeological Site of Delphi
+X ch10_elbe.txt title_big=Dresden Elbe Valley
+X ch10_florence.txt title_big=Historic Centre of Florence
+X ch10_galapagos.txt title_big=Galapagos Islands
+X ch10_gaudi.txt title_big=Works of Antoni Gaudi
+X ch10_genbakudome.txt title_big=Hiroshima Peace Memorial
+X ch10_glaciares.txt title_big=Los Glaciares
+X ch10_goreme.txt title_big=Goreme National Park
+X ch10_grandcanyon.txt title_big=Grand Canyon National Park
+X ch10_greatbarrier.txt title_big=Great Barrier Reef
+X ch10_greatwall.txt title_big=The Great Wall
+X ch10_greenwich.txt title_big=Maritime Greenwich
+X ch10_hawaii.txt title_big=Hawaii Volcanoes National Park
+X ch10_himeji.txt title_big=Himeji Castle
+X ch10_horyuji.txt title_big=Horyuji Temple
+X ch10_huanglong.txt title_big=Huanglong Scenic Area
+X ch10_iguas.txt title_big=Iguacu National Park
+X ch10_istanbul.txt title_big=Historic Areas of Istanbul
+X ch10_itsukushima.txt title_big=Itsukushima Shrine
+X ch10_iwami.txt title_big=Iwami Ginzan Silver Mine
+X ch10_kii.txt title_big=Kii Mountain Range
+X ch10_komodo.txt title_big=Komodo National Park
+X ch10_kremlin.txt title_big=Kremlin and Red Square
+X ch10_kyoto.txt title_big=Monuments of Ancient Kyoto
+X ch10_liberty.txt title_big=Statue of Liberty
+X ch10_londontower.txt title_big=Tower of London
+X ch10_machupicchu.txt title_big=Historic Sanctuary of Machu Picchu
+X ch10_messel.txt title_big=Messel Pit Fossil Site
+X ch10_meteora.txt title_big=Meteora
+X ch10_mogaocaves.txt title_big=Mogao Caves
+X ch10_mohenjodaro.txt title_big=Ruins at Moenjodaro
+X ch10_montsaint.txt title_big=Mont-Saint-Michel
+X ch10_nara.txt title_big=Monuments of Ancient Nara
+X ch10_nasca.txt title_big=Nasca Lines
+X ch10_nikko.txt title_big=Shrines and Temples of Nikko
+X ch10_olympia.txt title_big=Archaeological Site of Olympia
+X ch10_operahouse.txt title_big=Sydney Opera House
+X ch10_palmyra.txt title_big=Site of Palmyra
+X ch10_persepolis.txt title_big=Persepolis
+X ch10_petra.txt title_big=Petra
+X ch10_piazza.txt title_big=Piazza del Duomo, Pisa
+X ch10_pompeii.txt title_big=Pompeii
+X ch10_porto.txt title_big=Historic Centre of Porto
+X ch10_potala.txt title_big=Potala Palace, Lhasa
+X ch10_praha.txt title_big=Historic Centre of Prague
+X ch10_pyramid.txt title_big=Memphis and its Pyramids
+X ch10_qin.txt title_big=Mausoleum of the First Qin Emperor
+X ch10_rapanui.txt title_big=Rapa Nui National Park
+X ch10_rockies.txt title_big=Canadian Rocky Mountain Parks
+X ch10_rome.txt title_big=Historic Centre of Rome
+X ch10_ryukyu.txt title_big=Sites of the Ryukyu Kingdom
+X ch10_saintpetersburg.txt title_big=Historic Centre of Saint Petersburg
+X ch10_salzburg.txt title_big=Historic Centre of Salzburg
+X ch10_samarra.txt title_big=Samarra Archaeological City
+X ch10_seine.txt title_big=Paris, Banks of the Seine
+X ch10_seokguram.txt title_big=Seokguram and Bulguksa Temple
+X ch10_serengeti.txt title_big=Serengeti National Park
+X ch10_shirakami.txt title_big=Shirakami-Sanchi
+X ch10_shirakawa.txt title_big=Shirakawa-go and Gokayama
+X ch10_shiretoko.txt title_big=Shiretoko
+X ch10_stonehenge.txt title_big=Stonehenge
+X ch10_sukhotai.txt title_big=Historic Town of Sukhothai
+X ch10_tajmahal.txt title_big=Taj Mahal
+X ch10_tasmania.txt title_big=Tasmanian Wilderness
+X ch10_teotihuacan.txt title_big=Pre-Hispanic City of Teotihuacan
+X ch10_thebes.txt title_big=Ancient Thebes
+X ch10_toledo.txt title_big=Historic City of Toledo
+X ch10_vatican.txt title_big=Vatican City
+X ch10_venice.txt title_big=Venice and its Lagoon
+X ch10_versailles.txt title_big=Palace of Versailles
+X ch10_victoriafalls.txt title_big=Victoria Falls
+X ch10_wahipounamu.txt title_big=Te Wahipounamu
+X ch10_wien.txt title_big=Historic Centre of Vienna
+X ch10_yakushima.txt title_big=Yakushima
+X ch10_yellowstone.txt title_big=Yellowstone National Park
+X ch10_yosemite.txt title_big=Yosemite National Park
+X ch10_zimbabwe.txt title_big=Great Zimbabwe National Monument
+X ch11_antaeusukuaw.txt title_big=Antaeus Stag Beetle
+X ch11_atorasukabuto.txt title_big=Atlas Beetle
+X ch11_barifutamata.txt title_big=Parry's Fork-horned Stag Beetle
+X ch11_dedeeerukuwa.txt title_big=Didier's Stag Beetle
+X ch11_elaphusmiyama.txt title_big=Elaphus Lucanus Stag Beetle
+X ch11_erafusu.txt title_big=Elaphus Slender Stag Beetle
+X ch11_femorarisu.txt title_big=Femoralis Shining Stag Beetle
+X ch11_girafanokokuwa.txt title_big=Giraffe Stag Beetle
+X ch11_gohonkabuto.txt title_big=Five-horned Beetle
+X ch11_gurantosirokabuto.txt title_big=Grant's White Beetle
+X ch11_herakuresukabuto.txt title_big=Hercules Beetle
+X ch11_himekabuto.txt title_big=Little Rhinoceros Beetle
+X ch11_japanhirata.txt title_big=Flat Stag Beetle
+X ch11_kentaookabuto.txt title_big=Centaurus Beetle
+X ch11_kogasira.txt title_big=Kogashira Stag Beetle
+X ch11_kohkasasukabuto.txt title_big=Caucasus Beetle
+X ch11_marumune.txt title_big=Round-chested Beetle
+X ch11_mengatakuwa.txt title_big=Melly's Mask Stag Beetle
+X ch11_miyamakuwa.txt title_big=Miyama Stag Beetle
+X ch11_morenkanpu.txt title_big=Moellenkamp's Golden Stag Beetle
+X ch11_nepuchunkabuto.txt title_big=Neptune Beetle
+X ch11_nihonkabuto.txt title_big=Japanese Rhinoceros Beetle
+X ch11_nihonnokokuwa.txt title_big=Saw Stag Beetle
+X ch11_nihonookuwa.txt title_big=Great Stag Beetle
+X ch11_nijikuwa.txt title_big=Rainbow Stag Beetle
+X ch11_nokogiri.txt title_big=Saw-armed Rhinoceros Beetle
+X ch11_oosika.txt title_big=Westwood's Great Deer Stag Beetle
+X ch11_shennkuringu.txt title_big=Schenkling's Great Stag Beetle
+X ch11_tarandosukuwa.txt title_big=Tarandus Stag Beetle
+X ch11_tiwanmiyama.txt title_big=Taiwan Miyama Stag Beetle
+X ch11_yoroppamiyamakuwa.txt title_big=European Stag Beetle
+X ch11_zoukabuto.txt title_big=Elephant Beetle
+X ch12_akurokanto.txt title_big=Acrocanthosaurus
+X ch12_alo.txt title_big=Allosaurus
+X ch12_ankiro.txt title_big=Ankylosaurus
+X ch12_apato.txt title_big=Apatosaurus
+X ch12_argentino.txt title_big=Argentinosaurus
+X ch12_arkeop.txt title_big=Archaeopteryx
+X ch12_burakio.txt title_big=Brachiosaurus
+X ch12_dimero.txt title_big=Dimetrodon
+X ch12_dinonix.txt title_big=Deinonychus
+X ch12_diprodox.txt title_big=Diplodocus
+X ch12_dirofo.txt title_big=Dilophosaurus
+X ch12_doroike.txt title_big=Dromiceiomimus
+X ch12_edafo.txt title_big=Edaphosaurus
+X ch12_edomonto.txt title_big=Edmontosaurus
+X ch12_erasumo.txt title_big=Elasmosaurus
+X ch12_euoproke.txt title_big=Euoplocephalus
+X ch12_fayango.txt title_big=Huayangosaurus
+X ch12_fukui.txt title_big=Fukuiraptor
+X ch12_giganoto.txt title_big=Giganotosaurus
+X ch12_iguano.txt title_big=Iguanodon
+X ch12_ikuchio.txt title_big=Ichthyosaurus
+X ch12_kamara.txt title_big=Camarasaurus
+X ch12_karato.txt title_big=Ceratosaurus
+X ch12_karukarodont.txt title_big=Carcharodontosaurus
+X ch12_karuno.txt title_big=Carnotaurus
+X ch12_kentoro.txt title_big=Kentrosaurus
+X ch12_koero.txt title_big=Coelophysis
+X ch12_konpsog.txt title_big=Compsognathus
+X ch12_kuetual.txt title_big=Quetzalcoatlus
+X ch12_mamenti.txt title_big=Mamenchisaurus
+X ch12_megaro.txt title_big=Megalosaurus
+X ch12_molfo.txt title_big=Monolophosaurus
+X ch12_oruni.txt title_big=Ornithomimus
+X ch12_oviraptl.txt title_big=Oviraptor
+X ch12_pakikero.txt title_big=Pachycephalosaurus
+X ch12_patago.txt title_big=Patagosaurus
+X ch12_perekani.txt title_big=Pelecanimimus
+X ch12_purateo.txt title_big=Plateosaurus
+X ch12_puteranodon.txt title_big=Pteranodon
+X ch12_ranfo.txt title_big=Rhamphorhynchus
+X ch12_resoto.txt title_big=Lesothosaurus
+X ch12_roeto.txt title_big=Rhoetosaurus
+X ch12_seizumo.txt title_big=Seismosaurus
+X ch12_shoni.txt title_big=Shonisaurus
+X ch12_shuno.txt title_big=Shunosaurus
+X ch12_spino.txt title_big=Spinosaurus
+X ch12_sukomimusu.txt title_big=Suchomimus
+X ch12_super.txt title_big=Supersaurus
+X ch12_sutego.txt title_big=Stegosaurus
+X ch12_suzuki.txt title_big=Futabasaurus suzukii
+X ch12_talbo.txt title_big=Tarbosaurus
+X ch12_tejirino.txt title_big=Therizinosaurus
+X ch12_titano.txt title_big=Titanosaurus
+X ch12_torikera.txt title_big=Triceratops
+X ch12_trex.txt title_big=Tyrannosaurus
+X ch12_velokira.txt title_big=Velociraptor
+X ch12_yudimoru.txt title_big=Eudimorphodon
+X ch12_zunngari.txt title_big=Dsungaripterus
+X ch99_africa.txt title_big=Africa
+X ch99_asia.txt title_big=Asia
+X ch99_dateline.txt title_big=Date Line
+X ch99_equator.txt title_big=Equator
+X ch99_europe.txt title_big=Europe
+X ch99_melanesia.txt title_big=Melanesia
+X ch99_micronesia.txt title_big=Micronesia
+X ch99_middleeast.txt title_big=Middle East
+X ch99_northamerica.txt title_big=North America
+X ch99_northcapricorn.txt title_big=Tropic of Cancer
+X ch99_northpole.txt title_big=North Pole
+X ch99_oceania.txt title_big=Oceania
+X ch99_polynesia.txt title_big=Polynesia
+X ch99_southamerica.txt title_big=South America
+X ch99_southcapricorn.txt title_big=Tropic of Capricorn
+X ch99_southpole.txt title_big=South Pole
+X ch99_northarea.txt title_big=Arctic
+X ch99_southarea.txt title_big=Antarctic
+X ch98_aden.txt title_big=Aden
+X ch98_aliskandariyah.txt title_big=Alexandria
+X ch98_almaty.txt title_big=Almaty
+X ch98_barcelona.txt title_big=Barcelona
+X ch98_birmingham.txt title_big=Birmingham
+X ch98_busan.txt title_big=Busan
+X ch98_capetown.txt title_big=Cape Town
+X ch98_casablanca.txt title_big=Casablanca
+X ch98_chicago.txt title_big=Chicago
+X ch98_chongqing.txt title_big=Chongqing
+X ch98_colombo.txt title_big=Colombo
+X ch98_dubayy.txt title_big=Dubai
+X ch98_fukuoka.txt title_big=Fukuoka
+X ch98_guayaquil.txt title_big=Guayaquil
+X ch98_hamburg.txt title_big=Hamburg
+X ch98_hochiminh.txt title_big=Ho Chi Minh City
+X ch98_hongkong.txt title_big=Hong Kong
+X ch98_istanbul.txt title_big=Istanbul
+X ch98_johannesburg.txt title_big=Johannesburg
+X ch98_karachi.txt title_big=Karachi
+X ch98_kolkata.txt title_big=Kolkata
+X ch98_kyoto.txt title_big=Kyoto
+X ch98_lagos.txt title_big=Lagos
+X ch98_losangels.txt title_big=Los Angeles
+X ch98_lyon.txt title_big=Lyon
+X ch98_marseille.txt title_big=Marseille
+X ch98_mecca.txt title_big=Mecca
+X ch98_melbourne.txt title_big=Melbourne
+X ch98_milano.txt title_big=Milan
+X ch98_montreal.txt title_big=Montreal
+X ch98_mumbai.txt title_big=Mumbai
+X ch98_munchen.txt title_big=Munich
+X ch98_napoli.txt title_big=Naples
+X ch98_newyork.txt title_big=New York
+X ch98_oakland.txt title_big=Oakland
+X ch98_osaka.txt title_big=Osaka
+X ch98_philadelphia.txt title_big=Philadelphia
+X ch98_riodejaneiro.txt title_big=Rio de Janeiro
+X ch98_samarqand.txt title_big=Samarqand
+X ch98_sanfrancisco.txt title_big=San Francisco
+X ch98_sanktpeterburg.txt title_big=Saint Petersburg
+X ch98_saopaulo.txt title_big=Sao Paulo
+X ch98_sapporo.txt title_big=Sapporo
+X ch98_seattle.txt title_big=Seattle
+X ch98_shanghai.txt title_big=Shanghai
+X ch98_surabaja.txt title_big=Surabaja
+X ch98_sydney.txt title_big=Sydney
+X ch98_tronto.txt title_big=Toronto
+X ch98_vancouver.txt title_big=Vancouver
+X ch07_aichiken.txt title_big=Aichi|tree=Japanese red maple|flower=Rabbit-ear iris|bird=Scops owl|cover=5,115 km2|population=7.26 million|capital=Nagoya
+X ch07_akitaken.txt title_big=Akita|tree=Akita cedar|flower=Butterbur|bird=Copper pheasant|cover=11,434 km2|population=1.15 million|capital=Akita
+X ch07_aomoriken.txt title_big=Aomori|tree=Hiba|flower=Apple blossom|bird=Swan|cover=8,918 km2|population=1.44 million|capital=Aomori
+X ch07_chibaken.txt title_big=Chiba|tree=Yew plum pine|flower=Rapeseed|bird=Meadow bunting|cover=5,082 km2|population=6.06 million|capital=Chiba
+X ch07_ehimeken.txt title_big=Ehime|tree=Pine|flower=Orange blossom|bird=Japanese robin|cover=5,677 km2|population=1.47 million|capital=Matsuyama
+X ch07_fukuiken.txt title_big=Fukui|tree=Pine|flower=Narcissus|bird=Thrush|cover=4,189 km2|population=820,000|capital=Fukui
+X ch07_fukuokaken.txt title_big=Fukuoka|tree=Azalea|flower=Plum|bird=Bush warbler|cover=4,844 km2|population=5.05 million|capital=Fukuoka
+X ch07_fukushimaken.txt title_big=Fukushima|tree=Zelkova|flower=Rhododendron|bird=Flycatcher|cover=13,783 km2|population=2.09 million|capital=Fukushima
+X ch07_gifuken.txt title_big=Gifu|tree=Yew|flower=Milk vetch|bird=Ptarmigan|cover=9,768 km2|population=2.11 million|capital=Gifu
+X ch07_gummaken.txt title_big=Gunma|tree=Black pine|flower=Renge azalea|bird=Copper pheasant|cover=6,363 km2|population=2.02 million|capital=Maebashi
+X ch07_hiroshimaken.txt title_big=Hiroshima|tree=Maple|flower=Maple|bird=Loon|cover=8,479 km2|population=2.88 million|capital=Hiroshima
+X ch07_hokkaido.txt title_big=Hokkaido|tree=Yezo spruce|flower=Rugosa rose|bird=Red-crowned crane|cover=83,456 km2|population=5.63 million|capital=Sapporo
+X ch07_hyogoken.txt title_big=Hyogo|tree=Camphor|flower=Nojigiku daisy|bird=Stork|cover=8,395 km2|population=5.59 million|capital=Kobe
+X ch07_ibaragiken.txt title_big=Ibaraki|tree=Plum|flower=Rose|bird=Skylark|cover=6,096 km2|population=2.98 million|capital=Mito
+X ch07_ishikawaken.txt title_big=Ishikawa|tree=Ate (hiba)|flower=Black lily|bird=Golden eagle|cover=4,185 km2|population=1.17 million|capital=Kanazawa
+X ch07_iwateken.txt title_big=Iwate|tree=Nanbu red pine|flower=Paulownia|bird=Pheasant|cover=15,279 km2|population=1.39 million|capital=Morioka
+X ch07_kagawaken.txt title_big=Kagawa|tree=Olive|flower=Olive|bird=Lesser cuckoo|cover=1,862 km2|population=1.01 million|capital=Takamatsu
+X ch07_kagoshimaken.txt title_big=Kagoshima|tree=Coral tree, camphor|flower=Kyushu azalea|bird=Lidth's jay|cover=9,043 km2|population=1.75 million|capital=Kagoshima
+X ch07_kanagawaken.txt title_big=Kanagawa|tree=Ginkgo|flower=Gold-banded lily|bird=Gull|cover=2,416 km2|population=8.79 million|capital=Yokohama
+X ch07_kochiken.txt title_big=Kochi|tree=Yanase cedar|flower=Bayberry|bird=Fairy pitta|cover=7,105 km2|population=800,000|capital=Kochi
+X ch07_kumamotoken.txt title_big=Kumamoto|tree=Camphor|flower=Gentian|bird=Skylark|cover=6,403 km2|population=1.84 million|capital=Kumamoto
+X ch07_kyotafu.txt title_big=Kyoto|tree=Kitayama cedar|flower=Weeping cherry|bird=Shearwater|cover=4,613 km2|population=2.65 million|capital=Kyoto
+X ch07_mieken.txt title_big=Mie|tree=Jingu cedar|flower=Iris|bird=Plover|cover=5,761 km2|population=1.87 million|capital=Tsu
+X ch07_miyagiken.txt title_big=Miyagi|tree=Zelkova|flower=Bush clover|bird=Wild goose|cover=6,862 km2|population=2.36 million|capital=Sendai
+X ch07_miyazakiken.txt title_big=Miyazaki|tree=Phoenix palm|flower=Crinum lily|bird=Copper pheasant|cover=6,346 km2|population=1.15 million|capital=Miyazaki
+X ch07_naganoken.txt title_big=Nagano|tree=White birch|flower=Gentian|bird=Ptarmigan|cover=13,105 km2|population=2.2 million|capital=Nagano
+X ch07_nagasakiken.txt title_big=Nagasaki|tree=Camellia, cypress|flower=Unzen azalea|bird=Mandarin duck|cover=4,095 km2|population=1.48 million|capital=Nagasaki
+X ch07_naraken.txt title_big=Nara|tree=Cedar|flower=Nara cherry|bird=Japanese robin|cover=3,691 km2|population=1.42 million|capital=Nara
+X ch07_niigataken.txt title_big=Niigata|tree=Snow camellia|flower=Tulip|bird=Crested ibis|cover=10,789 km2|population=2.43 million|capital=Niigata
+X ch07_okayamaken.txt title_big=Okayama|tree=Red pine|flower=Peach blossom|bird=Pheasant|cover=7,009 km2|population=1.96 million|capital=Okayama
+X ch07_okinawaken.txt title_big=Okinawa|tree=Ryukyu pine|flower=Coral tree|bird=Okinawa woodpecker|cover=2,275 km2|population=1.36 million|capital=Naha
+X ch07_ooitaken.txt title_big=Oita|tree=Bungo plum|flower=Bungo plum|bird=White-eye|cover=5,099 km2|population=1.21 million|capital=Oita
+X ch07_osakafu.txt title_big=Osaka|tree=Ginkgo|flower=Primrose, plum|bird=Shrike|cover=1,897 km2|population=8.82 million|capital=Osaka
+X ch07_sagaken.txt title_big=Saga|tree=Camphor|flower=Camphor blossom|bird=Magpie|cover=2,440 km2|population=870,000|capital=Saga
+X ch07_saitamaken.txt title_big=Saitama|tree=Zelkova|flower=Primrose|bird=Collared dove|cover=3,767 km2|population=7.05 million|capital=Saitama
+X ch07_shigaken.txt title_big=Shiga|tree=Maple|flower=Rhododendron|bird=Little grebe|cover=3,794 km2|population=1.38 million|capital=Otsu
+X ch07_shimaneken.txt title_big=Shimane|tree=Black pine|flower=Peony|bird=Whooper swan|cover=6,708 km2|population=740,000|capital=Matsue
+X ch07_shizuokaken.txt title_big=Shizuoka|tree=Osmanthus|flower=Azalea|bird=Flycatcher|cover=7,329 km2|population=3.79 million|capital=Shizuoka
+X ch07_tochigiken.txt title_big=Tochigi|tree=Horse chestnut|flower=Yashio azalea|bird=Blue flycatcher|cover=6,408 km2|population=2.02 million|capital=Utsunomiya
+X ch07_tokushimaken.txt title_big=Tokushima|tree=Bayberry|flower=Sudachi blossom|bird=White heron|cover=4,146 km2|population=810,000|capital=Tokushima
+X ch07_tokyoto.txt title_big=Tokyo|tree=Ginkgo|flower=Yoshino cherry|bird=Black-headed gull|cover=2,103 km2|population=12.58 million|capital=Shinjuku
+X ch07_tottori.txt title_big=Tottori|tree=Daisen yew|flower=Pear blossom|bird=Mandarin duck|cover=3,507 km2|population=610,000|capital=Tottori
+X ch07_toyamaken.txt title_big=Toyama|tree=Tateyama cedar|flower=Tulip|bird=Ptarmigan|cover=2,046 km2|population=1.11 million|capital=Toyama
+X ch07_yakayamaken.txt title_big=Wakayama|tree=Ubame oak|flower=Plum|bird=White-eye|cover=4,726 km2|population=1.04 million|capital=Wakayama
+X ch07_yamagataken.txt title_big=Yamagata|tree=Cherry|flower=Safflower|bird=Mandarin duck|cover=6,652 km2|population=1.22 million|capital=Yamagata
+X ch07_yamaguchiken.txt title_big=Yamaguchi|tree=Red pine|flower=Citrus blossom|bird=Hooded crane|cover=6,112 km2|population=1.49 million|capital=Yamaguchi
+X ch07_yamanashiken.txt title_big=Yamanashi|tree=Maple|flower=Fuji cherry|bird=Bush warbler|cover=4,201 km2|population=890,000|capital=Kofu
+W af7ac 926e8b858b56
+S af798 10
+S af7a4 6
+S af7ac 18 Turn it
+S af7c0 24 Touch a region
+S af894 10
+S af8a0 8
+S af8ac 8
+S af8b8 4
+S af8c0 18 Turn it
+S af8d4 30 Touch a continent or ocean
+S af8f4 24 Zoom in or out
+S af910 22 Touch a country
+S afff4 8
+S b0000 10
+S b000c 10 Choose
+S b0018 28 Pick a top ten
+S b0038 18 Turn it
+R b015c 59 Official name: 
+R b0198 45 Area: 
+R b01c8 45 Population: 
+R b01f8 43 Capital: 
+R b0224 49 Language: 
+R b02a0 63 Capital: 
+R b02e0 76 Tree: 
+R b0330 78 Flower: 
+R b0380 78 Bird: 
+R b03d0 76 Bird: 
+R b0420 76 Bird: 
+R b0470 78 Bird: 
+R b04c0 76 Flower: 
+R b0510 76 Flower: 
+R b0560 78 Flower: 
+R b0648 76 Tree: 
+R b0698 61 Capital: 
+R b06d8 61 Seat: 
+R b0718 63 Capital: 
+S b0d20 8
+S b0d2c 6
+S b0d34 12
+S b0d44 10 Choose
+S b0d50 26 Pick a prefecture
+S b18b4 8
+S b18c0 10
+S b18cc 10 Choose
+S b18d8 18 Pick a quiz
+S b18ec 36 Answer by touching the globe
+R b19d4 100 Which country has this flag?
+R b1a3c 16 Where is it?
+R b1a50 76 Question 1
+R b1aa0 76 Question 2
+R b1af0 76 Question 3
+R b1b40 76 Question 4
+R b1b90 76 Question 5
+R b1be0 84 The answer
+R b1c38 10 In Asia
+R b1c44 14 In Europe
+R b1c54 12 In Africa
+R b1c64 49 In North America
+R b1c98 51 In South America
+R b1ccc 14 In Oceania
+R b1cdc 88 Near latitude %d N
+R b1d38 90 Near longitude %d E
+R b1d94 90 Near longitude %d W
+R b1df0 88 Near latitude %d S
+R b1e4c 57 In the southern half
+R b1e88 55 In the northern half
+R b1ec0 41 Japan
+S b1f4c 8
+S b1f58 6
+S b1f60 6
+S b1f68 6
+S b1f70 6
+S b1f78 12
+S b1f88 10 Choose
+S b1f94 24 Back to the regions
+S b1fb0 16 Pick a flag
+S b1fc4 20 Pick a place
+S b1fdc 28 Pick a beetle
+S b1ffc 16 Pick a dinosaur
+R b20f0 141 Type a name in kana.
+R c06dc 59 About TV Globe
+R c0718 51 Clear data
+R c074c 67 All your data will be erased.
+R c0790 16 Are you sure?
+R c07a4 53 Erased.

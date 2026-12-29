@@ -1,0 +1,10 @@
+# Epoch TV Globe: the best scores in its settings memory (32-bit, 0xFFFFFFFF = never written)
+country1 | Found It | Score in Find the Country | 10 | u32:save[0x20c] > 0 && u32:save[0x20c] < 1000000
+country2 | Well Travelled | Score 150,000 in Find the Country | 25 | u32:save[0x20c] >= 150000 && u32:save[0x20c] < 1000000
+country3 | Globetrotter | Score 250,000 in Find the Country | 50 | u32:save[0x20c] >= 250000 && u32:save[0x20c] < 1000000
+capital1 | Capital Idea | Score in Find the Capital | 10 | u32:save[0x210] > 0 && u32:save[0x210] < 1000000
+capital2 | City Break | Score 150,000 in Find the Capital | 25 | u32:save[0x210] >= 150000 && u32:save[0x210] < 1000000
+capital3 | Diplomat | Score 250,000 in Find the Capital | 50 | u32:save[0x210] >= 250000 && u32:save[0x210] < 1000000
+flag1 | Flying the Flag | Score in Find the Flag | 10 | u32:save[0x214] > 0 && u32:save[0x214] < 1000000
+flag2 | Standard Bearer | Score 150,000 in Find the Flag | 25 | u32:save[0x214] >= 150000 && u32:save[0x214] < 1000000
+flag3 | Vexillologist | Score 250,000 in Find the Flag | 50 | u32:save[0x214] >= 250000 && u32:save[0x214] < 1000000

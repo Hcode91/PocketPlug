@@ -80,6 +80,9 @@ public:
     virtual void mediaEject(int drive) { (void)drive; }
     // Bit n set = drive n was busy recently (activity lights)
     virtual int mediaActivity() { return 0; }
+    // English written into the game's own data instead of over the picture: true if the core did it itself (null = the
+    // original language again). The game starts again.
+    virtual bool translate(const std::string* text, std::string& error) { (void)text; (void)error; return false; }
 
     // Achievements: the memory their rules read, main RAM first. Cores without it get none.
     virtual void memory(std::vector<MemRegion>& out) { (void)out; }

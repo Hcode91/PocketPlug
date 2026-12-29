@@ -1,0 +1,536 @@
+1|Azerbaijan|47.57|40.14
+2|Afghanistan|67.71|33.93
+3|United Arab Emirates|53.85|23.42
+4|Armenia|45.04|40.07
+5|Yemen|48.52|15.56
+6|Israel|34.85|31.05
+7|Iraq|43.68|33.22
+8|Iran|53.69|32.43
+9|India|78.96|20.59
+10|Indonesia|119.58|-3.46
+11|Uzbekistan|64.58|41.38
+12|Oman|55.92|21.51
+13|Kazakhstan|66.92|48.02
+14|Qatar|51.18|25.35
+15|Cambodia|104.99|12.57
+16|Cyprus|33.43|35.13
+17|Kyrgyzstan|74.76|41.2
+18|Kuwait|47.48|29.31
+19|Georgia|43.35|42.31
+20|Saudi Arabia|45.07|23.88
+21|Syria|38.99|34.8
+22|Singapore|103.85|1.29
+23|Sri Lanka|80.77|7.87
+24|Thailand|100.99|15.87
+25|South Korea|127.77|35.91
+26|Tajikistan|71.27|38.86
+27|China|104.19|35.86
+28|North Korea|127.51|40.34
+29|Turkmenistan|59.56|38.97
+30|Turkey|35.24|38.96
+31|Japan|138.25|36.2
+32|Nepal|84.12|28.39
+33|Bahrain|50.63|25.93
+34|Pakistan|69.35|30.38
+35|Bangladesh|90.35|23.68
+36|East Timor|125.57|-8.55
+37|Philippines|122.01|13.88
+38|Bhutan|90.35|27.52
+39|Brunei|114.73|4.88
+40|Vietnam|108.43|13.66
+41|Malaysia|101.99|4.45
+42|Myanmar|96.1|21.73
+43|Maldives|73.51|4.17
+44|Mongolia|103.85|46.86
+45|Jordan|36.6|31.24
+46|Laos|102.78|19.39
+47|Lebanon|36.16|34.41
+48|Iceland|-19.02|64.96
+49|Ireland|-8.24|53.41
+50|Albania|20.19|41.15
+51|Andorra|1.52|42.5
+52|United Kingdom|-3.43|55.38
+53|Italy|12.56|41.87
+54|Ukraine|31.16|48.37
+55|Estonia|25.01|58.59
+56|Austria|14.58|47.63
+57|Netherlands|5.29|52.13
+58|Greece|21.82|39.07
+59|Croatia|16.31|45.4
+60|Kosovo|20.9|42.6
+61|San Marino|12.45|43.94
+62|Switzerland|8.08|46.98
+63|Sweden|16.96|63.93
+64|Spain|-3.75|40.46
+65|Slovakia|19.24|48.69
+66|Slovenia|14.41|46.19
+67|Serbia|20.91|44.11
+68|Czech Republic|15.38|49.75
+69|Denmark|9.5|56.26
+70|Germany|10.15|51.12
+71|Norway|8.83|61.56
+72|Vatican City|12.45|41.9
+73|Hungary|19.29|47.04
+74|Finland|26.23|64.52
+75|France|2.21|46.49
+76|Bulgaria|25.48|42.73
+77|Belarus|27.68|53.59
+78|Belgium|4.74|50.73
+79|Poland|19.0|52.4
+80|Bosnia and Herzegovina|17.68|43.92
+81|Portugal|-8.12|39.74
+82|Macedonia|21.43|41.61
+83|Malta|14.51|35.89
+84|Monaco|7.29|43.77
+85|Moldova|28.56|47.33
+86|Montenegro|19.25|42.44
+87|Latvia|26.19|56.99
+88|Lithuania|23.73|55.32
+89|Liechtenstein|9.52|47.13
+90|Romania|25.0|45.82
+91|Luxembourg|6.13|49.6
+92|Russia|105.32|61.52
+93|Algeria|2.72|28.18
+94|Angola|17.35|-12.21
+95|Uganda|32.87|1.58
+96|Egypt|29.26|26.5
+97|Ethiopia|39.63|8.84
+98|Eritrea|38.75|15.62
+99|Ghana|-1.4|7.01
+100|Cape Verde|-24.01|16.0
+101|Gabon|11.55|-0.74
+102|Cameroon|12.35|7.37
+103|Gambia|-15.99|13.41
+104|Guinea|-10.72|9.95
+105|Guinea-Bissau|-14.98|12.08
+106|Kenya|37.61|0.43
+107|Ivory Coast|-5.53|7.36
+108|Comoros|43.59|-12.21
+109|Congo|15.9|0.17
+110|DR Congo|23.9|-2.98
+111|Sao Tome and Principe|6.74|0.33
+112|Zambia|27.68|-13.58
+113|Sierra Leone|-11.78|8.46
+114|Djibouti|43.14|11.61
+115|Zimbabwe|29.15|-19.02
+116|Sudan|29.88|13.83
+117|Swaziland|31.14|-26.33
+118|Seychelles|55.45|-4.62
+119|Equatorial Guinea|9.93|1.66
+120|Senegal|-15.11|14.6
+121|Somalia|45.61|4.25
+122|Tanzania|34.98|-6.4
+123|Chad|18.72|15.62
+124|Central African Republic|21.35|6.83
+125|Tunisia|9.14|34.23
+126|Togo|1.14|8.58
+127|Nigeria|8.21|9.53
+128|Namibia|18.49|-22.96
+129|Niger|9.46|17.22
+130|Burkina Faso|-1.53|12.55
+131|Burundi|29.91|-3.37
+132|Benin|2.32|9.53
+133|Botswana|23.73|-22.26
+134|Madagascar|46.23|-19.39
+135|Malawi|33.76|-13.98
+136|Mali|-2.19|17.39
+137|South Africa|22.67|-29.76
+138|Mauritius|57.5|-20.16
+139|Mauritania|-10.01|20.13
+140|Mozambique|35.5|-17.3
+141|Morocco|-7.29|31.72
+142|Libya|18.01|27.44
+143|Liberia|-10.79|6.3
+144|Rwanda|30.09|-1.95
+145|Lesotho|28.12|-29.61
+146|United States|-95.71|37.09
+147|Antigua and Barbuda|-61.79|17.06
+148|El Salvador|-88.63|13.79
+149|Canada|-111.79|60.06
+150|Cuba|-79.01|21.86
+151|Guatemala|-90.57|15.32
+152|Grenada|-61.56|12.12
+153|Costa Rica|-83.97|10.01
+154|Jamaica|-77.25|18.31
+155|Saint Kitts and Nevis|-62.72|17.3
+156|Saint Vincent|-61.22|13.15
+157|Saint Lucia|-60.86|14.17
+158|Dominican Republic|-70.16|18.74
+159|Dominica|-61.37|15.41
+160|Trinidad and Tobago|-61.17|10.53
+161|Nicaragua|-84.77|12.94
+162|Haiti|-72.59|19.35
+163|Bahamas|-77.43|24.96
+164|Barbados|-59.45|13.15
+165|Belize|-88.76|16.93
+166|Honduras|-87.23|14.9
+167|Mexico|-102.39|24.0
+168|Argentina|-65.21|-35.31
+169|Uruguay|-56.16|-32.84
+170|Ecuador|-78.39|-1.4
+171|Guyana|-59.19|4.69
+172|Colombia|-74.29|4.57
+173|Suriname|-56.29|4.03
+174|Chile|-71.71|-35.46
+175|Panama|-80.28|8.79
+176|Paraguay|-58.71|-23.4
+177|Brazil|-54.84|-8.4
+178|Venezuela|-65.21|7.36
+179|Peru|-75.41|-9.1
+180|Bolivia|-65.21|-16.46
+181|Australia|134.47|-25.16
+182|Kiribati|-170.0|-5.0
+183|Samoa|-171.7|-13.83
+184|Solomon Islands|159.95|-9.43
+185|Tuvalu|179.19|-8.52
+186|Tonga|-175.2|-21.13
+187|Nauru|166.91|-0.53
+188|New Zealand|172.61|-42.55
+189|Vanuatu|168.32|-17.73
+190|Papua New Guinea|146.6|-7.36
+191|Palau|134.62|7.5
+192|Fiji|178.43|-18.15
+193|Marshall Islands|171.37|7.1
+194|Micronesia|158.16|6.92
+401|Aru Islands|134.38|-6.14
+402|Andaman Islands|92.78|12.5
+403|Eurasia|98.43|56.55
+405|Ogasawara Islands|142.2|27.07
+406|Oki-Daito Island|131.11|24.28
+407|Okinotorishima|136.04|20.25
+408|Kai Islands|132.97|-5.74
+409|Sakhalin|142.77|50.56
+411|Borneo|114.25|0.7
+412|Kyushu|131.08|32.71
+413|Kerguelen Islands|69.6|-49.38
+414|Samar|125.06|12.08
+415|Shikoku|133.46|33.76
+417|Sumatra|102.21|-1.23
+418|Sulawesi|120.36|-2.1
+419|Sumba|119.92|-9.7
+420|Sumbawa|117.81|-8.75
+421|Severnaya Zemlya|96.67|79.74
+422|Socotra|53.78|12.49
+423|Taiwan|120.98|23.68
+424|Tanimbar Islands|131.39|-7.53
+425|Kuril Islands|152.75|47.6
+426|Timor|124.8|-9.36
+427|Okinawa|127.68|26.2
+428|Nicobar Islands|93.4|8.05
+429|Negros|122.87|9.83
+430|New Siberian Islands|141.67|75.4
+431|Hainan|109.59|19.35
+432|Palawan|118.43|9.51
+433|Bali|115.26|-8.23
+435|Bangka|105.99|-2.19
+437|Flores|120.93|-8.66
+438|Hokkaido|142.77|43.42
+439|Maluku Islands|127.96|0.83
+440|Minamitorishima|153.58|24.17
+441|Mindanao|124.89|7.53
+442|Mindoro|121.13|12.89
+443|Mentawai Islands|99.68|-2.28
+446|Crete|25.0|35.2
+447|Corsica|9.09|42.16
+448|Sardinia|8.96|40.21
+449|Sicily|14.41|37.47
+450|Svalbard|23.67|77.55
+451|Franz Josef Land|56.6|80.58
+454|Novaya Zemlya|60.15|73.46
+455|Faroe Islands|-6.85|62.1
+456|Majorca|2.9|39.6
+457|Canary Islands|-16.47|27.95
+459|Africa|20.74|10.14
+461|Mayotte|45.15|-12.79
+462|Reunion|55.48|-21.48
+463|North America|-105.26|54.52
+464|Aleutian Islands|178.0|52.0
+465|Victoria Island|-108.98|70.84
+467|Queen Charlotte Is.|-132.27|53.5
+468|Greenland|-41.57|77.44
+469|Kodiak Island|-153.45|57.51
+470|Southampton Island|-84.72|64.62
+471|Devon Island|-86.83|75.05
+472|Newfoundland|-56.25|48.57
+473|Baffin Island|-73.82|70.14
+475|Bermuda|-64.79|32.31
+476|Vancouver Island|-125.85|49.83
+477|Banks Island|-121.28|72.92
+478|West Indies|-76.02|20.96
+479|Galapagos Islands|-90.79|-0.61
+480|South America|-55.49|-8.78
+481|South Sandwich Is.|-26.41|-57.8
+482|South Georgia|-36.56|-54.36
+483|Tierra del Fuego|-68.46|-54.21
+485|Falkland Islands|-59.41|-51.72
+486|Easter Island|-109.27|-27.12
+487|Kiritimati|-157.42|1.88
+489|Tasmania|146.6|-42.16
+490|Tahiti|-149.35|-17.69
+491|Chuuk Islands|151.51|7.28
+492|Tuamotu Islands|-138.0|-18.0
+493|New Caledonia|165.49|-21.37
+494|New Guinea|141.0|-5.96
+495|Vanua Levu|179.0|-16.6
+496|Bikini Atoll|165.0|13.0
+497|Bismarck Islands|152.31|-3.6
+498|Bougainville|155.39|-6.55
+499|Bora Bora|-151.73|-16.49
+500|South Island|170.45|-43.98
+501|Moruroa|-145.0|-21.0
+502|Yap|138.09|9.51
+503|Azores|-27.64|38.65
+504|Alexander Island|-71.0|-71.07
+505|South Orkney Is.|-45.87|-60.58
+506|South Shetland Is.|-59.21|-62.27
+507|Antarctica|-0.07|-75.25
+508|Hawaiian Islands|-157.98|21.5
+509|Madeira|-16.87|32.84
+510|Mariana Islands|145.73|16.61
+511|Ellesmere Island|-72.39|80.45
+512|Phuket|98.33|7.98
+513|Penang|100.48|5.34
+601|Arabian Sea|63.89|17.3
+602|Andaman Sea|95.5|10.5
+603|Indian Ocean|76.0|-12.0
+604|Weddell Sea|-43.0|-73.5
+605|Sea of Okhotsk|149.58|54.05
+606|Kara Sea|67.14|74.3
+607|Gulf of California|-110.65|26.27
+608|Caribbean Sea|-78.04|14.77
+609|North Atlantic Ocean|-45.0|27.0
+610|North Pacific Ocean|180.0|20.0
+611|Gulf of Guinea|3.33|2.02
+612|Yellow Sea|124.0|36.7
+613|Red Sea|38.32|20.79
+614|Coral Sea|152.75|-15.36
+615|Tasman Sea|161.54|-38.27
+616|Mediterranean Sea|17.75|36.0
+617|Sea of Japan|133.85|39.33
+618|Norwegian Sea|6.5|66.93
+619|Baffin Bay|-64.59|72.84
+620|Hudson Bay|-85.78|59.75
+621|Baltic Sea|19.68|57.51
+622|Barents Sea|38.32|75.32
+623|East China Sea|125.0|28.5
+624|East Siberian Sea|162.77|72.07
+625|Bering Sea|-177.91|59.82
+626|Persian Gulf|51.94|26.27
+627|Bay of Bengal|88.0|16.0
+628|Beaufort Sea|-146.25|72.81
+629|North Sea|2.81|56.55
+630|Arctic Ocean|135.0|83.0
+631|South China Sea|114.3|15.6
+632|South Atlantic Ocean|-15.0|-25.0
+633|South Pacific Ocean|-150.0|-20.0
+634|Gulf of Mexico|-90.17|25.32
+635|Laptev Sea|122.94|75.27
+636|Labrador Sea|-55.98|60.15
+637|Ross Sea|180.0|-70.0
+638|Southern Ocean|-150.0|-65.0
+639|Caspian Sea|50.24|41.47
+640|Black Sea|33.39|43.45
+641|Sulu Sea|120.0|8.3
+642|Celebes Sea|121.96|3.57
+643|Gulf of Thailand|102.07|9.52
+644|Java Sea|110.33|-4.48
+645|Flores Sea|121.04|-7.56
+646|Banda Sea|126.47|-5.61
+647|Timor Sea|128.65|-11.84
+648|Arafura Sea|135.96|-9.1
+649|Gulf of Carpentaria|139.17|-14.68
+650|Solomon Sea|150.07|-7.1
+201|Baku|49.53|40.22
+202|Kabul|69.11|34.5
+203|Abu Dhabi|54.34|24.47
+204|Yerevan|44.5|40.15
+205|Sanaa|44.2|15.35
+206|Jerusalem|35.2|31.78
+207|Baghdad|44.14|33.14
+208|Tehran|51.21|35.41
+209|Delhi|77.12|28.35
+210|Jakarta|106.5|-6.11
+211|Tashkent|69.23|41.32
+212|Muscat|58.37|23.36
+213|Astana|71.3|51.1
+214|Doha|51.52|25.27
+215|Phnom Penh|104.89|11.55
+216|Nicosia|33.37|35.17
+217|Bishkek|74.34|42.52
+218|Kuwait City|47.98|29.37
+219|Tbilisi|44.57|41.41
+220|Riyadh|46.44|24.43
+221|Damascus|36.28|33.5
+222|Singapore|103.87|1.17
+223|Sri Jayawardenepura Kotte|79.95|6.88
+224|Bangkok|100.47|13.72
+225|Seoul|126.97|37.55
+226|Dushanbe|68.77|38.55
+227|Beijing|116.17|39.56
+228|Pyongyang|125.73|39.02
+229|Ashgabat|58.37|37.95
+230|Ankara|32.53|39.57
+231|Tokyo|139.76|35.68
+232|Kathmandu|85.32|27.7
+233|Manama|50.53|26.18
+234|Islamabad|73.05|33.72
+235|Dhaka|90.4|23.7
+236|Dili|125.58|-8.57
+237|Manila|120.97|14.6
+238|Thimphu|89.63|27.47
+239|Bandar Seri Begawan|114.58|4.56
+240|Hanoi|105.85|21.02
+241|Kuala Lumpur|101.68|3.13
+242|Naypyidaw|96.1|19.75
+243|Male|73.51|4.17
+244|Ulaanbaatar|106.52|47.55
+245|Amman|35.93|31.93
+246|Vientiane|102.6|17.97
+247|Beirut|35.48|33.88
+248|Reykjavik|-21.75|64.13
+249|Dublin|-6.15|53.26
+250|Tirana|19.82|41.32
+251|Andorra la Vella|1.52|42.51
+252|London|-0.12|51.5
+253|Rome|12.28|41.88
+254|Kiev|30.5|50.45
+255|Tallinn|24.75|59.43
+256|Vienna|16.21|48.14
+257|Amsterdam|4.88|52.37
+258|Athens|23.7|37.97
+259|Zagreb|15.97|45.8
+260|Pristina|21.17|42.67
+261|San Marino|12.43|43.92
+262|Bern|7.43|46.98
+263|Stockholm|18.05|59.32
+264|Madrid|-3.41|40.25
+265|Bratislava|17.1|48.13
+266|Ljubljana|14.5|46.05
+267|Belgrade|20.47|44.8
+268|Prague|14.42|50.08
+269|Copenhagen|12.33|55.41
+270|Berlin|13.4|52.52
+271|Oslo|11.05|60.12
+272|Vatican City|12.28|41.88
+273|Budapest|19.03|47.48
+274|Helsinki|24.93|60.17
+275|Paris|2.35|48.58
+276|Sofia|23.23|42.39
+277|Minsk|27.57|53.97
+278|Brussels|4.37|50.83
+279|Warsaw|20.58|52.1
+280|Sarajevo|18.42|43.85
+281|Lisbon|-9.13|38.7
+282|Skopje|21.43|42.0
+283|Valletta|14.52|35.9
+284|Monaco|7.41|43.75
+285|Chisinau|28.5|47.02
+286|Podgorica|19.25|42.45
+287|Riga|24.1|56.93
+288|Vilnius|25.27|54.68
+289|Vaduz|9.52|47.13
+290|Bucharest|26.08|44.43
+291|Luxembourg|6.13|49.37
+292|Moscow|37.37|55.5
+293|Algiers|3.03|36.46
+294|Luanda|13.14|-8.51
+295|Kampala|32.57|0.3
+296|Cairo|31.24|30.08
+297|Addis Ababa|38.45|9.02
+298|Asmara|38.92|15.32
+299|Accra|-0.18|5.55
+300|Praia|-23.5|14.92
+301|Libreville|9.45|0.39
+302|Yaounde|11.52|3.85
+303|Banjul|-16.59|13.46
+304|Conakry|-13.4|9.33
+305|Bissau|-15.58|11.85
+306|Nairobi|36.8|-1.27
+307|Yamoussoukro|-5.3|6.81
+308|Moroni|43.24|-11.7
+309|Brazzaville|15.14|-4.14
+310|Kinshasa|15.32|-4.32
+311|Sao Tome|6.61|0.19
+312|Lusaka|28.26|-15.42
+313|Freetown|-13.2|8.47
+314|Djibouti|43.13|11.58
+315|Harare|31.08|-17.83
+316|Khartoum|32.33|15.36
+317|Mbabane|31.14|-26.32
+318|Victoria|55.27|-4.37
+319|Malabo|8.77|3.75
+320|Dakar|-17.45|14.68
+321|Mogadishu|45.21|2.02
+322|Dar es Salaam|39.27|-6.82
+323|N'Djamena|15.02|12.08
+324|Bangui|18.58|4.35
+325|Tunis|10.17|36.8
+326|Lome|1.22|6.12
+327|Abuja|7.48|9.05
+328|Windhoek|17.05|-22.34
+329|Niamey|2.1|13.52
+330|Ouagadougou|-1.31|12.21
+331|Bujumbura|29.36|-3.37
+332|Porto-Novo|2.62|6.47
+333|Gaborone|25.9|-24.65
+334|Antananarivo|47.29|-18.48
+335|Lilongwe|33.77|-13.97
+336|Bamako|-7.57|12.32
+337|Pretoria|28.11|-25.44
+338|Port Louis|57.48|-20.15
+339|Nouakchott|-15.57|18.06
+340|Maputo|32.57|-25.97
+341|Rabat|-6.46|34.03
+342|Tripoli|13.18|32.87
+343|Monrovia|-10.78|6.3
+344|Kigali|30.05|-1.95
+345|Maseru|27.5|-29.32
+346|Washington, D.C.|-77.02|38.88
+347|Saint John's|-61.84|17.12
+348|San Salvador|-89.12|13.43
+349|Ottawa|-75.42|45.26
+350|Havana|-82.21|23.1
+351|Guatemala City|-90.52|14.62
+352|Saint George's|-61.44|12.04
+353|San Jose|-84.1|9.93
+354|Kingston|-76.78|17.98
+355|Basseterre|-62.7|17.28
+356|Kingstown|-61.14|13.12
+357|Castries|-60.59|14.01
+358|Santo Domingo|-69.88|18.47
+359|Roseau|-61.39|15.3
+360|Port of Spain|-61.47|10.65
+361|Managua|-86.16|12.09
+362|Port-au-Prince|-72.32|18.53
+363|Nassau|-77.28|25.03
+364|Bridgetown|-59.37|13.06
+365|Belmopan|-88.77|17.25
+366|Tegucigalpa|-87.12|14.06
+367|Mexico City|-99.11|19.24
+368|Buenos Aires|-58.42|-34.6
+369|Montevideo|-56.12|-34.52
+370|Quito|-78.52|-0.22
+371|Georgetown|-58.09|6.48
+372|Bogota|-74.08|4.42
+373|Paramaribo|-55.14|5.52
+374|Santiago|-70.47|-33.23
+375|Panama City|-79.32|8.58
+376|Asuncion|-57.38|-25.16
+377|Brasilia|-47.56|-15.47
+378|Caracas|-66.59|10.36
+379|Lima|-77.07|-12.0
+380|La Paz|-68.11|-16.31
+381|Canberra|149.12|-35.18
+382|Tarawa|173.0|1.25
+383|Apia|-171.47|-13.48
+384|Honiara|159.93|-9.45
+385|Funafuti|179.13|-8.3
+386|Nuku'alofa|-175.12|-21.07
+387|Yaren|166.92|-0.53
+388|Wellington|174.77|-41.28
+389|Port Vila|168.32|-17.74
+390|Port Moresby|147.07|-9.3
+391|Melekeok|134.62|7.5
+392|Suva|178.38|-18.09
+393|Majuro|171.23|7.05
+394|Palikir|158.1|6.55

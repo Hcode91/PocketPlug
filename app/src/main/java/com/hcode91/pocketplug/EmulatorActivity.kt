@@ -107,6 +107,7 @@ class EmulatorActivity : Activity() {
     private var bbcPad = 0
     private var laptop: KidsLaptopView? = null
     private var cstart: ClickStartView? = null
+    private var tvGlobe: GlobeView? = null
     private var camToy: CameraToyView? = null
     /** The phone's camera, used as a camera toy's lens while the game is on screen. */
     private var toyCam: ToyCamera? = null
@@ -308,6 +309,25 @@ class EmulatorActivity : Activity() {
                     Native.mediaInsert(handle, 0, camToyFlash().absolutePath)
                     setZodiacClock()
                 }
+            }
+            Skin.GLOBE -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val v = GlobeView(this).apply {
+                    onTouchCode = { code -> synchronized(coreLock) { Native.keyEvent(handle, code, true); Native.keyEvent(handle, code, false) } }
+                    onAngle = { a -> synchronized(coreLock) { Native.setOption(handle, 101, a) } }
+                    onInput = { setTouch(0, it) }
+                    onChannel = { c -> globeChannel(c) }
+                    onChannelList = { pickGlobeChannel() }
+                    onFind = { findOnGlobe() }
+                    onMenu = { showMenu() }
+                }
+                tvGlobe = v
+                globeChannel(prefs.getInt("tvglobe_channel", 5))
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF101828.toInt())
+                    add(tv, 0.75f)
+                    add(v, 1.3f)
+                })
             }
             Skin.CLICKSTART -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1332,7 +1352,7 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_tetr" || machine.id == "epo_tfit" || machine.id == "epo_tfp2" || machine.id == "epo_tp2s" || machine.id == "epo_tp2p" ||
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
-        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv"
+        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2956,6 +2976,7 @@ class EmulatorActivity : Activity() {
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 if (raOn) Native.raFrame(true)
+                tvGlobe?.update(Native.mediaActivity(handle))
                 workstation?.indicators = Native.mediaActivity(handle)
                 atari?.indicators = Native.mediaActivity(handle)
                 acorn?.indicators = Native.mediaActivity(handle)
@@ -3478,6 +3499,39 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    private fun globeChannel(c: Int) {
+        synchronized(coreLock) { Native.setOption(handle, 100, c) }
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("tvglobe_channel", c).apply()
+    }
+
+    private fun pickGlobeChannel() {
+        val v = tvGlobe ?: return
+        AlertDialog.Builder(this).setTitle("Channel")
+            .setItems(Array(GlobeView.CHANNELS.size) { "${it + 1}  ${GlobeView.CHANNELS[it]}" }) { _, i -> v.setChannel(i + 1) }
+            .show()
+    }
+
+    /** the places on the globe by their English names; the one chosen is touched with the pen */
+    private fun findOnGlobe() {
+        val v = tvGlobe ?: return
+        val all = v.places.distinctBy { it.name }.sortedBy { it.name }          // a capital named like its country is the country
+        val adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, all.map { it.name }.toMutableList())
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(48, 16, 48, 0) }
+        val field = android.widget.EditText(this).apply { hint = "Name of a country, capital, island or sea"; isSingleLine = true }
+        val list = android.widget.ListView(this).apply { this.adapter = adapter }
+        box.addView(field); box.addView(list)
+        val dialog = AlertDialog.Builder(this).setTitle("Find a place").setView(box).setNegativeButton("Cancel", null).create()
+        field.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {
+                adapter.clear(); adapter.addAll(all.map { it.name }.filter { it.contains(s?.toString()?.trim() ?: "", true) })
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+        list.setOnItemClickListener { _, _, i, _ -> adapter.getItem(i)?.let { n -> all.firstOrNull { it.name == n }?.let { v.touch(it) } }; dialog.dismiss() }
+        dialog.show()
+    }
+
     /** draws the game's text in English, or leaves it alone; false if the translation couldn't be read */
     private fun applyTranslation(on: Boolean): Boolean {
         val text = if (on) Translations.text(this, machine.id) ?: return false else null
@@ -3502,7 +3556,7 @@ class EmulatorActivity : Activity() {
                     paused = true
                     AlertDialog.Builder(this)
                         .setTitle("Translate to English?")
-                        .setMessage(Translations.DISCLAIMER)
+                        .setMessage(if (machine.id == "eptvglob") Translations.GLOBE else Translations.DISCLAIMER)
                         .setPositiveButton("Turn on") { _, _ -> if (applyTranslation(true)) Translations.set(this, machine.id, true); paused = false }
                         .setNegativeButton("Cancel") { _, _ -> paused = false }
                         .setOnCancelListener { paused = false }
@@ -3935,6 +3989,7 @@ class EmulatorActivity : Activity() {
         Skin.DS -> DsBits.keyBit(code)
         Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
         Skin.CLICKSTART -> ClickStartView.keyBit(code)
+        Skin.GLOBE -> GlobeBits.keyBit(code)
         Skin.CAMERA_TOY -> if (machine.id == "fairicam") CamToyBits.touchKeyBit(code) else CamToyBits.keyBit(code)
         Skin.ZODIAC -> ZodBits.keyBit(code)
         Skin.HYPERSCAN -> HsBits.keyBit(code)
@@ -4188,6 +4243,22 @@ class EmulatorActivity : Activity() {
             if (x < -0.5f) m = m or 0x400
             if (x > 0.5f) m = m or 0x800
             stickMask = m
+            return true
+        }
+        if (machine.skin == Skin.GLOBE && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // left stick or hat: the arrow pad; the right stick turns the globe
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            val r = event.getAxisValue(android.view.MotionEvent.AXIS_Z)
+            var m = 0
+            if (y < -0.5f) m = m or GlobeBits.UP
+            if (y > 0.5f) m = m or GlobeBits.DOWN
+            if (x < -0.5f) m = m or GlobeBits.LEFT
+            if (x > 0.5f) m = m or GlobeBits.RIGHT
+            if (r < -0.4f) m = m or GlobeBits.SPIN_LEFT
+            if (r > 0.4f) m = m or GlobeBits.SPIN_RIGHT
+            if (m != stickMask) { stickMask = m; setTouch(3, m); tvGlobe?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.CLASSIC_MAX && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -4767,6 +4838,7 @@ class EmulatorActivity : Activity() {
         giz?.externalMask = keyInputs or stickMask
         ds?.externalMask = keyInputs or stickMask; ds2?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
+        tvGlobe?.externalMask = keyInputs or stickMask
         camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask
@@ -4914,6 +4986,7 @@ class EmulatorActivity : Activity() {
         giz?.externalMask = keyInputs or stickMask
         ds?.externalMask = keyInputs or stickMask; ds2?.externalMask = keyInputs or stickMask
         cmp?.externalMask = keyInputs or stickMask
+        tvGlobe?.externalMask = keyInputs or stickMask
         camToy?.externalMask = keyInputs or stickMask
         zod?.externalMask = keyInputs or stickMask
         hsPad?.externalMask = keyInputs or stickMask

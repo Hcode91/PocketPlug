@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include "core_api.h"
+#include "cores/zevio/zevio.h"
 #include "cores/vt1682/vt1682.h"
 #include "cores/vc4000/vc4000.h"
 #include "cores/tama/tama.h"
@@ -661,6 +662,14 @@ Core* createCore(const std::string& id)
         c.romSize = id == "ekara" ? 0x100000 : 0x200000;
         c.ekara = true;
         return new XavixCore(c);
+    }
+    if (id == "eptvglob") {      // Epoch TV Globe (ZEVIO chip, ARM926, 128 MB NAND, a pen and a globe)
+        ZevioCore::Config c;
+        c.bootName = "a25l010.ic4";
+        c.nandName = "k9f1g08u0b.ic8";
+        c.idleLoop = 0x10031a38;
+        c.idleTable = 0x100be8e0;
+        return new ZevioCore(c);
     }
     if (id == "ewalk2tv") {      // Konami Kenshinkeikaku TV (Hudson / Konami POEMS chip, 4 MB, a link to a pedometer)
         PoemsCore::Config c;
