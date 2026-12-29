@@ -914,6 +914,7 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
                 if (a == 0x4134) return m_v32.r4134;
                 if (a == 0x414a) return uint8_t(rand());
             }
+            if (a == 0x412c && m_cfg.bank412c == 0xff) return m_cartSwitch ? 8 : 0;
             if (a < 0x2000) return m_s.ram[m_cfg.vt09 && a < 0x1000 ? a : a & 0x7ff];
             if (a < 0x2100) {
                 int r = a & 0x1f;
@@ -1089,6 +1090,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
                 if (r < 0x10 || r >= 0x1b) return;
                 a = uint16_t(0x2000 | r);
             } else if (a < 0x4000) return;
+            if (a == 0x412c && m_cfg.bank412c == 0xff) { m_s.ahigh = (d & 1) << 25 | (d & 2) << 23; return; }     // four 16 MB quarters
             if (a == 0x412c && m_cfg.bank412c) { m_s.ahigh = (d & m_cfg.bank412c) ? (1u << 24) : 0; return; }   // the external 16 MB half
             if (m_cfg.plainNes() && a >= 0x6000) { afbWrite(a, d); return; }
             if (a >= 0x6000 && a < 0x8000) { m_s.ram6000[a & 0x1fff] = d; return; }

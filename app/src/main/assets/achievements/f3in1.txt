@@ -1,0 +1,4 @@
+# Fonas 3 in 1 (TMS1100): your score is RAM nibbles 38 (tens) and 39 (ones), in all three sports
+score | Opening Score | Score in football, basketball or soccer | 10 | u8[38]>=1 && u8[38]<=9 && u8[39]<=9 || u8[39]>=1 && u8[39]<=9 && u8[38]<=9 @20
+ten | Double Figures | Reach ten points in a game | 25 | u8[38]>=1 && u8[38]<=9 && u8[39]<=9 @20
+thirty | Runaway Win | Reach thirty points in a game | 60 | u8[38]>=3 && u8[38]<=9 && u8[39]<=9 @20

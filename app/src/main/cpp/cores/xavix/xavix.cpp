@@ -30,10 +30,10 @@ bool XavixCore::load(const std::vector<RomFile>& roms, std::string& error)
             m_romData.assign(r.data.begin(), r.data.begin() + m_cfg.romSize);
         } else if (r.name == m_cfg.romName2) {
             second = &r.data;
-        } else if (m_cfg.ekara) {
+        } else if (m_cfg.ekara || m_cfg.bow) {
             // a song cartridge: a plain ROM of up to 4 MB, repeated over its space
             const size_t n = r.data.size();
-            if (n < 0x10000 || n > 0x400000 || (n & (n - 1))) { error = r.name + " isn't an e-kara cartridge"; return false; }
+            if (n < 0x10000 || n > 0x400000 || (n & (n - 1))) { error = r.name + " isn't a song cartridge"; return false; }
             m_cartData = r.data;
             m_cartLen = uint32_t(n);
         }
@@ -66,6 +66,7 @@ void XavixCore::reset()
     std::memset(m_s.ram, 0xff, sizeof(m_s.ram));
     if (!backup.empty()) std::memcpy(m_s.ram + sizeof(m_s.ram) - backup.size(), backup.data(), backup.size());
     m_s.soundRegbase = 0x02;
+    m_bow = {}; m_bow.at = m_cycle;
     m_s.timerLeft = -1;
     m_s.adcLatch = 0xff;
     m_s.rng = 0x12345678;
@@ -344,6 +345,31 @@ void XavixCore::ekaraIo1()
     m_ek.pending = 0;
 }
 
+// ---- evio (MAME xavix_evio_state, xavix_io_evio_bow): a bow drawn over two optical sensors, a quarter turn of their pattern every 250 us ----
+
+void XavixCore::bowTo(int64_t t)
+{
+    static const int64_t STEP = int64_t(MAIN_CLOCK / 4000);
+    while (m_bow.at + STEP <= t) {
+        m_bow.at += STEP;
+        for (int i = 0; i < 2; i++) {
+            int32_t& left = m_bow.left[i];
+            if (left > 0) { m_bow.phase[i] = (m_bow.phase[i] + 1) & 3; left--; }
+            else if (left < 0) { m_bow.phase[i] = (m_bow.phase[i] - 1) & 3; left++; }
+        }
+    }
+}
+
+void XavixCore::bowFrame()
+{
+    bowTo(m_cycle);
+    for (int i = 0; i < 2; i++) {
+        const int keys = int(m_inputs >> (17 + i * 2) & 1) - int(m_inputs >> (16 + i * 2) & 1);
+        const float x = keys ? keys * 0.6f : std::max(-1.0f, std::min(1.0f, m_ax[i]));
+        m_bow.left[i] = std::max(-255, std::min(255, m_bow.left[i] + int(std::lround(x * 64))));
+    }
+}
+
 void XavixCore::micInput(const int16_t* mono, size_t n, int rate)
 {
     if (!(m_cfg.ekara || m_cfg.voices) || rate <= 0) return;
@@ -615,6 +641,11 @@ uint8_t XavixCore::ioRead(int port)
         in = 0;
         if (port) for (int row = 0; row < 7; row++) if (m_ek.select >> row & 1) in |= uint8_t(m_inputs >> (row * 2) & 3);
     }
+    if (port && m_cfg.bow) {
+        static const uint8_t GRAY[4] = { 0, 2, 3, 1 };
+        bowTo(m_cycle);
+        in = uint8_t((in & 0xe0) | 0x10 | GRAY[m_bow.phase[0]] | GRAY[m_bow.phase[1]] << 2);
+    }
     if (port && m_cfg.irMotion) in = uint8_t((in & ~0x01) | m_ir.level);
     if (!port && m_cfg.reel) in = uint8_t((in & ~0x04) | (m_rod.phase & 1) << 2);
     if (m_cfg.cardSwipe) {
@@ -833,7 +864,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
     case 0x7984: case 0x7985: m_s.dmaDst[a - 0x7984] = d; break;
     case 0x7986: case 0x7987: m_s.dmaLen[a - 0x7986] = d; break;
     case 0x7b00: case 0x7b01: case 0x7b10: case 0x7b11: if (m_cfg.balls) m_ball[(a >> 3 & 2) | (a & 1)] = d; if (m_cfg.dial == int((a >> 3 & 2) | (a & 1))) m_dial.count = d; break;
-    case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); if (m_cfg.camTimed) eyeSetup(); if (m_cfg.ekara) ekaraIo0(); break;
+    case 0x7a00: m_s.io0Data = d; if (m_cfg.cardScanner) scanSetup(); if (m_cfg.camTimed) eyeSetup(); if (m_cfg.ekara) ekaraIo0(); if (m_cfg.bow && (m_s.io0Dir & 0x7f) == 0x7f) m_bow.digit = d & 0x7f; break;
     case 0x7a01: m_s.io1Data = d; io1Lines(); if (m_cfg.ekara) ekaraIo1(); break;
     case 0x7a02: m_s.io0Dir = d; if (m_cfg.cardScanner) scanSetup(); if (m_cfg.camTimed) eyeSetup(); break;
     case 0x7a03: m_s.io1Dir = d; io1Lines(); break;
@@ -854,6 +885,7 @@ void XavixCore::lowWrite(uint16_t a, uint8_t d)
 #endif
         m_s.adcControl = d;
         m_s.adcLatch = 0;          // the analogue inputs are unused (0)
+        if (m_cfg.bow && !(d & 6) && (m_inputs >> (20 + (d & 1)) & 1)) m_s.adcLatch = 0x80;
         if (m_cfg.ekara && !(d & 0x13)) m_s.adcLatch = micSample();
         if (m_cfg.voices && !(d & 0x12))       // a shout by button is a 1 kHz tone, as in MAME
             m_s.adcLatch = (m_inputs >> (16 + (d & 1)) & 1) ? uint8_t((m_cycle / int64_t(MAIN_CLOCK / 2000)) & 1 ? 0xc0 : 0x40) : micSample();
@@ -1312,6 +1344,7 @@ void XavixCore::runFrame()
     if (m_cfg.camPointer) swordCuts();
     if (m_cfg.camSwing) swingClub();
     if (m_cfg.dial >= 0) dialFrame();
+    if (m_cfg.bow) bowFrame();
     if (m_cfg.balls) rollBalls();
     for (int line = 0; line < LINES; line++) {
         m_vpos = line;
@@ -1421,6 +1454,7 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     std::memcpy(p, &m_cpu, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(p, &m_snd.s, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(p, &m_ek, sizeof(m_ek));
+    if (m_cfg.bow) { Bow t = m_bow; t.at -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     if (m_cfg.irMotion) std::memcpy(p, &m_ir, sizeof(m_ir));
     if (m_cfg.reel) std::memcpy(p, &m_rod, sizeof(m_rod));
     if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(p, &m_swipe, sizeof(m_swipe));
@@ -1441,6 +1475,7 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     std::memcpy(&m_cpu, p, sizeof(m_cpu)); p += sizeof(m_cpu);
     std::memcpy(&m_snd.s, p, sizeof(m_snd.s)); p += sizeof(m_snd.s);
     if (m_cfg.ekara) std::memcpy(&m_ek, p, sizeof(m_ek));
+    if (m_cfg.bow) { std::memcpy(&m_bow, p, sizeof(m_bow)); m_bow.at += m_cycle; }
     if (m_cfg.irMotion) std::memcpy(&m_ir, p, sizeof(m_ir));
     if (m_cfg.reel) std::memcpy(&m_rod, p, sizeof(m_rod));
     if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(&m_swipe, p, sizeof(m_swipe));

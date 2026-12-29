@@ -47,6 +47,8 @@ public:
         uint8_t in1Default = 0;   // IN1 bits held high (MAME DIP defaults)
         bool ekara = false;       // e-kara microphone: a cartridge slot below $600000, the microphone on ADC channel 0,
                                   // and buttons and a two-digit display on one matrix over IO0 / IO1 (inputs 0-9 = MAME's EXTRA0 / EXTRA1)
+        bool bow = false;         // evio violin: two bows on IN1 bits 0-3 (setAnalog 0 / 1 or inputs 16-19 draw them left and right), vibrato buttons
+                                  // (inputs 20 / 21) on ADC channels 0 and 1, a cartridge slot like the e-kara's, one digit on the IO0 pins
         bool slowTimer = false;   // the timer at its measured rate (2^(n+2) clocks a count) with a flag that writing 1 clears; the older entries were tuned without
         bool irMotion = false;    // two infra-red motion controllers (hammer and wristband): inputs 16 / 17 swing or punch, 18 / 19 guard;
                                   // reports of eight bits arrive on IN1 bit 0 after I/O event 0
@@ -98,7 +100,7 @@ public:
     void mediaEject(int slot) override { if (slot == 1 && m_mascot) m_mascot->plug(0); }
     void micInput(const int16_t* mono, size_t n, int rate) override;
     // e-kara: the two digits on the microphone, segments A-G (left in bits 0-6, right in bits 8-14)
-    int mediaActivity() override { return m_ek.digits[0] | m_ek.digits[1] << 8; }
+    int mediaActivity() override { return m_cfg.bow ? m_bow.digit : m_ek.digits[0] | m_ek.digits[1] << 8; }
     void setAnalog(int stick, float x, float y) override { if (stick >= 0 && stick < 2) { m_ax[stick] = x; m_ay[stick] = y; m_analogSet = true; } }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
@@ -201,6 +203,9 @@ private:
     std::vector<uint8_t> m_cartData;
     uint32_t m_cartLen = 0;
     struct Ekara { uint8_t select, pending, digits[2]; } m_ek = {};
+    struct Bow { int64_t at; int32_t left[2]; uint8_t phase[2], digit, pad[5]; } m_bow = {};
+    void bowTo(int64_t t);
+    void bowFrame();
     struct Ir { int32_t left; uint8_t phase, level, bits, report; uint32_t shift, code[2]; } m_ir = {};   // phase 0 idle, 1 waiting, 2 sending, 3 between reports
     void irFrame();
     void irTick();
@@ -277,7 +282,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) + (m_cfg.camTimed ? sizeof(m_eye) : 0) : m_cfg.balls ? sizeof(m_ball) + (m_piano ? sizeof(XavixPiano) : 0) : m_mascot ? sizeof(XavixMascot) : 0; }
+    size_t scanSize() const { return m_cfg.bow ? sizeof(m_bow) : m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) + (m_cfg.camTimed ? sizeof(m_eye) : 0) : m_cfg.balls ? sizeof(m_ball) + (m_piano ? sizeof(XavixPiano) : 0) : m_mascot ? sizeof(XavixMascot) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

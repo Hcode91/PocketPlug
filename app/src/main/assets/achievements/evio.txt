@@ -1,0 +1,4 @@
+# Tomy evio (XaviX): zero page 73 and 74 are the scene (3 a song, 6 its rank), 74d is synchro in per cent, kept as it was when the song ended
+recital | First Recital | Play a song to its end | 10 | u8[0x73]==6 && u8[0x74]==6 @30
+applause | Applause | End a song with synchro at 40 per cent or more | 25 | u8[0x73]==6 && u8[0x74]==6 && u8[0x74d]>=40 && u8[0x74d]<=130 @30
+ovation | Standing Ovation | End a song with synchro at 80 per cent or more | 50 | u8[0x73]==6 && u8[0x74]==6 && u8[0x74d]>=80 && u8[0x74d]<=130 @30

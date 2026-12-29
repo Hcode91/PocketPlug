@@ -55,6 +55,7 @@ struct Vt369Config {
     int board = 0;
     bool plainNes() const { return board == 4 || board == 8; }
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
+    // 0xff: Family Pocket's four quarters (bits 0 and 1), and a switch read back on bit 3 (option 0)
     uint8_t bank412c = 0;
     bool vt32 = false;             // soc 2 + vt09: the VT32 (keyed opcodes, 8 KB of RAM, MMC1/UNROM/CNROM modes, packed 256-colour menu mode)
     bool padBoth = false;          // soc 2: the one handset answers on both pad ports (DGUN-2500: its sports games only read the second)
@@ -83,6 +84,12 @@ public:
         if ((pressed & 3) && !(m_inputs & 3)) { m_gunHold = 8; m_gunHeld = pressed & 3; }
         m_inputs = pressed;
     }
+    void setOption(int id, int value) override {
+        if (id != 0) return;
+        const bool was = m_cartSwitch;
+        m_cartSwitch = value != 0;
+        if (m_cfg.bank412c == 0xff && was != m_cartSwitch) reset();      // the Family Pocket reads its switch when it starts
+    }
     // board 5: stick 2 = where the gun points on the picture (0-1)
     void setAnalog(int stick, float x, float y) override { if (stick == 2) { m_gunX = x; m_gunY = y; } }
     // achievements: the SH6578's RAM (0000-1fff, then 5000-7fff)
@@ -98,6 +105,7 @@ public:
 
 private:
     Vt369Config m_cfg;
+    bool m_cartSwitch = false;
     int m_lines = 262, m_vblankFirst = 241;
     std::vector<uint8_t> m_rom;     // 4 MB SPI flash image
     M6502 m_cpu;

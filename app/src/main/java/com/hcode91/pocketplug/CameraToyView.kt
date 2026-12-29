@@ -17,6 +17,22 @@ object CamToyBits {
     const val SHUTTER = 0x04
     const val PURPLE = 0x08     // the purple star: OK (held: power)
 
+    const val KEY = 0x01        // the touch-screen camera: its toy key is turned in the lock
+    const val TOUCH = 0x200     // a finger on the picture (where: analogue stick 2)
+
+    /** The touch-screen camera on a gamepad: the pad and A press the middle of each side and of the picture, B its top left corner. */
+    fun touchKeyBit(code: Int): Int = when (code) {
+        KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_K -> KEY
+        KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_ESCAPE -> PURPLE
+        KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_DEL -> 1 shl 24
+        KeyEvent.KEYCODE_DPAD_UP -> 1 shl 21
+        KeyEvent.KEYCODE_DPAD_LEFT -> 1 shl 23
+        KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> 1 shl 20
+        KeyEvent.KEYCODE_DPAD_RIGHT -> 1 shl 17
+        KeyEvent.KEYCODE_DPAD_DOWN -> 1 shl 19
+        else -> 0
+    }
+
     fun keyBit(code: Int): Int = when (code) {
         KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_Z -> YELLOW
         KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_X -> PURPLE
@@ -34,8 +50,13 @@ object CamToyBits {
  *
  * On a tall view the buttons sit under the screen; on a wide one (a landscape phone, or one screen
  * of a dual-screen handheld) beside it. The emulator's menu opens from the small "≡".
+ *
+ * [touchScreen]: the older pink one, worked by touching its picture; it has a round HOME button and a lock with a toy key.
  */
-class CameraToyView(ctx: Context) : View(ctx) {
+class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : View(ctx) {
+
+    /** a finger on the picture, 0-1 across and down */
+    var onPicture: ((Float, Float) -> Unit)? = null
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -101,7 +122,7 @@ class CameraToyView(ctx: Context) : View(ctx) {
         }
         bezel.set(screen.left - starR * 0.18f, screen.top - starR * 0.18f, screen.right + starR * 0.18f, screen.bottom + starR * 0.18f)
         menuR = starR * 0.3f
-        menuDot.set(body.left + bodyR * 0.75f, body.bottom - bodyR * 0.75f)
+        menuDot.set(if (wf > hf * 1.15f) body.right - bodyR * 0.75f else body.left + bodyR * 0.75f, body.bottom - bodyR * 0.75f)
     }
 
     override fun onDraw(c: Canvas) {
@@ -111,13 +132,14 @@ class CameraToyView(ctx: Context) : View(ctx) {
 
         // shutter on the top edge
         val sDown = held and CamToyBits.SHUTTER != 0
-        paint.color = if (sDown) 0xFFD9C3F7.toInt() else 0xFFEFE3FF.toInt()
-        c.drawRoundRect(shutter.left, shutter.top + (if (sDown) u * 0.015f else 0f), shutter.right, shutter.bottom + u * 0.04f, u * 0.03f, u * 0.03f, paint)
+        if (!touchScreen) paint.color = if (sDown) 0xFFD9C3F7.toInt() else 0xFFEFE3FF.toInt()
+        if (!touchScreen) c.drawRoundRect(shutter.left, shutter.top + (if (sDown) u * 0.015f else 0f), shutter.right, shutter.bottom + u * 0.04f, u * 0.03f, u * 0.03f, paint)
 
         // body
         paint.color = 0x55000000
         c.drawRoundRect(body.left + u * 0.012f, body.top + u * 0.02f, body.right + u * 0.012f, body.bottom + u * 0.02f, bodyR, bodyR, paint)
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFC9B2F5.toInt(), 0xFF9F84DE.toInt(), Shader.TileMode.CLAMP)
+        paint.color = Color.BLACK
+        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, if (touchScreen) 0xFFFFC4DC.toInt() else 0xFFC9B2F5.toInt(), if (touchScreen) 0xFFF088B4.toInt() else 0xFF9F84DE.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, bodyR, bodyR, paint)
         paint.shader = null
         stroke.color = 0xFFE4D8FF.toInt(); stroke.strokeWidth = u * 0.012f
@@ -130,6 +152,8 @@ class CameraToyView(ctx: Context) : View(ctx) {
         c.drawRect(screen, paint)
         synchronized(framePx) { frame.setPixels(framePx, 0, 128, 0, 0, 128, 128) }
         c.drawBitmap(frame, null, screen, crisp)
+
+        if (touchScreen) { drawLock(c, yellow, held and CamToyBits.KEY != 0); drawHome(c, purple, held and CamToyBits.PURPLE != 0); drawMenuDot(c); return }
 
         drawStar(c, yellow, 0xFFF4DE6A.toInt(), 0xFFD6B937.toInt(), held and CamToyBits.YELLOW != 0)
         drawStar(c, purple, 0xFFD39BF0.toInt(), 0xFFA76BCB.toInt(), held and CamToyBits.PURPLE != 0)
@@ -145,10 +169,40 @@ class CameraToyView(ctx: Context) : View(ctx) {
         c.drawLine(back.x - r * 0.95f, back.y - r * 0.35f, back.x - r * 0.3f, back.y - r * 0.35f, stroke)
         stroke.strokeCap = Paint.Cap.BUTT
 
+        drawMenuDot(c)
+    }
+
+    private fun drawMenuDot(c: Canvas) {
         // emulator menu
         paint.color = 0x33000000; c.drawCircle(menuDot.x, menuDot.y, menuR * 1.3f, paint)
         text.color = 0xCCFFFFFF.toInt(); text.textSize = menuR * 1.8f
         c.drawText("≡", menuDot.x, menuDot.y + menuR * 0.6f, text)
+    }
+
+    /** the lock with the toy key in it: hold it and the key turns */
+    private fun drawLock(c: Canvas, p: PointF, down: Boolean) {
+        val r = starR
+        paint.color = 0x44000000; c.drawCircle(p.x, p.y + r * 0.1f, r, paint)
+        paint.color = 0xFFFFF2F8.toInt(); c.drawCircle(p.x, p.y, r, paint); paint.color = 0xFFF4C84C.toInt(); c.drawCircle(p.x, p.y, r * 0.82f, paint)
+        c.save(); c.rotate(if (down) 90f else 0f, p.x, p.y)
+        paint.color = 0xFF8A3A64.toInt(); c.drawRoundRect(p.x - r * 0.09f, p.y - r * 0.1f, p.x + r * 0.09f, p.y + r * 0.62f, r * 0.05f, r * 0.05f, paint)
+        c.drawRect(p.x, p.y + r * 0.34f, p.x + r * 0.26f, p.y + r * 0.44f, paint); c.drawRect(p.x, p.y + r * 0.5f, p.x + r * 0.2f, p.y + r * 0.6f, paint)
+        // a heart for the key's bow
+        starPath.reset(); starPath.moveTo(p.x, p.y + r * 0.04f)
+        starPath.cubicTo(p.x - r * 0.62f, p.y - r * 0.34f, p.x - r * 0.26f, p.y - r * 0.72f, p.x, p.y - r * 0.42f)
+        starPath.cubicTo(p.x + r * 0.26f, p.y - r * 0.72f, p.x + r * 0.62f, p.y - r * 0.34f, p.x, p.y + r * 0.04f); starPath.close(); c.drawPath(starPath, paint)
+        c.restore()
+        text.color = 0xFF8A3A64.toInt(); text.textSize = r * 0.32f; c.drawText("TURN THE KEY", p.x, p.y + r * 1.42f, text)
+    }
+
+    private fun drawHome(c: Canvas, p: PointF, down: Boolean) {
+        val r = starR
+        paint.color = 0x44000000; c.drawCircle(p.x, p.y + r * 0.1f, r, paint)
+        paint.color = if (down) 0xFFD8A4F0.toInt() else 0xFFFFF2F8.toInt(); c.drawCircle(p.x, p.y, r, paint)
+        stroke.color = 0xFF9A5AC0.toInt(); stroke.strokeWidth = r * 0.09f; c.drawCircle(p.x, p.y, r * 0.78f, stroke)
+        paint.color = 0xFF9A5AC0.toInt(); starPath.reset(); starPath.moveTo(p.x, p.y - r * 0.44f); starPath.lineTo(p.x + r * 0.46f, p.y); starPath.lineTo(p.x - r * 0.46f, p.y); starPath.close(); c.drawPath(starPath, paint)
+        c.drawRect(p.x - r * 0.3f, p.y - r * 0.02f, p.x + r * 0.3f, p.y + r * 0.38f, paint)
+        text.color = 0xFF8A3A64.toInt(); text.textSize = r * 0.32f; c.drawText("HOME", p.x, p.y + r * 1.42f, text)
     }
 
     private val starPath = Path()
@@ -157,6 +211,7 @@ class CameraToyView(ctx: Context) : View(ctx) {
         val r = starR
         val dy = if (down) r * 0.06f else 0f
         paint.color = 0x44000000; c.drawCircle(p.x, p.y + r * 0.1f, r, paint)
+        paint.color = Color.BLACK
         paint.shader = LinearGradient(0f, p.y - r, 0f, p.y + r, if (down) bottom else top, bottom, Shader.TileMode.CLAMP)
         c.drawCircle(p.x, p.y + dy, r, paint)
         paint.shader = null
@@ -178,6 +233,13 @@ class CameraToyView(ctx: Context) : View(ctx) {
     private fun hit(x: Float, y: Float): Int {
         if (hypot(x - yellow.x, y - yellow.y) < starR * 1.3f) return CamToyBits.YELLOW
         if (hypot(x - purple.x, y - purple.y) < starR * 1.3f) return CamToyBits.PURPLE
+        if (touchScreen) {
+            // a little past the edge still counts, for swipes
+            val m = screen.width() * 0.06f
+            if (x < screen.left - m || x > screen.right + m || y < screen.top - m || y > screen.bottom + m) return 0
+            onPicture?.invoke(((x - screen.left) / screen.width()).coerceIn(0f, 1f), ((y - screen.top) / screen.height()).coerceIn(0f, 1f))
+            return CamToyBits.TOUCH
+        }
         if (hypot(x - back.x, y - back.y) < backR * 1.8f) return CamToyBits.BACK
         val pad = starR * 0.4f
         if (x > shutter.left - pad && x < shutter.right + pad && y > shutter.top - pad && y < shutter.bottom + pad) return CamToyBits.SHUTTER

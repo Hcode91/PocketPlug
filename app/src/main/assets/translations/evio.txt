@@ -1,0 +1,39 @@
+# evio (Tomy): English, translated by AI. Format: cpp/common/translate.h
+mark 133 104 176 118 000000 bba562 bba562
+mark 130 120 216 135 3a3a3a bba562 bba562
+mark 133 136 224 151 3a3a3a bba562 bba562
+mark 130 152 184 166 000000 bba562 bba562
+mark 132 167 182 181 3a3a3a bba562 bba562
+mark 188 167 234 181 78785d bba562 bba562
+mark 125 114 182 127 464646 c5bca1 c5bca1
+mark 125 138 192 151 2e2e2e c5bca1 c5bca1
+mark 125 162 150 175 2e2e2e c5bca1 c5bca1
+mark 125 186 152 199 2e2e2e c5bca1 c5bca1
+mark 125 83 176 96 575241 c5bca1 c5bca1
+mark 125 151 190 164 2e2e2e c5bca1 c5bca1
+mark 125 117 190 130 2e2e2e c5bca1 c5bca1
+mark 125 83 190 96 2e2e2e c5bca1 c5bca1
+mark 125 151 206 164 2e2e2e c5bca1 c5bca1
+mark 125 186 206 199 2e2e2e c5bca1 c5bca1
+mark 125 186 222 199 2e2e2e c5bca1 c5bca1
+mark 74 84 188 108 575241 bba562 bba562
+mark 74 91 188 103 575241 bba562 bba562
+mark 74 90 188 102 232323 bba562 bba562
+sign d632cb43 Play
+sign 38a26c48 My Program
+sign 72e4e2c9 Random Choice
+sign 64c7158e Lesson
+sign 73d05e5a Stereo
+sign ecd44324 Mono
+sign 2ec74fdf Contest
+sign 75ca48b0 Orchestra
+sign a0540fe1 Solo
+sign 8a60b541 Demo
+sign 3db3001c Stroll
+sign 57fa0c7f Boyhood Days
+sign 0fc8fa43 Wedding March
+sign 21f17a14 Four Seasons: Spring
+sign 267e28db Backing and a guide/to play along with.
+sign f7fd44c9 With backing only.
+sign 68db96c1 Play on your own.
+sign 0a91c211 The machine plays/to show you how.

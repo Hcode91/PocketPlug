@@ -30,6 +30,7 @@ bool GplCore::load(const std::vector<RomFile>& roms, std::string& error)
         // the same picture for less work
         if (const char* w = getenv("GPLWALL")) { m_pendingWall = atoll(w); }   // testing: the phone's local time
         m_cpuHz = getenv("GPLMHZ") ? uint64_t(atoi(getenv("GPLMHZ"))) * 1000000u : 100000000u;
+        if (m_spi.size() == 0x400000) m_adc[0] = 0xb000;      // Rilu Rilu Fairilu Camera: the battery, 16-bit (0x8727 and below is "low")
         W = 128; H = 128;
         m_fb.assign(size_t(W) * H, 0xff000000u);
         delete m_cpu;
@@ -212,6 +213,16 @@ static uint32_t s_lastTraceR = 0;
 uint32_t GplCore::ioRead(uint32_t pa)
 {
     if (m_gpnv && pa == 0xd0500140 && !m_lcdLog) return m_lcdCtrl;
+    if (m_gpnv && (pa == 0xf60040acu || pa == 0xf60040b0u)) {
+        // the divider: operation at a8, operands at a0 and a4, quotient at ac and remainder at b0
+        // (4 / 5: the first operand times 65536, signed / unsigned; 6 / 7: whole numbers, signed / unsigned)
+        const uint32_t op = m_regs[0xf60040a8u], a = m_regs[0xf60040a0u], b = m_regs[0xf60040a4u];
+        if (!b) return pa == 0xf60040acu ? 0xffffffffu : a;
+        int64_t n = op & 1 ? int64_t(a) : int64_t(int32_t(a));
+        const int64_t d = op & 1 ? int64_t(b) : int64_t(int32_t(b));
+        if ((op & 6) == 4) n *= 65536;
+        return uint32_t(pa == 0xf60040acu ? n / d : n % d);
+    }
     if (pa >= 0xd0400000u && pa < 0xd0402000u) return m_spu.read(pa - 0xd0400000u);
     if (pa >= 0xd0501000u && pa < 0xd0510000u) return m_ppuRam[(pa & 0xffff) >> 2];
     if (ioReads.size() < 20000) ioReads[pa]++;
@@ -811,6 +822,14 @@ void GplCore::lcdByte(uint8_t b, bool data)
 // the 565 word is blue-green-red.
 void GplCore::lcdShow()
 {
+    if (const uint32_t at = m_spi.size() == 0x400000 ? m_regs[0xd050033c] : 0) {     // the Fairilu camera's panel is fed from a picture in memory
+        if (at + 0x8000 <= RAM_SIZE)
+            for (uint32_t i = 0; i < 128 * 128; i++) {
+                const uint32_t p = m_ram[at + i * 2] | uint32_t(m_ram[at + i * 2 + 1]) << 8, a = p >> 11, g = p >> 5 & 63, c = p & 31;
+                m_fb[i] = 0xff000000u | (a << 3 | a >> 2) << 16 | (g << 2 | g >> 4) << 8 | (c << 3 | c >> 2);
+            }
+        return;
+    }
     bool bgr = (m_lcd.madctl & 8) != 0;
     for (int y = 0; y < 128; y++)
         for (int x = 0; x < 128; x++) {
@@ -954,6 +973,17 @@ uint32_t GplCore::gpioRead(int port)
     }
     if (m_gpnv && port == 2) ext = (ext & ~0x40u) | (m_i2c.out ? 0x40u : 0u);   // the accelerometer's SDA
     if (m_gpnv && port == 6) ext = (ext & ~0x100u) | (m_sccb.out ? 0x100u : 0u); // the image sensor's SDA
+    if (m_gpnv && m_spi.size() == 0x400000) {
+        // Rilu Rilu Fairilu Camera: power on GPIO 0x2a, three buttons on 0x38-0x3a (all low while pressed), and a touch panel
+        // of three by three: 0x27-0x29 drive its columns, 0x3b-0x3d read its rows
+        if (port == 2) ext = (ext & ~0x400u) | (m_keys & 8 ? 0 : 0x400u);
+        if (port == 3) {
+            ext = (ext & ~0x3f00u) | (~m_keys & 7) << 8;
+            const uint32_t drive = m_regs[0xc0000044] & m_regs[0xc0000048];
+            for (int c = 0; c < 3; c++) if (drive >> (7 + c) & 1) ext |= ((m_keys >> 16 | touchPads()) >> (c * 3) & 7) << 11;
+        }
+        return (out & dir) | (ext & ~dir);
+    }
     if (m_gpnv && port == 3) {
         // buttons, low while pressed: input bits 0-2 on GPIO 0x38 / 0x39 / 0x3a, bit 3 the power button on
         // 0x3c (held for the first three seconds, as when switching the toy on)
@@ -987,10 +1017,10 @@ void GplCore::dmaRun(int ch)
         return;
     }
     if (m_gpnv && dstFixed && (dst == 0xc00d0004u || dst == 0xc00d0024u)) {
-        // the sound DAC takes its samples at its own rate (16 kHz), so the transfer lasts as long as the
+        // the sound DAC takes its 16-bit samples at its timer's rate, so the transfer lasts as long as the
         // sound does: the firmware's decoder is timed by its end
         int k = dst == 0xc00d0024u;
-        m_dacDma[k] = { ch, src, cnt, unit, srcFixed, false };
+        m_dacDma[k] = { ch, src, cnt, 2, srcFixed, false };
         dacDmaFill(k);
         return;
     }
@@ -1020,6 +1050,7 @@ void GplCore::dmaRun(int ch)
         setIrq(24, true);
         return;
     }
+    if (m_gpnv && (ctrl & 0x30000)) cnt /= uint32_t(unit);     // GP327902 burst copies: the count is in bytes
     for (uint32_t i = 0; i < cnt; i++) {
         uint32_t val = unit == 4 ? read32(src) : unit == 2 ? read16(src) : read8(src);
         if (unit == 4) write32(dst, val); else if (unit == 2) write16(dst, uint16_t(val)); else write8(dst, uint8_t(val));
@@ -1099,13 +1130,21 @@ void GplCore::tickPeripherals(uint64_t cycles)
     if (m_camDma >= 0 && !(m_regs[0xd0300000u + uint32_t(m_camDma) * 0x40] & 1)) m_camDma = -1;   // stopped
     if (m_camDma >= 0 && m_camOn) { m_camDmaLeft -= int64_t(cycles); if (m_camDmaLeft <= 0) camDmaDone(); }
     if (!m_spi.empty()) {
-        static const uint64_t rate = getenv("GPLDACHZ") ? uint64_t(atoi(getenv("GPLDACHZ"))) : 16000;
-        m_dacAcc += cycles * rate;
-        while (m_dacAcc >= CPU) {
-            m_dacAcc -= CPU;
-            dacTick();
-            m_dacOutAcc += 44100;
-            while (m_dacOutAcc >= rate) { m_dacOutAcc -= rate; if (m_dacOut.size() < 44100) m_dacOut.push_back(int16_t(std::clamp(int(m_dacCur[0]) + int(m_dacCur[1]), -32768, 32767))); }
+        // each channel's samples are clocked by its own timer (4 and 5), which counts at half of 96 MHz
+        uint64_t rate[2];
+        for (int ch = 0; ch < 2; ch++) {
+            const uint32_t t = 0xc0020080u + uint32_t(ch) * 0x20;
+            const uint32_t pre = m_gpnv ? m_regs[t + 8] & 0xffff : 0;
+            rate[ch] = pre ? std::min<uint64_t>(48000000 / (0x10000 - pre), 96000) : 16000;
+        }
+        m_dacOutAcc += cycles * 44100;
+        while (m_dacOutAcc >= CPU) {
+            m_dacOutAcc -= CPU;
+            for (int ch = 0; ch < 2; ch++) {
+                m_dacAcc[ch] += rate[ch];
+                while (m_dacAcc[ch] >= 44100) { m_dacAcc[ch] -= 44100; dacTick(ch); }
+            }
+            if (m_dacOut.size() < 44100) m_dacOut.push_back(int16_t(std::clamp(int(m_dacCur[0]) + int(m_dacCur[1]), -32768, 32767)));
         }
     }
     if (m_quad) {   // at most 3000 quadrature steps a second per axis, so the sampler sees each one
@@ -1238,14 +1277,12 @@ void GplCore::dacIrq()
 }
 
 // one output sample per DAC tick; the result goes out resampled to 44.1 kHz
-void GplCore::dacTick()
+void GplCore::dacTick(int ch)
 {
-    for (int ch = 0; ch < 2; ch++) {
-        auto& f = m_dacFifo[ch];
-        if (!f.empty()) { m_dacCur[ch] = f.front(); f.erase(f.begin()); }
-        else m_dacCur[ch] = 0;
-        if (m_dacDma[ch].ch >= 0) dacDmaFill(ch);
-    }
+    auto& f = m_dacFifo[ch];
+    if (!f.empty()) { m_dacCur[ch] = f.front(); f.erase(f.begin()); }
+    else m_dacCur[ch] = 0;
+    if (m_dacDma[ch].ch >= 0) dacDmaFill(ch);
     dacIrq();
 }
 

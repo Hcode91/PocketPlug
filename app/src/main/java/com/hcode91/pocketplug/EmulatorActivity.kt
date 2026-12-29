@@ -295,8 +295,9 @@ class EmulatorActivity : Activity() {
             Skin.CAMERA_TOY -> {
                 // the skin lays itself out for whichever way the phone is held
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                val v = CameraToyView(this).apply {
+                val v = CameraToyView(this, machine.id == "fairicam").apply {
                     onInput = { setTouch(0, it) }
+                    onPicture = { x, y -> Native.setAnalog(handle, 2, x, y) }
                     onMenu = { showMenu() }
                 }
                 camToy = v
@@ -1330,7 +1331,7 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_tetr" || machine.id == "epo_tfit" || machine.id == "epo_tfp2" || machine.id == "epo_tp2s" || machine.id == "epo_tp2p" ||
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
-        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j"
+        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2938,10 +2939,10 @@ class EmulatorActivity : Activity() {
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
                     if (dx != 0f || dy != 0f) Native.setAnalog(handle, 9, dx, dy)
                 }
-                if (machine.id == "epo_sdb" || machine.id == "epo_ntpj") padTv?.let { v ->
+                if (machine.id == "epo_sdb" || machine.id == "epo_ntpj" || machine.id == "evio") padTv?.let { v ->
                     // the balls and the mouse that are dragged on the picture of the toy
-                    val full = if (machine.id == "epo_sdb") 40f else 14f
-                    for (b in 0 until if (machine.id == "epo_sdb") 2 else 1) {
+                    val full = when (machine.id) { "epo_sdb" -> 40f; "evio" -> 60f; else -> 14f }
+                    for (b in 0 until if (machine.id == "epo_ntpj") 1 else 2) {
                         val (dx, dy) = v.takeRoll(b); val on = dx != 0f || dy != 0f
                         if (on || rolled and (1 shl b) != 0) Native.setAnalog(handle, b, (dx / full).coerceIn(-1f, 1f), (dy / full).coerceIn(-1f, 1f))
                         rolled = if (on) rolled or (1 shl b) else rolled and (1 shl b).inv()
@@ -2959,7 +2960,7 @@ class EmulatorActivity : Activity() {
                 pc98?.indicators = Native.mediaActivity(handle)
                 towns?.indicators = Native.mediaActivity(handle)
                 adam?.diskLight = Native.mediaActivity(handle) != 0
-                if (singMic) Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
+                if (singMic || machine.id == "evio") Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
                 r
             }
             }
@@ -3930,7 +3931,7 @@ class EmulatorActivity : Activity() {
         Skin.DS -> DsBits.keyBit(code)
         Skin.CLASSIC_MAX -> CmpBits.keyBit(code)
         Skin.CLICKSTART -> ClickStartView.keyBit(code)
-        Skin.CAMERA_TOY -> CamToyBits.keyBit(code)
+        Skin.CAMERA_TOY -> if (machine.id == "fairicam") CamToyBits.touchKeyBit(code) else CamToyBits.keyBit(code)
         Skin.ZODIAC -> ZodBits.keyBit(code)
         Skin.HYPERSCAN -> HsBits.keyBit(code)
         Skin.PLAYDIA -> PdBits.keyBit(code)

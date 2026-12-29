@@ -36,9 +36,21 @@ public:
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_keys = pressed; }
+    // the Fairilu camera's touch panel (stick 2: the finger's place on the picture, 0-1, while input bit 9 is on): nine pads, two at once between them
+    float m_touchX = 0.5f, m_touchY = 0.5f;
+    uint32_t touchPads() const {
+        if (!(m_keys & 0x200)) return 0;
+        static const uint8_t PADS[5] = { 4, 6, 2, 3, 1 };       // from the left or the top, as columns 2 to 0
+        auto five = [](float v) { return v < 0 ? 0 : v >= 1 ? 4 : int(v * 5); };
+        const int c = PADS[five(m_touchX)], r = PADS[five(m_touchY)];
+        uint32_t p = 0;
+        for (int i = 0; i < 3; i++) if (c >> i & 1) p |= uint32_t(r) << (i * 3);
+        return p;
+    }
     void setAnalog(int stick, float x, float y) override {
         // GP327902 camera: the phone's own tilt (accelerometer, in g) for the toy's tilt sensor, X / Y on
         // stick 7 and Z on stick 6
+        if (m_gpnv && stick == 2) { m_touchX = x; m_touchY = y; return; }
         if (m_gpnv) { if (stick == 7) { m_tiltX = x; m_tiltY = y; } else if (stick == 6) m_tiltZ = x; return; }
         if (stick == 0) { m_mouseVx = x; m_mouseVy = y; }
         else if (stick == 9) {
@@ -125,12 +137,12 @@ private:
     //  +4 sample in; +8 bit 15 FIFO full)
     std::vector<int16_t> m_dacFifo[2];
     int16_t m_dacCur[2] = {};
-    uint64_t m_dacAcc = 0, m_dacOutAcc = 0;
+    uint64_t m_dacAcc[2] = {}, m_dacOutAcc = 0;
     std::vector<int16_t> m_dacOut;
     // GP327902: a DMA channel feeding a DAC FIFO moves one sample whenever the FIFO has room
     struct DacDma { int ch = -1; uint32_t src = 0, left = 0; int unit = 2; bool srcFixed = false, next = false; } m_dacDma[2];
     void dacDmaFill(int k);
-    void dacTick();
+    void dacTick(int ch);
     void dacIrq();
     // the laptops' optical mouse sensor (PixArt PAN3101-style): SCLK on pin 0x59, SDIO on pin 0x58
     // (port 5 bits 9 / 8); register 0 is the product id 0x30, 2 motion, 3 / 4 the X / Y deltas

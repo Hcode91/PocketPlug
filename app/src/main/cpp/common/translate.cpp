@@ -399,7 +399,7 @@ void Translator::sign(const Fb& f, Mark& m)
     auto at = [&](int i) { return rgb(f.p[i]); };
     uint32_t ink = 0; int n = 0;
     for (uint32_t c : m.inks) { int k = 0; for (int y = m.y0; y < m.y1; y++) for (int x = m.x0; x < m.x1; x++) k += at(y * f.w + x) == c; if (k > n) { n = k; ink = c; } }
-    if (n < 24) { m.dots.clear(); return; }
+    if (n < 14) { m.dots.clear(); return; }
     int same = 0; for (int i : m.dots) same += at(i) == ink;
     if (same != int(m.dots.size()) || n != same || !n) {      // changed: another sign, or the same one with something over a part of it
         std::vector<int> dots; int bx0 = m.x1, by0 = m.y1, bx1 = 0, by1 = 0;

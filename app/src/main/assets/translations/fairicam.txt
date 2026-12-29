@@ -1,0 +1,41 @@
+# Rilu Rilu Fairilu Camera (Sega Toys): English, translated by AI. Format: cpp/common/translate.h
+mark 33 14 92 46 00aeef ffffff d6d7ff
+mark 62 50 117 80 00aeef ffffff d6d7ff
+mark 33 88 91 117 00aeef ffffff d6d7ff
+mark 68 56 112 82 00aeef ffffff d6d7ff
+mark 38 90 82 119 00aeef ffffff d6d7ff
+mark 36 18 90 46 00aeef ffffff d6d7ff
+mark 64 54 116 83 00aeef ffffff d6d7ff
+mark 37 92 89 119 00aeef ffffff d6d7ff
+mark 32 15 99 51 ff8ece ffffff ffbe00
+mark 32 37 96 57 ff9ec6
+mark 36 29 92 51 633000 ffffff ffffff
+mark 6 7 122 36 421c00 ffffff 1079ff
+mark 14 10 114 48 ff86ff ffffff ffaaff
+mark 14 90 115 115 5282ce addfff addfff
+mark 0 11 128 31 ff71e7 ffffff e7aeff
+mark 3 84 125 122 a575ef ffffff 9c86d6
+mark 16 7 124 34 ff71e7 ffffff e7aeff
+mark 20 7 108 28 ff71e7 ffffff e7aeff
+mark 16 50 112 78 e749bd ffaaff ffaaff
+mark 16 90 112 118 5282ce addfff addfff
+sign 3b608512 Fairy/Search
+sign 7086e887 Fairy/Book
+sign 4e1a6798 Treasure/Box
+sign 883e7467 Games
+sign ee6e006a Camera
+sign f62f54ae Album
+sign d08e7f1f Link Up
+sign af2238e2 Settings
+sign e9711bc9 Fairies/Found
+sign 7d104cac Flower
+sign a1b6bcf7 Snacks
+sign c9dc07cd Choose an item/to read about it
+sign 2c2a5d90 Fairy Key/Slots
+sign 6a6e50b3 How to Play
+sign 695fe4f7 Choose a frame!
+sign a3352ea8 Put in the key/and turn it!
+sign d981802d Tap to press/the shutter!
+sign a782d77c Keep the picture?
+sign fe5363dc Yes
+sign 69d97917 No

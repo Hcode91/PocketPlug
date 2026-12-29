@@ -1,6 +1,6 @@
-**New in 1.33.0** (everything since 1.16.0)
+**New in 1.34.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred and forty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred and forty-eight more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -104,6 +104,14 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred
 - **DVTech Nimbus 176-in-1** (2012), a pocket console from Russia: 77 of its games run. The other 99 are missing from the only known dump, or damaged in it.
 - **Coleco Pac-Man** now shows the walls of its maze.
 
+**A violin, a fairy camera and four more consoles full of games**
+
+- **Tomy evio** (2003), a toy violin for the TV: drag the bow across it in time with the notes. Six songs are inside, and song cartridges can be added (these are untested). MAME can't run it yet.
+- **Sega Toys Rilu Rilu Fairilu Camera** (2016): look for fairies through your phone's camera, take pictures in frames and play the key slots, all by touching its picture. MAME only has a placeholder for it.
+- **Fonas 2 Player Baseball** and **3 in 1: Football, Basketball, Soccer** (1979), two LED handhelds.
+- **Family Pocket 638-in-1** (2017), with a switch between its two lists, and the **F5 620-in-1**, whose list repeats after 288 games. MAME can't run the F5 yet.
+- **Columbus Circle FC Compact 88-in-1**, with two pads, and the **Excite Sports Wireless 48-in-1**, with sports, racing, hunting, athletics, arcade and brain games. Only some of the games on these four have been tried.
+
 **dreamGEAR, My Arcade and Denver**
 
 - **dreamGEAR Wireless Motion Control with 130 games**: table tennis, badminton, tennis, bowling, boxing, baseball, soccer, golf and basketball with their music and speech, and 121 smaller games. A swing is a direction and A together; in table tennis just A. In bowling, right sets the ball rolling.
@@ -123,14 +131,14 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred
 
 **Lists of games**
 
-- Forty-three more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
+- Forty-seven more "x in 1" machines show the games in their menus on their page, and the search finds a machine by its games.
 
 **English**
 
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
-- New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. The menus of the four ping pong games, Excite Boxing, Excite Golf, Excite Stadium, Excite Tennis, Minna no Tetris, the three Tokyo Friend Parks and the Ham-chans, and the main menus of Gururin World and Tennis x Fitness, can be too. Some lettering that is part of the pictures stays Japanese, and so do the voices.
+- New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. The menus of the four ping pong games, Excite Boxing, Excite Golf, Excite Stadium, Excite Tennis, Minna no Tetris, the three Tokyo Friend Parks, the Ham-chans, the evio and the Fairilu Camera, and the main menus of Gururin World and Tennis x Fitness, can be too. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze the Blue Dragon and Dragon Ball Z units, and the five Epoch and four Entex games listed last are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score, the Fairilu Camera, the FC Compact, the F5, the Family Pocket and the Excite Sports 48-in-1. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze, the Blue Dragon and Dragon Ball Z units, the first Tokyo Friend Park II and the eight in the violin and fairy camera section are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -138,6 +146,8 @@ All of these have achievements except the FM TOWNS, the e-karas, four of the Dor
 - Plug and plays built on the VT02, VT03 and VT09 chips have a second sound generator and sampled sounds that weren't emulated, so some games had missing drums, speech or music. They now play. Save states from earlier versions still load.
 - Save states now load on the machines that share City Patrolman's emulation (the VT369 / SH6578 plug and plays and handhelds). They were saved but always refused.
 
-**Install:** download `PocketPlug-1.33.0.apk` below; it installs over earlier versions and keeps your files and saves.
+- The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
+
+**Install:** download `PocketPlug-1.34.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

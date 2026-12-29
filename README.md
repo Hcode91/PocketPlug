@@ -305,6 +305,14 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Tokyo Friend Park II (Epoch, Japan, 2003) | `epo_tfp2` | SSD XaviX, foot mat, 24C08 | Wall Crash played, and the start of the next game. English menus. Achievements |
 | Tokyo Friend Park II Special! (Epoch, Japan, 2005) | `epo_tp2s` | SSD XaviX, two foot mats, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
 | Tokyo Friend Park II Perfect! Mezase! Grand Slam!! (Epoch, Japan, 2007) | `epo_tp2p` | SSD XaviX, foot mat, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
+| Tomy evio (Japan, 2003) | `evio` | SSD XaviX, two bow sensors, song cartridges, kept RAM | MAME marks it not working; here a song was played with the bow to its rank. English menus. Achievements |
+| Excite Sports Wireless Interactive TV Game 48-in-1 (200?) | `exsprt48` | VT1682, NTSC, 32 MB, two pads | The whole menu seen, and its baseball played with sound |
+| Fonas 2 Player Baseball (1979) | `f2pbball` | TI TMS1000, LEDs | A whole game of nine innings against the machine. Achievements |
+| Fonas 3 in 1: Football, Basketball, Soccer (1979) | `f3in1` | TI TMS1100, LEDs in two brightnesses | Points scored in all three sports. Achievements |
+| F5 Handheld Game Console 620-in-1 (China, 202?) | `f5_620` | VT369 family, 16 MB with two data lines swapped | MAME marks it not working; here 36 of 36 games tried started |
+| Sega Toys Rilu Rilu Fairilu Camera (Japan, 2016) | `fairicam` | GeneralPlus GP327902 on the GPL32 ARM core: SPI flash (kept), 3 x 3 touch panel, hardware divider, camera fed from the phone's | Only a placeholder in MAME; here the menus, the fairy search, the camera and the key slots run with sound. English menus |
+| Family Pocket 638-in-1 (China, 2017) | `fapocket` | VT32 family, four banks of 16 MB, a switch | 36 of 37 games tried started |
+| Columbus Circle FC Compact 88-in-1 (CC-SFFC-WT) (Japan, 201?) | `fccomp88` | VT02/03, two pads | 22 of 22 games tried started |
 | All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio (Epoch, Japan, 2004) | `epo_quiz` | SSD XaviX, four stations of four pads, battery-backed RAM | The opening and the first question answered; needs Japanese |
 | Super Dash Ball (Epoch, Japan, 2004) | `epo_sdb` | SSD 2000 (XaviX), two trackballs, battery-backed RAM | Adventure Ball's first course ridden for a minute. Achievements |
 | Ryo Ishikawa Excite Golf (Epoch, Japan, 2010) | `epo_rgfj` | SSD 2002 (SuperXaviX), camera, 24C08 | Tee shots at three strengths on the first hole; no hole finished in the tests yet |
@@ -661,6 +669,18 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Tokyo Friend Park II | `epo_tfp2` | `funpark2.u1` | 4,194,304 bytes | `97ad5183` |
 | Epoch Tokyo Friend Park II Special! | `epo_tp2s` | `tf2j.u3` | 4,194,304 bytes | `db2f124c` |
 | Epoch Tokyo Friend Park II Perfect! Mezase! Grand Slam!! | `epo_tp2p` | `grandslam.u3` | 8,388,608 bytes | `d458ee01` |
+| Tomy evio | `evio` | `evio.bin` | 2,097,152 bytes | `ee22c764` |
+| Excite Sports Wireless Interactive TV Game 48-in-1 | `exsprt48` | `excitesportgames_48.bin` | 33,554,432 bytes | `1bf239a0` |
+| Fonas 2 Player Baseball | `f2pbball` | `mp0154` | 1,024 bytes | `c5b45ace` |
+| Fonas 2 Player Baseball | `f2pbball` | `tms1000_common2_micro.pla` | 867 bytes | `d33da3cf` |
+| Fonas 2 Player Baseball | `f2pbball` | `tms1000_f2pbball_output.pla` | 365 bytes | `30c2f28f` |
+| Fonas 3 in 1: Football, Basketball, Soccer | `f3in1` | `mp1185` | 2,048 bytes | `53f7b28d` |
+| Fonas 3 in 1: Football, Basketball, Soccer | `f3in1` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Fonas 3 in 1: Football, Basketball, Soccer | `f3in1` | `tms1100_f3in1_output.pla` | 365 bytes | `51d947bc` |
+| F5 Handheld Game Console 620-in-1 | `f5_620` | `f5_620in1.u4` | 16,777,216 bytes | `e3ec27c8` |
+| Sega Toys Rilu Rilu Fairilu Camera | `fairicam` | `mx25l3225.ic3` | 4,194,304 bytes | `b6d85a31` |
+| Family Pocket 638-in-1 | `fapocket` | `s29gl512n.bin` | 67,108,864 bytes | `37d0fb06` |
+| Columbus Circle FC Compact 88-in-1 (CC-SFFC-WT) | `fccomp88` | `m29dw323db.u3` | 4,194,304 bytes | `77664c7e` |
 | Epoch All-Star Kansha-sai Chou Gouka! Quiz Ketteiban: Akasaka 5-choume Taikan Studio | `epo_quiz` | `quizmaster.u1` | 4,194,304 bytes | `e91868b8` |
 | Epoch Super Dash Ball | `epo_sdb` | `superdashball.bin` | 4,194,304 bytes | `a004a764` |
 | Epoch Ryo Ishikawa Excite Golf | `epo_rgfj` | `rgfj.u1` | 8,388,608 bytes | `96c9563a` |

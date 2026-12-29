@@ -1,0 +1,4 @@
+# Fonas 2 Player Baseball (TMS1000): the visitors' runs are RAM nibble 39, the home team's 37, the inning 21
+run | Across the Plate | Bring a runner home | 10 | u8[21]>=1 && u8[21]<=9 && u8[39]>=1 && u8[39]<=9 || u8[21]>=1 && u8[21]<=9 && u8[37]>=1 && u8[37]<=9 @20
+five | Big Inning | Score five runs with one team | 30 | u8[21]>=1 && u8[21]<=9 && u8[39]>=5 && u8[39]<=9 || u8[21]>=1 && u8[21]<=9 && u8[37]>=5 && u8[37]<=9 @20
+ninth | The Ninth | Play on to the ninth inning | 60 | u8[21]==9 && u8[22]<=2 && u8[23]<=2 @20

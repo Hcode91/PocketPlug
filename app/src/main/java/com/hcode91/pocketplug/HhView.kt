@@ -742,6 +742,43 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_N -> if (id == "epo_stad") 0 else 1 shl 19
                 else -> 0
             }
+            "evio" -> when (code) {                               // up and down choose, A is OK, B goes back; the sticks and left / right draw the bow, the shoulders are vibrato
+                KeyEvent.KEYCODE_DPAD_DOWN -> 1
+                KeyEvent.KEYCODE_DPAD_UP -> 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 4
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DEL -> 8
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_Z -> 1 shl 16
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_X -> 1 shl 17
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_N -> 1 shl 18
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_M -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SPACE -> 1 shl 20
+                else -> 0
+            }
+            "exsprt48" -> when (code) {                           // A, B, C, start
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_Z -> 0x02
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> 0x04
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x08
+                else -> (keyBit(code) and 0xF) shl 4
+            }
+            "f2pbball" -> when (code) {                           // A swings, B pitches; the pad bends, speeds up or slows down the ball
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X -> 0x20
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_C -> 0x40
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_V -> 0x80
+                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_B -> 0x100
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x200
+                KeyEvent.KEYCODE_DPAD_DOWN -> 0x400
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 0x800
+                KeyEvent.KEYCODE_DPAD_UP -> 0x1000
+                else -> 0
+            }
+            "f3in1" -> when (code) {                              // A kicks or shoots, B passes, X is D
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_K, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_SPACE -> 0x20
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_P, KeyEvent.KEYCODE_X -> 0x40
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_C -> 0x10
+                else -> keyBit(code) and 0xF
+            }
             "esoccer" -> when (code) {                            // the pad runs, A kicks; R1 is player 2's kick
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> 0x10
                 KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_M -> 0x20
@@ -1009,7 +1046,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x80
                 else -> 0
             }
-            "cybar120", "d12power", "d9_500", "denv150", "dvnimbus", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853", "dturbogt" -> when (code) {   // NES order: A, B, select, start, then the pad
+            "cybar120", "d12power", "d9_500", "denv150", "dvnimbus", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2959", "dgun806", "dgun851", "dgun853", "dturbogt", "fccomp88", "fapocket", "f5_620" -> when (code) {   // NES order: A, B, select, start, then the pad
                 KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X, KeyEvent.KEYCODE_SPACE -> 0x01
                 KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x02
                 KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> 0x04

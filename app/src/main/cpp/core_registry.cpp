@@ -119,6 +119,48 @@ Core* createCore(const std::string& id)
         c.romCrc = 0x13b1ccef;
         return new Vt1682Core(c);
     }
+    if (id == "exsprt48") {      // Excite Sports Wireless Interactive TV Game 48-in-1 (VT1682 NTSC, two shift-register pads)
+        Vt1682Config c;
+        c.pal = false;
+        c.opcodeSwap = 1;
+        c.exsport = true;
+        c.romName = "excitesportgames_48.bin";
+        c.romSize = 0x2000000;
+        c.romCrc = 0x1bf239a0;
+        return new Vt1682Core(c);
+    }
+    if (id == "fccomp88") {   // Columbus Circle FC Compact 88-in-1 (VT02/03, 4 MB)
+        Vt369Config c;
+        c.romName = "m29dw323db.u3";
+        c.romSize = 0x400000;
+        c.soc = 2;
+        c.palMode = 0;
+        c.twoPads = true;
+        return new Vt369Core(c);
+    }
+    if (id == "fapocket") {   // Family Pocket 638-in-1 (VT42xx, 4 x 16 MB, a switch picks between two sets of games)
+        Vt369Config c;
+        c.romName = "s29gl512n.bin";
+        c.romSize = 0x4000000;
+        c.soc = 2;
+        c.palMode = 0;
+        c.bank412c = 0xff;
+        return new Vt369Core(c);
+    }
+    if (id == "f5_620") {     // F5 Handheld Game Console 620-in-1 (VT "4FFx" SoC, 16 MB, data lines swapped)
+        Vt369Config c;
+        c.romName = "f5_620in1.u4";
+        c.romSize = 0x1000000;
+        c.soc = 1;
+        c.descramble = [](std::vector<uint8_t>& rom) {
+            for (size_t i = 0; i + 1 < rom.size(); i += 2) {
+                const uint16_t w = uint16_t(rom[i] | rom[i + 1] << 8);
+                const uint16_t v = uint16_t((w & 0xfbfb) | (w & 0x0400) >> 8 | (w & 0x0004) << 8);     // D2 and D10 (MAME also swaps D1 and D9, which leaves the titles unreadable)
+                rom[i] = uint8_t(v); rom[i + 1] = uint8_t(v >> 8);
+            }
+        };
+        return new Vt369Core(c);
+    }
     // Jungle Soft Classic Max Pocket 12-in-1 handhelds (VT1682)
     if (id == "cmpmx10" || id == "cmpmx11") {
         Vt1682Config c;
@@ -619,6 +661,15 @@ Core* createCore(const std::string& id)
         c.ekara = true;
         return new XavixCore(c);
     }
+    if (id == "evio") {          // Tomy evio (SSD XaviX, 2 MB, a violin with two bows and song cartridges)
+        XavixCore::Config c;
+        c.romName = "evio.bin";
+        c.romSize = 0x200000;
+        c.bow = true;
+        c.backupRam = 0x4000;
+        c.slowTimer = true;
+        return new XavixCore(c);
+    }
     if (id == "88in1joy") {   // Play Vision Joystick88 (VT02/03, 4 MB)
         Vt369Config c;
         c.romName = "88in1joystick.bin";
@@ -1079,7 +1130,7 @@ Core* createCore(const std::string& id)
         return new GizGameCore();
     if (id == "arcadege")     // Millennium Arcade Genius (GeneralPlus GPL32600, work in progress)
         return new GplCore();
-    if (id == "bananlap" || id == "bananlapa" || id == "bandolap" || id == "bandplap" || id == "bandslap" || id == "banpear" || id == "chikawac")
+    if (id == "bananlap" || id == "bananlapa" || id == "bandolap" || id == "bandplap" || id == "bandslap" || id == "banpear" || id == "chikawac" || id == "fairicam")
         return new GplCore();     // Bandai kids' laptops: GeneralPlus GPL32612, booting from SPI flash
     if (id == "atgame40")     // AtGames 40 Bonus Games in 1 (Firecore Mega Drive clone)
         return new FirecoreCore();
