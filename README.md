@@ -289,7 +289,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Gururin World (Epoch, Japan, 2005) | `epo_guru` | SSD XaviX, pedal crank, battery-backed RAM | The adventure's first stage finished and a second one ridden. English main menu. Achievements |
 | Ham-chans Dai Shuugou: Dance Surunoda! Hashirunoda! (Epoch, Japan, 2001) | `epo_hamd` | SSD XaviX, two infra-red shakers | MAME marks it not working; here a song, the running race and the skipping rope are played. English menus. Achievements |
 | Hello Kitty: TV de Asobou! Manabou! Card de Omamagoto AIUEO Zukan (Epoch, Japan, 2006) | `epo_kabj` | SSD 2002 (SuperXaviX), 60-key sheet, card reader | MAME marks it not working; here the name entry and the menus work and 105 picture cards are recognised |
-| TV Mail PC mail*cot (Epoch, Japan, 2004) | `epo_mail` | SSD XaviX, 69-key keyboard, 24C16 | The set-up, the town map and the room work with the keyboard and pointer; no letters written in the tests yet |
+| TV Mail PC mail*cot (Epoch, Japan, 2004) | `epo_mail` | SSD XaviX, 69-key keyboard, 24C16 | The set-up, the town map, the room and Mascot Mail work: letters written into new, empty memory mascots (four of the twelve tried) and found there again |
 | TV Mahjong Shoudan Taikyoku: 4-nin Uchi (Epoch, Japan, 2003) | `epo_mj` | SSD XaviX, dial and call keys, 24C02 | A match played as far as South 4. Achievements |
 | mini-moni. Stage! Dance Dapyon! (Epoch, Japan, 2002) | `epo_mms` | SSD XaviX, dance mat for two, 24C02 | The dance played with its score. Achievements |
 | mini-moni. Stage! Dance Dapyon! Plus (Epoch, Japan, 2003) | `epo_mmsp` | SSD XaviX, dance mat for two, 24C02 | The dance and the race through town played. Achievements |

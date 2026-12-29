@@ -19,6 +19,7 @@
 #include <cstring>
 #include "xavix_sound.h"
 #include "xavix_piano.h"
+#include "xavix_mascot.h"
 #include <memory>
 
 class XavixCore : public Core {
@@ -77,7 +78,7 @@ public:
         bool secondMat = false;                     // option 0 plugs a second dance mat in (IN1 bit 1)
         uint8_t exDefault[3] = { 0, 0, 0 };   // SSD 2002 extended inputs EX0-EX2
     };
-    explicit XavixCore(const Config& c) : m_cfg(c) { if (c.piano) { m_piano = std::make_unique<XavixPiano>(); std::memset(static_cast<void*>(m_piano.get()), 0, sizeof(XavixPiano)); std::memset(m_piano->mem, 0xff, sizeof(m_piano->mem)); } if (c.balls) m_ax[0] = m_ay[0] = m_ax[1] = m_ay[1] = 0; }
+    explicit XavixCore(const Config& c) : m_cfg(c) { if (c.piano) { m_piano = std::make_unique<XavixPiano>(); std::memset(static_cast<void*>(m_piano.get()), 0, sizeof(XavixPiano)); std::memset(m_piano->mem, 0xff, sizeof(m_piano->mem)); } if (c.keyboard == 1) { m_mascot = std::make_unique<XavixMascot>(); m_mascot->scl = 0; m_mascot->sda = 1; m_mascot->plug(0); } if (c.balls) m_ax[0] = m_ay[0] = m_ax[1] = m_ay[1] = 0; }
 
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
@@ -89,10 +90,11 @@ public:
     int sampleRate() const override { return 48000; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
-    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; if (id == 1 && m_cfg.cardSwipe) swipe(value - 1); if (id == 1 && m_cfg.cardCode) swipe(value); }   // the Family Mat's second mat, plugged in
+    void setOption(int id, int value) override { if (id == 0 && m_cfg.secondMat) m_mat2 = value != 0; if (id == 1 && m_cfg.cardScanner) m_card = value; if (id == 1 && m_cfg.cardSwipe) swipe(value - 1); if (id == 1 && m_cfg.cardCode) swipe(value); if (id == 2) m_mascotNext = value; }   // the Family Mat's second mat, plugged in
     // the memory chip as a file
     bool mediaInsert(int slot, const std::string& path, std::string& error) override;
     bool mediaSave(int slot, const std::string& path) override;
+    void mediaEject(int slot) override { if (slot == 1 && m_mascot) m_mascot->plug(0); }
     void micInput(const int16_t* mono, size_t n, int rate) override;
     // e-kara: the two digits on the microphone, segments A-G (left in bits 0-6, right in bits 8-14)
     int mediaActivity() override { return m_ek.digits[0] | m_ek.digits[1] << 8; }
@@ -210,6 +212,8 @@ private:
     uint8_t m_ball[4] = {};
     void rollBalls();
     std::unique_ptr<XavixPiano> m_piano;
+    std::unique_ptr<XavixMascot> m_mascot;     // the mail computer's, always there; "who" says whether one is plugged in
+    int m_mascotNext = 0;
     void pianoLines();
     uint32_t m_swung = 0;
     struct Dial { uint8_t count, held, wait; int8_t swing; } m_dial = {};
@@ -272,7 +276,7 @@ private:
     void scanControl();
     void scanTo(int64_t cycle);
     void scanCapture();
-    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) + (m_cfg.camTimed ? sizeof(m_eye) : 0) : m_cfg.balls ? sizeof(m_ball) + (m_piano ? sizeof(XavixPiano) : 0) : 0; }
+    size_t scanSize() const { return m_cfg.cardScanner ? sizeof(m_scan) : m_cfg.ekara ? sizeof(m_ek) : m_cfg.irMotion ? sizeof(m_ir) : m_cfg.reel ? sizeof(m_rod) : m_cfg.cardSwipe || m_cfg.cardCode ? sizeof(m_swipe) : m_cfg.dial >= 0 || m_cfg.camSwing ? sizeof(m_dial) + (m_cfg.camTimed ? sizeof(m_eye) : 0) : m_cfg.balls ? sizeof(m_ball) + (m_piano ? sizeof(XavixPiano) : 0) : m_mascot ? sizeof(XavixMascot) : 0; }
     bool m_foodExcite = false;      // the board's drive line (IO1 bit 0) and when it was last let go; a read lasts well under a frame
     int64_t m_foodStart = -1;
     int64_t m_cycle = 0;       // CPU cycles run (for sound sync)

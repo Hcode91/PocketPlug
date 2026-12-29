@@ -5,6 +5,7 @@
 // xavix_adc.cpp (David Haywood, ramacat), BSD-3-Clause.
 
 #include "xavix.h"
+#include <cstddef>
 #include <cmath>
 #include <algorithm>
 #include <set>
@@ -308,6 +309,7 @@ void XavixCore::io1Lines()
     }
     if (!m_cfg.i2cSize) return;
     uint8_t dir = m_s.io1Dir, d = m_s.io1Data;
+    if (m_mascot) m_mascot->write((dir & 0x20) ? (d >> 5 & 1) : 1, (dir & 0x40) ? (d >> 6 & 1) : 0);
     if (m_cfg.superXavix) {
         // SSD 2002 boards: undriven lines float high
         uint8_t v = uint8_t(d | ~dir);
@@ -612,7 +614,7 @@ uint8_t XavixCore::ioRead(int port)
     if (m_cfg.keyboard == 2) { const uint16_t v = keySheet(); in = port ? uint8_t((v >> 8 & 7) | (v >> 11 & 1) << 4 | (m_inputs >> 8 & 0xe0)) : uint8_t(v); }
     if (m_cfg.exPad || m_cfg.piano) in = 0;
     if (port && m_cfg.camTimed) in = uint8_t((in & ~0x06) | m_eye.status);
-    if (port && m_cfg.keyboard == 1) in = 0x20;    // no mascot plugged in
+    if (port && m_mascot) in = m_mascot->port();
     if (port && m_cfg.lotrIo) {
         m_s.rng = m_s.rng * 1103515245u + 12345u;
         in = uint8_t((in & ~0x06) | ((m_s.rng >> 16) & 0x06));
@@ -1358,6 +1360,20 @@ void XavixCore::runFrame()
 
 bool XavixCore::mediaInsert(int slot, const std::string& path, std::string& error)
 {
+    if (slot == 1 && m_mascot) {        // the mascot chosen with option 2; no path = a new, empty one
+        if (m_mascotNext < 1 || m_mascotNext > 12) { error = "No mascot chosen"; return false; }
+        const size_t want = size_t(XavixMascot::sizeOf(m_mascotNext - 1));
+        std::vector<uint8_t> d(want + 1, 0xff);
+        if (!path.empty()) {
+            FILE* f = fopen(path.c_str(), "rb");
+            if (!f) { error = "Can't open the mascot"; return false; }
+            const size_t n = fread(d.data(), 1, d.size(), f); fclose(f);
+            if (n != want) { error = "Not this mascot's memory"; return false; }
+        }
+        m_mascot->plug(m_mascotNext);
+        std::memcpy(m_mascot->mem, d.data(), want);
+        return true;
+    }
     const size_t size = m_piano ? sizeof(m_piano->mem) : size_t(m_cfg.i2cSize ? m_cfg.i2cSize : m_cfg.backupRam);
     if (slot != 0 || !size) { error = "No save memory"; return false; }
     FILE* f = fopen(path.c_str(), "rb");
@@ -1373,6 +1389,12 @@ bool XavixCore::mediaInsert(int slot, const std::string& path, std::string& erro
 
 bool XavixCore::mediaSave(int slot, const std::string& path)
 {
+    if (slot == 1 && m_mascot && m_mascot->who) {
+        FILE* f = fopen(path.c_str(), "wb");
+        if (!f) return false;
+        const bool ok = fwrite(m_mascot->mem, 1, size_t(m_mascot->size()), f) == size_t(m_mascot->size());
+        return fclose(f) == 0 && ok;
+    }
     const size_t size = m_piano ? sizeof(m_piano->mem) : size_t(m_cfg.i2cSize ? m_cfg.i2cSize : m_cfg.backupRam);
     if (slot != 0 || !size) return false;
     FILE* f = fopen(path.c_str(), "wb");
@@ -1394,13 +1416,16 @@ bool XavixCore::saveState(std::vector<uint8_t>& out)
     if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(p, &m_swipe, sizeof(m_swipe));
     if (m_cfg.dial >= 0 || m_cfg.camSwing) { std::memcpy(p, &m_dial, sizeof(m_dial)); if (m_cfg.camTimed) std::memcpy(p + sizeof(m_dial), &m_eye, sizeof(m_eye)); }
     if (m_cfg.balls) { std::memcpy(p, m_ball, sizeof(m_ball)); if (m_piano) std::memcpy(p + sizeof(m_ball), m_piano.get(), sizeof(XavixPiano)); }
+    if (m_mascot) std::memcpy(p, m_mascot.get(), sizeof(XavixMascot));
     if (m_cfg.cardScanner) { Scan t = m_scan; t.next -= m_cycle; std::memcpy(p, &t, sizeof(t)); }
     return true;
 }
 
 bool XavixCore::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s) + scanSize()) return false;
+    const size_t base = sizeof(m_s) + sizeof(m_cpu) + sizeof(m_snd.s);
+    const bool noMascot = m_mascot && in.size() == base;      // saved before mascots could be plugged in
+    if (in.size() != base + scanSize() && !noMascot) return false;
     const uint8_t* p = in.data();
     std::memcpy(&m_s, p, sizeof(m_s)); p += sizeof(m_s);
     std::memcpy(&m_cpu, p, sizeof(m_cpu)); p += sizeof(m_cpu);
@@ -1411,6 +1436,11 @@ bool XavixCore::loadState(const std::vector<uint8_t>& in)
     if (m_cfg.cardSwipe || m_cfg.cardCode) std::memcpy(&m_swipe, p, sizeof(m_swipe));
     if (m_cfg.dial >= 0 || m_cfg.camSwing) { std::memcpy(&m_dial, p, sizeof(m_dial)); if (m_cfg.camTimed) std::memcpy(&m_eye, p + sizeof(m_dial), sizeof(m_eye)); }
     if (m_cfg.balls) { std::memcpy(m_ball, p, sizeof(m_ball)); if (m_piano) std::memcpy(static_cast<void*>(m_piano.get()), p + sizeof(m_ball), sizeof(XavixPiano)); }
+    if (m_mascot) {
+        // the mascot in the slot stays in it: only the same one gets its old memory back
+        if (!noMascot && p[offsetof(XavixMascot, who)] == m_mascot->who) std::memcpy(static_cast<void*>(m_mascot.get()), p, sizeof(XavixMascot));
+        else m_mascot->bus((m_s.io1Dir & 0x40) ? (m_s.io1Data >> 6 & 1) : 0, (m_s.io1Dir & 0x20) ? (m_s.io1Data >> 5 & 1) : 1);
+    }
     if (m_cfg.cardScanner) { std::memcpy(&m_scan, p, sizeof(m_scan)); m_scan.next += m_cycle; }
     for (int i = 0; i < 512; i++) updatePen(i);
     m_audio.clear();

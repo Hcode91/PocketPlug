@@ -201,6 +201,7 @@ class EmulatorActivity : Activity() {
         if (Translations.isOn(this, machine.id)) applyTranslation(true)
         if (machine.skin == Skin.DS) startDs(if (machine.media == MediaKind.CARTRIDGE && paths.size > RomStore.present(this, machine).size) paths.last() else null)
         if (hasSaveChip && saveChipFile().exists()) Native.mediaInsert(handle, 0, saveChipFile().absolutePath)
+        if (machine.id == "epo_mail") getSharedPreferences("settings", MODE_PRIVATE).getInt("epo_mail_mascot", 0).let { if (it in 1..12) plugMascot(it) }
 
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // recently played, newest first, for the machine list
@@ -496,7 +497,12 @@ class EmulatorActivity : Activity() {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val sk = HhSkin.forMachine(machine.id)!!
                 val m = HhView(this, sk, 8, 8).apply {
-                    onInput = { setTouch(0, it and CARD_SLOT.inv()); if (it and CARD_SLOT != 0) pickCard() }
+                    // on a sheet of keys the slot's bit is part of the key's number, except on the board that has a slot
+                    onInput = {
+                        if (it and CODE_BITS == MASCOT_PLUG && machine.id == "epo_mail") { setTouch(0, 0); if (!paused) pickMascot() }
+                        else if (!hasCards) setTouch(0, it)
+                        else { setTouch(0, it and CARD_SLOT.inv()); if (it and CARD_SLOT != 0) pickCard() }
+                    }
                     onOption = { id, value -> synchronized(coreLock) { Native.setOption(handle, id, value) } }
                     onMenu = { showMenu() }
                     onReset = { synchronized(coreLock) { Native.reset(handle) } }
@@ -1244,6 +1250,30 @@ class EmulatorActivity : Activity() {
     private val singMic get() = machine.id == "ekara" || machine.id == "ekarag" || machine.id == "ekaraphs"
 
     /** Consoles that read cards: choose one, and it goes through the reader (a second time too). */
+    private val hasCards by lazy { ScanCards.forMachine(machine.id).isNotEmpty() }
+
+    // the mail computer's memory mascots: each keeps its letters in a file of its own
+    private val MASCOTS = listOf("Charuru", "Kurau", "Petchi", "Clouds & Stars", "Charuru (pink ears)", "Kurau (light blue ears)", "Kurumiguma", "Clouds & Stars (second)", "Pucchi", "Kurau (green hat)", "Chuta", "Upyo")
+    private fun mascotFile(n: Int) = java.io.File(liveFile().parentFile, "epo_mail_mascot$n.sav")
+    private var mascotIn = 0
+    private fun plugMascot(n: Int) {
+        val err = synchronized(coreLock) {
+            if (mascotIn > 0) Native.mediaSave(handle, 1, mascotFile(mascotIn).absolutePath)
+            Native.mediaEject(handle, 1); mascotIn = 0
+            if (n == 0) null else { Native.setOption(handle, 2, n); Native.mediaInsert(handle, 1, if (mascotFile(n).exists()) mascotFile(n).absolutePath else "").also { if (it == null) mascotIn = n } }
+        }
+        if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show()
+        getSharedPreferences("settings", MODE_PRIVATE).edit().putInt("epo_mail_mascot", mascotIn).apply()
+    }
+    private fun pickMascot() {
+        paused = true
+        val names = listOf("None") + MASCOTS.mapIndexed { i, m -> if (mascotFile(i + 1).exists()) "$m (used before)" else m }
+        AlertDialog.Builder(this).setTitle("Plug in a memory mascot")
+            .setSingleChoiceItems(names.toTypedArray(), mascotIn) { d, w -> plugMascot(w); d.dismiss(); paused = false }
+            .setNegativeButton("Cancel") { _, _ -> paused = false }
+            .setOnCancelListener { paused = false }.show()
+    }
+
     private fun pickCard() {
         val groups = ScanCards.forMachine(machine.id)
         if (groups.isEmpty() || paused) return
@@ -1323,7 +1353,7 @@ class EmulatorActivity : Activity() {
         }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
-        if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, saveChipFile().absolutePath) }; return }
+        if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, saveChipFile().absolutePath); if (mascotIn > 0) Native.mediaSave(handle, 1, mascotFile(mascotIn).absolutePath) }; return }
         if ((pet == null && !livePet) || handle == 0L) return
         if (synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }) {
             // time not yet fast-forwarded (app left mid catch-up) still counts next time
@@ -3481,6 +3511,7 @@ class EmulatorActivity : Activity() {
                 stopToyCamera(); startToyCamera()
             }
         }
+        if (machine.id == "epo_mail") items += "Memory mascot: ${if (mascotIn > 0) MASCOTS[mascotIn - 1] else "none"}..." to { pickMascot() }
         if (ScanCards.forMachine(machine.id).isNotEmpty()) items += "Choose a card to scan..." to { paused = false; pickCard() }
         if (racketGame) items += (if (swingOn()) "Swing the phone to play: on" else "Swing the phone to play: off") to {
             val on = !swingOn()
@@ -4704,7 +4735,7 @@ class EmulatorActivity : Activity() {
         if (b == 0) return super.onKeyDown(keyCode, event)
         if (machine.skin == Skin.APVS_1292 && event.repeatCount == 0 && (b and (ApvsBits.START or ApvsBits.SELECT)) != 0)
             Native.tapInputs(handle, b)
-        if (b == CARD_SLOT) { if (event.repeatCount == 0) pickCard(); return true }
+        if (b == CARD_SLOT && hasCards) { if (event.repeatCount == 0) pickCard(); return true }
         // a key sheet sends the number of one key at a time
         keyInputs = if (sheetKeys && b and CODE_BITS != 0) keyInputs and CODE_BITS.inv() or b else keyInputs or b
         mat?.externalMask = keyInputs
