@@ -17,9 +17,10 @@ import com.hcode91.pocketplug.HhSkin.LedKind
 import com.hcode91.pocketplug.HhSkin.Pad
 
 /*
- * A toy violin for the TV, consoles and a TV set with many games inside, two sports games of 1979 and a health planner. Not drawn after
- * photos: PocketPlug's own designs with the keys the real units have. The lamps are where they are on the real units
- * (the positions come from MAME's layouts, CC0). No makers' names, game logos or characters.
+ * A toy violin for the TV, consoles and a TV set with many games inside, two sports games of 1979 and a health planner. Drawn after
+ * photos of the real units, except the wireless sports set, which is PocketPlug's own design with the keys the real one has.
+ * The lamps are where they are on the real units (the positions come from MAME's layouts, CC0). No makers' names, game logos
+ * or characters.
  */
 internal fun violinAndPadSkin(id: String): HhSkin? = when (id) {
     "evio" -> violin()
@@ -62,7 +63,7 @@ private fun slide(x: Float, y: Float, opt: Int, name: String, ink: Int, vararg p
 /** The toy violin: the bow is dragged across it from side to side. The keys and the digit are on its body, the vibrato key at
  *  the neck, and a smaller second bow plays the other part. */
 private fun violin(): HhSkin {
-    val wood = 0xFFB8501E.toInt(); val deep = 0xFF6E2A0C.toInt(); val gold = 0xFFE8B84A.toInt(); val black = 0xFF17120F.toInt(); val white = 0xFFF4EEE2.toInt()
+    val wood = 0xFF7A2C1C.toInt(); val deep = 0xFF3E120A.toInt(); val amber = 0xFFC96A1E.toInt(); val gold = 0xFFE8B84A.toInt(); val black = 0xFF17120F.toInt(); val white = 0xFFF4EEE2.toInt(); val green = 0xFF10261E.toInt()
     fun bow(y: Float, h: Float, n: Int) = Control(Kind.BUTTON, 500f, y, h / 2, bw = 960f, bh = h, form = Form.SOFT, clear = true, ball = n)
     return HhSkin(
         1000f, 1180f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(930f, 1130f),
@@ -70,25 +71,30 @@ private fun violin(): HhSkin {
             disc(190f, 110f, 62f, black, 2, "▲", 46f, gold), disc(190f, 254f, 62f, black, 1, "▼", 46f, gold),
             disc(810f, 110f, 62f, 0xFF3FA85A.toInt(), 4, "OK", 40f), disc(810f, 254f, 62f, 0xFFD8443C.toInt(), 8, "BACK", 30f),
             bow(620f, 230f, 0), bow(1010f, 130f, 1),
-            tile(290f, 815f, 270f, 100f, gold, 1 shl 20, "VIBRATO", 38f, black), tile(710f, 815f, 270f, 100f, gold, 1 shl 21, "2P VIBRATO", 34f, black)),
-        leds = listOf(Led(LedKind.DIGIT, 0, 0, 500f, 366f, 96f, LIT)),
+            tile(290f, 815f, 250f, 92f, amber, 1 shl 20, "VIBRATO", 38f), tile(710f, 815f, 250f, 92f, amber, 1 shl 21, "2P VIBRATO", 34f)),
+        leds = listOf(Led(LedKind.DIGIT, 0, 0, 500f, 508f, 84f, LIT)),
         drawBody = { c, p, s ->
-            val o = Path().apply { moveTo(500f, 60f); cubicTo(700f, 50f, 800f, 150f, 770f, 300f); cubicTo(755f, 372f, 700f, 380f, 690f, 450f); cubicTo(684f, 520f, 760f, 540f, 820f, 620f)
-                cubicTo(910f, 760f, 790f, 930f, 500f, 926f); cubicTo(210f, 930f, 90f, 760f, 180f, 620f); cubicTo(240f, 540f, 316f, 520f, 310f, 450f); cubicTo(300f, 380f, 245f, 372f, 230f, 300f); cubicTo(200f, 150f, 300f, 50f, 500f, 60f); close() }
-            shell(c, p, s, o, 60f, 926f, wood, deep)
-            p.color = 0x22FFE0A0; for (i in 0 until 7) c.drawRoundRect(330f + i * 52f, 90f, 344f + i * 52f, 900f, 7f, 7f, p)
-            // the f-holes, the fingerboard, the bridge and four strings
-            s.color = black; s.strokeWidth = 15f; s.strokeCap = Paint.Cap.ROUND
-            for (m in listOf(1f, -1f)) c.drawPath(Path().apply { moveTo(500f + m * 176f, 470f); cubicTo(500f + m * 120f, 440f, 500f + m * 240f, 760f, 500f + m * 196f, 746f) }, s)
-            s.strokeCap = Paint.Cap.BUTT
-            p.color = black; c.drawPath(poly(452f, -20f, 548f, -20f, 566f, 290f, 434f, 290f), p); c.drawRoundRect(440f, 300f, 560f, 432f, 14f, 14f, p)
-            p.color = 0xFFEBC98C.toInt(); c.drawRoundRect(410f, 736f, 590f, 764f, 10f, 10f, p)
-            s.color = 0xFFDDE2E8.toInt(); s.strokeWidth = 4f; for (i in 0 until 4) { c.drawLine(464f + i * 24f, -20f, 470f + i * 20f, 296f, s); c.drawLine(446f + i * 36f, 440f, 446f + i * 36f, 900f, s) }
+            // the slim frame on one side, open to the table behind it
+            s.color = 0x55000000; s.strokeWidth = 54f; val bow = Path().apply { moveTo(440f, 360f); cubicTo(220f, 330f, 250f, 500f, 270f, 560f); cubicTo(180f, 620f, 120f, 740f, 180f, 830f) }
+            c.save(); c.translate(8f, 14f); c.drawPath(bow, s); c.restore(); s.color = deep; s.strokeWidth = 56f; c.drawPath(bow, s); s.color = wood; s.strokeWidth = 42f; c.drawPath(bow, s)
+            // the full side, with the square bite out of its waist
+            val o = Path().apply { moveTo(500f, 350f); lineTo(620f, 350f); cubicTo(730f, 344f, 800f, 380f, 800f, 430f); lineTo(648f, 436f); lineTo(648f, 556f); lineTo(740f, 552f); cubicTo(860f, 590f, 920f, 700f, 880f, 810f)
+                cubicTo(830f, 920f, 640f, 940f, 500f, 930f); lineTo(330f, 912f); cubicTo(250f, 890f, 210f, 850f, 240f, 780f); lineTo(420f, 700f); lineTo(420f, 350f); close() }
+            shell(c, p, s, o, 350f, 930f, wood, deep)
+            p.color = green; c.drawPath(poly(420f, 640f, 580f, 640f, 650f, 860f, 500f, 912f, 380f, 860f), p)
+            // the chin rest: a black leaf with an amber one beside it
+            c.save(); c.rotate(-32f, 250f, 880f); p.color = amber; c.drawOval(190f, 800f, 440f, 905f, p); p.color = black; c.drawOval(70f, 830f, 360f, 940f, p); p.color = 0x40FFFFFF; c.drawOval(110f, 846f, 270f, 876f, p); c.restore()
+            // the neck, the head with its four pegs, the red block with the digit and the strings
+            p.color = 0xFF4A160E.toInt(); c.drawPath(poly(452f, 96f, 548f, 96f, 572f, 440f, 428f, 440f), p); p.color = black; c.drawPath(poly(460f, 120f, 540f, 120f, 560f, 440f, 440f, 440f), p)
+            p.color = deep; c.drawRoundRect(446f, 24f, 554f, 124f, 14f, 14f, p); p.color = amber; c.drawRoundRect(462f, -14f, 538f, 36f, 20f, 20f, p)
+            for ((m, y) in listOf(1f to 52f, -1f to 66f, 1f to 96f, -1f to 110f)) { p.color = amber; c.drawRoundRect(minOf(500f + m * 54f, 500f + m * 140f), y - 14f, maxOf(500f + m * 54f, 500f + m * 140f), y + 14f, 14f, 14f, p) }
+            p.color = 0xFFA01A24.toInt(); c.drawRoundRect(416f, 436f, 584f, 580f, 18f, 18f, p); p.color = black; c.drawRoundRect(440f, 452f, 560f, 564f, 12f, 12f, p)
+            s.color = 0xFFDDE2E8.toInt(); s.strokeWidth = 5f; for (i in 0 until 4) { c.drawLine(470f + i * 20f, 118f, 452f + i * 32f, 436f, s); c.drawLine(446f + i * 36f, 580f, 446f + i * 36f, 846f, s) }
             // the bows
             for ((y, h) in listOf(620f to 1f, 1010f to 0.7f)) {
                 p.color = 0x50000000; c.drawRoundRect(24f, y + 20f * h, 984f, y + 34f * h, 7f, 7f, p)
-                p.color = 0xFF4A2410.toInt(); c.drawRoundRect(16f, y - 44f * h, 984f, y - 22f * h, 10f, 10f, p); p.color = white; c.drawRect(60f, y + 2f * h, 930f, y + 18f * h, p)
-                p.color = black; c.drawRoundRect(880f, y - 26f * h, 950f, y + 26f * h, 8f, 8f, p); p.color = 0xFF4A2410.toInt(); c.drawPath(poly(16f, y - 40f * h, 66f, y - 40f * h, 62f, y + 22f * h), p)
+                p.color = 0xFF6A2418.toInt(); c.drawRoundRect(16f, y - 44f * h, 984f, y - 22f * h, 10f, 10f, p); p.color = white; c.drawRect(60f, y + 2f * h, 930f, y + 18f * h, p)
+                p.color = black; c.drawRoundRect(880f, y - 26f * h, 950f, y + 26f * h, 8f, 8f, p); p.color = 0xFF6A2418.toInt(); c.drawPath(poly(16f, y - 40f * h, 66f, y - 40f * h, 62f, y + 22f * h), p)
                 p.color = 0xFFC9CED8.toInt(); c.drawRoundRect(954f, y - 48f * h, 990f, y - 18f * h, 6f, 6f, p)
             }
             c.drawText("DRAG THE BOW FROM SIDE TO SIDE", 500f, 704f, type(27f, white)); c.drawText("2P BOW", 500f, 1084f, type(26f, 0xFFB8B4AC.toInt()))
@@ -99,26 +105,27 @@ private fun violin(): HhSkin {
 /** The health planner: a small square box with a round pad of five keys (its shape as in the game's own picture of it), and the
  *  pedometer it reads beside it: a tap on that is a step. */
 private fun walkingBox(): HhSkin {
-    val white = 0xFFF1F3F5.toInt(); val edge = 0xFFA9B0B8.toInt(); val key = 0xFF8B929C.toInt(); val ink = 0xFF4A525E.toInt(); val green = 0xFF5FA83C.toInt()
-    fun arrow(x: Float, y: Float, w: Float, h: Float, bit: Int, face: String) = Control(Kind.BUTTON, x, y, minOf(w, h) / 2, bw = w, bh = h, form = Form.PILL, color = key, bit = bit, face = face, faceSize = 44f)
+    val white = 0xFFF3F4F5.toInt(); val edge = 0xFFA4A9B0.toInt(); val key = 0xFFB4B6BC.toInt(); val ink = 0xFF4A525E.toInt()
+    fun arrow(x: Float, y: Float, bit: Int, face: String) = Control(Kind.BUTTON, x, y, 72f, bw = 144f, bh = 144f, form = Form.PILL, color = key, base = 0xFF8C9096.toInt(), bit = bit, face = face, faceSize = 46f)
     return HhSkin(
-        1000f, 900f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(930f, 60f),
+        1000f, 1180f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(70f, 70f),
         controls = listOf(
-            arrow(330f, 190f, 190f, 110f, 0x200, "▲"), arrow(330f, 510f, 190f, 110f, 0x10, "▼"), arrow(170f, 350f, 110f, 190f, 0x1000, "◀"), arrow(490f, 350f, 110f, 190f, 0x400, "▶"),
-            disc(330f, 350f, 88f, green, 0x8000, "OK", 54f), bar(330f, 716f, 260f, 84f, key, 0x10000, "BACK / END", ink),
-            Control(Kind.BUTTON, 820f, 610f, 92f, bw = 184f, bh = 184f, form = Form.PILL, color = 0xFFE8862A.toInt(), bit = 1 shl 17, face = "STEP", faceSize = 48f)),
+            arrow(500f, 520f, 0x200, "▲"), arrow(500f, 900f, 0x10, "▼"), arrow(310f, 710f, 0x1000, "◀"), arrow(690f, 710f, 0x400, "▶"),
+            disc(500f, 710f, 100f, key, 0x8000, "OK", 60f), Control(Kind.BUTTON, 190f, 990f, 76f, bw = 152f, bh = 152f, form = Form.PILL, color = key, base = 0xFF8C9096.toInt(), bit = 0x10000, label = "BACK / END", labelSize = 28f, labelColor = ink, labelAbove = true),
+            Control(Kind.BUTTON, 800f, 262f, 74f, bw = 148f, bh = 88f, form = Form.PILL, color = 0xFFE8862A.toInt(), bit = 1 shl 17, face = "STEP", faceSize = 42f)),
         drawBody = { c, p, s ->
-            shell(c, p, s, box(20f, 40f, 640f, 850f, 70f), 40f, 850f, white, edge)
-            p.color = 0xFFDDE1E6.toInt(); c.drawCircle(330f, 350f, 268f, p); s.color = edge; s.strokeWidth = 5f; c.drawCircle(330f, 350f, 268f, s)
-            p.color = 0xFF3A4048.toInt(); c.drawRoundRect(170f, 812f, 490f, 832f, 8f, 8f, p)
-            // the pedometer, its cable and its little window
-            s.color = 0xFF3A4048.toInt(); s.strokeWidth = 14f; c.drawPath(Path().apply { moveTo(636f, 780f); cubicTo(740f, 860f, 820f, 860f, 820f, 760f) }, s)
-            shell(c, p, s, box(690f, 220f, 950f, 770f, 120f), 220f, 770f, 0xFFDCE6EE.toInt(), edge)
-            p.color = 0xFF8FA08A.toInt(); c.drawRoundRect(726f, 300f, 914f, 430f, 18f, 18f, p); s.color = 0xFF55604F.toInt(); s.strokeWidth = 5f; c.drawRoundRect(726f, 300f, 914f, 430f, 18f, 18f, s)
-            // two footprints
-            p.color = 0xFF2E3A2C.toInt()
-            for ((x, y) in listOf(786f to 372f, 846f to 350f)) { c.drawOval(x - 15f, y - 26f, x + 15f, y + 14f, p); c.drawOval(x - 11f, y + 18f, x + 11f, y + 40f, p) }
-            c.drawText("PEDOMETER", 820f, 480f, type(28f, ink))
+            // the picture and sound cables, and the pedometer standing in its slot
+            for ((x, k) in listOf(190f to 0xFFF0C020.toInt(), 290f to 0xFFF4F4F4.toInt(), 390f to 0xFFD8242A.toInt())) {
+                s.color = 0xFF17181C.toInt(); s.strokeWidth = 16f; c.drawPath(Path().apply { moveTo(x, 260f); cubicTo(x - 10f, 100f, 150f, 60f, 140f + (x - 190f) * 0.3f, -20f) }, s)
+                p.color = k; c.drawRoundRect(x - 22f, 210f, x + 22f, 350f, 10f, 10f, p); p.color = 0x30000000; c.drawRect(x + 6f, 216f, x + 22f, 350f, p) }
+            shell(c, p, s, box(690f, 14f, 910f, 420f, 60f), 14f, 420f, white, edge)
+            p.color = 0xFFB9E6C0.toInt(); c.drawRoundRect(726f, 100f, 874f, 196f, 10f, 10f, p); s.color = edge; s.strokeWidth = 4f; c.drawRoundRect(726f, 100f, 874f, 196f, 10f, 10f, s)
+            p.color = 0xFF3A5A40.toInt(); for ((x, y) in listOf(780f to 156f, 826f to 138f)) { c.drawOval(x - 13f, y - 24f, x + 13f, y + 10f, p); c.drawOval(x - 9f, y + 14f, x + 9f, y + 32f, p) }
+            c.drawText("PEDOMETER", 800f, 72f, type(25f, ink))
+            // the box, with the thicker front edge below
+            shell(c, p, s, box(30f, 360f, 970f, 1160f, 110f), 360f, 1160f, 0xFFB9BDC4.toInt(), edge); shell(c, p, s, box(30f, 336f, 970f, 1110f, 110f), 336f, 1110f, white, edge)
+            p.color = 0xFFE4DEE6.toInt(); c.drawCircle(500f, 710f, 300f, p)
+            p.color = 0xFF17A864.toInt(); c.drawPath(poly(826f, 966f, 844f, 984f, 826f, 1002f, 808f, 984f), p); c.drawText("POWER", 826f, 1046f, type(26f, ink))
         },
     )
 }
@@ -144,53 +151,67 @@ private fun twoRemotes(): HhSkin {
 
 /** The compact TV console with its two pads: cream and dark red, square keys on the first and round ones like it on the second. */
 private fun compactPads(): HhSkin {
-    val cream = 0xFFEAE4D6.toInt(); val red = 0xFF9C2230.toInt(); val gold = 0xFFD8B468.toInt(); val black = 0xFF1C1B1E.toInt()
-    fun pad(m: Int): List<Control> { val y = 270f + m * 460f; val h = m * 8; return listOf(
-        Control(Kind.STICK, 210f, y + 20f, 134f, color = black, base = 0, pad = Pad.CROSS, eightWay = true, stickShift = STICK + h),
-        disc(870f, y + 30f, 72f, red, A shl h, "A", 56f), disc(700f, y + 30f, 72f, red, B shl h, "B", 56f),
-        bar(420f, y + 60f, 120f, 46f, black, SELECT shl h, "SELECT", red), bar(556f, y + 60f, 120f, 46f, black, START shl h, "START", red)) }
+    val white = 0xFFF4F2EE.toInt(); val orange = 0xFFF0701E.toInt(); val grey = 0xFF8E9298.toInt(); val ink = 0xFF6A6E74.toInt()
+    fun pad(m: Int): List<Control> { val y = 262f + m * 470f; val h = m * 8; return listOf(
+        Control(Kind.STICK, 224f, y, 118f, color = orange, base = 0, pad = Pad.CROSS, eightWay = true, stickShift = STICK + h),
+        disc(884f, y - 6f, 56f, orange, A shl h, "A", 44f), disc(776f, y + 84f, 56f, orange, B shl h, "B", 44f), disc(776f, y - 96f, 50f, orange, A shl h, "A", 36f), disc(668f, y - 6f, 50f, orange, B shl h, "B", 36f),
+        disc(426f, y + 34f, 34f, grey, SELECT shl h, "", 20f), disc(536f, y + 34f, 34f, grey, START shl h, "", 20f)) }
     return HhSkin(
-        1000f, 960f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 508f),
+        1000f, 1000f, DARK, screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(481f, 497f),
         controls = pad(0) + pad(1),
         drawBody = { c, p, s ->
-            for (m in 0..1) { val y = 270f + m * 460f
-                shell(c, p, s, box(18f, y - 190f, 982f, y + 200f, 40f), y - 190f, y + 200f, red, 0xFF5A0E18.toInt()); p.color = gold; c.drawRoundRect(52f, y - 156f, 948f, y + 166f, 26f, 26f, p); p.color = cream; c.drawRoundRect(60f, y - 148f, 940f, y + 158f, 20f, 20f, p)
-                p.color = red; c.drawRoundRect(376f, y - 120f, 604f, y - 60f, 12f, 12f, p); c.drawText(if (m == 0) "I" else "II", 490f, y - 74f, type(44f, gold)) }
+            for (m in 0..1) { val y = 262f + m * 470f
+                // the orange shoulders, then the body with a waist
+                p.color = orange; c.drawRoundRect(110f, y - 222f, 350f, y - 100f, 60f, 60f, p); c.drawRoundRect(650f, y - 222f, 890f, y - 100f, 60f, 60f, p)
+                val o = Path().apply { moveTo(224f, y - 200f); lineTo(776f, y - 200f); cubicTo(1050f, y - 200f, 1050f, y + 200f, 776f, y + 200f); cubicTo(690f, y + 200f, 660f, y + 140f, 580f, y + 140f)
+                    lineTo(420f, y + 140f); cubicTo(340f, y + 140f, 310f, y + 200f, 224f, y + 200f); cubicTo(-50f, y + 200f, -50f, y - 200f, 224f, y - 200f); close() }
+                shell(c, p, s, o, y - 200f, y + 200f, white, 0xFFC4C0B8.toInt())
+                p.color = orange; c.drawRoundRect(400f, y - 158f, 562f, y - 112f, 10f, 10f, p); c.drawText(if (m == 0) "1P" else "2P", 481f, y - 122f, type(34f))
+                c.drawText("SELECT", 426f, y + 100f, type(22f, ink)); c.drawText("START", 536f, y + 100f, type(22f, ink)) }
         },
     )
 }
 
 /** The pocket console with a switch between its two sets of games. */
 private fun pocketWithSwitch(): HhSkin {
-    val body = 0xFFD82C34.toInt(); val white = 0xFFF2F2F0.toInt(); val black = 0xFF1A1A1E.toInt(); val gold = 0xFFF0C050.toInt()
+    val body = 0xFFB01A26.toInt(); val black = 0xFF17171A.toInt(); val ink = 0xFF2A2010.toInt()
+    fun k(x: Float, y: Float, bit: Int, n: String) = Control(Kind.BUTTON, x, y, 64f, bw = 128f, bh = 128f, form = Form.PILL, color = black, bit = bit, label = n, labelSize = 34f, labelColor = ink)
     return HhSkin(
-        1000f, 1700f, DARK, screen = RectF(110f, 130f, 890f, 715f), bezel = 0xFF0E0F12.toInt(), bezelPad = 44f, menu = PointF(500f, 1640f),
+        1720f, 800f, 0xFF0C0C10.toInt(), screen = RectF(480f, 96f, 1160f, 606f), bezel = 0xFF050506.toInt(), bezelPad = 18f, menu = PointF(1600f, 704f), landscape = true,
         controls = listOf(
-            Control(Kind.STICK, 262f, 1110f, 145f, color = black, base = white, pad = Pad.CROSS, stickShift = STICK),
-            disc(850f, 1040f, 84f, gold, A, "A", 66f, black), disc(664f, 1160f, 84f, gold, B, "B", 66f, black),
-            bar(390f, 1430f, 150f, 54f, white, SELECT, "SELECT", white), bar(610f, 1430f, 150f, 54f, white, START, "START", white),
-            Control(Kind.SWITCH, 500f, 880f, 32f, color = gold, option = 0, positions = listOf("508", "130"), label = "GAMES", labelAbove = true, labelSize = 26f)),
+            Control(Kind.STICK, 280f, 390f, 150f, color = black, base = 0, pad = Pad.CROSS, stickShift = STICK),
+            k(1516f, 190f, A, "AA"), k(1330f, 190f, B, "BB"), k(1516f, 420f, A, "A"), k(1330f, 420f, B, "B"),
+            Control(Kind.BUTTON, 690f, 700f, 32f, bw = 130f, bh = 56f, form = Form.PILL, color = black, bit = SELECT), Control(Kind.BUTTON, 950f, 700f, 32f, bw = 130f, bh = 56f, form = Form.PILL, color = black, bit = START),
+            Control(Kind.BUTTON, 200f, 146f, 26f, bw = 34f, bh = 76f, form = Form.SOFT, color = black, reset = true),
+            Control(Kind.SWITCH, 280f, 706f, 28f, color = 0xFFE8C058.toInt(), option = 0, positions = listOf("508", "130"), label = "GAMES", labelAbove = true, labelSize = 24f)),
         drawBody = { c, p, s ->
-            shell(c, p, s, box(24f, 20f, 976f, 1676f, 90f), 20f, 1676f, body, 0xFF7E1016.toInt())
-            p.color = 0x30000000; c.drawCircle(262f, 1110f, 182f, p); c.save(); c.rotate(-24f, 757f, 1100f); c.drawRoundRect(556f, 990f, 958f, 1210f, 110f, 110f, p); c.restore()
-            p.color = 0x55000000; c.save(); c.rotate(-24f, 820f, 1560f); for (i in 0 until 6) c.drawRoundRect(720f + i * 36f, 1510f, 734f + i * 36f, 1610f, 7f, 7f, p); c.restore()
+            shell(c, p, s, box(18f, 16f, 1702f, 784f, 84f), 16f, 784f, body, 0xFF5E0A12.toInt())
+            // the brushed gold plate
+            val o = box(66f, 56f, 1654f, 640f, 44f); p.color = 0xFFD8AE48.toInt(); c.drawPath(o, p)
+            c.save(); c.clipPath(o); for (i in 0 until 145) { p.color = if (i * 7 % 5 < 2) 0x22FFF2C0 else 0x14000000; c.drawRect(66f, 56f + i * 4f, 1654f, 58f + i * 4f + (i * 3 % 3), p) }
+            p.color = Color.BLACK; p.shader = LinearGradient(66f, 56f, 1654f, 640f, intArrayOf(0x40FFFFFF, 0x00FFFFFF, 0x38000000, 0x20FFFFFF), null, Shader.TileMode.CLAMP); c.drawRect(66f, 56f, 1654f, 640f, p); p.shader = null; c.restore()
+            s.color = 0xFF7E5C18.toInt(); s.strokeWidth = 4f; c.drawPath(o, s)
+            c.drawText("RESET", 200f, 222f, type(26f, ink)); p.color = 0xFF3AD84A.toInt(); c.drawCircle(400f, 130f, 9f, p)
+            c.drawText("SELECT", 690f, 662f, type(24f, 0xFFF0D8B0.toInt())); c.drawText("START", 950f, 662f, type(24f, 0xFFF0D8B0.toInt()))
         },
     )
 }
 
 /** The long pocket console: a flat dark slab with the screen in the middle and coloured round keys. */
 private fun longPocket(): HhSkin {
-    val body = 0xFF20242E.toInt(); val key = 0xFF3A404E.toInt(); val txt = 0xFFC8CCD4.toInt(); val blue = 0xFF36A0F0.toInt(); val red = 0xFFE84850.toInt()
+    val body = 0xFFE23A40.toInt(); val blue = 0xFF3A8EE6.toInt(); val dark = 0xFF7E1218.toInt()
     return HhSkin(
-        1720f, 800f, 0xFF0C0C10.toInt(), screen = RectF(480f, 110f, 1240f, 680f), bezel = 0xFF050506.toInt(), bezelPad = 26f, menu = PointF(860f, 742f), landscape = true,
+        1720f, 800f, 0xFF0C0C10.toInt(), screen = RectF(476f, 100f, 1244f, 676f), bezel = 0xFF050506.toInt(), bezelPad = 26f, menu = PointF(860f, 744f), landscape = true,
         controls = listOf(
-            Control(Kind.STICK, 236f, 330f, 140f, color = key, base = 0xFF12141A.toInt(), pad = Pad.CROSS, stickShift = STICK),
-            disc(1590f, 330f, 66f, red, A, "A", 54f), disc(1470f, 450f, 66f, blue, B, "B", 54f), disc(1470f, 210f, 54f, red, A, "A", 42f), disc(1350f, 330f, 54f, blue, B, "B", 42f),
-            bar(236f, 630f, 170f, 54f, key, SELECT, "SELECT", txt), bar(1484f, 630f, 170f, 54f, key, START, "START", txt)),
+            Control(Kind.STICK, 224f, 300f, 124f, color = blue, base = 0, pad = Pad.CROSS, stickShift = STICK), Control(Kind.STICK, 300f, 590f, 84f, color = blue, base = dark, pad = Pad.BALL, knob = 0.72f, stickShift = STICK),
+            disc(1608f, 290f, 58f, blue, A, "A", 50f), disc(1498f, 400f, 58f, blue, B, "B", 50f), disc(1498f, 180f, 58f, body, A, "X", 50f), disc(1388f, 290f, 58f, body, B, "Y", 50f),
+            disc(1540f, 610f, 52f, blue, START, "ST", 38f), Control(Kind.BUTTON, 372f, 118f, 28f, bw = 50f, bh = 66f, form = Form.SOFT, color = blue, bit = SELECT, label = "SEL", labelSize = 24f)),
         drawBody = { c, p, s ->
-            shell(c, p, s, box(22f, 26f, 1698f, 780f, 110f), 26f, 780f, body, 0xFF0A0B0F.toInt())
-            s.color = blue; s.strokeWidth = 7f; c.drawPath(Path().apply { moveTo(420f, 60f); lineTo(420f, 746f) }, s); s.color = red; c.drawPath(Path().apply { moveTo(1300f, 60f); lineTo(1300f, 746f) }, s)
-            p.color = 0x24FFFFFF; c.drawCircle(236f, 330f, 184f, p); p.color = 0x90000000.toInt(); for (i in 0 until 6) { c.drawCircle(176f + i * 24f, 720f, 6f, p); c.drawCircle(1424f + i * 24f, 720f, 6f, p) }
+            p.color = blue; c.drawRoundRect(300f, 6f, 500f, 60f, 18f, 18f, p)
+            shell(c, p, s, box(22f, 26f, 1698f, 780f, 120f), 26f, 780f, body, dark)
+            s.color = dark; s.strokeWidth = 5f; c.drawLine(424f, 28f, 424f, 778f, s); c.drawLine(1296f, 28f, 1296f, 778f, s)
+            s.strokeWidth = 7f; for ((x, y) in listOf(1498f to 180f, 1388f to 290f)) c.drawCircle(x, y, 64f, s)
+            p.color = 0x50000000; for (i in 0 until 5) c.drawCircle(1400f + i * 24f, 720f, 6f, p)
         },
     )
 }
@@ -211,76 +232,83 @@ private const val FIELD_LAMPS = "0.0,0.5,10.5 0.1,4.5,10.5 0.2,8.5,10.5 0.3,12.5
 /** 2 Player Baseball: the diamond with the hits printed in the outfield and the score board on top, the batter's keys on the
  *  left and the pitcher's on the right. */
 private fun ballPark(): HhSkin {
-    val k = 36f; val sx = 50f; val sy = 40f                                     // the layout starts at 3, -2
+    val k = 34f; val sx = 75f; val sy = 462f                                    // the layout starts at 3, -2
     fun x(v: Float) = sx + (v - 3f) * k
     fun y(v: Float) = sy + (v + 2f) * k
-    val body = 0xFFE8E2D0.toInt(); val green = 0xFF0C5A2C.toInt(); val white = 0xFFDCDCD6.toInt(); val black = 0xFF101010.toInt(); val ink = 0xFF2A2A2E.toInt()
-    val red = 0xFFD03028.toInt(); val blue = 0xFF2C5CA8.toInt(); val yellow = 0xFFF0C030.toInt()
+    val body = 0xFFECE7DC.toInt(); val green = 0xFF23503E.toInt(); val white = 0xFFE6E6E0.toInt(); val black = 0xFF18191B.toInt(); val glass = 0xFF5A0C12.toInt(); val key = 0xFF33363A.toInt()
     val all = lamps(PARK_LAMPS, sx, sy, k, 13f)
     fun dia(l: Float, t: Float, w: Float) = poly(x(l + w / 2), y(t), x(l + w), y(t + w / 2), x(l + w / 2), y(t + w), x(l), y(t + w / 2))
     return HhSkin(
-        1000f, 1960f, 0xFF14160F.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1912f),
+        1000f, 2320f, 0xFF14160F.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 2262f),
         controls = listOf(
-            tile(190f, 1585f, 270f, 170f, red, 0x10, "SWING", 54f), tile(118f, 1745f, 126f, 96f, blue, 0x40, "STEAL", 32f), tile(262f, 1745f, 126f, 96f, blue, 0x80, "SCORE", 32f),
-            tile(810f, 1530f, 270f, 100f, red, 0x20, "PITCH", 46f), tile(738f, 1645f, 126f, 90f, yellow, 0x1000, "FAST", 32f, black), tile(882f, 1645f, 126f, 90f, yellow, 0x400, "SLOW", 32f, black),
-            tile(738f, 1750f, 126f, 90f, yellow, 0x200, "◀ CURVE", 24f, black), tile(882f, 1750f, 126f, 90f, yellow, 0x800, "CURVE ▶", 24f, black), tile(810f, 1845f, 270f, 70f, blue, 0x100, "PICK OFF", 32f),
-            slide(500f, 1620f, 0, "PLAYERS", ink, "1", "2", "P"),
-            Control(Kind.BUTTON, 500f, 1770f, 34f, bw = 150f, bh = 68f, form = Form.PILL, color = 0xFF6A6E78.toInt(), base = black, label = "RESET", labelSize = 24f, labelColor = ink, reset = true)),
-        leds = all + listOf(digit(8, x(7.75f), y(1.7f), 76f), digit(7, x(9.75f), y(1.7f), 76f), digit(6, x(21.2f), y(1.7f), 76f), digit(5, x(23.2f), y(1.7f), 76f)),
+            // the pitcher's keys, in the compartment at the far end
+            tile(150f, 200f, 170f, 130f, key, 0x200, "◀ CURVE", 32f, white), tile(850f, 200f, 170f, 130f, key, 0x800, "CURVE ▶", 32f, white), tile(382f, 160f, 210f, 110f, key, 0x1000, "FAST", 38f, white), tile(618f, 160f, 210f, 110f, key, 0x400, "SLOW", 38f, white), tile(500f, 300f, 446f, 96f, key, 0x100, "PICK OFF", 38f, white),
+            tile(500f, 1890f, 330f, 100f, key, 0x40, "STEAL", 42f, white), tile(500f, 2160f, 330f, 110f, key, 0x10, "SWING", 48f, white), tile(210f, 2030f, 150f, 200f, key, 0x80, "SCORE", 36f, white), tile(730f, 2030f, 150f, 200f, key, 0x20, "PITCH", 36f, white),
+            slide(210f, 1810f, 0, "PLAYERS", white, "1", "2", "P"),
+            Control(Kind.BUTTON, 880f, 1950f, 40f, bw = 100f, bh = 90f, form = Form.SQUARE, color = key, base = black, label = "RESET", labelSize = 26f, labelColor = white, reset = true)),
+        leds = all + listOf(digit(8, x(7.75f), y(1.7f), 72f), digit(7, x(9.75f), y(1.7f), 72f), digit(6, x(21.2f), y(1.7f), 72f), digit(5, x(23.2f), y(1.7f), 72f)),
         drawBody = { c, p, s ->
-            shell(c, p, s, box(16f, 14f, 984f, 1944f, 60f), 14f, 1944f, body, 0xFFA49C84.toInt())
-            p.color = black; c.drawRoundRect(x(2.4f), y(-2f) - 6f, x(28.6f), y(33f), 20f, 20f, p)
-            c.save(); c.clipRect(x(2.7f), y(3.6f), x(28.3f), y(32.8f)); c.drawColor(green)
-            p.color = white; c.drawPath(dia(3f, 3.5f, 25f), p); p.color = green; c.drawPath(dia(3f, 3.1f, 25f), p); c.restore()
-            p.color = white; c.drawPath(dia(5.5f, 8.5f, 20f), p); p.color = black; c.drawPath(dia(5.75f, 8.75f, 19.5f), p); p.color = green; c.drawPath(dia(7.25f, 10.25f, 16.5f), p)
+            shell(c, p, s, box(16f, 14f, 984f, 2306f, 70f), 14f, 2306f, body, 0xFFA49C8C.toInt())
+            p.color = black; c.drawRoundRect(54f, 54f, 946f, 384f, 24f, 24f, p); c.drawRoundRect(54f, 1716f, 946f, 2272f, 24f, 24f, p)
+            s.color = 0xFFC9C2B4.toInt(); s.strokeWidth = 6f; c.drawRoundRect(30f, 420f, 970f, 1690f, 40f, 40f, s)
+            p.color = green; c.drawRoundRect(x(2.3f), y(-1.8f), x(28.7f), y(33.4f), 14f, 14f, p); p.color = glass; c.drawRoundRect(x(5.6f), y(-1.6f), x(25.4f), y(3.5f), 12f, 12f, p)
+            // the foul lines, and the diamond as a red glass track between two white edges
+            s.color = white; s.strokeWidth = 6f; c.drawLine(x(5.5f), y(18.5f), x(2.4f), y(15.4f), s); c.drawLine(x(25.5f), y(18.5f), x(28.6f), y(15.4f), s)
+            p.color = white; c.drawPath(dia(5.5f, 8.5f, 20f), p); p.color = glass; c.drawPath(dia(5.8f, 8.8f, 19.4f), p); p.color = white; c.drawPath(dia(7.2f, 10.2f, 16.6f), p); p.color = green; c.drawPath(dia(7.4f, 10.4f, 16.2f), p)
             p.color = black; c.drawCircle(x(15.5f), y(15.5f), k, p); c.drawRect(x(14.97f), y(15.5f), x(16.03f), y(27.5f), p)
             p.color = white; c.drawPath(poly(x(14.5f), y(26.5f), x(16.5f), y(26.5f), x(16.5f), y(28f), x(15.5f), y(29f), x(14.5f), y(28f)), p)
-            s.color = white; s.strokeWidth = 5f; for (l in listOf(11.8f, 17.8f)) c.drawRect(x(l), y(26.8f), x(l + 1.4f), y(31.2f), s)
+            s.strokeWidth = 5f; for (l in listOf(11.8f, 17.8f)) c.drawRect(x(l), y(26.8f), x(l + 1.4f), y(31.2f), s)
             for (q in listOf(6.55f, 18f)) { c.drawRect(x(q), y(-0.5f), x(q + 6.4f), y(3.15f), s); c.drawLine(x(q + 2.15f), y(-0.5f), x(q + 2.15f), y(3.15f), s); c.drawLine(x(q + 4.2f), y(-0.5f), x(q + 4.2f), y(3.15f), s) }
             fun t(n: String, v: Float, w: Float, z: Float) = c.drawText(n, x(v), y(w), type(z, white))
-            t("VISITOR", 9.75f, -0.75f, 30f); t("HOME TEAM", 21.2f, -0.75f, 30f); t("BALLS", 7.7f, 0.35f, 19f); t("STRIKES", 9.8f, 0.35f, 17f); t("AT BAT", 11.85f, 0.35f, 18f); t("AT BAT", 19.1f, 0.35f, 18f); t("OUTS", 21.2f, 0.35f, 19f); t("INNINGS", 23.3f, 0.35f, 17f)
+            t("VISITOR", 9.75f, -0.75f, 28f); t("HOME TEAM", 21.2f, -0.75f, 28f); t("BALLS", 7.7f, 0.35f, 18f); t("STKS", 9.8f, 0.35f, 18f); t("AT BAT", 11.85f, 0.35f, 17f); t("AT BAT", 19.1f, 0.35f, 17f); t("OUTS", 21.2f, 0.35f, 18f); t("INGS", 23.3f, 0.35f, 18f)
             val hits = "FLY OUT,6.5,8.7 HOME RUN,9.5,7.7 GR. OUT,12.5,6.7 TRIPLE,6.5,11.7 GR. OUT,9.5,10.7 SINGLE,12.5,9.7 FLY OUT,18.5,6.7 FLY OUT,21.5,7.7 DOUBLE,24.5,8.7 SINGLE,18.5,9.7 SINGLE,21.5,10.7 GR. OUT,24.5,11.7"
-            for (h in Regex("([A-Z. ]+),([\\d.]+),([\\d.]+)").findAll(hits)) { val (n, a, b) = h.destructured; t(n.trim(), a.toFloat(), b.toFloat(), 20f) }
-            t("P", 15.5f, 14.2f, 32f); t("2nd", 15.5f, 8f, 30f); t("3rd", 4.3f, 18.9f, 30f); t("1st", 26.7f, 18.9f, 30f); t("STRIKE", 15.5f, 32.4f, 32f); t("FOUL", 7.9f, 24.9f, 26f); t("FOUL", 23.2f, 24.9f, 26f)
-            t("CURVE", 10f, 27.8f, 26f); t("BALL", 10.4f, 30.8f, 26f); t("CURVE", 21f, 27.8f, 26f); t("BALL", 20.6f, 30.8f, 26f)
-            p.color = 0xFF260606.toInt(); for (l in all) c.drawCircle(l.x, l.y, 16f, p)
-            c.drawText("P: PRACTICE", 500f, 1708f, type(20f, ink))
-            for ((n, v) in listOf("BATTER" to 190f, "PITCHER" to 810f)) c.drawText(n, v, 1458f, type(30f, ink))
+            for (h in Regex("([A-Z. ]+),([\\d.]+),([\\d.]+)").findAll(hits)) { val (n, a, b) = h.destructured; t(n.trim(), a.toFloat(), b.toFloat(), 19f) }
+            t("P", 15.5f, 14.2f, 32f); t("2ND", 15.5f, 8f, 28f); t("3RD", 4.2f, 19.9f, 28f); t("1ST", 26.8f, 19.9f, 28f); t("STRIKE", 15.5f, 32.4f, 32f); t("FOUL", 7.9f, 24.9f, 24f); t("FOUL", 23.2f, 24.9f, 24f)
+            t("CURVE", 9.9f, 27.8f, 25f); t("BALL", 10.3f, 30.8f, 25f); t("CURVE", 21.1f, 27.8f, 25f); t("BALL", 20.7f, 30.8f, 25f)
+            p.color = 0xFF260606.toInt(); for (l in all) c.drawCircle(l.x, l.y, 15f, p)
+            c.drawText("PITCHER", 500f, 92f, type(26f, white)); c.drawText("P: PRACTICE", 210f, 1896f, type(20f, white))
         },
     )
 }
 
 /** Football, basketball and soccer on one field of forty lamps; the lines under them change with the switch. */
 private fun threeFields(): HhSkin {
-    val k = 29f; val sx = 66f; val sy = 140f
+    val k = 34f; val kh = 25f; val sx = 307f; val sy = 18f
     fun x(v: Float) = sx + v * k
-    fun y(v: Float) = sy + v * k
-    val body = 0xFF24303E.toInt(); val cream = 0xFFEDE6D2.toInt(); val black = 0xFF0E0E12.toInt(); val red = 0xFFD8322A.toInt()
-    val all = lamps(FIELD_LAMPS, sx, sy, k, 15f)
+    fun y(v: Float) = sy + v * kh
+    val body = 0xFFEFE9DC.toInt(); val white = 0xFFF6F2E8.toInt(); val black = 0xFF16171B.toInt(); val ink = 0xFF7E93B8.toInt()
+    val all = FIELD_LAMPS.split(' ').map { e -> val (at, a, b) = e.split(','); val (row, col) = at.split('.'); Led(LedKind.ROUND, row.toInt(), col.toInt(), x(a.toFloat()), y(b.toFloat()), 14f, LIT) }
+    fun tri(px: Float, py: Float, w: Float, h: Float, f: Form, bit: Int) = Control(Kind.BUTTON, px, py, minOf(w, h) / 2, bw = w, bh = h, form = f, color = white, base = 0xFF6A6862.toInt(), bit = bit)
     return HhSkin(
-        1000f, 1560f, 0xFF0C0F14.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(500f, 1504f),
+        1600f, 980f, 0xFF0C0F14.toInt(), screen = RectF(), bezel = 0, bezelPad = 0f, menu = PointF(1510f, 70f), landscape = true,
         controls = listOf(
-            slide(300f, 960f, 0, "GAME", cream, "1", "2", "3"), slide(790f, 960f, 1, "SKILL", cream, "1", "2"),
-            Control(Kind.STICK, 270f, 1260f, 160f, color = 0xFFF0B030.toInt(), base = black, pad = Pad.KEYS, eightWay = false),
-            disc(640f, 1330f, 82f, red, 0x20, "K", 66f), disc(830f, 1210f, 82f, red, 0x40, "P", 66f), tile(640f, 1160f, 130f, 80f, 0xFF4A78B8.toInt(), 0x10, "D", 46f)),
-        leds = all + listOf(digit(6, x(9f), y(1.5f), 84f), digit(7, x(11f), y(1.5f), 84f), digit(8, x(18f), y(1.5f), 84f), digit(9, x(20f), y(1.5f), 84f)),
+            disc(170f, 790f, 62f, white, 0x10, "D", 50f, black), disc(330f, 790f, 62f, white, 0x20, "K", 50f, black), disc(490f, 790f, 62f, white, 0x40, "P", 50f, black),
+            slide(700f, 800f, 0, "GAME", ink, "1", "2", "3"), slide(960f, 800f, 1, "SKILL", ink, "1", "2"),
+            tri(1330f, 755f, 150f, 80f, Form.TRI_UP, 1), tri(1330f, 865f, 150f, 80f, Form.TRI_DOWN, 2), tri(1200f, 810f, 84f, 160f, Form.TRI_LEFT, 4), tri(1460f, 810f, 84f, 160f, Form.TRI_RIGHT, 8)),
+        leds = all + listOf(digit(6, x(9f), 132f, 72f), digit(7, x(11f), 132f, 72f), digit(8, x(18f), 132f, 72f), digit(9, x(20f), 132f, 72f)),
         drawBody = { c, p, s ->
-            shell(c, p, s, box(16f, 14f, 984f, 1544f, 70f), 14f, 1544f, body, 0xFF0A0E14.toInt())
-            p.color = black; c.drawRoundRect(38f, 60f, 962f, 850f, 30f, 30f, p); s.color = cream; s.strokeWidth = 5f; c.drawRoundRect(38f, 60f, 962f, 850f, 30f, 30f, s)
-            c.drawText("HOME", x(5.5f), y(2.2f), type(30f, cream)); c.drawText("VISITORS", x(24.5f), y(2.2f), type(30f, cream))
-            c.drawText("1 FOOTBALL   2 BASKETBALL   3 SOCCER", 300f, 1046f, type(20f, cream))
-            c.drawText("KICK / SHOOT", 640f, 1444f, type(22f, cream)); c.drawText("PASS", 830f, 1324f, type(22f, cream)); c.drawText("STATUS", 640f, 1232f, type(22f, cream))
+            shell(c, p, s, box(14f, 14f, 1586f, 966f, 60f), 14f, 966f, body, 0xFFA8A294.toInt())
+            p.color = 0x28000000; for (m in 0..1) for (i in 0 until 4) c.drawRect(if (m == 0) 16f else 1508f, 250f + i * 40f, if (m == 0) 92f else 1584f, 258f + i * 40f, p)
+            // the stadium: green lanes round a dark pitch
+            p.color = 0xFFC8C1B2.toInt(); c.drawRoundRect(100f, 56f, 1500f, 664f, 304f, 304f, p); p.color = 0xFF1F7A34.toInt(); c.drawRoundRect(124f, 80f, 1476f, 640f, 280f, 280f, p)
+            s.color = black; s.strokeWidth = 5f; for (i in 1..4) c.drawRoundRect(124f + i * 26f, 80f + i * 24f, 1476f - i * 26f, 640f - i * 24f, 280f - i * 24f, 280f - i * 24f, s)
+            p.color = black; c.drawRoundRect(566f, 62f, 1034f, 196f, 12f, 12f, p)
+            c.drawText("HOME", x(6f) - 10f, 146f, type(26f, white)); c.drawText("VISITORS", x(24f) + 14f, 146f, type(26f, white)); c.drawText("SCORE", 800f, 92f, type(26f, white))
+            p.color = black; c.drawRoundRect(60f, 700f, 1540f, 934f, 24f, 24f, p)
+            c.drawText("1 FOOTBALL  2 BASKETBALL  3 SOCCER", 800f, 906f, type(20f, ink)); c.drawText("STATUS", 170f, 890f, type(22f, ink)); c.drawText("KICK / SHOOT", 330f, 890f, type(22f, ink)); c.drawText("PASS", 490f, 890f, type(22f, ink))
         },
         drawSwitched = { c, p, s, opt ->
-            val g = opt[0]; val f = RectF(x(-0.6f), y(8.6f), x(29.6f), y(24.2f))
-            p.color = intArrayOf(0xFF1E6A34.toInt(), 0xFFB07038.toInt(), 0xFF2E7C2E.toInt())[g]; c.drawRect(f, p)
-            s.color = 0xE0FFFFFF.toInt(); s.strokeWidth = 4f; c.drawRect(f, s); val m = f.centerY(); val h = f.centerX()
+            val g = opt[0]; val f = RectF(x(-0.8f), y(8.4f), x(29.8f), y(24.4f)); val m = f.centerY(); val h = f.centerX()
+            // the ends of the stadium, then the lines of the game
+            val end = intArrayOf(0xFF6E3A8A.toInt(), 0xFFB07038.toInt(), 0xFFC4552A.toInt())[g]
+            p.color = end; c.drawOval(f.left - 96f, m - 130f, f.left + 96f, m + 130f, p); c.drawOval(f.right - 96f, m - 130f, f.right + 96f, m + 130f, p)
+            p.color = 0xFF1A1512.toInt(); c.drawRect(f, p); s.color = 0xE0FFFFFF.toInt(); s.strokeWidth = 4f; c.drawRect(f, s)
             when (g) {
-                0 -> { for (i in 1..9) { val v = f.left + f.width() * i / 10f; c.drawLine(v, f.top, v, f.bottom, s) }; for (i in 1..9) { val n = if (i <= 5) i * 10 else (10 - i) * 10; c.drawText("$n", f.left + f.width() * i / 10f, f.bottom - 12f, type(24f)) } }
-                1 -> { c.drawLine(h, f.top, h, f.bottom, s); c.drawCircle(h, m, 62f, s); for (d in 0..1) { val e = if (d == 0) f.left else f.right; val q = if (d == 0) 1f else -1f; c.drawRect(minOf(e, e + q * 150f), m - 70f, maxOf(e, e + q * 150f), m + 70f, s); c.drawCircle(e + q * 150f, m, 70f, s); c.drawCircle(e + q * 34f, m, 18f, s) } }
-                else -> { c.drawLine(h, f.top, h, f.bottom, s); c.drawCircle(h, m, 70f, s); for (d in 0..1) { val e = if (d == 0) f.left else f.right; val q = if (d == 0) 1f else -1f; c.drawRect(minOf(e, e + q * 130f), m - 130f, maxOf(e, e + q * 130f), m + 130f, s); c.drawRect(minOf(e, e + q * 56f), m - 68f, maxOf(e, e + q * 56f), m + 68f, s) } }
+                0 -> { for (i in 1..9) { val v = f.left + f.width() * i / 10f; c.drawLine(v, f.top, v, f.bottom, s) }; for (i in 1..9) { val n = if (i <= 5) i * 10 else (10 - i) * 10; c.drawText("$n", f.left + f.width() * i / 10f, f.bottom - 10f, type(24f)) } }
+                1 -> { c.drawLine(h, f.top, h, f.bottom, s); c.drawCircle(h, m, 62f, s); for (d in 0..1) { val e = if (d == 0) f.left else f.right; val q = if (d == 0) 1f else -1f; c.drawRect(minOf(e, e + q * 160f), m - 70f, maxOf(e, e + q * 160f), m + 70f, s); c.drawCircle(e + q * 160f, m, 70f, s); c.drawCircle(e + q * 34f, m, 18f, s) } }
+                else -> { c.drawLine(h, f.top, h, f.bottom, s); c.drawCircle(h, m, 70f, s); for (d in 0..1) { val e = if (d == 0) f.left else f.right; val q = if (d == 0) 1f else -1f; c.drawRect(minOf(e, e + q * 120f), m - 120f, maxOf(e, e + q * 120f), m + 120f, s); c.drawRect(minOf(e, e + q * 60f), m - 66f, maxOf(e, e + q * 60f), m + 66f, s) } }
             }
-            p.color = 0xFF2A0808.toInt(); for (l in all) c.drawCircle(l.x, l.y, 19f, p)
+            p.color = 0xFF2A0808.toInt(); for (l in all) c.drawCircle(l.x, l.y, 17f, p)
         },
     )
 }

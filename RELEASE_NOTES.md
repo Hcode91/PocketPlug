@@ -1,4 +1,4 @@
-**New in 1.36.0** (everything since 1.16.0)
+**New in 1.36.1** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred and fifty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -140,7 +140,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, two cartridge consoles, a hundred
 - Computer Mah-jong Yakuman's scrolling text can be shown in English: hand names, scoring and all (≡ menu, *Translate to English*, off by default). The translation was made by AI and may contain mistakes.
 - New: **Kenshin Dragon Quest**, **Duel Masters: Duel Station** and **Dress Mania TV** can be shown in English too, speeches, questions and menus. The menus of the four ping pong games, Excite Boxing, Excite Golf, Excite Stadium, Excite Tennis, Minna no Tetris, the three Tokyo Friend Parks, the Ham-chans, the evio, the Fairilu Camera, Kenshinkeikaku TV and the TV Globe, and the main menus of Gururin World and Tennis x Fitness, can be too. Some lettering that is part of the pictures stays Japanese, and so do the voices.
 
-All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score, the Fairilu Camera, Kenshinkeikaku TV, the FC Compact, the F5, the Family Pocket and the Excite Sports 48-in-1. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze, the Blue Dragon and Dragon Ball Z units, the first Tokyo Friend Park II and the ten in the violin and fairy camera section are drawn without photos of the real ones for now.
+All of these have achievements except the FM TOWNS, the e-karas, four of the Doraemon games, the two fishing games, the two Dragon Ball Z games, the Hello Kitty board and Piano PC, mail*cot, the quiz show, Ryo Ishikawa's golf, the two Sasuke games, the Pooh book and Name That Tune, which keeps no score, the Fairilu Camera, Kenshinkeikaku TV, the FC Compact, the F5, the Family Pocket and the Excite Sports 48-in-1. On the machines with hundreds of games they are for two or three of the games. The gun, rackets, gloves, the D9, the Subor and Venom mats, the Family Mat, Decathlon's pad, the 25-in-1, the 140-game My Arcade system and Digimon Battle Junction, Disney Classic Pals, Power Rangers, Ditto, Dimension, the Digital Pocket models 8630, 8633 and 8661, Drum Super Star, the European e-kara, Excite Ping Pong 2, Black Bass Tsurouze, the Blue Dragon and Dragon Ball Z units, the first Tokyo Friend Park II and the Excite Sports 48-in-1 are drawn without photos of the real ones for now.
 
 **Fixed**
 
@@ -150,6 +150,6 @@ All of these have achievements except the FM TOWNS, the e-karas, four of the Dor
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.36.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.36.1.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

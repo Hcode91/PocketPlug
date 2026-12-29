@@ -43,8 +43,9 @@ object GlobeBits {
  * = the pen's code) takes their place, in colours of its own.
  *
  * Beside or below it: the dial for the channels, the arrow pad, O and X, zoom, the pads for heritage, dinosaurs and beetles,
- * and the kana keys. "Find" lists the places by name in English and touches the one chosen. Drawn without a photo of the
- * real one; no maker's name is on it. "≡" opens the emulator's menu.
+ * and the kana keys. "Find" lists the places by name in English and touches the one chosen. After a photo of the real one: a
+ * glossy globe on a black arm over a round black foot, with a four-way pad, a dial with a ring of numbers and round keys, all
+ * pale pink. No maker's name is on it. "≡" opens the emulator's menu.
  */
 class GlobeView(ctx: Context) : View(ctx) {
     class Place(val code: Int, val name: String, val lon: Float, val lat: Float)
@@ -79,15 +80,17 @@ class GlobeView(ctx: Context) : View(ctx) {
         private val ROMAJI = ("A I U E O KA KI KU KE KO SA SHI SU SE SO TA CHI TSU TE TO NA NI NU NE NO HA HI FU HE HO MA MI MU ME MO " +
             "YA - YU - YO RA RI RU RE RO WA WO N -").split(' ')
         private const val BACK_CODE = 1067
+        private val PALE = 0xFFD8C8C8.toInt()
+        private const val FIRST = 126f                  // where the dial's channel 1 is, and how far apart they are
+        private const val STEP = 24f
     }
 
     private class Key(val label: String, val bit: Int, val code: Int, val colour: Int, val small: String = "") { val rect = RectF() }
 
     private val pads = listOf(
-        Key("▲", GlobeBits.UP, 0, 0xFFF2B705.toInt()), Key("▼", GlobeBits.DOWN, 0, 0xFFF2B705.toInt()),
-        Key("◀", GlobeBits.LEFT, 0, 0xFFF2B705.toInt()), Key("▶", GlobeBits.RIGHT, 0, 0xFFF2B705.toInt()),
-        Key("O", GlobeBits.OK, 0, 0xFF19C2B2.toInt()), Key("X", GlobeBits.BACK, 0, 0xFF2AA5E0.toInt()),
-        Key("+", GlobeBits.NEAR, 0, 0xFF23C552.toInt(), "zoom"), Key("−", GlobeBits.FAR, 0, 0xFF23C552.toInt(), "zoom"),
+        Key("▲", GlobeBits.UP, 0, PALE), Key("▼", GlobeBits.DOWN, 0, PALE), Key("◀", GlobeBits.LEFT, 0, PALE), Key("▶", GlobeBits.RIGHT, 0, PALE),
+        Key("○", GlobeBits.OK, 0, 0xFFD9AEB4.toInt()), Key("×", GlobeBits.BACK, 0, 0xFFC9C6D4.toInt()),
+        Key("+", GlobeBits.NEAR, 0, PALE), Key("−", GlobeBits.FAR, 0, PALE),
     )
     private val extra = listOf(
         Key("Heritage", GlobeBits.HERITAGE, 0, 0xFFD63AB6.toInt()), Key("Dinosaurs", GlobeBits.DINOSAUR, 0, 0xFF13B5A3.toInt()),
@@ -131,6 +134,9 @@ class GlobeView(ctx: Context) : View(ctx) {
         private set
 
     private val globe = RectF(); private var radius = 0f
+    private val knob = PointF(); private var knobR = 0f
+    private val padMid = PointF(); private var padR = 0f
+    private val foot = RectF()
     private val dial = RectF(); private val dialDown = RectF(); private val dialUp = RectF()
     private val menuDot = PointF(); private var menuR = 0f
     private var label = ""; private var labelUntil = 0L
@@ -204,8 +210,8 @@ class GlobeView(ctx: Context) : View(ctx) {
         val wide = w > h * 1.15f
         val area = if (wide) RectF(w * 0.5f, h * 0.03f, w * 0.99f, h * 0.97f) else RectF(w * 0.03f, h * 0.6f, w * 0.97f, h * 0.99f)
         val space = if (wide) RectF(w * 0.01f, h * 0.02f, w * 0.49f, h * 0.98f) else RectF(w * 0.02f, h * 0.01f, w * 0.98f, h * 0.59f)
-        radius = min(space.width(), space.height()) * 0.47f
-        globe.set(space.centerX() - radius, space.centerY() - radius, space.centerX() + radius, space.centerY() + radius)
+        radius = min(space.width(), space.height()) * 0.445f
+        globe.set(space.centerX() - radius * 1.06f, space.centerY() - radius, space.centerX() + radius * 0.94f, space.centerY() + radius)
         menuR = min(w, h) * 0.032f
         menuDot.set(space.left + menuR * 1.8f, space.top + menuR * 1.8f)
 
@@ -219,11 +225,14 @@ class GlobeView(ctx: Context) : View(ctx) {
         val ew = area.width() / extra.size
         for ((i, k) in extra.withIndex()) k.rect.set(area.left + i * ew + ew * 0.05f, area.bottom - eh, area.left + (i + 1) * ew - ew * 0.05f, area.bottom)
         val kh = keysBottom - top
-        val c = min(kh / 3f, area.width() / 8.2f)
-        val x0 = area.left + (area.width() - c * 8f) / 2; val y0 = top + (kh - c * 3f) / 2
-        fun at(k: Key, cx: Float, cy: Float, s: Float = 0.92f) = k.rect.set(x0 + cx * c - c * s / 2, y0 + cy * c - c * s / 2, x0 + cx * c + c * s / 2, y0 + cy * c + c * s / 2)
-        at(pads[0], 1.5f, 0.5f); at(pads[1], 1.5f, 2.5f); at(pads[2], 0.5f, 1.5f); at(pads[3], 2.5f, 1.5f)
-        at(pads[4], 5.4f, 1.0f, 1.25f); at(pads[5], 5.4f, 2.4f, 1.0f); at(pads[6], 7.2f, 0.8f, 1.05f); at(pads[7], 7.2f, 2.2f, 1.05f)
+        val c = min(kh / 3.1f, area.width() / 9.7f)
+        val x0 = area.left + (area.width() - c * 9.5f) / 2; val y0 = top + kh / 2
+        fun at(k: Key, cx: Float, cy: Float, s: Float) = k.rect.set(x0 + cx * c - c * s / 2, y0 + cy * c - c * s / 2, x0 + cx * c + c * s / 2, y0 + cy * c + c * s / 2)
+        padMid.set(x0 + 1.4f * c, y0); padR = c * 1.4f
+        at(pads[0], 1.4f, -0.9f, 1.1f); at(pads[1], 1.4f, 0.9f, 1.1f); at(pads[2], 0.5f, 0f, 1.1f); at(pads[3], 2.3f, 0f, 1.1f)
+        knob.set(x0 + 4.65f * c, y0); knobR = c * 1.5f
+        at(pads[4], 7.15f, 0.72f, 1.4f); at(pads[5], 8.6f, 0.05f, 1.1f); at(pads[7], 6.85f, -0.95f, 0.95f); at(pads[6], 7.9f, -1.05f, 0.95f)
+        foot.set(area.left - area.width() * 0.02f, top - dh * 0.1f, area.right + area.width() * 0.02f, keysBottom + eh * 0.06f)
         // kana: columns of five, as on the real keys' order, from the left
         val cols = 10; val kw = area.width() / cols; val kr = kh / 5f
         for (k in kana) { val i = k.code - 1010; k.rect.set(area.left + i / 5 * kw + kw * 0.04f, top + i % 5 * kr + kr * 0.05f, area.left + (i / 5 + 1) * kw - kw * 0.04f, top + (i % 5 + 1) * kr - kr * 0.05f) }
@@ -232,11 +241,18 @@ class GlobeView(ctx: Context) : View(ctx) {
     // ---- drawing ----
     override fun onDraw(c: Canvas) {
         c.drawColor(0xFF101828.toInt())
-        // the stand's ring behind the globe
-        stroke.color = 0xFF3B4A66.toInt(); stroke.strokeWidth = radius * 0.05f
-        c.drawCircle(globe.centerX(), globe.centerY(), radius * 1.03f, stroke)
+        // the black arm, from the top round the right-hand side to the foot
+        val gx = globe.centerX(); val gy = globe.centerY(); val ring = radius * 1.075f
+        stroke.strokeCap = Paint.Cap.ROUND
+        stroke.color = 0xFF050608.toInt(); stroke.strokeWidth = radius * 0.115f; c.drawArc(gx - ring, gy - ring, gx + ring, gy + ring, -72f, 178f, false, stroke)
+        stroke.color = 0xFF2A2D33.toInt(); stroke.strokeWidth = radius * 0.05f; c.drawArc(gx - ring, gy - ring, gx + ring, gy + ring, -72f, 178f, false, stroke)
+        stroke.strokeCap = Paint.Cap.BUTT
+        c.save(); c.rotate(19f, gx, gy); paint.color = 0xFF16181C.toInt(); c.drawRoundRect(gx - radius * 0.07f, gy - radius * 1.13f, gx + radius * 0.07f, gy - radius * 0.95f, radius * 0.02f, radius * 0.02f, paint); c.restore()
         if (stale) drawBall()
         c.drawBitmap(ball, null, globe, smooth)
+        // a lamp's shine on its varnish
+        stroke.color = 0x38FFFFFF; stroke.strokeWidth = radius * 0.045f; stroke.strokeCap = Paint.Cap.ROUND
+        c.drawArc(gx - radius * 0.8f, gy - radius * 0.8f, gx + radius * 0.8f, gy + radius * 0.8f, -150f, 48f, false, stroke); stroke.strokeCap = Paint.Cap.BUTT
         // the capitals are dots of their own
         val o = FloatArray(2); val dot = radius * (0.007f + 0.004f * zoom)
         for (p in capitals) if (spot(p, o)) {
@@ -258,8 +274,7 @@ class GlobeView(ctx: Context) : View(ctx) {
         val tw = text.measureText(name); if (tw > room) text.textSize *= room / tw
         c.drawText(name, dial.centerX(), dial.centerY() + text.textSize * 0.36f, text)
 
-        if (showKana) for (k in kana) key(c, k, k.rect.height() * 0.5f, 0.25f)
-        else for (k in pads) key(c, k, k.rect.height() * 0.5f, if (k.bit == GlobeBits.OK || k.bit == GlobeBits.BACK) 0.5f else 0.25f)
+        if (showKana) for (k in kana) key(c, k, k.rect.height() * 0.5f, 0.25f) else panel(c)
         for (k in extra) key(c, k, k.rect.height() * 0.4f, 0.25f)
 
         if (label.isNotEmpty() && android.os.SystemClock.uptimeMillis() < labelUntil) {
@@ -267,6 +282,39 @@ class GlobeView(ctx: Context) : View(ctx) {
             paint.color = 0xDD101828.toInt(); c.drawRoundRect(globe.centerX() - lw / 2, y - radius * 0.11f, globe.centerX() + lw / 2, y + radius * 0.11f, radius * 0.06f, radius * 0.06f, paint)
             text.color = Color.WHITE; c.drawText(label, globe.centerX(), y + text.textSize * 0.35f, text)
         }
+    }
+
+    /** the foot: the four-way pad, the dial and the round keys */
+    private fun panel(c: Canvas) {
+        val rr = foot.height() * 0.5f
+        paint.color = 0xFF2B2E33.toInt(); c.drawRoundRect(foot.left, foot.top + foot.height() * 0.05f, foot.right, foot.bottom + foot.height() * 0.05f, rr, rr, paint)
+        paint.color = 0xFF15151A.toInt(); c.drawRoundRect(foot, rr, rr, paint); stroke.color = 0xFF44474E.toInt(); stroke.strokeWidth = rr * 0.03f; c.drawRoundRect(foot, rr, rr, stroke)
+        // four quarters of a disc, split by a diagonal cross
+        val from = floatArrayOf(-135f, 45f, 135f, -45f)
+        for (i in 0..3) { val k = pads[i]; val on = k in held.values || externalMask and k.bit != 0
+            paint.color = if (on) 0xFFA08C8E.toInt() else k.colour; c.drawArc(padMid.x - padR, padMid.y - padR, padMid.x + padR, padMid.y + padR, from[i], 90f, true, paint)
+            text.color = 0xFF8A6A70.toInt(); text.textSize = padR * 0.3f; c.drawText(k.label, k.rect.centerX(), k.rect.centerY() + text.textSize * 0.36f, text) }
+        stroke.color = 0xFF15151A.toInt(); stroke.strokeWidth = padR * 0.09f; val d = padR * 0.72f
+        c.drawLine(padMid.x - d, padMid.y - d, padMid.x + d, padMid.y + d, stroke); c.drawLine(padMid.x - d, padMid.y + d, padMid.x + d, padMid.y - d, stroke)
+        // the dial: a ring of numbers and a black knob with a red mark
+        paint.color = PALE; c.drawCircle(knob.x, knob.y, knobR, paint)
+        for (n in 1..CHANNELS.size) { val a = Math.toRadians((FIRST + (n - 1) * STEP).toDouble()); text.color = if (n == channel) 0xFFC02028.toInt() else 0xFF5A484C.toInt(); text.textSize = knobR * (if (n == channel) 0.26f else 0.21f)
+            c.drawText("$n", knob.x + (cos(a) * knobR * 0.82).toFloat(), knob.y + (sin(a) * knobR * 0.82).toFloat() + text.textSize * 0.36f, text) }
+        paint.color = 0xFF0C0D10.toInt(); c.drawCircle(knob.x, knob.y, knobR * 0.63f, paint); paint.color = 0xFF25282E.toInt(); c.drawCircle(knob.x, knob.y, knobR * 0.55f, paint)
+        c.save(); c.rotate(FIRST + (channel - 1) * STEP, knob.x, knob.y); paint.color = 0xFF0C0D10.toInt(); c.drawRoundRect(knob.x - knobR * 0.56f, knob.y - knobR * 0.15f, knob.x + knobR * 0.6f, knob.y + knobR * 0.15f, knobR * 0.1f, knobR * 0.1f, paint)
+        paint.color = 0xFFE03038.toInt(); c.drawCircle(knob.x + knobR * 0.48f, knob.y, knobR * 0.06f, paint); c.restore()
+        // zoom, two keys on one plate, then O and X
+        val a = pads[7].rect; val b = pads[6].rect; stroke.strokeCap = Paint.Cap.ROUND; stroke.color = 0xFF7E7276.toInt(); stroke.strokeWidth = a.width() * 1.12f; c.drawLine(a.centerX(), a.centerY(), b.centerX(), b.centerY(), stroke); stroke.strokeCap = Paint.Cap.BUTT
+        for (i in 4..7) key(c, pads[i], pads[i].rect.height() * 0.62f, 0.5f)
+    }
+
+    /** the channel at a point of the dial, 0 at its middle, -1 outside */
+    private fun dialAt(x: Float, y: Float): Int {
+        val r = hypot(x - knob.x, y - knob.y)
+        if (r > knobR * 1.1f) return -1
+        if (r < knobR * 0.4f) return 0
+        val a = ((Math.toDegrees(atan2(y - knob.y, x - knob.x).toDouble()).toFloat() - FIRST + STEP / 2) % 360f + 360f) % 360f
+        return (a / STEP).toInt() + 1
     }
 
     private fun key(c: Canvas, k: Key, size: Float, round: Float) {
@@ -287,6 +335,7 @@ class GlobeView(ctx: Context) : View(ctx) {
     // ---- touch ----
     private val held = HashMap<Int, Key>()
     private var dragId = -1; private var dragX = 0f; private var dragY = 0f; private var moved = false
+    private var knobId = -1
     private var pinchId = -1; private var pinchFrom = 0f; private var pinchZoom = 1f
 
     private fun bits() = held.values.fold(0) { a, k -> a or k.bit }
@@ -313,6 +362,10 @@ class GlobeView(ctx: Context) : View(ctx) {
                     when { dialDown.contains(x, y) -> dialTo(channel - 1); dialUp.contains(x, y) -> dialTo(channel + 1); else -> onChannelList?.invoke() }
                     return true
                 }
+                if (!showKana) {
+                    val n = dialAt(x, y)
+                    if (n >= 0) { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); if (n == 0) onChannelList?.invoke() else { knobId = id; if (n in 1..CHANNELS.size && n != channel) dialTo(n) }; return true }
+                }
                 val k = (extra + if (showKana) kana else pads).minByOrNull { hypot(it.rect.centerX() - x, it.rect.centerY() - y) } ?: return true
                 val m = min(k.rect.width(), k.rect.height()) * 0.12f
                 if (x < k.rect.left - m || x > k.rect.right + m || y < k.rect.top - m || y > k.rect.bottom + m) return true
@@ -324,7 +377,10 @@ class GlobeView(ctx: Context) : View(ctx) {
                     else -> { held[id] = k; onTouchCode?.invoke(k.code); invalidate() }
                 }
             }
-            MotionEvent.ACTION_MOVE -> if (dragId >= 0) {
+            MotionEvent.ACTION_MOVE -> if (knobId >= 0) {
+                val i = e.findPointerIndex(knobId); val n = if (i >= 0) dialAt(knob.x + (e.getX(i) - knob.x) * 0.8f / max(0.01f, hypot(e.getX(i) - knob.x, e.getY(i) - knob.y) / knobR), knob.y + (e.getY(i) - knob.y) * 0.8f / max(0.01f, hypot(e.getX(i) - knob.x, e.getY(i) - knob.y) / knobR)) else -1
+                if (n in 1..CHANNELS.size && n != channel) { performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); dialTo(n) }
+            } else if (dragId >= 0) {
                 val i = e.findPointerIndex(dragId); val p = if (pinchId >= 0) e.findPointerIndex(pinchId) else -1
                 if (i >= 0 && p >= 0 && pinchFrom > 0f) {
                     val z = (pinchZoom * hypot(e.getX(p) - e.getX(i), e.getY(p) - e.getY(i)) / pinchFrom).coerceIn(1f, 6f)
@@ -338,13 +394,14 @@ class GlobeView(ctx: Context) : View(ctx) {
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = e.actionIndex; val id = e.getPointerId(i)
+                if (id == knobId) { knobId = -1; return true }
                 if (id == pinchId) pinchId = -1
                 else if (id == dragId) {
                     dragId = -1; if (pinchId >= 0) { dragId = pinchId; pinchId = -1; val d = e.findPointerIndex(dragId); if (d >= 0) { dragX = e.getX(d); dragY = e.getY(d) } }
                     else if (!moved) tap(e.getX(i), e.getY(i))
                 } else if (held.remove(id) != null) { onInput?.invoke(bits()); invalidate() }
             }
-            MotionEvent.ACTION_CANCEL -> { dragId = -1; pinchId = -1; held.clear(); onInput?.invoke(0); invalidate() }
+            MotionEvent.ACTION_CANCEL -> { dragId = -1; pinchId = -1; knobId = -1; held.clear(); onInput?.invoke(0); invalidate() }
         }
         return true
     }

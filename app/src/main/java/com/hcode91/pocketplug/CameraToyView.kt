@@ -51,7 +51,9 @@ object CamToyBits {
  * On a tall view the buttons sit under the screen; on a wide one (a landscape phone, or one screen
  * of a dual-screen handheld) beside it. The emulator's menu opens from the small "≡".
  *
- * [touchScreen]: the older pink one, worked by touching its picture; it has a round HOME button and a lock with a toy key.
+ * [touchScreen]: the older pink one, worked by touching its picture, after a photo: a small arched door with white scrolls, hearts
+ * and stars in relief, a heart-shaped lens in a ring of holes at the top and a keyhole beside the screen for its golden toy key.
+ * The heart at the bottom is HOME.
  */
 class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : View(ctx) {
 
@@ -119,10 +121,17 @@ class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : Vi
             backR = bw * 0.055f
             back.set(body.centerX(), cy + starR * 0.95f)
             shutter.set(body.right - bw * 0.36f, body.top - bw * 0.05f, body.right - bw * 0.12f, body.top + bw * 0.02f)
+            if (touchScreen) {
+                bw = min(wf * 0.96f, hf * 0.96f / 1.36f); bh = bw * 1.36f
+                body.set((wf - bw) / 2, (hf - bh) / 2, (wf + bw) / 2, (hf + bh) / 2)
+                val q = bw * 0.56f; val l = body.left + bw * 0.17f; val t = body.top + bw * 0.52f
+                screen.set(l, t, l + q, t + q)
+                starR = bw * 0.085f; yellow.set(body.left + bw * 0.875f, screen.centerY() + bw * 0.02f); purple.set(body.centerX(), body.bottom - bw * 0.155f)
+            }
         }
         bezel.set(screen.left - starR * 0.18f, screen.top - starR * 0.18f, screen.right + starR * 0.18f, screen.bottom + starR * 0.18f)
         menuR = starR * 0.3f
-        menuDot.set(if (wf > hf * 1.15f) body.right - bodyR * 0.75f else body.left + bodyR * 0.75f, body.bottom - bodyR * 0.75f)
+        if (touchScreen && wf <= hf * 1.15f) { menuR = starR * 0.4f; menuDot.set(menuR * 2f, menuR * 2f) } else menuDot.set(if (wf > hf * 1.15f) body.right - bodyR * 0.75f else body.left + bodyR * 0.75f, body.bottom - bodyR * 0.75f)
     }
 
     override fun onDraw(c: Canvas) {
@@ -135,11 +144,13 @@ class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : Vi
         if (!touchScreen) paint.color = if (sDown) 0xFFD9C3F7.toInt() else 0xFFEFE3FF.toInt()
         if (!touchScreen) c.drawRoundRect(shutter.left, shutter.top + (if (sDown) u * 0.015f else 0f), shutter.right, shutter.bottom + u * 0.04f, u * 0.03f, u * 0.03f, paint)
 
+        if (touchScreen && width <= height * 1.15f) { drawDoor(c, held); return }
+
         // body
         paint.color = 0x55000000
         c.drawRoundRect(body.left + u * 0.012f, body.top + u * 0.02f, body.right + u * 0.012f, body.bottom + u * 0.02f, bodyR, bodyR, paint)
         paint.color = Color.BLACK
-        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, if (touchScreen) 0xFFFFC4DC.toInt() else 0xFFC9B2F5.toInt(), if (touchScreen) 0xFFF088B4.toInt() else 0xFF9F84DE.toInt(), Shader.TileMode.CLAMP)
+        paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, if (touchScreen) 0xFFF6B4E6.toInt() else 0xFFC9B2F5.toInt(), if (touchScreen) 0xFFE28AD2.toInt() else 0xFF9F84DE.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, bodyR, bodyR, paint)
         paint.shader = null
         stroke.color = 0xFFE4D8FF.toInt(); stroke.strokeWidth = u * 0.012f
@@ -179,20 +190,76 @@ class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : Vi
         c.drawText("≡", menuDot.x, menuDot.y + menuR * 0.6f, text)
     }
 
-    /** the lock with the toy key in it: hold it and the key turns */
+    /** the keyhole with the golden toy key in it: hold it and the key turns */
     private fun drawLock(c: Canvas, p: PointF, down: Boolean) {
         val r = starR
-        paint.color = 0x44000000; c.drawCircle(p.x, p.y + r * 0.1f, r, paint)
-        paint.color = 0xFFFFF2F8.toInt(); c.drawCircle(p.x, p.y, r, paint); paint.color = 0xFFF4C84C.toInt(); c.drawCircle(p.x, p.y, r * 0.82f, paint)
+        paint.color = 0xFFB85AA4.toInt(); c.drawCircle(p.x, p.y - r * 0.1f, r * 0.72f, paint); c.drawRect(p.x - r * 0.32f, p.y, p.x + r * 0.32f, p.y + r * 1.05f, paint)
+        paint.color = 0xFF7E3A70.toInt(); c.drawCircle(p.x, p.y - r * 0.1f, r * 0.56f, paint)
         c.save(); c.rotate(if (down) 90f else 0f, p.x, p.y)
-        paint.color = 0xFF8A3A64.toInt(); c.drawRoundRect(p.x - r * 0.09f, p.y - r * 0.1f, p.x + r * 0.09f, p.y + r * 0.62f, r * 0.05f, r * 0.05f, paint)
-        c.drawRect(p.x, p.y + r * 0.34f, p.x + r * 0.26f, p.y + r * 0.44f, paint); c.drawRect(p.x, p.y + r * 0.5f, p.x + r * 0.2f, p.y + r * 0.6f, paint)
-        // a heart for the key's bow
-        starPath.reset(); starPath.moveTo(p.x, p.y + r * 0.04f)
-        starPath.cubicTo(p.x - r * 0.62f, p.y - r * 0.34f, p.x - r * 0.26f, p.y - r * 0.72f, p.x, p.y - r * 0.42f)
-        starPath.cubicTo(p.x + r * 0.26f, p.y - r * 0.72f, p.x + r * 0.62f, p.y - r * 0.34f, p.x, p.y + r * 0.04f); starPath.close(); c.drawPath(starPath, paint)
+        // a heart for the bow, two wings, the shaft and its bit
+        for ((k, g) in listOf(0xFF7A5A34.toInt() to 0.07f, 0xFFE2BE8A.toInt() to 0f)) {
+            paint.color = k
+            heart(p.x, p.y - r * 0.5f, r * (0.92f + g)); c.drawPath(starPath, paint)
+            for (m in listOf(-1f, 1f)) { c.save(); c.rotate(m * 24f, p.x + m * r * 0.5f, p.y + r * 0.26f); c.drawOval(p.x + m * r * 0.5f - r * (0.42f + g), p.y + r * 0.26f - r * (0.15f + g), p.x + m * r * 0.5f + r * (0.42f + g), p.y + r * 0.26f + r * (0.15f + g), paint); c.restore() }
+            c.drawRoundRect(p.x - r * (0.14f + g), p.y, p.x + r * (0.14f + g), p.y + r * (1.4f + g), r * 0.12f, r * 0.12f, paint)
+            c.drawRect(p.x, p.y + r * (0.86f - g), p.x + r * (0.36f + g), p.y + r * (1.0f + g), paint); c.drawRect(p.x, p.y + r * (1.12f - g), p.x + r * (0.36f + g), p.y + r * (1.26f + g), paint)
+        }
+        paint.color = 0xFFF7E6C4.toInt(); heart(p.x, p.y - r * 0.5f, r * 0.42f); c.drawPath(starPath, paint)
         c.restore()
-        text.color = 0xFF8A3A64.toInt(); text.textSize = r * 0.32f; c.drawText("TURN THE KEY", p.x, p.y + r * 1.42f, text)
+        text.color = 0xFF8A3A7A.toInt(); text.textSize = r * 0.36f; c.drawText("TURN", p.x, p.y + r * 1.86f, text)
+    }
+
+    private fun heart(x: Float, y: Float, k: Float) {
+        starPath.reset(); starPath.moveTo(x, y + k * 0.62f)
+        starPath.cubicTo(x - k * 1.25f, y - k * 0.22f, x - k * 0.62f, y - k * 0.98f, x, y - k * 0.42f)
+        starPath.cubicTo(x + k * 0.62f, y - k * 0.98f, x + k * 1.25f, y - k * 0.22f, x, y + k * 0.62f); starPath.close()
+    }
+
+    /** the arched pink one, standing up */
+    private fun drawDoor(c: Canvas, held: Int) {
+        val l = body.left; val t = body.top; val u = body.width()
+        fun x(v: Float) = l + v * u
+        fun y(v: Float) = t + v * u
+        val door = Path().apply { moveTo(x(0.09f), y(1.30f)); cubicTo(x(0.03f), y(1.0f), x(0f), y(0.8f), x(0f), y(0.6f)); cubicTo(x(0f), y(0.22f), x(0.2f), y(0f), x(0.5f), y(0f)); cubicTo(x(0.8f), y(0f), x(1f), y(0.22f), x(1f), y(0.6f))
+            cubicTo(x(1f), y(0.8f), x(0.97f), y(1.0f), x(0.91f), y(1.30f)); quadTo(x(0.9f), y(1.35f), x(0.84f), y(1.35f)); lineTo(x(0.16f), y(1.35f)); quadTo(x(0.1f), y(1.35f), x(0.09f), y(1.30f)); close() }
+        c.save(); c.translate(u * 0.014f, u * 0.018f); paint.color = 0xFFA84E96.toInt(); c.drawPath(door, paint); c.restore()
+        paint.color = Color.BLACK; paint.shader = LinearGradient(0f, y(0f), 0f, y(1.35f), 0xFFF7B2E8.toInt(), 0xFFEB92DA.toInt(), Shader.TileMode.CLAMP); c.drawPath(door, paint); paint.shader = null
+        // white scrolls, the right side mirroring the left
+        stroke.strokeCap = Paint.Cap.ROUND
+        val white = 0xFFFBF6F0.toInt()
+        fun both(w: Float, build: Path.(Float, (Float) -> Float) -> Unit) = listOf(false, true).forEach { m ->
+            val q = Path(); q.build(1f) { v -> if (m) x(1f - v) else x(v) }
+            c.save(); c.translate(0f, u * 0.006f); stroke.color = 0x66A04A90; stroke.strokeWidth = u * w; c.drawPath(q, stroke); c.restore(); stroke.color = white; stroke.strokeWidth = u * w; c.drawPath(q, stroke) }
+        both(0.024f) { _, X -> moveTo(X(0.5f), y(0.075f)); cubicTo(X(0.42f), y(0.04f), X(0.3f), y(0.1f), X(0.31f), y(0.21f)); cubicTo(X(0.24f), y(0.19f), X(0.16f), y(0.25f), X(0.18f), y(0.36f)) }
+        both(0.02f) { _, X -> moveTo(X(0.05f), y(0.56f)); cubicTo(X(0.06f), y(0.46f), X(0.14f), y(0.43f), X(0.13f), y(0.51f)) }
+        both(0.02f) { _, X -> moveTo(X(0.46f), y(0.475f)); cubicTo(X(0.36f), y(0.42f), X(0.26f), y(0.42f), X(0.21f), y(0.475f)) }
+        both(0.02f) { _, X -> moveTo(X(0.5f), y(1.155f)); cubicTo(X(0.4f), y(1.1f), X(0.34f), y(1.17f), X(0.22f), y(1.115f)) }
+        both(0.018f) { _, X -> moveTo(X(0.4f), y(1.27f)); cubicTo(X(0.32f), y(1.28f), X(0.3f), y(1.21f), X(0.22f), y(1.2f)); moveTo(X(0.31f), y(1.24f)); cubicTo(X(0.27f), y(1.25f), X(0.26f), y(1.29f), X(0.29f), y(1.3f)) }
+        both(0.018f) { _, X -> moveTo(X(0.36f), y(0.3f)); cubicTo(X(0.27f), y(0.25f), X(0.26f), y(0.34f), X(0.33f), y(0.39f)) }
+        stroke.strokeWidth = u * 0.02f; stroke.color = white
+        c.drawPath(Path().apply { moveTo(x(0.105f), y(0.56f)); cubicTo(x(0.13f), y(0.66f), x(0.08f), y(0.7f), x(0.11f), y(0.8f)); cubicTo(x(0.08f), y(0.9f), x(0.13f), y(0.95f), x(0.11f), y(1.05f)) }, stroke)
+        stroke.strokeCap = Paint.Cap.BUTT
+        paint.color = white
+        for ((a, b, k) in listOf(Triple(0.5f, 0.36f, 0.105f), Triple(0.055f, 0.85f, 0.034f), Triple(0.17f, 1.29f, 0.04f), Triple(0.83f, 1.29f, 0.04f))) { heart(x(a), y(b), u * k); c.drawPath(starPath, paint) }
+        paint.color = 0xFFF2A4E2.toInt(); heart(x(0.5f), y(0.365f), u * 0.07f); c.drawPath(starPath, paint); paint.color = white
+        for ((a, b) in listOf(0.24f to 0.14f, 0.76f to 0.14f, 0.09f to 0.36f, 0.91f to 0.36f, 0.055f to 0.7f, 0.92f to 1.06f, 0.09f to 1.1f, 0.94f to 0.5f)) { spark(x(a), y(b), u * 0.03f); c.drawPath(starPath, paint) }
+        // the lens in its ring of holes
+        paint.color = 0xFFA04A90.toInt(); for (i in 0 until 12) { val a = Math.PI * 2 * i / 12; c.drawCircle(x(0.5f) + (Math.cos(a) * u * 0.088).toFloat(), y(0.2f) + (Math.sin(a) * u * 0.088).toFloat(), u * 0.011f, paint) }
+        paint.color = white; heart(x(0.5f), y(0.205f), u * 0.056f); c.drawPath(starPath, paint); paint.color = 0xFF4A4458.toInt(); heart(x(0.5f), y(0.205f), u * 0.036f); c.drawPath(starPath, paint); paint.color = 0xFFB8C4DC.toInt(); c.drawCircle(x(0.49f), y(0.195f), u * 0.008f, paint)
+        // the screen
+        paint.color = 0xFFC468B2.toInt(); c.drawRect(bezel, paint); paint.color = 0xFF101014.toInt(); c.drawRect(screen, paint)
+        synchronized(framePx) { frame.setPixels(framePx, 0, 128, 0, 0, 128, 128) }
+        c.drawBitmap(frame, null, screen, crisp)
+        drawLock(c, yellow, held and CamToyBits.KEY != 0)
+        // HOME: the heart at the bottom
+        val down = held and CamToyBits.PURPLE != 0
+        paint.color = white; heart(purple.x, purple.y, starR * 1.25f); c.drawPath(starPath, paint); paint.color = if (down) 0xFFD070C0.toInt() else 0xFFF2A4E2.toInt(); heart(purple.x, purple.y, starR * 0.95f); c.drawPath(starPath, paint)
+        text.color = 0xFF8A3A7A.toInt(); text.textSize = starR * 0.36f; c.drawText("HOME", purple.x, purple.y + starR * 0.04f, text)
+        drawMenuDot(c)
+    }
+
+    private fun spark(x: Float, y: Float, r: Float) {
+        starPath.reset(); starPath.moveTo(x, y - r); starPath.quadTo(x, y, x + r, y); starPath.quadTo(x, y, x, y + r); starPath.quadTo(x, y, x - r, y); starPath.quadTo(x, y, x, y - r); starPath.close()
     }
 
     private fun drawHome(c: Canvas, p: PointF, down: Boolean) {
