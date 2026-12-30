@@ -42,6 +42,11 @@ object Native {
     /** The sorter: the first sectors of the disc in a CHD, after a kind byte ('c' CD, 'd' DVD, 'g' GD-ROM); null if not a disc */
     @JvmStatic external fun chdDiscHead(path: String): ByteArray?
 
+    /** BeOS: makes the PC's hard disk [hd] and start floppy [boot] from the user's disc image; null on success. Takes a while. */
+    @JvmStatic external fun beosDisk(disc: String, hd: String, boot: String, mb: Int): String?
+    /** how far [beosDisk] is, in percent */
+    @JvmStatic external fun beosProgress(): Int
+
     // ---- RetroAchievements (softcore); the app sends the HTTP requests ----
     @JvmStatic external fun raInit(userAgent: String)
     @JvmStatic external fun raUserAgent(): String

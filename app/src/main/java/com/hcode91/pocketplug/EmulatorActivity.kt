@@ -101,6 +101,11 @@ class EmulatorActivity : Activity() {
     private var apple2: Apple2View? = null
     private var pc98: Pc98View? = null
     private var towns: TownsView? = null
+    private var beos: BeosView? = null
+    /** touches for the BeOS PC, in order: what (the core's stick), x, y */
+    private val beosActs = java.util.concurrent.ConcurrentLinkedQueue<FloatArray>()
+    private var beosHat = 0
+    private var beosW = 0; private var beosH = 0
     private var townsStickX = 0f; private var townsStickY = 0f
     private var apple2Pad = 0
     private var apple2Ext = 0
@@ -455,6 +460,28 @@ class EmulatorActivity : Activity() {
                     val img = townsDisks.image(f)
                     if (img != null && Native.mediaInsert(handle, d, img.absolutePath) == null && d == 3) v.discLabel = townsDisks.label(f)
                 }
+            }
+            Skin.BEOS_PC -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = BeosView(this).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onPoint = { x, y -> beosActs.add(floatArrayOf(8f, x, y)) }
+                    onButtons = { b -> beosActs.add(floatArrayOf(11f, ((b shr 16 and 1) or (b shr 18 and 1 shl 1)).toFloat(), 0f)) }
+                    onMouseMove = { dx, dy -> beosActs.add(floatArrayOf(9f, dx, dy)) }
+                    onMenu = { showMenu() }
+                    onFiles = { showBeosFiles() }
+                    onKeysShown = { on -> prefs.edit().putBoolean("beos_keys", on).apply() }
+                    keysShown = prefs.getBoolean("beos_keys", false)
+                    trackpad = prefs.getInt("beos_touch", 0) == 1
+                }
+                beos = v
+                setContentView(v)
+                Native.setOption(handle, 0, prefs.getInt("beos_speed", 1))
+                Native.setOption(handle, 1, prefs.getInt("beos_ram", 1))
+                if (beosHd.exists() && beosBoot.exists()) {
+                    Native.mediaInsert(handle, 0, beosBoot.absolutePath)
+                    Native.mediaInsert(handle, 2, beosHd.absolutePath)
+                } else v.postDelayed({ if (!isFinishing) showBeosFiles() }, 400)
             }
             Skin.APPLE2 -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -1398,6 +1425,7 @@ class EmulatorActivity : Activity() {
             }
             return
         }
+        if (beos != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 2, "") }; return }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
         if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, saveChipFile().absolutePath); if (mascotIn > 0) Native.mediaSave(handle, 1, mascotFile(mascotIn).absolutePath) }; return }
@@ -2012,6 +2040,132 @@ class EmulatorActivity : Activity() {
             }
             .setOnCancelListener { paused = false }
             .show()
+    }
+
+    // ---- BeOS: its PC's hard disk, made from the user's CD, and the files that go into it ----
+    private val PICK_BEOS_CD = 77
+    private val PICK_BEOS_FILES = 78
+    private val PICK_BEOS_DISC = 79
+    private val beosDir by lazy { java.io.File(filesDir, "beos").apply { mkdirs() } }
+    private val beosHd get() = java.io.File(beosDir, "beos.hd")
+    private val beosBoot get() = java.io.File(beosDir, "start.img")
+    private val BEOS_SPEEDS = arrayOf<CharSequence>("Pentium 100 MHz", "Pentium MMX 166 MHz", "Pentium MMX 200 MHz", "Pentium MMX 233 MHz")
+    private val BEOS_RAM = arrayOf<CharSequence>("64 MB", "128 MB", "256 MB")
+    private val BEOS_TOUCH = arrayOf<CharSequence>("The pointer goes where you touch", "Trackpad: slide to push the pointer")
+
+    private fun nameOfUri(u: android.net.Uri): String = contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+        if (it.moveToFirst()) it.getString(0) else null
+    } ?: "file"
+
+    private fun showBeosFiles() {
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (!beosHd.exists()) {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Add your BeOS CD")
+                .setMessage("Pick the image of your BeOS 5 (or 4.5) CD: an .iso, .img, .image or .bin, or a .zip of it. If the .zip is in parts (.z01, .z02 ... .zip), pick all the parts together.\n\nPocketPlug makes the PC's hard disk from it, with 1.7 GB of free space (it only takes up what BeOS uses). That takes a minute or two and needs about 1.5 GB free for a moment.")
+                .setPositiveButton("Pick the file") { _, _ -> pickBeos(PICK_BEOS_CD, true) }
+                .setNegativeButton("Not now") { _, _ -> paused = false }
+                .setOnCancelListener { paused = false }
+                .show()
+            return
+        }
+        items += "Put games and files into BeOS (.zip ...)..." to { pickBeos(PICK_BEOS_FILES, true) }
+        items += "Put in a CD image (.iso .bin ...)..." to { pickBeos(PICK_BEOS_DISC, false) }
+        if (beos?.discIn == true) items += "Take out the CD" to { synchronized(coreLock) { Native.mediaEject(handle, 3) }; beos?.discIn = false }
+        items += "Start over with a fresh BeOS..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Delete this BeOS?")
+                .setMessage("The PC's hard disk goes, with every game and file you put on it. You'll need your BeOS CD image to make a new one.")
+                .setPositiveButton("Delete") { _, _ ->
+                    beosHd.delete(); beosBoot.delete()
+                    Toast.makeText(this, "Deleted. Open BeOS again to add your CD.", Toast.LENGTH_LONG).show()
+                    finish()
+                }
+                .setNegativeButton("Keep it") { _, _ -> paused = false }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+        townsMenu("BeOS", items)
+    }
+
+    private fun pickBeos(code: Int, many: Boolean) {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"
+            putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, many)
+        }, code)
+    }
+
+    /** Runs [work] off the main thread behind a dialog; it returns the error, or null */
+    private fun beosWork(title: String, progress: () -> String, work: () -> String?, done: () -> Unit) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle(title).setMessage(progress()).setCancelable(false).show()
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val tick = object : Runnable { override fun run() { if (dlg.isShowing) { dlg.setMessage(progress()); window.decorView.postDelayed(this, 300) } } }
+        tick.run()
+        Thread {
+            val err = try { work() } catch (e: Exception) { e.message ?: "It couldn't be read" }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss()
+                paused = false
+                if (err != null) AlertDialog.Builder(this).setTitle("That didn't work").setMessage(err).setPositiveButton("OK", null).show() else done()
+            }
+        }.start()
+    }
+
+    /** the user's BeOS CD: copied (out of its .zip), then made into the hard disk */
+    private fun addBeosCd(uris: List<android.net.Uri>) {
+        val temp = java.io.File(beosDir, "adding.img")
+        val copied = java.util.concurrent.atomic.AtomicLong()
+        var step = 0
+        beosWork("Making BeOS's hard disk", { if (step == 0) "Copying: ${copied.get() / 1_000_000} MB" else "Building: ${Native.beosProgress()}%" }, {
+            try {
+                BeosImport.copyDisc(this, uris.map { it to nameOfUri(it) }, temp, copied)
+                step = 1
+                val fresh = java.io.File(beosDir, "beos.new")
+                Native.beosDisk(temp.absolutePath, fresh.absolutePath, beosBoot.absolutePath, 2000)
+                    ?: if (fresh.renameTo(beosHd)) null else "No room on the phone"
+            } finally { temp.delete() }
+        }) {
+            synchronized(coreLock) {
+                Native.mediaInsert(handle, 0, beosBoot.absolutePath)
+                Native.mediaInsert(handle, 2, beosHd.absolutePath)
+            }
+            Toast.makeText(this, "BeOS is starting", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun addBeosFiles(uris: List<android.net.Uri>) {
+        val dir = java.io.File(beosDir, "put")
+        val copied = java.util.concurrent.atomic.AtomicLong()
+        beosWork("Putting files into BeOS", { "Copying: ${copied.get() / 1_000_000} MB" }, {
+            dir.deleteRecursively(); dir.mkdirs()
+            for (u in uris) BeosImport.copyFile(this, u, java.io.File(dir, TownsDisks.clean(nameOfUri(u))), copied)
+            val err = synchronized(coreLock) { Native.mediaInsert(handle, 4, dir.absolutePath) }
+            dir.deleteRecursively()
+            err
+        }) {
+            beos?.discIn = true
+            Toast.makeText(this, "BeOS is unpacking them into the Games folder on its desktop", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun putBeosDisc(uri: android.net.Uri) {
+        val copied = java.util.concurrent.atomic.AtomicLong()
+        val name = nameOfUri(uri)
+        val to = java.io.File(beosDir, "cd." + TownsDisks.ext(name).ifEmpty { "iso" })
+        beosWork("Adding the CD", { "Copying: ${copied.get() / 1_000_000} MB" }, {
+            synchronized(coreLock) { Native.mediaEject(handle, 3) }
+            beosDir.listFiles()?.filter { it.name.startsWith("cd.") }?.forEach { it.delete() }
+            BeosImport.copyFile(this, uri, to, copied)
+            synchronized(coreLock) { Native.mediaInsert(handle, 3, to.absolutePath) }
+        }) {
+            beos?.discIn = true
+            Toast.makeText(this, "The CD is in. In BeOS: hold a finger on the desktop, then Mount.", Toast.LENGTH_LONG).show()
+        }
     }
 
     // ---- Apple II: disks ----
@@ -2727,6 +2881,16 @@ class EmulatorActivity : Activity() {
             if (uris.isNotEmpty()) addToZodiacCard(uris)
             return
         }
+        if (requestCode == PICK_BEOS_CD || requestCode == PICK_BEOS_FILES || requestCode == PICK_BEOS_DISC) {
+            paused = false
+            if (resultCode != RESULT_OK || data == null) return
+            val uris = mutableListOf<android.net.Uri>()
+            data.clipData?.let { c -> for (i in 0 until c.itemCount) uris += c.getItemAt(i).uri }
+            if (uris.isEmpty()) data.data?.let { uris += it }
+            if (uris.isEmpty()) return
+            when (requestCode) { PICK_BEOS_CD -> addBeosCd(uris); PICK_BEOS_FILES -> addBeosFiles(uris); else -> putBeosDisc(uris[0]) }
+            return
+        }
         if (requestCode == PICK_TOWNS) {
             paused = false
             if (resultCode != RESULT_OK || data == null) return
@@ -3018,6 +3182,10 @@ class EmulatorActivity : Activity() {
                     if (handCam?.padHands != keyInputs and 3) handCam?.padHands = keyInputs and 3
                 }
                 if (machine.id == "poemgolf") padTv?.let { v -> swingClub(v) }
+                if (beos != null) {
+                    while (true) { val a = beosActs.poll() ?: break; Native.setAnalog(handle, a[0].toInt(), a[1], a[2]) }
+                    if (townsStickX != 0f || townsStickY != 0f) Native.setAnalog(handle, 9, townsStickX * 6f, townsStickY * 6f)
+                }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
@@ -3030,6 +3198,12 @@ class EmulatorActivity : Activity() {
                 apple2?.indicators = Native.mediaActivity(handle)
                 pc98?.indicators = Native.mediaActivity(handle)
                 towns?.indicators = Native.mediaActivity(handle)
+                beos?.let { v ->
+                    val a = Native.mediaActivity(handle)
+                    v.indicators = a and 7
+                    beosW = a shr 8 and 0x7ff; beosH = a shr 19 and 0x7ff
+                    if (a and 8 != 0) runOnUiThread { v.discIn = false; Toast.makeText(this, "Unpacked: look in Games on the BeOS desktop", Toast.LENGTH_LONG).show() }
+                }
                 adam?.diskLight = Native.mediaActivity(handle) != 0
                 if (singMic || machine.id == "evio") Native.mediaActivity(handle).let { d -> for (i in 0 until 7) { micDigits[i] = d shr i and 1; micDigits[8 + i] = d shr (8 + i) and 1 }; padTv?.updateFrame(micDigits) }
                 r
@@ -3043,6 +3217,7 @@ class EmulatorActivity : Activity() {
             else if (apple2 != null) apple2?.updateFrame(pixels)
             else if (pc98 != null) pc98?.updateFrame(pixels)
             else if (towns != null) towns?.updateFrame(pixels)
+            else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (laptop != null) laptop?.updateFrame(pixels)
             else if (pet != null) pet?.updateFrame(pixels)
             else if (phone != null) phone?.updateFrame(pixels)
@@ -3813,6 +3988,19 @@ class EmulatorActivity : Activity() {
             items += "Memory: ${TOWNS_RAM[cur("fmtowns_ram", 2)]}... (restarts)" to { townsChoice("Memory", TOWNS_RAM, "fmtowns_ram", 2, 3, true) }
             items += "Start from: ${TOWNS_BOOT[cur("fmtowns_boot", 0)]}... (restarts)" to { townsChoice("Start from", TOWNS_BOOT, "fmtowns_boot", 0, 2, true) }
         }
+        if (beos != null) {
+            items += "Files and CDs..." to { showBeosFiles() }
+            fun cur(k: String, d: Int) = prefs.getInt(k, d)
+            items += "Touch: ${if (cur("beos_touch", 0) == 1) "trackpad" else "the pointer goes where you touch"}..." to {
+                paused = true
+                AlertDialog.Builder(this).setTitle("Touch")
+                    .setSingleChoiceItems(BEOS_TOUCH, cur("beos_touch", 0)) { d, w -> prefs.edit().putInt("beos_touch", w).apply(); beos?.trackpad = w == 1; d.dismiss(); paused = false }
+                    .setOnCancelListener { paused = false }
+                    .show()
+            }
+            items += "Processor: ${BEOS_SPEEDS[cur("beos_speed", 1)]}... (restarts)" to { townsChoice("Processor", BEOS_SPEEDS, "beos_speed", 1, 0, true) }
+            items += "Memory: ${BEOS_RAM[cur("beos_ram", 1)]}... (restarts)" to { townsChoice("Memory", BEOS_RAM, "beos_ram", 1, 1, true) }
+        }
         if (apple2 != null) {
             items += "Disks..." to { showApple2Menu() }
             val mon = prefs.getInt("a2_monitor", 0)
@@ -4170,6 +4358,18 @@ class EmulatorActivity : Activity() {
     }
 
     override fun onGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        if (beos != null && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // the sticks push the mouse, the D-pad is the arrow keys
+            fun dead(a: Float) = if (kotlin.math.abs(a) < 0.15f) 0f else a
+            townsStickX = (dead(event.getAxisValue(android.view.MotionEvent.AXIS_X)) + dead(event.getAxisValue(android.view.MotionEvent.AXIS_Z))).coerceIn(-1f, 1f)
+            townsStickY = (dead(event.getAxisValue(android.view.MotionEvent.AXIS_Y)) + dead(event.getAxisValue(android.view.MotionEvent.AXIS_RZ))).coerceIn(-1f, 1f)
+            val hx = event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X); val hy = event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            val hat = (if (hy < -0.5f) 1 else 0) or (if (hy > 0.5f) 2 else 0) or (if (hx < -0.5f) 4 else 0) or (if (hx > 0.5f) 8 else 0)
+            for ((i, k) in intArrayOf(0xc8, 0xd0, 0xcb, 0xcd).withIndex()) if ((hat xor beosHat) and (1 shl i) != 0) keyQueue.add(k or (if (hat and (1 shl i) != 0) 0x100 else 0))
+            beosHat = hat
+            return true
+        }
         towns?.let { v ->
             if (event.action == android.view.MotionEvent.ACTION_MOVE &&
                 (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
@@ -4825,6 +5025,15 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        if (beos != null) {
+            // the shoulder keys are the mouse's buttons
+            val mb = when (keyCode) { KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> BeosView.RIGHT; KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> BeosView.LEFT; else -> 0 }
+            if (mb != 0) { keyInputs = keyInputs or mb; return true }
+            val k = BeosView.physicalCode(keyCode)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         if (pc98 != null) {
             val k = Pc98View.physicalCode(keyCode)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -4973,6 +5182,14 @@ class EmulatorActivity : Activity() {
             val p = townsPadBit(keyCode, event)
             if (p != 0) { keyInputs = keyInputs and p.inv(); v.externalMask = keyInputs or stickMask; return true }
             val k = TownsView.physicalCode(keyCode)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        if (beos != null) {
+            val mb = when (keyCode) { KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> BeosView.RIGHT; KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> BeosView.LEFT; else -> 0 }
+            if (mb != 0) { keyInputs = keyInputs and mb.inv(); return true }
+            val k = BeosView.physicalCode(keyCode)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)
             return true

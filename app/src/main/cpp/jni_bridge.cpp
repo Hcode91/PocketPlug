@@ -1,6 +1,8 @@
 // PocketPlug - JNI bridge between the Kotlin UI and the emulation cores
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "cores/beos/beos_disk.h"
+#include <atomic>
 #include <jni.h>
 #include <android/log.h>
 #include <cstdio>
@@ -320,6 +322,30 @@ Java_com_hcode91_pocketplug_Native_achCheck(JNIEnv* env, jclass, jlong h)
 }
 
 }
+
+// ---- BeOS: the user's disc becomes the PC's hard disk (cores/beos/beos_disk.h). Runs on a thread of the app's own ----
+
+static std::atomic<int> s_beosPercent{0};
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_hcode91_pocketplug_Native_beosDisk(JNIEnv* env, jclass, jstring disc, jstring hd, jstring boot, jint mb)
+{
+    const std::string src = jstr(env, disc), out = jstr(env, hd), fd = jstr(env, boot);
+    BeosDisc d;
+    std::string err;
+    s_beosPercent = 0;
+    if (!beosFind(src, d, err, [](int p) { s_beosPercent = p / 2; })) return env->NewStringUTF(err.c_str());
+    if (d.boot.empty()) return env->NewStringUTF("This disc has no start-up floppy on it, which the PC needs to start BeOS");
+    if (!beosMakeDisk(src, d, out, mb, err, [](int p) { s_beosPercent = 50 + p / 2; })) return env->NewStringUTF(err.c_str());
+    FILE* f = fopen(fd.c_str(), "wb");
+    const bool ok = f && fwrite(d.boot.data(), 1, d.boot.size(), f) == d.boot.size();
+    if (f) fclose(f);
+    if (!ok) { remove(out.c_str()); return env->NewStringUTF("No room on the phone"); }
+    return nullptr;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_hcode91_pocketplug_Native_beosProgress(JNIEnv*, jclass) { return s_beosPercent; }
 
 // ---- RetroAchievements (common/retroach.h) ----
 

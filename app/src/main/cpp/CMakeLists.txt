@@ -96,6 +96,14 @@ if (CMAKE_SIZEOF_VOID_P EQUAL 8)
     include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/tsugaru/CMakeLists.txt)
 endif()
 
+# BeOS's PC: 86Box (GPL-2.0-or-later) as a shared library of its own, for 64-bit processors
+if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/pcbox/CMakeLists.txt)
+endif()
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/beos/seabios.cpp PROPERTIES
+    COMPILE_DEFINITIONS "PP_SEABIOS_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/third_party/pcbox/rom/seabios.z\""
+    OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/pcbox/rom/seabios.z)
+
 # Nintendo DS / DSi: melonDS (GPL-3+) as a shared library of its own
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/melonds/CMakeLists.txt)
 
@@ -120,4 +128,7 @@ target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kc
 target_link_libraries(pocketplug applewin np2kai vice_dtv melonds log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
+endif()
+if (TARGET pcbox)
+    target_link_libraries(pocketplug pcbox)
 endif()

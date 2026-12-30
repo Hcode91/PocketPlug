@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -177,6 +177,14 @@ private val TOWNS_SETUP = listOf(
     "The picture is the mouse: drag to move the pointer, tap to click, tap with two fingers for the right button. KEYS swaps the pad for the keyboard. Turn the phone sideways for a bigger picture.",
     "Games that save need a disk: open Floppy drive 1 and make a blank formatted disk.",
     "Menu: save states, CPU speed (try 16 MHz if a game runs too fast), a six-button pad, memory and the model.",
+)
+
+private val BEOS_SETUP = listOf(
+    "You need the image of a BeOS 5 (or 4.5) CD for Intel PCs: .iso, .img, .image or .bin, or a .zip of it (pick all the parts of a split .zip together). Open the machine and tap FILES to add it: PocketPlug turns it into the PC's hard disk. No BIOS files are needed.",
+    "The picture is a touch screen: tap to click, tap twice to open, slide to drag, hold a finger still (or tap with two) for the right button. Menu - Touch makes it a trackpad instead, for games that hide the pointer.",
+    "To add a game, tap FILES, then \"Put games and files into BeOS\", and pick its .zip: BeOS unpacks it into the Games folder on its desktop. Pick versions for BeOS on Intel / x86 (R4, R4.5 or R5); PowerPC ones won't run.",
+    "Shut BeOS down from its Be menu (top right) before you leave, like a real PC. What you do on its disk is kept.",
+    "KEYS shows the keyboard when the phone is sideways. Menu: the processor's speed and the memory. A PC has no save states here.",
 )
 
 private val APPLE2_SETUP = listOf(
@@ -5524,6 +5532,19 @@ object Machines {
             ),
             skin = Skin.FM_TOWNS,
             setup = TOWNS_SETUP,
+        ),
+        MachineDef(
+            id = "beos",
+            title = "BeOS 5 (Pentium PC)",
+            subtitle = "Be Inc.'s media operating system of 2000 on a late-1990s PC: a Pentium MMX with 128 MB, a Matrox Millennium card, PCI sound, "
+                + "hard disk, CD and floppy drives. Starts from your own BeOS 5 (or 4.5) CD image, made into a hard disk for you; games and "
+                + "programs in a .zip are unpacked straight into it. No BIOS files needed. Runs on 86Box, on 64-bit phones",
+            chip = "Pentium MMX 166 MHz, Matrox MGA-2064W, ES1371 (86Box)",
+            region = "Worldwide",
+            year = "2000",
+            roms = emptyList(),
+            skin = Skin.BEOS_PC,
+            setup = BEOS_SETUP,
         ),
         MachineDef(
             id = "bmjr",
