@@ -18,6 +18,7 @@ object RetroAch {
     fun console(m: MachineDef): Int = when (m.skin) {
         Skin.APPLE2 -> 38
         Skin.DS -> 18
+        Skin.COLECO -> 44
         else -> 0
     }
 

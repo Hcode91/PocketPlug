@@ -1,4 +1,4 @@
-// PocketPlug - 24C02 / 24C08 / 24C16 serial EEPROMs (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
+// PocketPlug - 24C02 / 24C08 / 24C16 / 24C256 serial EEPROMs (MAME devices/machine/i2cmem.cpp; BSD-3-Clause, smf)
 // SPDX-License-Identifier: BSD-3-Clause
 
 #pragma once
@@ -58,16 +58,16 @@ template <int BYTES, int PAGEBYTES> struct I2cMem24 {
                 switch (e.state) {
                 case I2C_DEVSEL: {
                     e.devsel = e.shift;
-                    int amask = 0xfe & ~(mask >> 7);
+                    int amask = SIZE > 0x800 ? 0xfe : 0xfe & ~(mask >> 7);
                     if (e.devsel == 0) e.state = I2C_RESET;
                     else if ((e.devsel & amask) != (0xa0 & amask)) e.state = I2C_IDLE;
-                    else if (!(e.devsel & 1)) e.state = I2C_ADDRLOW;   // parts up to 2 KB: no high address byte
+                    else if (!(e.devsel & 1)) e.state = SIZE > 0x800 ? I2C_ADDRHIGH : I2C_ADDRLOW;   // parts up to 2 KB: no high address byte
                     else e.state = I2C_READSELACK;
                     break; }
                 case I2C_ADDRHIGH:
                     e.addresshigh = e.shift; e.state = I2C_ADDRLOW; break;
                 case I2C_ADDRLOW:
-                    e.byteaddr = (e.shift | (((e.devsel & 0xfe) << 7) & mask));
+                    e.byteaddr = SIZE > 0x800 ? ((e.addresshigh << 8) | e.shift) & mask : (e.shift | (((e.devsel & 0xfe) << 7) & mask));
                     e.pageOffset = 0; e.pageWritten = 0;
                     e.state = I2C_DATAIN;
                     break;
@@ -109,3 +109,4 @@ template <int BYTES, int PAGEBYTES> struct I2cMem24 {
 using I2cMem24C02 = I2cMem24<0x100, 8>;
 using I2cMem24C08 = I2cMem24<0x400, 16>;      // two address bits in the device select byte
 using I2cMem24C16 = I2cMem24<0x800, 16>;      // three address bits there
+using I2cMem24C256 = I2cMem24<0x8000, 64>;    // two address bytes

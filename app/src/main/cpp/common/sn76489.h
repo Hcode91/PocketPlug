@@ -3,7 +3,7 @@
 //
 // Port of MAME's sn76496.cpp (Nicola Salmoria et al.) for the SN76489A:
 // three square-wave tones and a noise channel (16-bit LFSR, taps 0x04 / 0x08),
-// clock divided by 8, 2 dB volume steps. clock() is called once per input clock.
+// clock divided by 16, 2 dB volume steps. clock() is called once per input clock.
 
 #pragma once
 #include <cstdint>
@@ -68,7 +68,7 @@ public:
     {
         if (s.divider > 0) s.divider--;
         else {
-            s.divider = 7;
+            s.divider = 15;             // the chip's own /16: a tone is clock / 32 / N
             for (int i = 0; i < 3; i++)
                 if (--s.count[i] <= 0) { s.output[i] ^= 1; s.count[i] = s.period[i]; }
             if (--s.count[3] <= 0) {

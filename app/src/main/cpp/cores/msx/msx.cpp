@@ -164,7 +164,7 @@ void MsxCore::runFrame()
 {
     const double perSample = Z80_HZ / AUDIO_HZ;
     for (int line = 0; line < LINES; line++) {
-        unsigned long end = m_z80.cyc + CYCLES_PER_LINE;
+        unsigned long end = m_z80.cyc + CYCLES_PER_LINE - m_over;
         while (m_z80.cyc < end) {
             if (m_vdp.irq()) z80_gen_int(&m_z80, 0xff); else m_z80.int_pending = 0;
             unsigned long before = m_z80.cyc;
@@ -185,6 +185,7 @@ void MsxCore::runFrame()
                 }
             }
         }
+        m_over = m_z80.cyc - end;
         m_vdp.line(line);
     }
     uint32_t back = Tms9928a::palette(m_vdp.regs[7] & 15);

@@ -85,6 +85,7 @@ object SkinPreview {
             }
             stack(ctx, tv(ctx) to 0.92f, console to 0.34f, row to 0.92f)
         }
+        Skin.COLECO -> stack(ctx, tv(ctx) to 0.75f, ColecoConsoleView(ctx, "") to 0.3f, ColecoPadsView(ctx).apply { set(ColecoBits.HAND, false) } to 0.9f)
         Skin.APF -> {
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL

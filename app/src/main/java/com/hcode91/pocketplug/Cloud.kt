@@ -242,8 +242,8 @@ object CloudSession {
                     inner.sortBy { it.first }
                     data = when {
                         inner.size == 1 -> inner[0].second
-                        // one cartridge on several chips: the dumps in name order, as importing does
-                        m.cartJoin -> java.io.ByteArrayOutputStream().apply { inner.forEach { write(it.second) } }.toByteArray()
+                        // one cartridge on several chips: the dumps in their order, as importing does
+                        m.cartJoin -> java.io.ByteArrayOutputStream().apply { RomStore.inChipOrder(inner).forEach { write(it.second) } }.toByteArray()
                         else -> inner.firstOrNull()?.second ?: data
                     }
                 }

@@ -136,7 +136,7 @@ void Bit90Core::runFrame()
 {
     const double perSample = Z80_HZ / AUDIO_HZ;
     for (int line = 0; line < LINES; line++) {
-        unsigned long end = m_z80.cyc + CYCLES_PER_LINE;
+        unsigned long end = m_z80.cyc + CYCLES_PER_LINE - m_over;
         while (m_z80.cyc < end) {
             unsigned long before = m_z80.cyc;
             z80_step(&m_z80);
@@ -154,6 +154,7 @@ void Bit90Core::runFrame()
                 }
             }
         }
+        m_over = m_z80.cyc - end;
         m_vdp.line(line);
         bool irq = m_vdp.irq();
         if (irq && !m_s.vdpIrq) z80_gen_nmi(&m_z80);

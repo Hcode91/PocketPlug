@@ -38,6 +38,8 @@ class EmulatorActivity : Activity() {
     private var mat: DanceMatView? = null
     private val pads = arrayOfNulls<ApvsControllerView>(2)
     private val apfPads = arrayOfNulls<ApfControllerView>(2)
+    private var coleco: ColecoPadsView? = null
+    @Volatile private var colecoStickX = 0f; @Volatile private var colecoStickY = 0f
     private var astroPad: AstrocadeControllerView? = null
     private var astroConsole: AstrocadeConsoleView? = null
     private var a3dPad: Arcade3dPadView? = null
@@ -1113,6 +1115,25 @@ class EmulatorActivity : Activity() {
                     add(v, 0.75f)
                 })
             }
+            Skin.COLECO -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val console = ColecoConsoleView(this, if (cartFile != null) title.toString() else "").apply {
+                    onReset = { synchronized(coreLock) { Native.reset(handle) } }
+                    onPower = { powerCycle() }
+                }
+                coleco = ColecoPadsView(this).apply {
+                    onInput = { source, bits -> setTouch(1 + source, bits) }
+                    onTurn = { port, x, y -> synchronized(coreLock) { Native.setAnalog(handle, port, x, y) } }
+                }
+                plugColeco()
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.75f)
+                    add(console, 0.3f)
+                    add(coleco!!, 0.9f)
+                })
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+            }
             Skin.APF -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val console = ApfConsoleView(this, if (cartFile != null) title.toString() else "").apply {
@@ -1409,8 +1430,11 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
-        machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep"
-    private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
+        machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
+        (machine.skin == Skin.COLECO && cartFile != null)
+    private fun saveChipFile() =
+        if (machine.skin == Skin.COLECO) java.io.File(java.io.File(filesDir, "saves/coleco").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
 
@@ -3182,6 +3206,15 @@ class EmulatorActivity : Activity() {
                         rolled = if (on) rolled or (1 shl b) else rolled and (1 shl b).inv()
                     }
                 }
+                coleco?.let { v ->
+                    // a gamepad turns the wheel, the ball or the speed roller for as long as its stick is held
+                    var x = colecoStickX; val y = colecoStickY
+                    if (v.kind == ColecoBits.WHEEL) {
+                        if (keyInputs and (ColecoBits.LEFT shl 16) != 0) x = -1f
+                        if (keyInputs and (ColecoBits.RIGHT shl 16) != 0) x = 1f
+                    }
+                    if (v.kind != ColecoBits.HAND && (x != 0f || y != 0f)) { Native.setAnalog(handle, 0, x * 1.5f, y * 1.5f); v.show(x * 1.5f, y * 1.5f) }
+                }
                 if (handCamera) for (h in 0..1) {
                     val ax = if (h == 0) handAxis[0] + handAxis[4] else handAxis[2]; val ay = if (h == 0) handAxis[1] + handAxis[5] else handAxis[3]
                     if (ax * ax + ay * ay > 0.04f) { val x = (padHand[h * 2] + ax * 0.018f).coerceIn(0f, 1f); val y = (padHand[h * 2 + 1] + ay * 0.024f).coerceIn(0f, 1f); handAt(h, x, y); handCam?.show(h, x, y) }
@@ -4007,6 +4040,13 @@ class EmulatorActivity : Activity() {
                 synchronized(coreLock) { Native.setOption(handle, 0, nb) }
             }
         }
+        coleco?.let { v ->
+            items += "Controllers: ${ColecoBits.KIND_NAMES[ColecoBits.KINDS.indexOf(v.kind)]}..." to { pickColecoControls() }
+            if (v.kind == ColecoBits.HAND || v.kind == ColecoBits.SUPER_ACTION) {
+                val two = prefs.getBoolean("coleco_two", false)
+                items += (if (two) "Show one controller" else "Show two controllers") to { prefs.edit().putBoolean("coleco_two", !two).apply(); plugColeco() }
+            }
+        }
         if (acorn != null) items += "Disks & files..." to { showAcornMenu() }
         if (bbc != null) {
             items += "Discs & tapes..." to { showBbcMenu() }
@@ -4186,6 +4226,34 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    // ---- ColecoVision: what is plugged into its two ports ----
+    private fun colecoKindKey() = "coleco_kind_" + (cartFile?.nameWithoutExtension ?: "")
+
+    private fun plugColeco() {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val kind = prefs.getInt(colecoKindKey(), if (cartFile != null) ColecoBits.kindFor(title.toString()) else ColecoBits.HAND)
+        coleco?.set(kind, prefs.getBoolean("coleco_two", false))
+        keyInputs = 0; stickMask = 0; colecoStickX = 0f; colecoStickY = 0f; setTouch(3, 0)
+        synchronized(coreLock) {
+            Native.setOption(handle, 1, if (kind == ColecoBits.ROLLER) ColecoBits.HAND else kind)
+            Native.setOption(handle, 2, if (kind == ColecoBits.SUPER_ACTION) kind else ColecoBits.HAND)
+            Native.setOption(handle, 3, if (kind == ColecoBits.ROLLER) 1 else 0)
+        }
+    }
+
+    private fun pickColecoControls() {
+        paused = true
+        AlertDialog.Builder(this)
+            .setTitle("Controllers for this game")
+            .setSingleChoiceItems(ColecoBits.KIND_NAMES, ColecoBits.KINDS.indexOf(coleco?.kind ?: 0)) { d, w ->
+                getSharedPreferences("settings", MODE_PRIVATE).edit().putInt(colecoKindKey(), ColecoBits.KINDS[w]).apply()
+                plugColeco()
+                d.dismiss(); paused = false
+            }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
     // ---- RetroAchievements (softcore) ----
     private val raConsole by lazy { RetroAch.console(machine) }
     private val raOn get() = raConsole != 0
@@ -4247,7 +4315,7 @@ class EmulatorActivity : Activity() {
         }
         AlertDialog.Builder(this)
             .setTitle("RetroAchievements: $user")
-            .setMessage((raGame ?: "No game recognised yet: boot a disk.") + "\n\nSoftcore: unlocks count on your softcore score.")
+            .setMessage((raGame ?: (if (machine.skin == Skin.APPLE2) "No game recognised yet: boot a disk." else "No game recognised yet.")) + "\n\nSoftcore: unlocks count on your softcore score.")
             .setPositiveButton("Close") { _, _ -> paused = false }
             .setNegativeButton("Sign out") { _, _ -> paused = false; RetroAch.signOut(this); raGame = null; Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show() }
             .setOnCancelListener { paused = false }
@@ -4289,6 +4357,7 @@ class EmulatorActivity : Activity() {
         Skin.KEYCHAIN -> KeychainGameView.keyBit(code)
         Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
         Skin.APF -> ApfBits.keyBit(code)
+        Skin.COLECO -> ColecoBits.keyBit(code, coleco?.kind ?: 0)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
         Skin.MINI_ARCADE -> MiniArcadeView.keyBit(code)
         Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD -> A3dBits.keyBit(code)
@@ -4519,6 +4588,28 @@ class EmulatorActivity : Activity() {
             if (x < -0.5f) m = m or VsBits.LEFT
             if (x > 0.5f) m = m or VsBits.RIGHT
             if (m != stickMask) { stickMask = m; setTouch(3, m); vsPad?.externalMask = keyInputs or m }
+            return true
+        }
+        if (coleco != null && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // the left stick and hat lean the joystick; what turns or rolls is on the right stick,
+            // and on the left one too for the steering wheel and the ball
+            val kind = coleco!!.kind
+            fun axis(a: Int) = event.getAxisValue(a).let { if (kotlin.math.abs(it) < 0.15f) 0f else it }
+            val lx = axis(android.view.MotionEvent.AXIS_X); val ly = axis(android.view.MotionEvent.AXIS_Y)
+            val hx = axis(android.view.MotionEvent.AXIS_HAT_X); val hy = axis(android.view.MotionEvent.AXIS_HAT_Y)
+            val x = if (kind == ColecoBits.WHEEL || kind == ColecoBits.ROLLER) hx else lx + hx
+            val y = if (kind == ColecoBits.ROLLER) hy else ly + hy
+            var m = 0
+            if (y < -0.5f) m = m or ColecoBits.UP
+            if (y > 0.5f) m = m or ColecoBits.DOWN
+            if (x < -0.5f) m = m or ColecoBits.LEFT
+            if (x > 0.5f) m = m or ColecoBits.RIGHT
+            m = ColecoBits.forKind(m, kind)
+            if (m != stickMask) { stickMask = m; setTouch(3, m); coleco?.externalMask = keyInputs or m }
+            val rx = axis(android.view.MotionEvent.AXIS_Z); val ry = axis(android.view.MotionEvent.AXIS_RZ)
+            colecoStickX = (rx + if (kind == ColecoBits.WHEEL) lx + hx else if (kind == ColecoBits.ROLLER) lx else 0f).coerceIn(-1f, 1f)
+            colecoStickY = (ry + if (kind == ColecoBits.ROLLER) ly else 0f).coerceIn(-1f, 1f)
             return true
         }
         if (machine.skin == Skin.LOOPY && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -5188,6 +5279,7 @@ class EmulatorActivity : Activity() {
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }
         apfPads.forEach { it?.externalMask = keyInputs }
+        coleco?.externalMask = keyInputs or stickMask
         astroPad?.externalMask = keyInputs
         astroConsole?.externalMask = keyInputs
         a3dPad?.externalMask = keyInputs
@@ -5344,6 +5436,7 @@ class EmulatorActivity : Activity() {
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }
         apfPads.forEach { it?.externalMask = keyInputs }
+        coleco?.externalMask = keyInputs or stickMask
         astroPad?.externalMask = keyInputs
         astroConsole?.externalMask = keyInputs
         a3dPad?.externalMask = keyInputs

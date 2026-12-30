@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -55,6 +55,12 @@ data class MachineDef(
     val incomplete: String? = null,
 )
 
+private val COLECO_SETUP = listOf(
+    "Most games ask for a skill level first: press 1 to 8 on the keypad. * plays again and # goes back to the choice.",
+    "With a gamepad: X, Y, L1 and R1 are keys 1 to 4, Start is * and Select is #.",
+    "The menu (≡) changes the controllers, shows a second one, and has your RetroAchievements sign-in.",
+)
+
 /** LeapFrog ClickStart cartridges (MAME software list clickstart_cart): CRC-32 -> title */
 val clickStartTitles: Map<Long, String> = mapOf(
     0xf1390feaL to "Animal Art Studio (UK)",
@@ -80,7 +86,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -1674,6 +1680,41 @@ object Machines {
                 "Turn pages with the tabs next to the book (\"Shut\" closes it): most games start when the book is opened at page 1.",
                 "Touch the tablet to point the pen at the TV picture, or touch the open page to point at the book; the red buttons and coloured keys are the two pads.",
             ),
+        ),
+        MachineDef(
+            id = "coleco",
+            title = "ColecoVision",
+            subtitle = "Coleco's 1982 cartridge console, with RetroAchievements. Import the console's BIOS, then add "
+                + "cartridge dumps (.col, .rom, .bin or MAME software-list zips). The Super Action Controller, the "
+                + "steering wheel, the Roller Controller and the Super Game Module are built in (MAME set: coleco)",
+            chip = "Zilog Z80A + TMS9928A + SN76489A",
+            region = "USA",
+            year = "1982",
+            roms = listOf(RomSpec("313_10031-4005_73108a.u2", 0x2000L, 0x3aa93ef3L)),
+            skin = Skin.COLECO,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x200000,
+            knownCarts = colecoTitles,
+            cartJoin = true,
+            setup = COLECO_SETUP,
+        ),
+        MachineDef(
+            id = "colecop",
+            title = "ColecoVision (PAL)",
+            subtitle = "The European ColecoVision, at 50 pictures a second. It shares its cartridges with the American "
+                + "console; most games run slower on it (MAME set: colecop)",
+            chip = "Zilog Z80A + TMS9929A + SN76489A",
+            region = "Europe",
+            year = "1983",
+            roms = listOf(RomSpec("r72114a_8317.u2", 0x2000L, 0xd393c0ccL)),
+            skin = Skin.COLECO,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x200000,
+            knownCarts = colecoTitles,
+            cartLibrary = "coleco",
+            cartJoin = true,
+            badge = "pal",
+            setup = COLECO_SETUP,
         ),
         MachineDef(
             id = "apfm1000",

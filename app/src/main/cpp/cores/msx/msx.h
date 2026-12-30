@@ -68,6 +68,7 @@ private:
     uint8_t m_keys[11] = {};
     uint32_t m_pad = 0;
     double m_audioAcc = 0; int m_audioN = 0; double m_dcX = 0, m_dcY = 0;
+    unsigned long m_over = 0;       // how far the last instruction ran past its line
     z80 m_z80{};
     Tms9928a m_vdp;
     Ay8910 m_psg;

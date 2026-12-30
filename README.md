@@ -138,6 +138,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech V.Smile | `vsmile` | Sunplus SPG243 (u'nSP) + PPU + SPU: V.Dream's vdcore (GPL-3) | BIOS (v1.03, or v1.02 / v1.00) + cartridge; with no cartridge, the console's intro. Joystick pad (stick, red / yellow / blue / green, ENTER, HELP, EXIT, ABC); save states. Tested: Alphabet Park Adventure, Cars, Scooby-Doo! Funland Frenzy, SpongeBob, The Lion King. Achievements per cartridge (by its CRC): The Lion King so far |
 | VTech V.Smile Motion | `vsmilem` | as the V.Smile, on V.Dream's vdcore | Its BIOS + V.Smile or Motion cartridges; asks for a cartridge without one. The joystick pad stands in for the motion controller |
 | VTech V.Smile Baby | `vsmileb` | as the V.Smile, on V.Dream's vdcore | BIOS (with its built-in game, Learn & Discover Home) + Baby cartridges. Big-key pad with the cloud, ball, EXIT and the three-way mode switch |
+| ColecoVision, ColecoVision (PAL) | `coleco`, `colecop` | Z80 (a wait on every opcode fetch) + TMS9928A / TMS9929A + SN76489A; Super Game Module (32 KB, AY-3-8910); MegaCart, 31/63-in-1, SGC and Activision (EEPROM) boards; hand, Super Action, steering-wheel and roller controllers | Own test program only (interrupts, sound pitch, controllers, every board, EEPROM, save states); not yet run with the real BIOS or a commercial game |
 | APF M-1000 / MP1000 | `apfm1000` | Motorola MC6800 (the MC6801 core in 6800 mode) + MC6847 VDG and MC6821 PIA (own ports) | Rocket Patrol from the BIOS; the menu and play frames match MAME pixel for pixel with the same presses |
 | Atari Flashback (mini 7800) | `afbm7800` | NES-compatible clone with an MMC3-style mapper (VT02/03 PPU + 2A03 APU, PAL timing as in MAME) | Menu and games match MAME's frames; RESET on the console returns to the menu |
 | 4 Player System 10-in-1 (Advance Bright) | `abl4play` | 65C816 TV game SoC ("trkfldch": tile layers, sprites, YUV palette, DMA) | Menu and all games start and play, up to four players; matches MAME's frames. No sound (unknown, as in MAME) |
@@ -774,6 +775,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
+| ColecoVision | `coleco` | BIOS: `313_10031-4005_73108a.u2` (the Adam's `os7.u2` is the same file) | 8 KB | `3aa93ef3` |
+| ColecoVision (PAL) | `colecop` | BIOS: `r72114a_8317.u2` | 8 KB | `d393c0cc` |
 | MP1000 | `apfm1000` | BIOS: `apf_4000.rom`; cartridges optional | 2 KB | `cc6ac840` |
 | Compact Vision TV Boy | `ctvboy` | No BIOS: cartridges only (4 KB each; MAME's zips work) | 4 KB | - |
 | Cassette Vision | `cassvisn` | No BIOS: cassettes only (MAME's zips, each with a `prog` and a `pat` file, or a pack of PD777 `.cpp` files) | 5 KB | - |
@@ -1241,6 +1244,18 @@ Add games (raw 4 KB files, zips, or MAME's software-list zip). The red LED
 picture appears in the window; the joystick is in the middle, with the four
 buttons on both sides (the left and right panels work the same, as on the
 real one). The sound switch mutes; tap the top band for the menu.
+
+### ColecoVision
+
+- Import the BIOS, then add cartridge dumps: `.col`, `.rom`, `.bin`, or MAME software-list zips
+  (several chips are joined). Most games start with a choice of skill: keys 1 to 8.
+- Games made for the Super Action Controllers, the steering wheel or the Roller Controller get
+  them by themselves; ≡ → Controllers changes them for that game. "Show two controllers" adds
+  the second player's.
+- Gamepad: A and B are the side buttons, X, Y, L1, R1 keys 1 to 4 (L1 and R1 the purple and blue
+  buttons of the Super Action Controller), Start `*`, Select `#`. The right stick turns the speed
+  roller, wheel or ball; the left stick also turns the wheel and the ball.
+- RetroAchievements (softcore): sign in from ≡. Games are recognised by the whole dump.
 
 ### APF MP1000
 

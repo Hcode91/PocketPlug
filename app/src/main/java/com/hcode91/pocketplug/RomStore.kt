@@ -316,9 +316,9 @@ object RomStore {
                 val zipName = name.substringAfterLast('/').substringBeforeLast('.')
                 if (inner.size == 1) addCart(zipName, inner[0].second)
                 else if (m.cartJoin) {
-                    // one cartridge on several chips (a software-list entry): the dumps in name order
+                    // one cartridge on several chips (a software-list entry): the dumps in their order
                     val out = java.io.ByteArrayOutputStream()
-                    inner.sortedBy { it.first }.forEach { out.write(it.second) }
+                    inChipOrder(inner).forEach { out.write(it.second) }
                     addCart(zipName, out.toByteArray())
                 }
                 else inner.sortedBy { it.first }.forEach { addCart(it.first, it.second) }
@@ -399,6 +399,16 @@ object RomStore {
         ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         }
+
+    /** The chips of one cartridge: by the number their names end in when those run 1, 2, 3..., otherwise by name. */
+    fun inChipOrder(chips: List<Pair<String, ByteArray>>): List<Pair<String, ByteArray>> {
+        fun no(name: String): Int {
+            val ext = name.substringAfterLast('.', "")
+            val from = if (ext.isNotEmpty() && ext.all { it.isDigit() }) ext else name.substringBeforeLast('.')
+            return Regex("(\\d+)$").find(from)?.value?.toIntOrNull() ?: -1
+        }
+        return if (chips.map { no(it.first) }.sorted() == (1..chips.size).toList()) chips.sortedBy { no(it.first) } else chips.sortedBy { it.first }
+    }
 
     fun crc32(f: File): Long {
         val crc = CRC32()
