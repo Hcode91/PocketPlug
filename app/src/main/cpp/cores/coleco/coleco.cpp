@@ -248,6 +248,7 @@ void ColecoCore::runFrame()
             m_stall = 0;
             int n = int(m_z80.cyc - before); if (n <= 0) { n = 4; m_z80.cyc += 4; }
             m_s.lineLeft -= n;
+            vdpLine();
             spin(n);
             for (int i = 0; i < n; i++) {
                 if ((m_ayHalf ^= 1)) m_ayOut = m_ay.clock();      // 1.79 MHz
@@ -264,9 +265,7 @@ void ColecoCore::runFrame()
             }
         }
         m_vdp.line(line);
-        bool irq = m_vdp.irq();
-        if (irq && !m_s.vdpIrq) z80_gen_nmi(&m_z80);
-        m_s.vdpIrq = irq;
+        vdpLine();
     }
     uint32_t back = Tms9928a::palette(m_vdp.regs[7] & 15);
     std::fill(m_frame.begin(), m_frame.end(), back);

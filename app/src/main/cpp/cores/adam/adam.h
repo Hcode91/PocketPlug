@@ -55,6 +55,14 @@ public:
     void ioWrite(uint8_t a, uint8_t d);
 
 private:
+    // the VDP's interrupt is the NMI, fired by its edge: looked at after every instruction, or a status
+    // read just before the next frame's interrupt would hide the edge
+    void vdpLine()
+    {
+        bool irq = m_vdp.irq();
+        if (irq && !m_s.vdpIrq) z80_gen_nmi(&m_z80);
+        m_s.vdpIrq = irq;
+    }
     struct Master : M6801::Ports {
         AdamCore* c;
         M6801::u8 portIn(int port) override;

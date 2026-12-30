@@ -59,6 +59,14 @@ public:
     static constexpr int W = 272, H = 208;
 
 private:
+    // the VDP's interrupt line is the NMI, which only its edge fires: looked at after every instruction,
+    // or a status read just before the next frame's interrupt would hide the edge
+    void vdpLine()
+    {
+        bool irq = m_vdp.irq();
+        if (irq && !m_s.vdpIrq) z80_gen_nmi(&m_z80);
+        m_s.vdpIrq = irq;
+    }
     enum Board { STD, MEGA, XIN1, SGC, ACTIVISION };
     void findBoard();
     uint8_t cartRead(int offset);

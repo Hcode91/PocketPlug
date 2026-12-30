@@ -1,4 +1,4 @@
-**New in 1.41.0** (everything since 1.16.0)
+**New in 1.41.1** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -16,7 +16,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the ColecoV
 - Needs the console's BIOS and your cartridge dumps. RetroAchievements in casual (softcore) mode.
 - The hand controllers, Super Action Controllers, steering wheel with pedal, and Roller Controller, on the touch screen and on a gamepad. Each game gets the ones it was made for; the menu changes them.
 - The Super Game Module and the larger homebrew cartridges are supported, with the saves of those that keep one.
-- Checked with a small test program of our own. The real BIOS, commercial games and achievement unlocks haven't been tested yet.
+- Checked with open-source games and demos made with CVBasic. The real BIOS, commercial games and achievement unlocks haven't been tested yet.
 
 **Resize the screen**
 
@@ -27,7 +27,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the ColecoV
 - Remembered for each machine, separately upright and sideways. Reset puts it back.
 - Machines with only a few lamps have nothing to resize.
 
-**Fixed:** sound on the Adam, the Bit90, the AtGames Sega units and the Mega Drive units' beeps played an octave too high; the Bit90 and MSX machines ran about 2% fast.
+**Fixed:** sound on the Adam, the Bit90, the AtGames Sega units and the Mega Drive units' beeps played an octave too high; the Bit90 and MSX machines ran about 2% fast; a game on the Adam or Bit90 could freeze if it missed the video chip's frame signal.
 
 **Fixed:** some skins (among them the LED basketball, the bridge computers and Boris) were drawn darker than they should be.
 
@@ -190,6 +190,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.41.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.41.1.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

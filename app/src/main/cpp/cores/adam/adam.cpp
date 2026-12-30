@@ -436,6 +436,7 @@ void AdamCore::runFrame()
                 unsigned long before = m_z80.cyc;
                 z80_step(&m_z80);
                 int n = int(m_z80.cyc - before);
+                vdpLine();
                 m_s.tZ80 += n * US_PER_Z80;
                 for (int i = 0; i < n; i++) {
                     m_audioAcc += m_psg.clock();
@@ -466,9 +467,7 @@ void AdamCore::runFrame()
         int y = line - 8;           // active picture starts after the top border lines we show
         (void)y;
         m_vdp.line(line);
-        bool irq = m_vdp.irq();
-        if (irq && !m_s.vdpIrq) z80_gen_nmi(&m_z80);
-        m_s.vdpIrq = irq;
+        vdpLine();
     }
     // rebase the clocks
     const double frameUs = LINES * LINE_US;
