@@ -307,6 +307,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Tokyo Friend Park II Perfect! Mezase! Grand Slam!! (Epoch, Japan, 2007) | `epo_tp2p` | SSD XaviX, foot mat, battery-backed RAM | Wall Crash played, and the start of the next game. English menus. Achievements |
 | Tomy evio (Japan, 2003) | `evio` | SSD XaviX, two bow sensors, song cartridges, kept RAM | MAME marks it not working; here a song was played with the bow to its rank. English menus. Achievements |
 | Konami Kenshinkeikaku TV (for e-walkeylife2) (Japan, 2006) | `ewalk2tv` | Hudson / Konami POEMS chip (Tensilica Xtensa), 320x224, 32 voices, a serial link to a pedometer | MAME marks it not working; here every item of its menu opens, with sound, and a stand-in pedometer counts steps. English menus |
+| Konami Soukai Golf Champ (Japan, 2004) | `poemgolf` | Hudson / Konami POEMS chip (Tensilica Xtensa), 320x224, 32 voices, 24C08, three light barriers under the club | MAME marks it not working; here a round plays, with the club swung by a finger or the phone |
+| Konami Marimba Tengoku (Japan, 2005) | `marimba` | Hudson / Konami POEMS chip (Tensilica Xtensa), 320x224, 32 voices, 24C08, five bars | MAME marks it not working; here its songs play, with sound |
+| Bandai Dragon Ball Z: Scouter Battle Taikan Kamehameha: Ora to Omee to Scouter (Japan, 2007) | `dbzscout` | LSI Logic / Koto ZEVIO (ARM926) with 3D graphics, 320x240, a 32x32 infrared camera on its serial line | MAME can't run it yet; here the story, the menus and the fights play |
+| Bandai Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu (Japan, 2008) | `dbzonep` | the same, with a 24C16 | MAME can't run it yet; here the lessons and the first fights play |
+| Happinet Fuwatcho Uncho Fuwa Fuwa (lavender) (Japan, 2021) | `flufflav` | GeneralPlus GPL951xx (u'nSP 2.0), 128x128, a clock, 4 MB SPI flash, a microphone | MAME can't run it yet; the pet is kept, and hears its name |
+| Basic Fun Fix It Felix Jr. Mini Arcade (USA, 2017) | `fixitflx` | GeneralPlus GPL951xx (u'nSP 2.0), 320x240, 2 MB SPI flash | plays |
+| Ideal Flash (USA, 1980) | `flash` | PIC1655A, eight lamps and two digits | plays |
+| FC Pocket 600 in 1 (2016) | `fcpocket` | VT32, two 32 MB halves on a switch | both lists open; only some games tried |
+| Orb Gaming Finger Dancing (201?) | `fingerd` | VT32 with 32x32 sprites, 16-colour tiles and two ADPCM players | MAME marks it not working; here its songs, arrows and scores work |
+| Tiger Electronics Finger Bowl (USA, 1981) | `fingbowl` | TMS1100, three digits, sixteen pads | plays |
 | Epoch TV Globe (Japan, 2009) | `eptvglob` | LSI Logic / Koto ZEVIO (ARM926), 480x360, 3D graphics, 64 voices, 128 MB of NAND flash, a pen that reads printed dots and a globe with an angle sensor | MAME marks it not working; here all 14 channels open and the quiz and both games play. A globe on the screen to turn and touch. English menus, names and facts |
 | Excite Sports Wireless Interactive TV Game 48-in-1 (200?) | `exsprt48` | VT1682, NTSC, 32 MB, two pads | The whole menu seen, and its baseball played with sound |
 | Fonas 2 Player Baseball (1979) | `f2pbball` | TI TMS1000, LEDs | A whole game of nine innings against the machine. Achievements |
@@ -673,6 +683,23 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Epoch Tokyo Friend Park II Perfect! Mezase! Grand Slam!! | `epo_tp2p` | `grandslam.u3` | 8,388,608 bytes | `d458ee01` |
 | Tomy evio | `evio` | `evio.bin` | 2,097,152 bytes | `ee22c764` |
 | Konami Kenshinkeikaku TV (for e-walkeylife2) | `ewalk2tv` | `poem.u2` | 4,194,304 bytes | `933ed5fd` |
+| Konami Soukai Golf Champ | `poemgolf` | `poems_golf.u2` | 4,194,304 bytes | `9684a232` |
+| Konami Soukai Golf Champ | `poemgolf` | `at24c08a.u3` | 1,024 bytes | `55856855` |
+| Konami Marimba Tengoku | `marimba` | `marimbatengoku.u2` | 8,388,608 bytes | `b2ac0c5b` |
+| Konami Marimba Tengoku | `marimba` | `at24c08a.u4` | 1,024 bytes | `e128a679` |
+| Bandai Dragon Ball Z: Scouter Battle Taikan Kamehameha: Ora to Omee to Scouter | `dbzscout` | `mr27t6402l.ic6` | 8,388,608 bytes | `9cb896d6` |
+| Bandai Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu | `dbzonep` | `mr27t6402l.u1` | 8,388,608 bytes | `57f7c319` |
+| Bandai Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu | `dbzonep` | `s24cs16a.u6` | 2,048 bytes | `a1724ea8` |
+| Happinet Fuwatcho Uncho Fuwa Fuwa (lavender) | `flufflav` | `gpl951.bin` | 8,192 bytes | `2872d489` |
+| Happinet Fuwatcho Uncho Fuwa Fuwa (lavender) | `flufflav` | `gpr25l320.u2` | 4,194,304 bytes | `67bcd4cb` |
+| Basic Fun Fix It Felix Jr. Mini Arcade | `fixitflx` | `gpl951.bin` | 8,192 bytes | `2872d489` |
+| Basic Fun Fix It Felix Jr. Mini Arcade | `fixitflx` | `fixitfelix_md25q16csig_c84015.bin` | 2,097,152 bytes | `605c6863` |
+| Ideal Flash | `flash` | `pic_1655a-078` | 1,024 bytes | `bf780733` |
+| FC Pocket 600 in 1 | `fcpocket` | `s29gl01gp.bin` | 134,217,728 bytes | `8703b18a` |
+| Orb Gaming Finger Dancing | `fingerd` | `s29gl256n11tai02.u2` | 33,554,432 bytes | `58829d3c` |
+| Tiger Electronics Finger Bowl | `fingbowl` | `mp1288` | 2,048 bytes | `8eb489ad` |
+| Tiger Electronics Finger Bowl | `fingbowl` | `tms1100_common2_micro.pla` | 867 bytes | `7cc90264` |
+| Tiger Electronics Finger Bowl | `fingbowl` | `tms1100_fingbowl_output.bin` | 32 bytes | `b84a8afb` |
 | Epoch TV Globe | `eptvglob` | `a25l010.ic4` | 131,072 bytes | `2e28c7a6` |
 | | | `k9f1g08u0b.ic8` | 138,412,032 bytes | `f1880c56` |
 | Excite Sports Wireless Interactive TV Game 48-in-1 | `exsprt48` | `excitesportgames_48.bin` | 33,554,432 bytes | `1bf239a0` |

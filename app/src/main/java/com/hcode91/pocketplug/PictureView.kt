@@ -19,6 +19,7 @@ class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View
     var onTap: (() -> Unit)? = null
     /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
     var onAim: ((Boolean, Float, Float) -> Unit)? = null
+    var hands: HandTracker? = null
     /** where a pad's stick is aiming (0-1), or null */
     var cross: android.graphics.PointF? = null
         set(v) { field = v; postInvalidate() }
@@ -51,8 +52,12 @@ class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View
         cross?.let { drawCross(c, dst, it, paint) }
     }
 
+    private var handled = false
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        hands?.let { if (it.onTouch(e, dst)) { handled = true; return true } }
+        if (handled) { if (e.actionMasked == MotionEvent.ACTION_DOWN) handled = false else return true }
         // light-gun games: the picture is the target, the black bars beside it open the menu
         onAim?.let { if (e.actionMasked == MotionEvent.ACTION_DOWN) aiming = dst.contains(e.x, e.y)
             if (aiming) { aimTouch(e, dst, it); return true } }

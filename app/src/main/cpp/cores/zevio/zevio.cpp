@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <cstddef>
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -16,10 +17,10 @@ namespace {
 
 constexpr int FRAME_CYCLES = ZevioCore::CPU_HZ / 60, SLICE = 256, RATE = 44100, PER_FRAME = RATE / 60;
 constexpr uint32_t VRAM = 0xa00000;
-constexpr int EEPROM_SCL = 23, EEPROM_SDA = 24, PEN_CLOCK = 8, PEN_DATA = 9;
+constexpr int TOY_SCL = 17, TOY_SDA = 18, EEPROM_SCL = 23, EEPROM_SDA = 24, PEN_CLOCK = 8, PEN_DATA = 9;
 
 // interrupt lines
-constexpr int I_TIMER0 = 5, I_GPU = 8, I_VIDEO = 21, I_ADC = 23, I_NAND = 26;
+constexpr int I_SERIAL = 1, I_TIMER0 = 5, I_PINS = 7, I_GPU = 8, I_VIDEO = 21, I_ADC = 23, I_NAND = 26;
 
 // the dial's four contacts for the channels 1 to 15 (all open = off)
 constexpr uint8_t DIAL[16] = { 15, 1, 9, 13, 5, 7, 3, 11, 10, 8, 12, 14, 6, 2, 0, 4 };
@@ -37,7 +38,7 @@ int slot(uint32_t a)
     switch (a >> 12) {
     case 0x90000: return 0; case 0x90020: return 1; case 0x90030: return 2; case 0x900a0: return 3; case 0x900b0: return 4; case 0xa8000: return 5;
     case 0xb0000: return 6; case 0xb0001: return 7; case 0xb8000: return 8; case 0xb8002: return 9; case 0xc4000: return 10; case 0xd4000: return 11;
-    case 0xdc000: return 12; case 0xa4000: return 13; case 0x90080: return 14; case 0x8fff0: return 15;
+    case 0xdc000: return 12; case 0xa4000: return 13; case 0x90080: return 14; case 0x900d0: return 11; case 0x8fff0: return 15;
     }
     return 16;
 }
@@ -49,6 +50,10 @@ ZevioCore::~ZevioCore() { if (m_nand) munmap(m_nand, m_mapLen); }
 bool ZevioCore::load(const std::vector<RomFile>& roms, std::string& error)
 {
     for (auto& f : roms) {
+        if (!m_cfg.eepromName.empty() && f.name == m_cfg.eepromName) {          // what the toy's memory held when it was read out
+            if (FILE* e = std::fopen(f.path.c_str(), "rb")) { if (std::fread(m_eeprom.data, 1, sizeof m_eeprom.data, e) != sizeof m_eeprom.data) std::memset(m_eeprom.data, 0xff, sizeof m_eeprom.data); std::fclose(e); }
+            continue;
+        }
         if (f.name != m_cfg.bootName && f.name != m_cfg.nandName) continue;
         const int fd = open(f.path.c_str(), O_RDONLY);
         struct stat st {};
@@ -69,8 +74,14 @@ bool ZevioCore::load(const std::vector<RomFile>& roms, std::string& error)
         }
     }
     if (m_boot.size() < 0x20000) { error = "Missing " + m_cfg.bootName; return false; }
+    if (m_cfg.nandName.empty()) return start();
     if (m_nandLen < 0x8000000) { error = "Missing " + m_cfg.nandName; return false; }
     m_boot.resize(0x20000);
+    return start();
+}
+
+bool ZevioCore::start()
+{
     m_gpu.attach(m_ram.data(), uint32_t(m_ram.size() - 1), VRAM);
     m_cpu.hle_user = this;
     if (m_cfg.idleLoop) {
@@ -111,8 +122,9 @@ void ZevioCore::reset()
     std::fill(m_ram.begin(), m_ram.end(), uint8_t(0));
     std::fill(m_sram.begin(), m_sram.end(), uint8_t(0));
     std::fill(m_fast.begin(), m_fast.end(), uint8_t(0));
+    if (m_cfg.nandName.empty()) for (uint32_t i = 0; i < 4; i++) reg(0x90000010 + i * 0x40) = reg(0x900d0010 + i * 0x40) = 0xff;       // the pins start as inputs
     m_touches.clear(); m_down = -1; m_hold = m_gap = 0;
-    m_audio.clear();
+    m_audio.clear(); m_serial.clear(); m_serialAcc = m_serialReady = 0;
     m_strings = m_english.strings.empty() ? 0 : 1;
     m_gpu.reset();
     m_cpu.reset(); m_cpu.wake(); m_cpu.set_irq(false);
@@ -123,6 +135,7 @@ void ZevioCore::reset()
 
 uint8_t* ZevioCore::page_ptr(uint32_t a)
 {
+    if (a < 0x800000 && a + 0xfff < m_boot.size()) return &m_boot[a & 0x7ff000];
     if (a >> 25 == 8) return &m_ram[a & 0x1fff000];
     if (a >> 20 == 0xa40 && a >= 0xa4001000) return &m_sram[a & 0x1f000];
     if (a >> 20 == 0xd00) return &m_fast[a & 0xff000];
@@ -132,7 +145,7 @@ uint8_t* ZevioCore::page_ptr(uint32_t a)
 uint32_t ZevioCore::read32(uint32_t a)
 {
     uint32_t v = ~0u;
-    if (a < 0x800000) { if (a + 3 < m_boot.size()) std::memcpy(&v, &m_boot[a & ~3u], 4); return v; }
+    if (a < 0x800000) { if ((a | 3) < m_boot.size()) std::memcpy(&v, &m_boot[a & ~3u], 4); return v; }
     if (const uint8_t* p = page_ptr(a)) { std::memcpy(&v, p + (a & 0xffc), 4); return v; }
     return in(a & ~3u);
 }
@@ -141,20 +154,21 @@ uint8_t ZevioCore::read8(uint32_t a) { return uint8_t(read32(a & ~3u) >> 8 * (a 
 
 void ZevioCore::write32(uint32_t a, uint32_t v)
 {
+    if (a < 0x800000) return;
     if (uint8_t* p = page_ptr(a)) { std::memcpy(p + (a & 0xffc), &v, 4); return; }
-    if (a >= 0x800000) out(a & ~3u, v);
+    out(a & ~3u, v);
 }
 void ZevioCore::write16(uint32_t a, uint16_t v)
 {
-    if (uint8_t* p = page_ptr(a)) { std::memcpy(p + (a & 0xffe), &v, 2); return; }
     if (a < 0x800000) return;
+    if (uint8_t* p = page_ptr(a)) { std::memcpy(p + (a & 0xffe), &v, 2); return; }
     const int s = 8 * (a & 2);
     out(a & ~3u, (reg(a) & ~(0xffffu << s)) | uint32_t(v) << s);
 }
 void ZevioCore::write8(uint32_t a, uint8_t v)
 {
-    if (uint8_t* p = page_ptr(a)) { p[a & 0xfff] = v; return; }
     if (a < 0x800000) return;
+    if (uint8_t* p = page_ptr(a)) { p[a & 0xfff] = v; return; }
     const int s = 8 * (a & 3);
     out(a & ~3u, (reg(a) & ~(0xffu << s)) | uint32_t(v) << s);
 }
@@ -175,6 +189,7 @@ void ZevioCore::irq()
 {
     const int c = current();
     m_cpu.set_irq(c >= 0 && m_s.prio[c] < m_s.threshold);
+    if (toy()) m_cpu.set_fiq((m_s.raw & reg(0xdc000108)) != 0);
 }
 
 void ZevioCore::line(int n, bool on)
@@ -242,6 +257,14 @@ void ZevioCore::nand()
 uint32_t ZevioCore::in(uint32_t a)
 {
     const uint32_t page = a >> 12, low = a & 0xfff;
+    if (page == 0x900d0 && m_cfg.nandName.empty()) {                        // a second bank of pins instead of the third timer
+        if ((low & 0x3f) != 0x18) return reg(a);
+        const uint32_t dir = reg(0x900d0010 | (low & 0xc0)), drive = reg(0x900d0014 | (low & 0xc0));
+        uint32_t v = 0xffffffff;
+        if (!m_eeprom.read()) v &= ~(1u << TOY_SDA);
+        v = v >> 8 * (low >> 6 & 3) & 0xff;
+        return (v & dir) | (drive & ~dir & 0xff);
+    }
     if (page == 0xa4000) {                                                  // converts between number formats
         const uint32_t v = reg(a);
         switch (low) {
@@ -264,8 +287,12 @@ uint32_t ZevioCore::in(uint32_t a)
     switch (a) {
     case 0x900a002c: return m_s.tStatus[0]; case 0x900a0030: return m_s.tStatus[1];
     case 0x900a0034: return m_s.tMask[0]; case 0x900a0038: return m_s.tMask[1];
-    case 0x900b0014: return 2;
-    case 0x90020014: case 0x90030014: return 0x60;                         // serial ports: nothing to send, nothing came
+    case 0x900b0014: return m_cfg.nandName.empty() ? 3 : 2;
+    case 0x90000040: case 0x90000044: if (toy()) return m_s.penBits; break;      // which of the pins 8-15 have changed
+    case 0x90020000: if (m_serialReady) { const uint8_t b = m_serial.front(); m_serial.pop_front(); m_serialReady--; line(I_SERIAL, m_serialReady > 0); return b; } return 0;
+    case 0x90020008: if (toy()) return m_serialReady ? 0xc4 : 0xc1; break;
+    case 0x90020014: if (m_serialReady) return 0x61; [[fallthrough]];
+    case 0x90030014: return 0x60;                         // serial ports: nothing to send, nothing came
     case 0xdc000000: return pending();
     case 0xdc000004: return (m_s.sticky & m_s.stuck) | (~m_s.sticky & (m_s.raw ^ ~m_s.invert));
     case 0xdc000008: case 0xdc00000c: return m_s.enable;
@@ -277,6 +304,7 @@ uint32_t ZevioCore::in(uint32_t a)
     case 0xd4000034: return 0xe0;
     case 0xc4000000: return m_s.adcStatus;
     case 0xa8000014: return m_s.gpuStatus;
+    case 0xb8000024: return uint32_t(uint64_t(m_beam) * 262 / uint32_t(FRAME_CYCLES)) << 16;       // the line being drawn
     }
     if (a >> 8 == 0x900a02) return reg(0x8fff0000 | (a & 0xff));             // the boot's scratch registers, seen from the other side
     return reg(a);
@@ -285,6 +313,7 @@ uint32_t ZevioCore::in(uint32_t a)
 void ZevioCore::out(uint32_t a, uint32_t v)
 {
     const uint32_t page = a >> 12, low = a & 0xfff;
+    if (page == 0x900d0 && toy()) { reg(a) = v; if ((a & 0x3f) == 0x14 || (a & 0x3f) == 0x10) pinsChanged(); return; }
     if (page == 0x90010 || page == 0x900c0 || page == 0x900d0) {
         Timer& q = m_s.t[page == 0x90010 ? 0 : page == 0x900c0 ? 1 : 2];
         switch (low) {
@@ -296,6 +325,8 @@ void ZevioCore::out(uint32_t a, uint32_t v)
     }
     if (page == 0xdc000 && low >= 0x300 && low < 0x380) { m_s.prio[(low & 0x7f) / 4] = v; irq(); return; }
     switch (a) {
+    case 0x90000044: if (toy()) { m_s.penBits &= ~v; line(I_PINS, (m_s.penBits & reg(0x90000048)) != 0); return; } break;
+    case 0x90000048: if (toy()) { reg(a) = v; line(I_PINS, (m_s.penBits & v) != 0); return; } break;
     case 0x900a002c: m_s.tStatus[0] &= ~v; tick(0, 0); return;
     case 0x900a0030: m_s.tStatus[1] &= ~v; tick(1, 0); return;
     case 0x900a0034: m_s.tMask[0] = v; tick(0, 0); return;
@@ -303,6 +334,8 @@ void ZevioCore::out(uint32_t a, uint32_t v)
     case 0xdc000004: m_s.stuck &= ~v; irq(); return;
     case 0xdc000008: m_s.enable |= v; irq(); return;
     case 0xdc00000c: m_s.enable &= ~v; irq(); return;
+    case 0xdc000108: reg(a) |= v; irq(); return;                              // the fast interrupt has its own switches
+    case 0xdc00010c: reg(0xdc000108) &= ~v; irq(); return;
     case 0xdc00002c: m_s.threshold = v; irq(); return;
     case 0xdc000200: m_s.invert = v; irq(); return;
     case 0xdc000204: m_s.sticky = v; irq(); return;
@@ -312,7 +345,7 @@ void ZevioCore::out(uint32_t a, uint32_t v)
     }
     reg(a) = v;
     if (page == 0xb0000) voice(int(low >> 6), int(low & 0x3f), v);
-    else if (page == 0x90000) { if ((a & 0xffffff3f) == 0x90000014 || (a & 0xffffff3f) == 0x90000010) pinsChanged(); }
+    else if (page == 0x90000) { if ((a & 0x3f) == 0x14 || (a & 0x3f) == 0x10) pinsChanged(); }
     else if (page == 0xc4000 && (a & 0xffffff1f) == 0xc4000100 && (v & 2)) {   // measure one input several times into memory
         const int ch = int(a >> 5 & 7);
         const uint32_t to = reg(a + 0xc), n = std::min(reg(a + 8), 0x1000u), at = uint32_t(m_s.angle - (ch == 1 ? 0x800 : 0)) & 0xfff;
@@ -343,6 +376,10 @@ uint32_t ZevioCore::pins()
     uint32_t dir = 0, drive = 0;                                           // 1 = input
     for (uint32_t i = 0; i < 4; i++) { dir |= (reg(0x90000010 + i * 0x40) & 255) << 8 * i; drive |= (reg(0x90000014 + i * 0x40) & 255) << 8 * i; }
     uint32_t v = 0xfff0ffff | uint32_t(DIAL[m_s.channel & 15]) << 16;
+    if (m_cfg.nandName.empty()) {
+        v = ~0u;
+        return (v & dir) | (drive & ~dir);
+    }
     if (!m_eeprom.read()) v &= ~(1u << EEPROM_SDA);
     if (m_s.penReading ? !m_s.penBit : m_s.penCount && !m_s.penWriting) v &= ~(1u << PEN_DATA);
     return (v & dir) | (drive & ~dir);
@@ -351,6 +388,12 @@ uint32_t ZevioCore::pins()
 void ZevioCore::pinsChanged()
 {
     uint32_t dir = 0, drive = 0;
+    if (toy()) {
+        const uint32_t w = (reg(0x900d0094) | reg(0x900d0090)) << 16;
+        m_eeprom.scl_(int(w >> TOY_SCL & 1));
+        m_eeprom.sda(int(w >> TOY_SDA & 1));
+        return;
+    }
     for (uint32_t i = 0; i < 4; i++) { dir |= (reg(0x90000010 + i * 0x40) & 255) << 8 * i; drive |= (reg(0x90000014 + i * 0x40) & 255) << 8 * i; }
     const uint32_t v = drive | dir;                                        // a released pin is pulled up
     m_eeprom.scl_(int(v >> EEPROM_SCL & 1));
@@ -514,7 +557,7 @@ void ZevioCore::mix(int n)
     }
     const size_t at = m_audio.size();
     m_audio.resize(at + sum.size());
-    for (size_t k = 0; k < sum.size(); k++) m_audio[at + k] = int16_t(std::max(-32768, std::min(32767, sum[k] * 3 / 4)));
+    for (size_t k = 0; k < sum.size(); k++) m_audio[at + k] = int16_t(std::max(-32768, std::min(32767, sum[k] * 3 / (toy() ? 8 : 4))));
     if (m_audio.size() > RATE * 2) m_audio.erase(m_audio.begin(), m_audio.end() - RATE / 5);
 }
 
@@ -535,27 +578,61 @@ void ZevioCore::picture()
     // the address counts halves of a pixel's byte: 16 to a pixel
     const uint32_t x0 = (base & 0x3fff) >> 4, line0 = ((base & 0x1ffc000) - VRAM) >> 14;
     const uint16_t* v = reinterpret_cast<const uint16_t*>(m_ram.data() + VRAM);
-    (void)line0;
-    for (int y = 0; y < H; y++) {
-        const uint16_t* s = v + size_t(y) * zevio::Gpu::PITCH + (x0 & 1023);
-        uint32_t* d = &m_fb[size_t(y) * W];
-        for (int x = 0; x < W; x++) {
+    const size_t from = m_cfg.nandName.empty() ? (line0 + (reg(0xa8000094) >> 16)) % zevio::Gpu::DEPTH_LINES : 0;      // the graphics chip draws from that line on
+    for (int y = 0; y < m_h; y++) {
+        const uint16_t* s = v + (size_t(y) + from) * zevio::Gpu::PITCH + (x0 & 1023);
+        uint32_t* d = &m_fb[size_t(y) * m_w];
+        for (int x = 0; x < m_w; x++) {
             const uint32_t c = s[x], r = c & 31, g = c >> 5 & 31, b = c >> 10 & 31;
             d[x] = 0xff000000 | (r << 3 | r >> 2) << 16 | (g << 3 | g >> 2) << 8 | (b << 3 | b >> 2);
         }
     }
 }
 
+// The toys' camera: it looks for infrared light coming back from what the player wears, 32 x 32 points of 16 levels, mirrored, and
+// sends each picture as FF 00 and 512 bytes while pin 19 is high.
+void ZevioCore::camera()
+{
+    uint32_t dir = 0, drive = 0;
+    for (uint32_t i = 0; i < 4; i++) { dir |= (reg(0x90000010 + i * 0x40) & 255) << 8 * i; drive |= (reg(0x90000014 + i * 0x40) & 255) << 8 * i; }
+    if (!((drive & ~dir) >> 19 & 1)) { m_serial.clear(); m_serialReady = 0; line(I_SERIAL, false); return; }
+    if (m_serial.size() > 1024) return;
+    uint8_t p[512] = {};
+    for (int h = 0; h < 2; h++) if (m_in >> h & 1) {
+        // the picture shows the middle three quarters of what the camera sees, and the program straightens the lens: a point at a
+        // distance r from the middle is moved to r * (0.83 + 1.93 r * r)
+        const float sx = m_handX[h] - 0.5f, sy = (m_handY[h] - 0.5f) * 0.75f, want = std::sqrt(sx * sx + sy * sy);
+        float r = want;
+        for (int i = 0; i < 6; i++) r -= (r * (0.83f + 1.93f * r * r) - want) / (0.83f + 5.79f * r * r);
+        const float k0 = want > 0.001f ? r / want : 1.f;
+        const float cx = std::clamp((0.5f + sx * k0) * 32, 4.f, 28.6f), cy = std::clamp((0.5f + sy * k0) * 32, 3.f, 29.f);
+        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
+            const float dx = float(x) + 0.5f - cx, dy = float(y) + 0.5f - cy, d = dx * dx + dy * dy;
+            if (d > 6) continue;
+            const int v = d < 3.5f ? 15 : 9, k = y * 16 + (31 - x) / 2, s = x & 1 ? 0 : 4;
+            if ((p[k] >> s & 15) < v) p[k] = uint8_t((p[k] & ~(15 << s)) | v << s);
+        }
+    }
+    m_serial.push_back(0xff); m_serial.push_back(0);
+    m_serial.insert(m_serial.end(), p, p + 512);
+}
+
 void ZevioCore::runFrame()
 {
-    inputs();
+    if (toy()) camera(); else inputs();
     if (m_strings && --m_strings == 0 && !m_english.applyRam(m_ram.data(), m_ram.size())) m_strings = 1;
     picture();
     reg(0xb8000000) |= 3;
     line(I_VIDEO, (reg(0xb8000000) & reg(0xb8000004)) != 0);
     constexpr uint32_t CLOCKS = uint32_t(int64_t(ZevioCore::TIMER_HZ) * SLICE / ZevioCore::CPU_HZ);
     for (int c = 0; c < FRAME_CYCLES; c += SLICE) {
+        m_beam = c;
         m_cpu.run(SLICE);
+        if (!m_serial.empty()) {                                            // 390600 baud
+            m_serialAcc += SLICE;
+            while (m_serialAcc >= CPU_HZ / 39060) { m_serialAcc -= CPU_HZ / 39060; if (m_serialReady < 16 && m_serialReady < int(m_serial.size())) m_serialReady++; }
+            line(I_SERIAL, m_serialReady > 0);
+        }
         tick(0, CLOCKS); tick(1, CLOCKS); tick(2, CLOCKS);
     }
     mix(PER_FRAME);
@@ -583,6 +660,9 @@ bool ZevioCore::mediaSave(int drive, const std::string& path)
     return ok;
 }
 
+// what the globe's lists never use isn't in its states
+size_t ZevioCore::gpuState() const { return toy() ? sizeof m_gpu.s : offsetof(zevio::Gpu::State, table); }
+
 static const char MAGIC[8] = { 'Z', 'E', 'V', 'I', 'O', 0, 0, 1 };
 
 bool ZevioCore::saveState(std::vector<uint8_t>& o)
@@ -595,7 +675,7 @@ bool ZevioCore::saveState(std::vector<uint8_t>& o)
     c.cp15[0] = m_cpu.cp15_control; c.cp15[1] = m_cpu.cp15_ttb; c.cp15[2] = m_cpu.cp15_dacr; c.cp15[3] = m_cpu.cp15_fcse_pid;
     c.cycles = m_cpu.total_cycles;
     o.clear();
-    put(MAGIC, 8); put(&c, sizeof c); put(&m_s, sizeof m_s); put(&m_gpu.s, sizeof m_gpu.s); put(&m_eeprom, sizeof m_eeprom);
+    put(MAGIC, 8); put(&c, sizeof c); put(&m_s, sizeof m_s); put(&m_gpu.s, gpuState()); put(&m_eeprom, sizeof m_eeprom);
     put(m_ram.data(), m_ram.size()); put(m_sram.data(), m_sram.size()); put(m_fast.data(), m_fast.size());
     return true;
 }
@@ -603,11 +683,11 @@ bool ZevioCore::saveState(std::vector<uint8_t>& o)
 bool ZevioCore::loadState(const std::vector<uint8_t>& i)
 {
     Cpu c;
-    const size_t need = 8 + sizeof c + sizeof m_s + sizeof m_gpu.s + sizeof m_eeprom + m_ram.size() + m_sram.size() + m_fast.size();
+    const size_t need = 8 + sizeof c + sizeof m_s + gpuState() + sizeof m_eeprom + m_ram.size() + m_sram.size() + m_fast.size();
     if (i.size() != need || std::memcmp(i.data(), MAGIC, 8)) return false;
     size_t at = 8;
     auto get = [&](void* p, size_t n) { std::memcpy(p, i.data() + at, n); at += n; };
-    get(&c, sizeof c); get(&m_s, sizeof m_s); get(&m_gpu.s, sizeof m_gpu.s); get(&m_eeprom, sizeof m_eeprom);
+    get(&c, sizeof c); get(&m_s, sizeof m_s); get(&m_gpu.s, gpuState()); get(&m_eeprom, sizeof m_eeprom);
     get(m_ram.data(), m_ram.size()); get(m_sram.data(), m_sram.size()); get(m_fast.data(), m_fast.size());
     m_cpu.reset(); m_cpu.wake();
     std::memcpy(m_cpu.r, c.r, 64); m_cpu.cpsr = c.cpsr; m_cpu.spsr = c.spsr;

@@ -1230,13 +1230,14 @@ void Gpl951Core::update_interrupts(int state)
 		m_cpu.set_state_unsynced(UNSP_IRQ4_LINE, CLEAR_LINE);
 	}
 
+	// IRQ0: the handler at its vector is the one that looks at 78a0 (MAME raises IRQ1, whose handler is empty)
 	if ((m_chx.is_cha_fifo_empty_irq()) || (m_chx.is_chb_fifo_empty_irq()))
 	{
-		m_cpu.set_state_unsynced(UNSP_IRQ1_LINE, ASSERT_LINE);
+		m_cpu.set_state_unsynced(UNSP_IRQ0_LINE, ASSERT_LINE);
 	}
 	else
 	{
-		m_cpu.set_state_unsynced(UNSP_IRQ1_LINE, CLEAR_LINE);
+		m_cpu.set_state_unsynced(UNSP_IRQ0_LINE, CLEAR_LINE);
 	}
 
 }

@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -77,7 +77,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 /** Which shelf of the machine list a machine sits on. */
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
-        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.GLOBE -> "TV games"
+        Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART -> "Consoles"
@@ -3642,6 +3642,181 @@ object Machines {
                 "The first time, fill in each line from top to bottom: OK to start changing a line, ▲ and ▼ to change it, OK to confirm. The last line ends.",
                 "The real one reads a pedometer. Here PocketPlug stands in for it, with the phone's date and time. Tap STEP for a step (X on a gamepad), or walk with the phone: MENU, Count steps with the phone. Steps count only while the game is open.",
                 "The pedometer's steps and your details are kept when you leave. The step count on the main menu is read again each time you come back to it.",
+            ),
+        ),
+        MachineDef(
+            id = "poemgolf",
+            title = "Konami Soukai Golf Champ",
+            subtitle = "2004 golf for the TV with a club and a sensor in its base: stroke play, match play, a tournament and mini games (MAME set: poemgolf)",
+            chip = "Hudson / Konami POEMS (Tensilica Xtensa), 4 MB",
+            region = "Japan",
+            year = "2004",
+            roms = listOf(
+                RomSpec("poems_golf.u2", 0x400000L, 0x9684a232L),
+                RomSpec("at24c08a.u3", 0x400L, 0x55856855L, optional = true),
+            ),
+            skin = Skin.PAD_TV,
+            setup = listOf(
+                "It's in Japanese. ▲ and ▼ choose, ◯ is OK, ✕ goes back. On the course ✕ shows the map.",
+                "Swipe up over the turf to swing: the quicker the finger, the longer the shot. On the hard level a slanted swipe sends the ball to that side.",
+                "Or swing the phone: MENU, Swing the phone. On a gamepad Y, X and R1 are a soft, a medium and a hard swing.",
+                "Your scores are kept when you leave.",
+            ),
+        ),
+        MachineDef(
+            id = "marimba",
+            title = "Konami Marimba Tengoku",
+            subtitle = "2005 toy marimba for the TV with five bars: strike the notes of the songs as they come, or play freely (MAME set: marimba)",
+            chip = "Hudson / Konami POEMS (Tensilica Xtensa), 8 MB",
+            region = "Japan",
+            year = "2005",
+            roms = listOf(
+                RomSpec("marimbatengoku.u2", 0x800000L, 0xb2ac0c5bL),
+                RomSpec("at24c08a.u4", 0x400L, 0xe128a679L, optional = true),
+            ),
+            skin = Skin.PAD_TV,
+            setup = listOf(
+                "It's in Japanese. In the menus yellow and blue choose, red is OK, white and green go back.",
+                "In a song, tap the bar of a note's colour when it reaches the line. Two bars can be struck together.",
+                "What you have reached is kept when you leave.",
+            ),
+        ),
+        MachineDef(
+            id = "dbzscout",
+            title = "Bandai Dragon Ball Z: Scouter Battle Taikan Kamehameha: Ora to Omee to Scouter",
+            subtitle = "2007 battle game for the TV played with your hands in front of its camera: a story, fights in 3D and beams made with both hands (MAME set: dbzscout)",
+            chip = "LSI Logic / Koto ZEVIO (ARM926), 8 MB",
+            region = "Japan",
+            year = "2007",
+            roms = listOf(
+                RomSpec("mr27t6402l.ic6", 0x800000L, 0x9cb896d6L),
+            ),
+            skin = Skin.HAND_CAMERA,
+            setup = listOf(
+                "It's in Japanese. Your fingers are your hands, on the TV's picture or in the window below.",
+                "Hold a finger on a button to press it: the green panel on the title is Start, 決 is OK, 戻 goes back, the arrows turn the choices.",
+                "In a fight, tap to open and close the hand: each tap fires where it lands. Use two fingers for the moves made with both hands.",
+                "On a gamepad the sticks move the hands, and L1 and R1 (or X and A) open them.",
+                "It has three places to save, kept when you leave.",
+            ),
+        ),
+        MachineDef(
+            id = "dbzonep",
+            title = "Bandai Dragon Ball Z x One Piece: Battle Taikan Gum-Gum no Kamehameha: Omee no Koe de Ora o Yobu",
+            subtitle = "2008 battle game for the TV with the heroes of two series, played with your hands in front of its camera (MAME set: dbzonep)",
+            chip = "LSI Logic / Koto ZEVIO (ARM926), 8 MB",
+            region = "Japan",
+            year = "2008",
+            roms = listOf(
+                RomSpec("mr27t6402l.u1", 0x800000L, 0x57f7c319L),
+                RomSpec("s24cs16a.u6", 0x800L, 0xa1724ea8L, optional = true),
+            ),
+            skin = Skin.HAND_CAMERA,
+            setup = listOf(
+                "It's in Japanese. Your fingers are your hands, on the TV's picture or in the window below.",
+                "Hold a finger on a button to press it: the blue panel on the title is Start, 決 is OK, 戻 goes back, the arrows turn the choices.",
+                "In a fight, tap to open and close the hand: each tap fires where it lands. The story begins with lessons that show each move.",
+                "On a gamepad the sticks move the hands, and L1 and R1 (or X and A) open them.",
+                "It has three places to save, kept when you leave. The toy's own memory dump comes with two games begun.",
+            ),
+        ),
+        MachineDef(
+            id = "flufflav",
+            title = "Happinet Fuwatcho Uncho Fuwa Fuwa (lavender)",
+            subtitle = "2021 pet that lives behind the doors of a row of toilets: find it, name it, look after it and call it (MAME set: flufflav)",
+            chip = "GeneralPlus GPL951xx (u'nSP 2.0), 4 MB",
+            region = "Japan",
+            year = "2021",
+            roms = listOf(
+                RomSpec("gpl951.bin", 0x2000L, 0x2872d489L),
+                RomSpec("gpr25l320.u2", 0x400000L, 0x67bcd4cbL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "It's in Japanese. ◀ and ▶ choose, OK decides, ↩ goes back. ◀ also flushes.",
+                "First it asks for your name, then you look behind the doors. It asks for the time each time it's switched on, as the real one does after a change of batteries.",
+                "When it wants to be called, say its name to the phone, or tap ♪.",
+                "The pet is kept when you leave.",
+            ),
+        ),
+        MachineDef(
+            id = "fixitflx",
+            title = "Basic Fun Fix It Felix Jr. Mini Arcade",
+            subtitle = "2017 mini cabinet of the arcade game from the film: mend the windows while the wrecker throws bricks. Set files plus the chip's boot ROM, gpl951.bin (MAME set: fixitflx)",
+            chip = "GeneralPlus GPL951xx (u'nSP 2.0) with 2D PPU and SPU, 2 MB SPI flash",
+            region = "USA",
+            year = "2017",
+            roms = listOf(
+                RomSpec("gpl951.bin", 0x2000L, 0x2872d489L),
+                RomSpec("fixitfelix_md25q16csig_c84015.bin", 0x200000L, 0x605c6863L),
+            ),
+            skin = Skin.BASIC_FUN,
+        ),
+        MachineDef(
+            id = "flash",
+            title = "Ideal Flash",
+            subtitle = "1980 round game of quick fingers: eight coloured keys round a ring of lamps, for one player or more (MAME set: flash)",
+            chip = "PIC1655A",
+            region = "USA",
+            year = "1980",
+            roms = listOf(
+                RomSpec("pic_1655a-078", 0x400L, 0xbf780733L),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Three of the keys set the game before it starts: GAME, PLAYERS and START are written on them.",
+                "After START, press the keys the game asks for with its lamps, as quickly as you can.",
+            ),
+        ),
+        MachineDef(
+            id = "fcpocket",
+            title = "FC Pocket 600 in 1",
+            subtitle = "2016 pocket console with two sets of games on a switch: 472 and 128 (MAME set: fcpocket)",
+            chip = "VT32, 128 MB",
+            region = "China",
+            year = "2016",
+            roms = listOf(
+                RomSpec("s29gl01gp.bin", 0x8000000L, 0x8703b18aL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "First choose the language: down for English, then START.",
+                "The GAMES switch changes between the list of 472 games and the list of 128.",
+            ),
+        ),
+        MachineDef(
+            id = "fingerd",
+            title = "Orb Gaming Finger Dancing",
+            subtitle = "Dance mat for the fingers with its own screen: 19 songs and five pads (MAME set: fingerd)",
+            chip = "VT32, 32 MB",
+            region = "UK",
+            year = "201?",
+            roms = listOf(
+                RomSpec("s29gl256n11tai02.u2", 0x2000000L, 0x58829d3cL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "The middle pad starts and chooses. The upper right and lower left pads turn the songs.",
+                "Press a pad when its arrow reaches the row at the top, and hold it for a long one.",
+            ),
+        ),
+        MachineDef(
+            id = "fingbowl",
+            title = "Tiger Electronics Finger Bowl",
+            subtitle = "1981 athletics for the fingertips: eight events on a track of sixteen numbered pads (MAME set: fingbowl)",
+            chip = "TMS1100 (MP1288)",
+            region = "USA",
+            year = "1981",
+            roms = listOf(
+                RomSpec("mp1288", 0x800L, 0x8eb489adL),
+                RomSpec("tms1100_common2_micro.pla", 0x363L, 0x7cc90264L),
+                RomSpec("tms1100_fingbowl_output.bin", 0x20L, 0xb84a8afbL),
+            ),
+            skin = Skin.HH,
+            setup = listOf(
+                "Pad 2 starts the event. Pad 14 skips to the next, pad 15 sets the skill and pad 16 the number of players.",
+                "For the running events, run your finger round the track: 1, 2, 3 and on, touching every pad.",
+                "Pad 11 shows the last score, 12 the total and 13 the record.",
             ),
         ),
         MachineDef(

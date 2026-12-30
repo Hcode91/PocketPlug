@@ -121,7 +121,7 @@ void Gpu::fill(const Vtx& a, const Vtx& b, const Vtx& c, bool box)
     const Tex t = { int(tr & 7) + 3, int(tr >> 3 & 7) + 3, int(s.reg[7] & 0xfff), int(s.reg[7] >> 12), int(s.reg[16] & 0xfff), int(s.reg[16] >> 12), int(tr >> 9 & 3), (tr & 0x100) != 0, (tr & 0x20000) != 0 };
     const float tw = float(1 << t.wl), th = float(1 << t.hl);
     const int mu = (1 << t.wl) - 1, mv = (1 << t.hl) - 1;
-    const bool add = (s.reg[8] & 0x42) == 2 && !(textured && t.alpha);
+    const bool add = ((s.reg[8] & 0x42) == 2 || (s.reg[8] & 6) == 6) && !(textured && t.alpha), sub = (s.reg[8] & 10) == 10 && !add && !(textured && t.alpha);      // glows add their light, shadows take it away
     const int whole = int(256.f * m_fade);
     const uint16_t* pal = m_vram + size_t(t.py % LINES) * PITCH;
 
@@ -174,7 +174,7 @@ void Gpu::fill(const Vtx& a, const Vtx& b, const Vtx& c, bool box)
                     if (m_fade < 1) al = int(float(al) * m_fade);
                     R0 = float(q & 15) * (31.f / 15.f); G0 = float(q >> 4 & 15) * (31.f / 15.f); B0 = float(q >> 8 & 15) * (31.f / 15.f);
                 } else {
-                    if ((q & 0x8000) && !(t.solid && index)) continue;      // a solid picture has holes only where its first colour is
+                    if ((q & 0x8000) && !(t.solid && index && q != 0x801f)) continue;      // a solid picture has holes only where its first colour or the key colour (pure red) is
                     R0 = float(q & 31); G0 = float(q >> 5 & 31); B0 = float(q >> 10 & 31);
                 }
                 R = int(r * k * R0 + .5f); G = int(g * k * G0 + .5f); Bl = int(bl * k * B0 + .5f);
@@ -184,6 +184,7 @@ void Gpu::fill(const Vtx& a, const Vtx& b, const Vtx& c, bool box)
             if (ztest) z[n] = w;
             const uint32_t o = out[n];
             if (add) { R += int(o & 31); G += int(o >> 5 & 31); Bl += int(o >> 10 & 31); }
+            else if (sub) { R = int(o & 31) - R; G = int(o >> 5 & 31) - G; Bl = int(o >> 10 & 31) - Bl; }
             R = std::min(31, std::max(0, R)); G = std::min(31, std::max(0, G)); Bl = std::min(31, std::max(0, Bl));
             if (al < 256) {
                 const int r0 = int(o & 31), g0 = int(o >> 5 & 31), b0 = int(o >> 10 & 31);
@@ -230,21 +231,44 @@ void Gpu::poly(uint32_t cmd, uint32_t& p)
     prim(int(cmd >> 24) - 0xc0, m_v);
 }
 
-// 40 strip, 44 triangles, layout 30: position, normal and texture place in eight floats
+// 40 strip, 44 triangles, layout 30: position, normal and texture place in eight floats; layout 70: 16-bit numbers of the words in
+// the table of 0A where such corners start; layout 18: position, texture place and a 555 colour, without light
 void Gpu::model(uint32_t cmd, uint32_t& p)
 {
     const uint32_t n = cmd & 0xffff;
     m_textured = m_space = true; m_fade = 1;
     m_v.clear();
-    for (uint32_t i = 0; i < n; i++, p += 16) {
+    const bool indexed = cmd >> 16 & 0x40, lit = cmd >> 16 & 0x20;
+    for (uint32_t i = 0; i < n; i++) {
         Vtx o {};
-        const uint32_t a = word(p), b = word(p + 4), d = word(p + 8), g = word(p + 12);
+        const uint32_t q = indexed ? s.table + (word(p + i / 2 * 4) >> 16 * (i & 1) & 0xffff) * 4 : p + i * 16;
+        const uint32_t a = word(q), b = word(q + 4), d = word(q + 8), g = word(q + 12);
         view(num(a), num(a >> 16), num(b), o);
-        o.u = num(g); o.v = num(g >> 16);
-        light(num(b >> 16), num(d), num(d >> 16), o.c);
+        if (lit) { o.u = num(g); o.v = num(g >> 16); }
+        else { o.u = num(d); o.v = num(d >> 16); for (int k = 0; k < 3; k++) o.c[k] = float(g >> 5 * k & 31) / 31.f; }
+        if (lit) light(num(b >> 16), num(d), num(d >> 16), o.c);
         m_v.push_back(o);
     }
+    p += indexed ? (n + 1) / 2 * 4 : n * 16;
     prim(int(cmd >> 24) - 0x40, m_v);
+}
+
+// 6F, layout B0: turns and moves corners (position and normal) and writes them to the place set by 0C - a figure's limbs, which
+// numbered models then put together
+void Gpu::transform(uint32_t cmd, uint32_t& p)
+{
+    const uint32_t n = cmd & 0xffff;
+    for (uint32_t i = 0; i < n; i++, p += 16) {
+        const uint32_t a = word(p), b = word(p + 4), d = word(p + 8), g = word(p + 12);
+        const float x = num(a) * m_sc[0], y = num(a >> 16) * m_sc[1], z = num(b) * m_sc[2], nx = num(b >> 16), ny = num(d), nz = num(d >> 16);
+        float o[6];
+        for (int k = 0; k < 3; k++) {
+            o[k] = m_m[k * 3] * x + m_m[k * 3 + 1] * y + m_m[k * 3 + 2] * z + m_t[k];
+            o[k + 3] = m_m[k * 3] * nx + m_m[k * 3 + 1] * ny + m_m[k * 3 + 2] * nz;
+        }
+        const uint32_t w[4] = { toHalf(o[0]) | toHalf(o[1]) << 16, toHalf(o[2]) | toHalf(o[3]) << 16, toHalf(o[4]) | toHalf(o[5]) << 16, g };
+        std::memcpy(m_ram + ((s.outTo + i * 16) & m_mask & ~15u), w, 16);
+    }
 }
 
 void Gpu::upload(uint32_t from, uint32_t count)
@@ -274,6 +298,9 @@ uint32_t Gpu::run(uint32_t p)
             if (st.size() > 32) return token;
             st.push_back({ p, end }); p = a; end = b;
         }
+        else if (op == 0x0a) { s.table = word(p); p += 4; }
+        else if (op == 0x0c) { s.outTo = word(p); p += 4; }
+        else if (op == 0x6f) { if ((c >> 16 & 0xff) != 0xb0) return token; transform(c, p); }
         else if (op == 0x1e) s.mode = c & 0xffffff;
         else if ((op & 0xf6) == 0x20) {                                     // registers, as 16-bit or as ordinary floats
             const uint32_t i = (c >> 16 & 255) | (op & 1) << 8, k = c & 0xffff;
@@ -307,7 +334,7 @@ uint32_t Gpu::run(uint32_t p)
             if (op <= 0x83) apply();
         }
         else if (op >= 0xc0 && op <= 0xc4) poly(c, p);
-        else if (op >= 0x40 && op < 0x48) { if ((c >> 16 & 255) != 0x30) return token; model(c, p); }
+        else if (op >= 0x40 && op < 0x48) { if ((c >> 16 & 0xbf) != 0x30 && (c >> 16 & 0xbf) != 0x18) return token; model(c, p); }
     }
     return token;
 }

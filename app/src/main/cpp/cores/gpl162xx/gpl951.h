@@ -22,13 +22,17 @@ public:
     void runFrame() override;
     const uint32_t* frameBuffer() const override { return m_out.data(); }
     int frameWidth() const override { return m_toy ? 128 : 320; }
-    int frameHeight() const override { return m_toy ? 160 : 240; }
+    int frameHeight() const override { return m_toy ? m_toyH : 240; }
     // achievements: main RAM, 16-bit words as little-endian bytes
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", (const uint8_t*)m_mainram, sizeof(m_mainram) }); }
     double refreshRate() const override { return 30.0; }
     int sampleRate() const override { return 44100; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_inputs = pressed; }
+    void micInput(const int16_t* mono, size_t n, int rate) override;
+    void setWallClock(int64_t localSeconds) override;
+    bool mediaInsert(int drive, const std::string& path, std::string& error) override;
+    bool mediaSave(int drive, const std::string& path) override;
     bool saveState(std::vector<uint8_t>&) override { return false; }
     bool loadState(const std::vector<uint8_t>&) override { return false; }
 
@@ -122,9 +126,10 @@ public:
 
     // generic_spi_flash_device (HLE)
     struct SpiFlash {
-        const u8* ptr = nullptr; u32 len = 0;
+        u8* ptr = nullptr; u32 len = 0;
         u8 id[3] = { 0xc8, 0x40, 0x14 };
         int state = 0, step = 0; u32 addr = 0; u8 latch = 0, status = 0, config = 0;
+        std::vector<uint8_t> changed;    // the 4 KB sectors the game has written (the toys)
         bool macronix = false;   // the toys' MX25L64: status / configuration registers that keep what is written
         void reset() { addr = 0; state = 0; latch = 0; step = 0; }
         void write(u8 d);
@@ -157,6 +162,7 @@ public:
         }
     } m_lcdc;
     bool m_useLcdc = false, m_twoButtons = false;
+    int m_toyH = 160;     // Fuwatcho Uncho Fuwa Fuwa: 128
     bool m_toy = false;   // the 128 x 160 LCD toys (Puni Tapi-chan): plain flash, IN1 buttons
     void i80_cmd_out(u16 d) { m_lcdc.command(d); }
     void i80_data_out(u16 d) { m_lcdc.data(d); }
@@ -164,6 +170,13 @@ public:
     void port_out(int, u16) {}
     // LINEIN 5 is the battery: the toys check it is above 0x8660 (MAME reads its ADC5 as 0xffff)
     u16 adc_in(int ch) { return m_toy && ch == 5 ? 0xffff : 0; }
+    int m_loud = 0;               // frames the microphone still hears a sound
+    bool m_clock = false;         // Fuwatcho Uncho Fuwa Fuwa: a clock, a microphone and a saved game
+    int64_t m_wall = 0;           // the clock runs on while the app is closed
+    int m_wallPart = 0;
+    std::vector<int16_t> m_mic;
+    double m_micAt = 0;
+    int m_micRate = 44100;
 
     // generalplus_gpl951xx_device
     void recieve_spi_fifo_data(u8 data);

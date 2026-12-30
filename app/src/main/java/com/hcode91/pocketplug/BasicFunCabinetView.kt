@@ -21,15 +21,15 @@ import kotlin.math.min
  * white side panel, yellow / purple strips; stick, START, PUMP), CHASE (yellow cabinet, olive sign,
  * black side strips; MODE, stick, START GAME), SPY (black cabinet, silver sides with red / yellow
  * stripes; stick, a small START, GUNS, MISSILES) and BLOCKS (red cabinet, black sign, yellow side
- * strips; MOVE stick, START, rotate left, rotate right).
+ * strips; MOVE stick, START, rotate left, rotate right) and REPAIR (blue cabinet with brick walls; stick, START, FIX: our own).
  * Tap the marquee for the menu; ON/OFF resets, the sound key steps the volume.
  * Input bits as gpl951: A 0x01, B 0x02, Start 0x08, Up 0x10, Down 0x20, Left 0x40, Right 0x80.
  */
 class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
     companion object {
-        const val MAZE = 0; const val SWARM = 1; const val DIG = 2; const val CHASE = 3; const val SPY = 4; const val BLOCKS = 5
+        const val MAZE = 0; const val SWARM = 1; const val DIG = 2; const val CHASE = 3; const val SPY = 4; const val BLOCKS = 5; const val REPAIR = 6
         fun styleFor(id: String) = when (id) {
-            "bfgalaga" -> SWARM; "bfdigdug" -> DIG; "bfpacman" -> CHASE; "bfspyhnt" -> SPY; "bftetris" -> BLOCKS; else -> MAZE
+            "bfgalaga" -> SWARM; "bfdigdug" -> DIG; "bfpacman" -> CHASE; "bfspyhnt" -> SPY; "bftetris" -> BLOCKS; "fixitflx" -> REPAIR; else -> MAZE
         }
         const val A = 0x01; const val B = 0x02; const val START = 0x08; const val UP = 0x10; const val DOWN = 0x20; const val LEFT = 0x40; const val RIGHT = 0x80
         const val VOLUME_LEVELS = 4
@@ -73,6 +73,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
             CHASE -> { stick.set(300f, 540f); buttons = listOf(Btn(A, 110f, 545f, "MODE"), Btn(START, 490f, 545f, "START GAME")) }
             SPY -> { stick.set(130f, 540f); buttons = listOf(Btn(START, 260f, 552f, "START", 22f), Btn(A, 370f, 545f, "GUNS"), Btn(B, 490f, 545f, "MISSILES")) }
             BLOCKS -> { stick.set(100f, 540f); buttons = listOf(Btn(START, 230f, 545f, "START"), Btn(A, 360f, 545f, "↺"), Btn(B, 490f, 545f, "↻")) }
+            REPAIR -> { stick.set(120f, 540f); buttons = listOf(Btn(START, 250f, 552f, "START", 22f), Btn(A, 440f, 545f, "FIX")) }
             else -> { stick.set(110f, 540f); buttons = listOf(Btn(START, 300f, 545f, "START"), Btn(A, 470f, 545f, "PUMP")) }
         }
     }
@@ -83,6 +84,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
         CHASE -> Pal(0xFFF4CC1A.toInt(), 0xFFCFA210.toInt(), 0xFF0E0E0E.toInt(), 0xFF2E8A4A.toInt(), 0xFFF2D43A.toInt(), 0xFFE4202A.toInt())
         SPY -> Pal(0xFF161616.toInt(), 0xFF0A0A0A.toInt(), 0xFF0E0E0E.toInt(), 0xFFC8C8C6.toInt(), 0xFFF2B21E.toInt(), 0xFFE0302A.toInt())
         BLOCKS -> Pal(0xFFC22A2A.toInt(), 0xFF8E1C1E.toInt(), 0xFF0E0E0E.toInt(), 0xFFF2E21E.toInt(), 0xFFE88A1E.toInt(), 0xFF2A5AD8.toInt())
+        REPAIR -> Pal(0xFF2A62B8.toInt(), 0xFF183E7C.toInt(), 0xFF8A3A26.toInt(), 0xFF5E2416.toInt(), 0xFFF2C21E.toInt(), 0xFFE8E4D8.toInt())
         else -> Pal(0xFF161616.toInt(), 0xFF0A0A0A.toInt(), 0xFF6A4CA8.toInt(), 0xFF3FA04A.toInt(), 0xFFF5DC2A.toInt(), 0xFFD8352A.toInt())
     }
 
@@ -167,6 +169,13 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
         c.restore()
     }
 
+    private fun bricks(c: Canvas, r: RectF) {
+        p.color = pal.c2; c.drawRect(r, p); c.save(); c.clipRect(r); p.color = pal.c1
+        var y = r.top; var n = 0
+        while (y < r.bottom) { var x = r.left - if (n % 2 == 0) 0f else 17f; while (x < r.right) { c.drawRect(x + 1f, y + 1f, x + 32f, y + 14f, p); x += 34f }; y += 16f; n++ }
+        c.restore()
+    }
+
     private fun drawMarquee(c: Canvas) {
         when (style) {
             MAZE -> {
@@ -200,6 +209,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
                 p.color = pal.c3; c.drawRect(260f, 76f, 545f, 82f, p)
                 p.color = pal.c4; c.drawRect(200f, 112f, 545f, 118f, p)
             }
+            REPAIR -> { bricks(c, marquee); p.color = pal.c3; c.drawRoundRect(170f, 52f, 430f, 118f, 14f, 14f, p); t.color = 0xFF183E7C.toInt(); t.textSize = 40f; c.drawText("HANDYMAN", 300f, 99f, t) }
             else -> {    // BLOCKS: black sign between the red uprights, a few blocks in the corners
                 p.color = 0xFF0C0C0C.toInt(); c.drawRect(marquee, p)
                 p.color = 0xFF1C1C1C.toInt(); c.drawRect(marquee.left + 8f, marquee.top + 8f, marquee.right - 8f, marquee.bottom - 8f, p)
@@ -255,6 +265,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
                 p.color = pal.c4; c.drawRect(r.left, r.top + 110f, r.right, r.top + 116f, p)
                 p.color = pal.c3; c.drawRect(r.left, r.top + 118f, r.right, r.top + 122f, p)
             }
+            REPAIR -> for (r in listOf(leftStrip, rightStrip)) { bricks(c, r); for (k in 0..1) { val y = r.top + 24f + k * 106f; p.color = pal.c4; c.drawRect(r.centerX() - 24f, y, r.centerX() + 24f, y + 76f, p); p.color = 0xFF16304E.toInt(); c.drawRect(r.centerX() - 18f, y + 6f, r.centerX() + 18f, y + 70f, p); p.color = pal.c4; c.drawRect(r.centerX() - 18f, y + 35f, r.centerX() + 18f, y + 41f, p) } }
             else -> {    // BLOCKS: yellow strips with a stack of coloured blocks at the bottom
                 p.color = pal.c2; c.drawRect(r, p)
                 val cols = intArrayOf(0xFF2A5AD8.toInt(), 0xFFE0302A.toInt(), 0xFF3FA04A.toInt(), 0xFF8A3AC8.toInt(), 0xFFE88A1E.toInt())
@@ -301,6 +312,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
                 p.color = 0xFF0A0A0A.toInt(); c.drawRect(45f, 490f, 555f, 595f, p)
                 p.color = 0xFF14301C.toInt(); c.drawRect(300f, 500f, 545f, 504f, p); c.drawRect(300f, 582f, 545f, 586f, p)
             }
+            REPAIR -> { p.color = pal.dark; c.drawRoundRect(45f, 488f, 555f, 595f, 12f, 12f, p); p.color = pal.c3; c.drawRect(60f, 500f, 540f, 504f, p); c.drawRect(60f, 580f, 540f, 584f, p) }
             else -> {    // BLOCKS: black panel with an orange line and blocks between the keys
                 p.color = 0xFF0E0E0E.toInt(); c.drawRect(45f, 488f, 555f, 595f, p)
                 val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = pal.c3 }

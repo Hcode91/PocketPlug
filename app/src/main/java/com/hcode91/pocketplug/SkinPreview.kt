@@ -67,6 +67,7 @@ object SkinPreview {
         Skin.LETS_TV -> stack(ctx, tv(ctx) to 0.92f, LetsTvView(ctx, m.badge) to 0.8f)
         Skin.JOYSTICK_TV -> stack(ctx, tv(ctx) to 0.92f, JoystickPadView(ctx) to 0.8f)
         Skin.C64DTV -> stack(ctx, tv(ctx) to 0.92f, DtvJoystickView(ctx) to 0.8f)
+        Skin.HAND_CAMERA -> stack(ctx, tv(ctx) to 0.92f, HandCameraView(ctx, m.id == "dbzscout") to 0.8f)
         Skin.CAMERA_TOY -> CameraToyView(ctx, m.id == "fairicam")
         Skin.PAD_TV -> HhSkin.forMachine(m.id)!!.let { sk -> stack(ctx, tv(ctx) to 0.92f, HhView(ctx, sk, 8, 8) to sk.h / sk.w) }
         Skin.GLOBE -> stack(ctx, tv(ctx) to 0.75f, GlobeView(ctx) to 1.3f)

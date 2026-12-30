@@ -1,0 +1,5 @@
+# Orb Gaming Finger Dancing (VT32). 0x61 is the screen (7 = playing, 8 = results), 0xc2 the perfects, 0xce the misses, 0xda the longest combo.
+perfect10 | Light Fingers | Hit 10 perfects in one song | 15 | u8[0x61]==8 && u8[0xc2]>=10 && u8[0xc3]==0 @60
+perfect50 | Finger on the Pulse | Finish a song with 50 perfects or more | 35 | u8[0x61]==8 && u8[0xc2]>=50 && u8[0xc3]==0 @60
+combo8 | Digital Disco | Finish a song with a combo of 8 or more | 20 | u8[0x61]==8 && u8[0xda]>=8 && u8[0xdb]==0 @60
+combo40 | Thumbs of Fire | Finish a song with a combo of 40 or more | 60 | u8[0x61]==8 && u8[0xda]>=40 && u8[0xdb]==0 @60

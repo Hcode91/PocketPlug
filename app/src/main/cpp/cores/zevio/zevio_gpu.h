@@ -1,7 +1,7 @@
 // PocketPlug - ZEVIO graphics: display list interpreter and software 3D
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
-// Worked out from the program of the Epoch TV Globe; no documentation of this chip is public. Video memory is 6 MB of main RAM,
+// Worked out from the program of the Epoch TV Globe; no documentation of this chip is public. Video memory is 8 MB of main RAM,
 // 1024 halfwords to a line; both picture buffers, the textures and the palettes live there. Colours are 555 with red lowest.
 //
 // Numbers in the lists are 16-bit floats of the chip's own kind: sign, 6 bits of exponent (bias 31), 9 bits of fraction.
@@ -20,7 +20,7 @@ inline uint32_t asBits(float f) { uint32_t v; std::memcpy(&v, &f, 4); return v; 
 
 class Gpu {
 public:
-    static constexpr int PITCH = 1024, LINES = 3072, DEPTH_LINES = 720;
+    static constexpr int PITCH = 1024, LINES = 4096, DEPTH_LINES = 720;
 
     void attach(uint8_t* ram, uint32_t mask, uint32_t vram) { m_ram = ram; m_mask = mask; m_vram = reinterpret_cast<uint16_t*>(ram + vram); }
     void reset();
@@ -32,6 +32,8 @@ public:
         uint32_t mode;
         int32_t upX, upY, upW, upH, upN;
         uint32_t up32;
+        uint32_t table;                       // the corners that numbered models use
+        uint32_t outTo;                       // where turned corners go
     } s {};
     void refresh() { apply(); }               // after a state was loaded
     std::vector<float> depth = std::vector<float>(size_t(PITCH) * DEPTH_LINES);
@@ -51,6 +53,7 @@ private:
     void fill(const Vtx& a, const Vtx& b, const Vtx& c, bool box = false);
     void poly(uint32_t cmd, uint32_t& p);
     void model(uint32_t cmd, uint32_t& p);
+    void transform(uint32_t cmd, uint32_t& p);
     void upload(uint32_t from, uint32_t count);
 
     uint8_t* m_ram = nullptr;

@@ -1,0 +1,4 @@
+# Basic Fun Fix It Felix Jr. (GPL951). 0x30a4 is the high score and 0x30a8 the score, both in hundreds.
+fix1k | Handyman | Score 1,000 points | 10 | u16[0x30a8]>=10 && u16[0x30a8]<10000 @10
+fix5k | Pane Relief | Score 5,000 points | 25 | u16[0x30a8]>=50 && u16[0x30a8]<10000 @10
+fix20k | Golden Hammer | Score 20,000 points | 60 | u16[0x30a8]>=200 && u16[0x30a8]<10000 @10

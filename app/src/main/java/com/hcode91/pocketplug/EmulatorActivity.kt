@@ -202,6 +202,7 @@ class EmulatorActivity : Activity() {
         if (Translations.isOn(this, machine.id)) applyTranslation(true)
         if (machine.skin == Skin.DS) startDs(if (machine.media == MediaKind.CARTRIDGE && paths.size > RomStore.present(this, machine).size) paths.last() else null)
         if (hasSaveChip && saveChipFile().exists()) Native.mediaInsert(handle, 0, saveChipFile().absolutePath)
+        if (machine.id == "flufflav") setZodiacClock()
         if (machine.id == "ewalk2tv") setZodiacClock()            // the pedometer's clock goes on while the app is closed
         if (machine.id == "epo_mail") getSharedPreferences("settings", MODE_PRIVATE).getInt("epo_mail_mascot", 0).let { if (it in 1..12) plugMascot(it) }
 
@@ -213,6 +214,7 @@ class EmulatorActivity : Activity() {
             scanlines = prefs.getBoolean("scanlines", true)
             onMenu = { showMenu() }
             if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
+            if (handCamera) hands = newHands()
         }
 
         when (machine.skin) {
@@ -753,6 +755,16 @@ class EmulatorActivity : Activity() {
                     add(m, 0.8f)
                 })
             }
+            Skin.HAND_CAMERA -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                val m = HandCameraView(this, machine.id == "dbzscout").apply { onHand = ::handAt; onSeen = { setTouch(0, it) } }
+                handCam = m
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.92f)
+                    add(m, 0.8f)
+                })
+            }
             Skin.LETS_TV -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val m = LetsTvView(this, machine.badge).apply {
@@ -1268,6 +1280,9 @@ class EmulatorActivity : Activity() {
     /** the air cannon: a finger on the picture aims it, pulls its trigger and shouts */
     private val airCannon get() = machine.id == "epo_dmon"
 
+    /** the potty doors: calling the pet by its name */
+    private val callsPet get() = machine.id == "flufflav"
+
     /** the karaoke microphones; the first has no songs of its own */
     private val singMic get() = machine.id == "ekara" || machine.id == "ekarag" || machine.id == "ekaraphs"
 
@@ -1319,6 +1334,14 @@ class EmulatorActivity : Activity() {
             .setOnCancelListener { paused = false }.show()
     }
 
+    /** the battle toys: a camera looks for the player's hands, which are the fingers on the picture or on the sensor's window */
+    private val handCamera get() = machine.skin == Skin.HAND_CAMERA
+    private var handCam: HandCameraView? = null
+    private val handAxis = FloatArray(6)
+    private val padHand = floatArrayOf(0.35f, 0.5f, 0.65f, 0.5f)
+    private fun newHands() = HandTracker({ h, x, y -> handAt(h, x, y); handCam?.show(h, x, y) }, { m -> setTouch(1, m) })
+    private fun handAt(h: Int, x: Float, y: Float) { padHand[h * 2] = x; padHand[h * 2 + 1] = y; if (handle != 0L) Native.setAnalog(handle, h, x, y) }
+
     private fun aimGun(down: Boolean, x: Float, y: Float) {
         if (airCannon) {
             if (handle != 0L) Native.setAnalog(handle, 0, 2 * x - 1, 2 * y - 1)
@@ -1352,7 +1375,8 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_tetr" || machine.id == "epo_tfit" || machine.id == "epo_tfp2" || machine.id == "epo_tp2s" || machine.id == "epo_tp2p" ||
         machine.id == "epo_quiz" || machine.id == "epo_sdb" || machine.id == "epo_rgfj" || machine.id == "epo_ntpj" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" ||
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
-        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob"
+        machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
+        machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep"
     private fun saveChipFile() = java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -1420,6 +1444,7 @@ class EmulatorActivity : Activity() {
                 val b = when (machine.id) {
                     "epo_epp", "epo_epps", "epo_epp2", "epo_epp3" -> 1 shl if (n > 0) 16 else 20
                     "epo_golf", "epo_rgfj" -> 1 shl (16 + n)
+                    "poemgolf" -> 1 shl (19 + n)
                     "epo_stad" -> 1 shl 16
                     "ewalk2tv" -> 1 shl 17                     // a step
                     "epo_tfit" -> 1 shl (18 + n)
@@ -1438,7 +1463,22 @@ class EmulatorActivity : Activity() {
         override fun onAccuracyChanged(s: Sensor?, a: Int) {}
     }
 
-    private val racketGame get() = machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
+    /** the golf club dragged on the pad: it hits when it is quickest, harder the quicker, to the side it leans to */
+    private var clubPeak = 0f
+    private var clubLean = 0f
+    private var clubWait = 0
+    private fun swingClub(v: HhView) {
+        val (dx, dy) = v.takeRoll(0)
+        if (clubWait > 0) { if (--clubWait == 26) setTouch(2, 0); return }
+        val up = -dy
+        if (up > clubPeak) { clubPeak = up; clubLean = dx / up }
+        else if (clubPeak > 14f && up < clubPeak * 0.6f) {
+            Native.setAnalog(handle, 0, (clubLean * 1.6f).coerceIn(-1f, 1f), ((clubPeak - 14f) / 90f).coerceIn(0f, 1f))
+            setTouch(2, 1 shl 18); clubPeak = 0f; clubWait = 30
+        } else if (up <= 0f) clubPeak = 0f
+    }
+
+    private val racketGame get() = machine.id == "poemgolf" || machine.id == "conyteni" || machine.id == "conyping" || machine.id.startsWith("epo_epp") || machine.id == "epo_ebox" ||
         machine.id == "epo_esdx" || machine.id == "epo_esht" || machine.id == "epo_fish" || machine.id == "epo_efdx" || machine.id == "epo_golf" || machine.id == "epo_hamd" ||
         machine.id == "epo_rgfj" || machine.id == "epo_stad" || machine.id == "epo_strk" || machine.id == "epo_tenn" || machine.id == "epo_tfit" || machine.id == "epo_sskj" || machine.id == "epo_ssk2" || walks
     private val walks get() = machine.id == "ewalk2tv"
@@ -2972,6 +3012,12 @@ class EmulatorActivity : Activity() {
                         rolled = if (on) rolled or (1 shl b) else rolled and (1 shl b).inv()
                     }
                 }
+                if (handCamera) for (h in 0..1) {
+                    val ax = if (h == 0) handAxis[0] + handAxis[4] else handAxis[2]; val ay = if (h == 0) handAxis[1] + handAxis[5] else handAxis[3]
+                    if (ax * ax + ay * ay > 0.04f) { val x = (padHand[h * 2] + ax * 0.018f).coerceIn(0f, 1f); val y = (padHand[h * 2 + 1] + ay * 0.024f).coerceIn(0f, 1f); handAt(h, x, y); handCam?.show(h, x, y) }
+                    if (handCam?.padHands != keyInputs and 3) handCam?.padHands = keyInputs and 3
+                }
+                if (machine.id == "poemgolf") padTv?.let { v -> swingClub(v) }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
@@ -3182,7 +3228,7 @@ class EmulatorActivity : Activity() {
 
     /** The e-kara is a microphone: with a song cartridge in, the phone's stands in for it (asking the first time). */
     private fun startSingMic() {
-        if (!(singMic || airCannon) || (machine.id == "ekara" && cartFile == null) || dsMic != null || handle == 0L) return
+        if (!(singMic || airCannon || callsPet) || (machine.id == "ekara" && cartFile == null) || dsMic != null || handle == 0L) return
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) { openMic(); return }
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         if (prefs.getBoolean("singmic_asked", false)) return
@@ -3322,6 +3368,7 @@ class EmulatorActivity : Activity() {
             aspect = PictureView.defaultAspect(fw, fh)
             onTap = { showMenu() }
             if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
+            if (handCamera) hands = newHands()
         }
     }
 
@@ -3974,6 +4021,12 @@ class EmulatorActivity : Activity() {
         }
         Skin.ABL_TV -> AblPadView.keyBit(machine.badge, code)
         Skin.LETS_TV -> LetsTvView.keyBit(machine.badge, code)
+        Skin.HAND_CAMERA -> when (code) {                          // the shoulders or X and A open the hands; the sticks move them
+            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 1
+            KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_X -> 2
+            KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_SPACE -> 3
+            else -> 0
+        }
         Skin.FLIGHT_STICK -> FlightStickView.keyBit(code)
         Skin.KEYCHAIN -> KeychainGameView.keyBit(code)
         Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
@@ -4333,6 +4386,12 @@ class EmulatorActivity : Activity() {
             val at = android.graphics.PointF((0.5f + 0.6f * (if (left) sx else rx)).coerceIn(0f, 1f), (0.5f + 0.6f * (if (left) sy else ry)).coerceIn(0f, 1f))
             Native.setAnalog(handle, 2, at.x, at.y)
             tv.cross = at; picture?.cross = at; secondPicture?.cross = at
+            return true
+        }
+        if (handCamera && event.action == android.view.MotionEvent.ACTION_MOVE &&
+            (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
+            // the left stick or the pad moves the left hand, the right stick the right one
+            for (i in 0..5) handAxis[i] = event.getAxisValue(intArrayOf(android.view.MotionEvent.AXIS_X, android.view.MotionEvent.AXIS_Y, android.view.MotionEvent.AXIS_Z, android.view.MotionEvent.AXIS_RZ, android.view.MotionEvent.AXIS_HAT_X, android.view.MotionEvent.AXIS_HAT_Y)[i])
             return true
         }
         if (airCannon && event.action == android.view.MotionEvent.ACTION_MOVE &&

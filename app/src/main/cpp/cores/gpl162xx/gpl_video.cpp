@@ -80,6 +80,8 @@ void gcm394_base_video_device::device_start(SpgMachine& m)
 
 void gcm394_base_video_device::device_reset()
 {
+	m_renderer->device_reset();
+
 	for (int i = 0; i < 4; i++)
 	{
 		m_tmap0_regs[i] = 0x0000;

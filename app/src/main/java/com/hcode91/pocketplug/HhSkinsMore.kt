@@ -63,6 +63,7 @@ internal fun hhSkinMore(id: String): HhSkin? = when (id) {
     "epo_stad", "epo_strk", "epo_tenn", "epo_quiz", "epo_sdb", "epo_rgfj", "epo_ntpj", "epo_pabj", "epo_sskj", "epo_ssk2",
     "epo_tetr", "epo_tfit", "epo_tfp2", "epo_tp2s", "epo_tp2p" -> plugToySkin(id)
     "evio", "exsprt48", "fccomp88", "fapocket", "f5_620", "f2pbball", "f3in1", "ewalk2tv" -> violinAndPadSkin(id)
+    "poemgolf", "marimba", "flufflav", "fcpocket", "fingerd", "flash", "fingbowl" -> clubAndCampSkin(id)
     "dvnimbus", "denv150", "dgun2500", "dgun2561", "dgun2573", "dgun2869", "dgun2953", "dgun2959", "dgun806", "dgun851", "dgun853" -> gamePadSkin(id)
     else -> monsterPetSkin(id)
 }

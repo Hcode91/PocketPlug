@@ -17,11 +17,11 @@
 class ZevioCore : public Core, private didj::Bus {
 public:
     struct Config {
-        std::string bootName, nandName;
+        std::string bootName, nandName, eepromName;
         uint32_t idleLoop = 0;            // the last instruction of the main loop ...
         uint32_t idleTable = 0;           // ... which calls the four functions listed here; none = nothing to do until an interrupt
     };
-    explicit ZevioCore(const Config& c) : m_cfg(c), m_cpu(this) {}
+    explicit ZevioCore(const Config& c) : m_cfg(c), m_cpu(this) { if (c.nandName.empty()) { m_w = 320; m_h = 240; m_fb.assign(320 * 240, 0xff000000); } }
     ~ZevioCore() override;
 
     bool wantsRomPaths() const override { return true; }
@@ -29,13 +29,14 @@ public:
     void reset() override;
     void runFrame() override;
     const uint32_t* frameBuffer() const override { return m_fb.data(); }
-    int frameWidth() const override { return W; }
-    int frameHeight() const override { return H; }
+    int frameWidth() const override { return m_w; }
+    int frameHeight() const override { return m_h; }
     double refreshRate() const override { return 60.0; }
     int sampleRate() const override { return 44100; }
     int audioChannels() const override { return 2; }
     size_t readAudio(int16_t* out, size_t maxSamples) override;
     void setInputs(uint32_t pressed) override { m_in = pressed; }
+    void setAnalog(int stick, float x, float y) override { if (stick >= 0 && stick < 2) { m_handX[stick] = x; m_handY[stick] = y; } }     // the toys' hands, 0-1 over the picture
     void keyEvent(int code, bool down) override;              // the pen on a dot code (0-FFFh)
     void setOption(int id, int value) override;               // CHANNEL, ANGLE
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_ram.data(), m_ram.size() }); out.push_back({ "save", m_eeprom.data, sizeof m_eeprom.data }); }
@@ -51,10 +52,13 @@ public:
     // bits of setInputs; the first twelve are pads the pen touches
     enum : uint32_t { UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, OK = 0x10, BACK = 0x20, NEAR = 0x40, FAR = 0x80, OPTIONS = 0x100, HERITAGE = 0x200, DINOSAUR = 0x400, BEETLE = 0x800,
         CHANNEL_UP = 0x1000, CHANNEL_DOWN = 0x2000, SPIN_LEFT = 0x4000, SPIN_RIGHT = 0x8000 };
+    enum : uint32_t { HAND0 = 1, HAND1 = 2 };      // the toys: hands in front of the camera
     enum { OPT_CHANNEL = 100, OPT_ANGLE = 101 };
 
 private:
+    bool start();
     uint8_t* page_ptr(uint32_t a) override;
+    bool page_readonly(uint32_t a) override { return a < 0x800000; }
     uint32_t read32(uint32_t a) override;
     uint16_t read16(uint32_t a) override;
     uint8_t read8(uint32_t a) override;
@@ -81,6 +85,9 @@ private:
     void block(int n);
     void mix(int n);
     void picture();
+    void camera();
+    size_t gpuState() const;
+    bool toy() const { return m_cfg.nandName.empty(); }
 
     struct Timer { uint32_t v, div, ctl, v2, div2, ctl2, cmp[6], load, acc, acc2; };
     struct Voice { uint32_t start, end, loop, ctl, pitch, env, release, volume; uint32_t at, frac; int32_t pred, index, a, b, level; uint8_t state, nibble; };
@@ -95,11 +102,16 @@ private:
     GlobeEnglish m_english;
     int m_strings = 0;                        // frames until the program's strings are looked at again; 0 = nothing to write
     zevio::Gpu m_gpu;
+    int m_w = W, m_h = H;                     // the toys without NAND show 320 x 240
     std::vector<uint32_t> m_fb = std::vector<uint32_t>(W * H, 0xff000000);
     std::vector<int16_t> m_audio;
     I2cMem24C16 m_eeprom;
     uint32_t m_in = 0, m_lastIn = 0;
     bool m_eepromDirty = false;
+    float m_handX[2] = { 0.35f, 0.65f }, m_handY[2] = { 0.5f, 0.5f };
+    std::deque<uint8_t> m_serial;             // the camera's bytes on their way
+    int m_serialAcc = 0, m_serialReady = 0;
+    int m_beam = 0;                           // cycles since the picture began
     std::deque<int> m_touches;                // codes to be touched one after another
     int m_down = -1, m_hold = 0, m_gap = 0;
 

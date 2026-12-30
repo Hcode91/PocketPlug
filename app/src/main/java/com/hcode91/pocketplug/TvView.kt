@@ -25,6 +25,8 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
     var onMenu: (() -> Unit)? = null
     /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
     var onAim: ((Boolean, Float, Float) -> Unit)? = null
+    /** games whose camera sees the hands: the fingers on the picture */
+    var hands: HandTracker? = null
     /** where a pad's stick is aiming (0-1), or null */
     var cross: android.graphics.PointF? = null
         set(v) { field = v; postInvalidate() }
@@ -161,6 +163,7 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
     private var aiming = false
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        hands?.let { if (it.onTouch(e, screen)) return true }
         onAim?.let { if (e.actionMasked == MotionEvent.ACTION_DOWN) aiming = screen.contains(e.x, e.y)
             if (aiming) { aimTouch(e, screen, it); return true } }
         if (e.actionMasked == MotionEvent.ACTION_UP) {

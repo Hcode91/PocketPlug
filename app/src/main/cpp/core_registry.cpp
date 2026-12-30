@@ -373,6 +373,26 @@ Core* createCore(const std::string& id)
         if (id == "dgun851" || id == "dgun853") c.crypt = 0;       // JungleTac: opcode bits 5 and 6 swapped
         return new Vt369Core(c);
     }
+    if (id == "fcpocket") {   // FC Pocket 600 in 1 (VT32, two halves of 32 MB, a switch picks between two sets of games)
+        Vt369Config c;
+        c.romName = "s29gl01gp.bin";
+        c.romSize = 0x4000000;       // the other half of the chip is empty
+        c.soc = 2;
+        c.vt09 = c.vt32 = true;
+        c.palMode = 2;
+        c.bank412c = 0xfe;
+        return new Vt369Core(c);
+    }
+    if (id == "fingerd") {    // Orb Gaming Finger Dancing (VT32, 32 MB)
+        Vt369Config c;
+        c.romName = "s29gl256n11tai02.u2";
+        c.romSize = 0x2000000;
+        c.streams = true;
+        c.soc = 2;
+        c.vt09 = c.vt32 = true;
+        c.palMode = 2;
+        return new Vt369Core(c);
+    }
     if (id == "dgun2573") {   // My Arcade Gamer V (VT32, 32 MB)
         Vt369Config c;
         c.romName = "myarcadegamerportable_s29gl256p10tfi01_0001227e.bin";
@@ -671,6 +691,25 @@ Core* createCore(const std::string& id)
         c.idleTable = 0x100be8e0;
         return new ZevioCore(c);
     }
+    if (id == "dbzscout" || id == "dbzonep") {      // Bandai Battle Taikan Kamehameha toys (Koto, ZEVIO chip, 8 MB, a camera for the hands)
+        ZevioCore::Config c;
+        const bool scouter = id == "dbzscout";
+        c.bootName = scouter ? "mr27t6402l.ic6" : "mr27t6402l.u1";
+        c.eepromName = "s24cs16a.u6";
+        c.idleLoop = scouter ? 0x1007b460 : 0x100abc0c;
+        c.idleTable = scouter ? 0x100f9798 : 0x101422a0;
+        return new ZevioCore(c);
+    }
+    if (id == "marimba" || id == "poemgolf") {      // Konami Marimba Tengoku, Soukai Golf Champ (Hudson / Konami POEMS chip, a 24C08)
+        PoemsCore::Config c;
+        const bool golf = id == "poemgolf";
+        c.romName = golf ? "poems_golf.u2" : "marimbatengoku.u2";
+        c.eepromName = golf ? "at24c08a.u3" : "at24c08a.u4";
+        if (!golf) c.romSize = 0x800000;
+        c.swing = golf;
+        return new PoemsCore(c);
+    }
+    if (id == "fixitflx" || id == "flufflav") return new Gpl951Core(id);      // Generalplus GPL951xx
     if (id == "ewalk2tv") {      // Konami Kenshinkeikaku TV (Hudson / Konami POEMS chip, 4 MB, a link to a pedometer)
         PoemsCore::Config c;
         c.romName = "poem.u2";
@@ -808,7 +847,7 @@ Core* createCore(const std::string& id)
         return new XavixCore(c);
     }
     if (HhMm76Core::known(id)) return new HhMm76Core();         // Kmart Dunk 'n Sunk (Rockwell MM76EL)
-    if (HhPic1655Core::known(id)) return new HhPic1655Core();   // Kmart Dr. Dunk (GI PIC1655A)
+    if (HhPic1655Core::known(id)) return new HhPic1655Core(id);   // Kmart Dr. Dunk, Ideal Flash (GI PIC1655A)
     if (id == "duelmast") {   // Takara Duel Masters: Duel Station (SSD 2000, 2 MB, 24C04, card scanner)
         XavixCore::Config c;
         c.romName = "duelmasters.u4";

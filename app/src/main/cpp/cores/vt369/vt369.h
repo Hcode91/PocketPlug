@@ -56,7 +56,9 @@ struct Vt369Config {
     bool plainNes() const { return board == 4 || board == 8; }
     // VT42xx boards with two 16 MB halves: a $412c bit (MAME bittboy_412c_w: 0x04) picks the half
     // 0xff: Family Pocket's four quarters (bits 0 and 1), and a switch read back on bit 3 (option 0)
+    // 0xfe: FC Pocket's two halves of 32 MB (bit 0), with the switch on $412d
     uint8_t bank412c = 0;
+    bool streams = false;          // vt32: the two sample players of $4031-$4039 (Finger Dancing's songs)
     bool vt32 = false;             // soc 2 + vt09: the VT32 (keyed opcodes, 8 KB of RAM, MMC1/UNROM/CNROM modes, packed 256-colour menu mode)
     bool padBoth = false;          // soc 2: the one handset answers on both pad ports (DGUN-2500: its sports games only read the second)
     bool bank4152 = false;         // soc 0: $4152 bit 0 picks the 32 MB half
@@ -88,7 +90,7 @@ public:
         if (id != 0) return;
         const bool was = m_cartSwitch;
         m_cartSwitch = value != 0;
-        if (m_cfg.bank412c == 0xff && was != m_cartSwitch) reset();      // the Family Pocket reads its switch when it starts
+        if (m_cfg.bank412c >= 0xfe && was != m_cartSwitch) reset();      // the Family Pocket and FC Pocket read their switch when they start
     }
     // board 5: stick 2 = where the gun points on the picture (0-1)
     void setAnalog(int stick, float x, float y) override { if (stick == 2) { m_gunX = x; m_gunY = y; } }
@@ -143,6 +145,7 @@ private:
         uint8_t chrScramble, r4132, r4134, mmc1Shift, mmc1Control, mmc1Prg, key, keyNext;
     } m_v32;
     void v32DrawBackground(uint8_t* lp);
+    void v32DrawSprites(const uint8_t* lp);
     void v32Mapper(uint16_t offset, uint8_t data);
     float m_gunX = 0.5f, m_gunY = 0.5f;
     int m_gunHold = 0; uint32_t m_gunHeld = 0;
@@ -327,7 +330,7 @@ private:
     std::vector<int16_t> m_audio;
     int64_t m_cpuDot = 0;          // CPU's position (dots) within the frame loop
 
-    uint8_t progRead(uint32_t addr) const { addr = (addr & (m_cfg.bank412c ? 0xffffffu : 0x1ffffffu)) | m_s.ahigh; return m_rom[addr & (m_rom.size() - 1)]; }
+    uint8_t progRead(uint32_t addr) const { addr = (addr & (m_cfg.bank412c && m_cfg.bank412c != 0xfe ? 0xffffffu : 0x1ffffffu)) | m_s.ahigh; return m_rom[addr & (m_rom.size() - 1)]; }
     int relative() const { return (m_s.relative[0] + ((m_s.relative[1] & 0x0f) << 8)) * 0x2000; }
 
     // SoC
@@ -423,6 +426,11 @@ private:
     void apuWrite(int offset, uint8_t value);
     uint8_t apuStatus();
     void apuSync();
+    void streamWrite(uint16_t a, uint8_t d);
+    float streamMix();
+    struct Stream { uint32_t at, acc; int32_t pred, low, high, before; uint32_t count, quiet; uint8_t index, volume, on, nibble; };
+    Stream m_str[2] {};
+    uint8_t m_strAddr[3] {}, m_strRate = 12;
     void ppByte(uint8_t b);
     static constexpr int PP_FIFO_FULL = 64;
     static constexpr uint32_t PP_RATE = 12000;

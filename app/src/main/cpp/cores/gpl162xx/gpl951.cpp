@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "gpl951.h"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 
@@ -13,7 +14,9 @@ static bool dbg951() { static int d = getenv("GPLDBG") ? 1 : 0; return d; }
 Gpl951Core::Gpl951Core(const std::string& id)
 {
     m_useLcdc = id == "bftetris";
-    m_toy = id == "bubltea";
+    m_toy = id == "bubltea" || id == "flufflav";
+    m_clock = id == "flufflav";
+    m_toyH = id == "flufflav" ? 128 : 160;
     m_twoButtons = id == "bfspyhnt" || id == "bftetris";   // their second button is IN2 0x4000
     m_mainspace.c = this;
     m_chx.c = this;
@@ -36,7 +39,7 @@ Gpl951Core::Gpl951Core(const std::string& id)
     m_video.set_video_space(&m_mainspace);
     m_video.set_disallow_resolution_control();
     m_bitmap.assign(640 * 480, 0);
-    m_out.assign(m_toy ? 128 * 160 : 320 * 240, 0xff000000u);
+    m_out.assign(m_toy ? 128 * m_toyH : 320 * 240, 0xff000000u);
 }
 
 bool Gpl951Core::load(const std::vector<RomFile>& roms, std::string& error)
@@ -63,7 +66,7 @@ bool Gpl951Core::load(const std::vector<RomFile>& roms, std::string& error)
     m_spiregion = m_spi.data(); m_spisize = size;
     m_flash.ptr = m_spiregion; m_flash.len = size;
     { u8 cap = 0x14; while ((1u << cap) < size && cap < 0x19) cap++; m_flash.id[2] = cap; }   // 25Q80 0x14, 25Q16 0x15
-    if (m_toy) { m_flash.id[0] = 0xc2; m_flash.id[1] = 0x20; m_flash.macronix = true; }   // Macronix MX25L64
+    if (m_toy) { m_flash.changed.assign(size >> 12, 0); m_flash.id[0] = 0xc2; m_flash.id[1] = 0x20; m_flash.macronix = true; }   // Macronix MX25L64
     startDevices();
     reset();
     return true;
@@ -112,7 +115,7 @@ void Gpl951Core::reset()
     m_int_priority_1 = m_int_priority_2 = m_int_priority_3 = 0; m_misc_int_ctrl = 0; m_pllchange = 0; m_tft_rgb_ctrl = 0;
     for (int i = 0; i < 6; i++) { m_io_dir[i] = 0; m_io_attrib[i] = 0; }
     m_chx.reset();
-    m_rtc = Rtc();
+    if (!m_clock) m_rtc = Rtc();
     m_flash.reset();
     for (int j = 0; j < 4; j++) { for (int i = 0; i < 8; i++) m_dma_params[i][j] = 0; m_dma_latched[j] = false; }
     m_system_dma_memtype = 0; m_dma_status = 0;
@@ -148,7 +151,8 @@ u16 Gpl951Core::port_in(int port)
 {
     if (m_toy) {
         // Puni Tapi-chan, IN1 (active low): 0x08 Power / Next, 0x10 the middle button, 0x20 Increase Value,
-        // 0x40 Back. App bits: 0x01 Next, 0x02 middle, 0x04 Increase, 0x08 Back
+        // 0x40 Back; Fuwatcho Uncho Fuwa Fuwa: 0x08 left and the flush, 0x10 right, 0x20 decide, 0x40 back. App bits: 0x01 Next, 0x02 middle, 0x04 Increase, 0x08 Back
+        if (port == 5 && m_clock) return m_loud > 0 || (m_inputs & 0x10) ? 0x7fff : 0xffff;      // its microphone; app bit 0x10 stands in for a sound
         if (port != 1) return 0xffff;
         u16 v = 0xffff;
         if (m_inputs & 0x01) v &= u16(~0x08);
@@ -221,7 +225,22 @@ void Gpl951Core::SpiFlash::write(u8 d)
         else if (step == 0) { status = u8((d & 0xfc)); step++; }
         else if (step == 1) { config = d; step++; }
         break;
-    default:   // page program, sector erase, ...: the flash stays read-only
+    case 0x02: case 0x20: case 0x52: case 0xd8: {   // page program, erase 4, 32 or 64 KB: only the toys keep something
+        if (step < 3) { addrStep(); if (state == 0x02 || step < 3) break; }
+        else if (state != 0x02) break;
+        if (changed.empty() || !(status & 2)) break;
+        if (state == 0x02) {
+            ptr[addr & (len - 1)] &= d;
+            changed[(addr & (len - 1)) >> 12] = 1;
+            addr = (addr & ~0xffu) | ((addr + 1) & 0xff);
+        } else {
+            const u32 n = state == 0x20 ? 0x1000 : state == 0x52 ? 0x8000 : 0x10000, a = addr & (len - 1) & ~(n - 1);
+            std::memset(ptr + a, 0xff, n);
+            for (u32 k = 0; k < n; k += 0x1000) changed[(a + k) >> 12] = 1;
+        }
+        break;
+    }
+    default:
         break;
     }
 }
@@ -302,7 +321,7 @@ void Gpl951Core::vblank_begin()
     update_partial(m_screen.m_vis_bottom);
     if (m_toy) {
         // the 128 x 160 LCD shows the top left of the picture
-        for (int y = 0; y < 160; y++)
+        for (int y = 0; y < m_toyH; y++)
             for (int x = 0; x < 128; x++) m_out[size_t(y) * 128 + x] = m_bitmap[size_t(y) * 640 + x] | 0xff000000u;
     } else
     for (int y = 0; y < 240; y++)
@@ -327,8 +346,62 @@ void Gpl951Core::vblank_end()
     m_screen.m_frame_number++;
 }
 
+// ---- the toys: microphone, clock, and what the game writes into its flash ----
+
+void Gpl951Core::micInput(const int16_t* mono, size_t n, int)
+{
+    // Fuwatcho Uncho Fuwa Fuwa only hears whether there is a sound (port F, bit 15)
+    for (size_t i = 0; i < n; i++) if (std::abs(int(mono[i])) > 5000) { m_loud = 3; break; }
+}
+
+void Gpl951Core::setWallClock(int64_t t)
+{
+    if (!m_clock) return;
+    if (m_wall && t > m_wall) m_rtc.m_timerval += uint64_t(std::min<int64_t>(t - m_wall, 10ll * 366 * 86400)) * 32768;
+    m_wall = t;
+}
+
+static const char TOY_ID[8] = { 'G', '9', '5', '1', 'T', 'O', 'Y', 1 };
+
+bool Gpl951Core::mediaInsert(int drive, const std::string& path, std::string& error)
+{
+    if (!m_clock || drive != 0) { error = "No save memory"; return false; }
+    FILE* f = path.empty() ? nullptr : std::fopen(path.c_str(), "rb");
+    if (!f) return true;
+    char id[8]; int64_t wall; uint64_t timer; uint16_t n = 0; uint8_t ram[0x100];
+    if (std::fread(id, 1, 8, f) == 8 && !std::memcmp(id, TOY_ID, 8) && std::fread(&wall, 8, 1, f) == 1 && std::fread(&timer, 8, 1, f) == 1 &&
+        std::fread(ram, 1, 0x100, f) == 0x100 && std::fread(&n, 2, 1, f) == 1) {
+        m_wall = wall; m_rtc.m_timerval = m_rtc.m_loadcnt = timer; std::memcpy(m_rtc.m_ram, ram, 0x100);
+        for (uint16_t s; n && std::fread(&s, 2, 1, f) == 1; n--) {
+            std::vector<uint8_t> d(0x1000);
+            if (std::fread(d.data(), 1, 0x1000, f) != 0x1000 || s >= m_flash.changed.size()) break;
+            std::memcpy(m_spi.data() + size_t(s) * 0x1000, d.data(), 0x1000); m_flash.changed[s] = 1;
+        }
+    }
+    std::fclose(f);
+    return true;
+}
+
+bool Gpl951Core::mediaSave(int drive, const std::string& path)
+{
+    if (!m_clock || drive != 0) return false;
+    const std::string tmp = path + ".tmp";
+    FILE* f = std::fopen(tmp.c_str(), "wb");
+    if (!f) return false;
+    const uint16_t n = uint16_t(std::count(m_flash.changed.begin(), m_flash.changed.end(), 1));
+    bool ok = std::fwrite(TOY_ID, 1, 8, f) == 8 && std::fwrite(&m_wall, 8, 1, f) == 1 && std::fwrite(&m_rtc.m_timerval, 8, 1, f) == 1 &&
+        std::fwrite(m_rtc.m_ram, 1, 0x100, f) == 0x100 && std::fwrite(&n, 2, 1, f) == 1;
+    for (size_t i = 0; i < m_flash.changed.size(); i++) if (m_flash.changed[i]) {
+        const uint16_t s = uint16_t(i);
+        ok = ok && std::fwrite(&s, 2, 1, f) == 1 && std::fwrite(m_spi.data() + i * 0x1000, 1, 0x1000, f) == 0x1000;
+    }
+    ok = std::fclose(f) == 0 && ok;
+    return ok && std::rename(tmp.c_str(), path.c_str()) == 0;
+}
+
 void Gpl951Core::runFrame()
 {
+    if (m_clock && ++m_wallPart >= 30) { m_wallPart = 0; if (m_wall) m_wall++; }
     m_frameDone = false;
     int guard = 0;
     while (!m_frameDone && guard++ < 100000) {
@@ -336,6 +409,7 @@ void Gpl951Core::runFrame()
         m_machine.execute_timers();
     }
     m_rtc.m_timerval += 32768 / 30;
+    if (m_loud > 0) m_loud--;
     auto& o = m_audio.m_out;
     size_t ns = o.size() / 2;
     for (size_t i = 0; i + 1 < o.size(); i += 2) {

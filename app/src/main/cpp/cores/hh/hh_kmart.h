@@ -6,6 +6,9 @@
 // and difficulty switches on it and the two interrupt pins.
 // drdunk: Dr. Dunk, a GI PIC1655A. B0-B3 pick the lamp rows, B4 / B5 the digits, B0-B4 the keys
 // read on A3, C0-C6 (low) light the lamps, C7 is the speaker; B0 also clocks the counter.
+// flash: Ideal's Flash, a GI PIC1655A too. B0-B3 (low) are lamps, B4 / B5 (low) pick the half of the ring and the
+// digit, C1-C7 (low) the digit's segments and, with C0 low, the keys; B7 is the speaker and B6 (low) charges its volume,
+// which then dies away like a bell. Its keys are bits 0-7, clockwise from the top.
 //
 // The frame is the lamp matrix: rows of 7 (9 rows and 6 rows); white = your own player, brighter.
 // Input bits: 0-3 up, down, left, right, 4 shoot / fire. Options: 0 difficulty (dunksunk 0-2,
@@ -49,8 +52,8 @@ private:
 
 class HhPic1655Core : public HhBase, private Pic1655::Bus {
 public:
-    HhPic1655Core() : m_rom(0x200, 0), m_cpu(this, m_rom.data()) {}
-    static bool known(const std::string& game) { return game == "drdunk"; }
+    explicit HhPic1655Core(const std::string& game = "drdunk") : m_flash(game == "flash"), m_rom(0x200, 0), m_cpu(this, m_rom.data()) {}
+    static bool known(const std::string& game) { return game == "drdunk" || game == "flash"; }
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_cpu.st.ram, sizeof(m_cpu.st.ram) }); out.push_back({ "switch", m_sw, sizeof(m_sw) }); }
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override { m_b = m_c = 0; m_cpu.reset(); }
@@ -59,14 +62,21 @@ public:
     bool loadState(const std::vector<uint8_t>& in) override;
 
 private:
-    int runCpu(int n) override { int d = 0; while (d < n) { int c = m_cpu.step(); d += c; m_cycles += uint64_t(c); } return d; }
+    int runCpu(int n) override;
     uint64_t now() const override { return m_cycles; }
     void inputsChanged() override { m_sw[0] = uint8_t(m_opt[0]); }
     uint8_t picReadA() override;
-    uint8_t picReadC() override { return 0xff; }
-    void picWriteB(uint8_t v) override { m_cpu.setRtcc(v & 1); m_b = v; show(); }
-    void picWriteC(uint8_t v) override { speaker(v >> 7 & 1); m_c = uint8_t(~v); show(); }
-    void show() { m_disp.matrix(now(), m_b & 0x3f, m_c & 0x7f); }
+    uint8_t picReadC() override { return m_flash && (m_c & 1) ? uint8_t(~(m_in & 0xfe)) : 0xff; }       // m_c is what C pulls low
+    void picWriteB(uint8_t v) override;
+    void picWriteC(uint8_t v) override { if (!m_flash) speaker(v >> 7 & 1); m_c = uint8_t(~v); show(); }
+    void show()
+    {
+        if (m_flash) m_disp.matrix(now(), ~m_b >> 4 & 3, uint32_t(m_c >> 1 & 0x7f) | uint32_t(~m_b & 15) << 7);
+        else m_disp.matrix(now(), m_b & 0x3f, m_c & 0x7f);
+    }
+
+    const bool m_flash;
+    double m_ring = 0;             // Flash: the speaker's charge
 
     std::vector<uint16_t> m_rom;
     Pic1655 m_cpu;

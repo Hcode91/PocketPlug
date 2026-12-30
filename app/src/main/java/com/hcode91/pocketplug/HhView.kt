@@ -752,6 +752,61 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
                 KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_SPACE -> 1 shl 17
                 else -> 0
             }
+            "poemgolf" -> when (code) {                           // A is O, B is X; Y, X and R1 swing softly, evenly and hard
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_RIGHT -> 0x400
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT -> 0x800
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x8000
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DEL -> 0x10000
+                KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_Z -> 1 shl 19
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_X -> 1 shl 20
+                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_C, KeyEvent.KEYCODE_SPACE -> 1 shl 21
+                else -> 0
+            }
+            "marimba" -> when (code) {                            // the bars from left to right: left, up or X, A, B, right or R1
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_1 -> 0x02
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_2 -> 0x04
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_3 -> 0x08
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_4 -> 0x10
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_5 -> 0x200
+                else -> 0
+            }
+            "flufflav" -> when (code) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP -> 1
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> 2
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 4
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_DEL -> 8
+                KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_SPACE -> 0x10
+                else -> 0
+            }
+            "fingerd" -> when (code) {                            // the four corners: the D-pad or L1, L2, R1, R2; A is the middle
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_Z -> 0x40
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q -> 0x10
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_E -> 0x80
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_C -> 0x20
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_S -> 1
+                KeyEvent.KEYCODE_BUTTON_START -> 1
+                else -> 0
+            }
+            "flash" -> when (code) {                              // the ring: up, Y, right, B, down, A, left, X; START starts, SELECT is GAME, R1 PLAYERS
+                KeyEvent.KEYCODE_DPAD_UP -> 1
+                KeyEvent.KEYCODE_BUTTON_Y -> 2
+                KeyEvent.KEYCODE_DPAD_RIGHT -> 4
+                KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_R1 -> 8
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 0x10
+                KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_SELECT -> 0x20
+                KeyEvent.KEYCODE_DPAD_LEFT -> 0x40
+                KeyEvent.KEYCODE_BUTTON_X -> 0x80
+                else -> 0
+            }
+            "fingbowl" -> when (code) {                           // the keyboard's 1 to 8 and Q to I are the pads; START begins an event
+                in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_8 -> 1 shl (code - KeyEvent.KEYCODE_1)
+                KeyEvent.KEYCODE_Q -> 1 shl 8; KeyEvent.KEYCODE_W -> 1 shl 9; KeyEvent.KEYCODE_E -> 1 shl 10; KeyEvent.KEYCODE_R -> 1 shl 11
+                KeyEvent.KEYCODE_T -> 1 shl 12; KeyEvent.KEYCODE_Y -> 1 shl 13; KeyEvent.KEYCODE_U -> 1 shl 14; KeyEvent.KEYCODE_I -> 1 shl 15
+                KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> 1 shl 1
+                KeyEvent.KEYCODE_BUTTON_A -> 1; KeyEvent.KEYCODE_BUTTON_X -> 1 shl 2; KeyEvent.KEYCODE_BUTTON_SELECT -> 1 shl 13
+                KeyEvent.KEYCODE_BUTTON_L1 -> 1 shl 14; KeyEvent.KEYCODE_BUTTON_R1 -> 1 shl 15; KeyEvent.KEYCODE_BUTTON_Y -> 1 shl 11
+                else -> 0
+            }
             "evio" -> when (code) {                               // up and down choose, A is OK, B goes back; the sticks and left / right draw the bow, the shoulders are vibrato
                 KeyEvent.KEYCODE_DPAD_DOWN -> 1
                 KeyEvent.KEYCODE_DPAD_UP -> 2

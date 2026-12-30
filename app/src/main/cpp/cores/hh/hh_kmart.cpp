@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "hh_kmart.h"
+#include <algorithm>
 #include <cstring>
 
 namespace {
@@ -77,18 +78,40 @@ bool HhMm76Core::loadState(const std::vector<uint8_t>& in)
 
 bool HhPic1655Core::load(const std::vector<RomFile>& roms, std::string& error)
 {
-    const RomFile* rom = find(roms, "pic_1655a-051", 0x400);
-    if (!rom) { error = "Missing pic_1655a-051"; return false; }
+    const char* name = m_flash ? "pic_1655a-078" : "pic_1655a-051";
+    const RomFile* rom = find(roms, name, 0x400);
+    if (!rom) { error = std::string("Missing ") + name; return false; }
     for (int i = 0; i < 0x200; i++) m_rom[size_t(i)] = uint16_t((rom->data[size_t(i) * 2] | rom->data[size_t(i) * 2 + 1] << 8) & 0xfff);
-    if (!loadScreen(roms, "", 6, 7, error)) return false;
-    m_disp.setBrightLevel(0.2f);
-    setClock(800000.0 / 4);        // MAME's guess for the RC oscillator
+    if (!loadScreen(roms, "", m_flash ? 2 : 6, m_flash ? 11 : 7, error)) return false;
+    if (!m_flash) m_disp.setBrightLevel(0.2f);
+    setClock((m_flash ? 1050000.0 : 800000.0) / 4);        // MAME's guesses for the RC oscillators
     reset();
     return true;
 }
 
+int HhPic1655Core::runCpu(int n)
+{
+    int d = 0;
+    while (d < n) {
+        const int c = m_cpu.step();
+        d += c; m_cycles += uint64_t(c);
+        if (m_flash && m_ring > 1e-3 && m_cycles % 256 < uint64_t(c)) m_ring *= 0.99274;     // MAME: divided by 1.0075 every millisecond (262.5 cycles)
+    }
+    return d;
+}
+
+void HhPic1655Core::picWriteB(uint8_t v)
+{
+    if (!m_flash) m_cpu.setRtcc(v & 1);
+    m_b = v; show();
+    if (!m_flash) return;
+    if (!(v & 0x40)) m_ring = 50;
+    speakerLevel(v & 0x80 ? std::min(1.0, m_ring) : 0);
+}
+
 uint8_t HhPic1655Core::picReadA()
 {
+    if (m_flash) return uint8_t(0xf & ~(m_in & 1));
     // A2 the skill switch (low = 2), A3 the keys of the rows picked by a low B line
     uint8_t v = uint8_t(3 | (m_opt[0] ? 0 : 4) | 8);
     for (int i = 0; i < 5; i++) if (!(m_b >> i & 1) && in(i)) v &= uint8_t(~8);
@@ -99,17 +122,19 @@ bool HhPic1655Core::saveState(std::vector<uint8_t>& out)
 {
     out.clear();
     Out o{out};
-    o.put(uint32_t(0x35353631)); o.put(m_cycles); o.put(m_cpu.st); o.put(m_b); o.put(m_c); o.put(m_disp); o.put(m_spk); o.put(m_carry);
+    o.put(uint32_t(0x35353631)); o.put(m_cycles); o.put(m_cpu.st); o.put(m_b); o.put(m_c); o.put(m_disp); o.put(m_spk); o.put(m_carry); o.put(m_ring);
     return true;
 }
 
 bool HhPic1655Core::loadState(const std::vector<uint8_t>& in)
 {
-    if (in.size() != 4 + 8 + sizeof(m_cpu.st) + 2 + sizeof(m_disp) + 16) return false;
+    const size_t size = 4 + 8 + sizeof(m_cpu.st) + 2 + sizeof(m_disp) + 16;
+    if (in.size() != size && in.size() != size + 8) return false;       // states of before Flash have no charge
     In i{in};
     uint32_t magic; i.get(magic);
     if (magic != 0x35353631) return false;
     i.get(m_cycles); i.get(m_cpu.st); i.get(m_b); i.get(m_c); i.get(m_disp); i.get(m_spk); i.get(m_carry);
+    if (in.size() != size) i.get(m_ring);
     m_spkPos = double(m_cycles); m_audio.clear();
     return true;
 }

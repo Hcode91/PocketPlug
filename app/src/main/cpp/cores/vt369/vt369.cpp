@@ -909,6 +909,8 @@ uint8_t Vt369Core::cpuRead(uint16_t a)
                 if (a >= 0x1000 && a < 0x2000) return m_v32.ram1[a & 0xfff];
                 if (a == 0x201c) return m_s.newvid1c;
                 if (a == 0x201d) return m_s.newvid1d;
+                if (a == 0x412d && m_cfg.bank412c == 0xfe) return m_cartSwitch ? 6 : 0;
+                if (a == 0x4014 && m_cfg.streams) { apuSync(); return uint8_t(m_str[0].on | m_str[1].on << 1); }
                 if (a == 0x4119 || a == 0x412c || a == 0x412d) return 0;
                 if (a == 0x4132) return m_v32.r4132;
                 if (a == 0x4134) return m_v32.r4134;
@@ -1090,6 +1092,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
                 if (r < 0x10 || r >= 0x1b) return;
                 a = uint16_t(0x2000 | r);
             } else if (a < 0x4000) return;
+            if (a == 0x412c && m_cfg.bank412c == 0xfe) { m_s.ahigh = uint32_t(d & 1) << 25; return; }                    // two 32 MB halves
             if (a == 0x412c && m_cfg.bank412c == 0xff) { m_s.ahigh = (d & 1) << 25 | (d & 2) << 23; return; }     // four 16 MB quarters
             if (a == 0x412c && m_cfg.bank412c) { m_s.ahigh = (d & m_cfg.bank412c) ? (1u << 24) : 0; return; }   // the external 16 MB half
             if (m_cfg.plainNes() && a >= 0x6000) { afbWrite(a, d); return; }
@@ -1104,6 +1107,7 @@ void Vt369Core::cpuWrite(uint16_t a, uint8_t d)
             if (a == 0x4138) { m_s.dir414x = d; return; }
             if (a == 0x4139) { m_s.data414a = d; return; }
         }
+        if (m_cfg.streams && (a == 0x4010 || a == 0x4012 || (a >= 0x4031 && a < 0x403a && a != 0x4034))) streamWrite(a, d);
         if (apu2() && a >= 0x4020 && a <= 0x4035 && a != 0x4034) {
             apuSync();
             if (a < 0x4030) apuChannel(m_apu2.squ, m_apu2.tri, m_apu2.noi, a - 0x4020, d);
@@ -1901,7 +1905,8 @@ void Vt369Core::drawBackgroundBase(uint8_t* lp)
     }
 }
 
-// VT32: 16x16 tiles of packed 256-colour pixels read straight from the ROM (the menus)
+// VT32: 16x16 tiles of packed 256-colour pixels read straight from the ROM (the menus). With $201c = 6d they have 16 colours, two
+// pixels to a byte, and the top of the tile's number picks which 16 (Finger Dancing's play screen)
 void Vt369Core::v32DrawBackground(uint8_t* lp)
 {
     const uint8_t sxc = m_s.refreshData & 0x1f, syc = (m_s.refreshData & 0x03c0) >> 5, syf = (m_s.refreshData & 0x7000) >> 12;
@@ -1909,13 +1914,16 @@ void Vt369Core::v32DrawBackground(uint8_t* lp)
     int x = sxc >> 1;
     int tileIndex = (nametable | 0x2000) + syc * 16;
     int startX = ((((sxc & 1) << 3) + m_s.xFine) ^ 0x0f) - 0x0f;
+    const bool four = m_s.newvid1c == 0x6d;
     for (m_s.tilecount = 0; m_s.tilecount < 17; m_s.tilecount++) {
         const int index1 = tileIndex + x * 2;
-        const int page2 = ppuReadbyte(index1) | (ppuReadbyte(index1 + 1) & 0x0f) << 8;
+        const uint8_t top = ppuReadbyte(index1 + 1);
+        const int page2 = ppuReadbyte(index1) | (top & 0x0f) << 8;
         if (startX < W) {
-            const uint32_t at = uint32_t(page2 * 0x100 + m_s.videobank0[5] * 0x800 + m_s.videobank1 * 0x8000 + syf * 16 + ((m_s.refreshData & 0x20) >> 5) * 0x80);
+            const uint32_t at = uint32_t(page2 * (four ? 0x80 : 0x100) + m_s.videobank0[5] * 0x800 + m_s.videobank1 * 0x8000 + (syf * 16 + ((m_s.refreshData & 0x20) >> 5) * 0x80) / (four ? 2 : 1));
             for (int i = 0; i < 16; i++) {
-                const uint8_t p = progRead(at + i);
+                uint8_t p = progRead(at + i / (four ? 2 : 1));
+                if (four && (p = p >> 4 * (i & 1) & 15)) p |= top & 0xf0;
                 if (startX + i < 0 || startX + i >= W) continue;
                 const uint8_t* pal = m_v32.palette + ((p & 0x80) ? 0 : 0x100);
                 uint32_t v = (pal[p & 0x7f] & 0x3f) | (pal[(p & 0x7f) + 0x80] & 0x3f) << 6;
@@ -1932,7 +1940,7 @@ void Vt369Core::v32DrawBackground(uint8_t* lp)
 void Vt369Core::drawBackground(uint8_t* lp)
 {
     if (m_cfg.soc == 3) { shDrawBackground(lp); return; }
-    if (m_cfg.vt32 && (m_s.newvid1c == 0x2e || m_s.newvid1c == 0x0a || m_s.newvid1c == 0x6e)) { v32DrawBackground(lp); return; }
+    if (m_cfg.vt32 && (m_s.newvid1c == 0x2e || m_s.newvid1c == 0x0a || m_s.newvid1c == 0x6e || m_s.newvid1c == 0x6d)) { v32DrawBackground(lp); return; }
     const bool names64 = (m_s.newvid1c == 0x12) && (m_s.newvid1d == 0x09) && (m_s.newvid1e == 0x0f)
         && BIT(m_s.tilebases[0], 4) && (m_s.tilebases[2] == 0x08);
     if (!names64) { drawBackgroundBase(lp); return; }
@@ -2175,8 +2183,32 @@ void Vt369Core::drawSpritesStandardRes(uint8_t* lp)
     }
 }
 
+// VT32 with bit 6 of $201c: sprites of 32 x 32 pixels with 16 colours, two pixels to a byte; the first four picture bank registers
+// hold 64 of them each
+void Vt369Core::v32DrawSprites(const uint8_t* lp)
+{
+    if (!(m_s.regs[PPU_CONTROL1] & PPU_CONTROL1_SPRITES)) return;
+    for (int si = 0xfc; si >= 0; si -= 4) {
+        const uint8_t* o = m_s.spriteram + si;
+        int line = m_s.scanline - o[0] - 1;
+        if (line < 0 || line > 31) continue;
+        if (o[2] & 0x80) line = 31 - line;
+        const uint32_t at = uint32_t(m_s.videobank0[o[1] >> 6] * 0x800 + m_s.videobank1 * 0x8000 + (o[1] & 63) * 512 + line * 16);
+        for (int i = 0; i < 32 && o[3] + i < W; i++) {
+            const int n = o[2] & 0x40 ? 31 - i : i;
+            const uint8_t c = progRead(at + uint32_t(n / 2)) >> 4 * (n & 1) & 15, p = uint8_t(o[2] << 4 | c);
+            if (!c || ((o[2] & 0x20) && (lp[o[3] + i] & 0x02))) continue;
+            const uint8_t* pal = m_v32.palette + ((p & 0x80) ? 0 : 0x100);
+            uint32_t v = (pal[p & 0x7f] & 0x3f) | (pal[(p & 0x7f) + 0x80] & 0x3f) << 6;
+            v |= (m_s.regs[PPU_CONTROL1] & PPU_CONTROL1_COLOR_EMPHASIS) << 7;
+            *pix(m_s.scanline, o[3] + i) = m_rgb444[v & 0x7fff];
+        }
+    }
+}
+
 void Vt369Core::drawSprites(uint8_t* lp)
 {
+    if (m_cfg.vt32 && (m_s.newvid1c == 0x6e || m_s.newvid1c == 0x6d)) { v32DrawSprites(lp); return; }
     if (!m_s.newvid1e) drawSpritesBase(lp);
     else if (m_s.newvid1c & 0x04) drawSpritesHighRes(lp);
     else drawSpritesStandardRes(lp);
@@ -2458,6 +2490,7 @@ void Vt369Core::apuSample()
         acc += m_squareLut[m_apu2.squ[0].output + m_apu2.squ[1].output];
         acc += m_tndLut[m_apu2.tri.output][m_apu2.noi.output][m_apu2.pcm >> 1];
     }
+    if (m_cfg.streams) acc += streamMix();
     // sound CPU DACs: 0.2 each in MAME (our APU path is scaled by 0.6 below)
     acc += (m_s.dacOut[0] + m_s.dacOut[1]) * (0.2f / 0.6f / 32768.0f);
     if (m_cfg.soc == 3) acc += m_sh.r4027 * (0.5f / 255.0f);     // SH6578 8-bit DAC
@@ -2615,6 +2648,62 @@ void Vt369Core::runFrame()
  Save state
 *************************************************************************/
 
+// The VT32's two sample players. Start address: $4012 (64-byte steps), $4035 and $4036; volume $4031 / $4032; $4033 bit 6 with
+// bit 4 / 3 starts player 1 / 2, bit 7 stops both; $4039 bit 4 / 3 stops one; $4014 bits 0 and 1 tell which still play. The
+// samples are 4-bit ADPCM, high half first: IMA's steps, but with smaller moves up. FF ends a sample, though FF is also found in
+// loud music, so it only counts as the end where the sound has died away. Worked out from Finger Dancing's program and songs.
+void Vt369Core::streamWrite(uint16_t a, uint8_t d)
+{
+    apuSync();
+    switch (a) {
+    case 0x4010: m_strRate = d & 15; return;
+    case 0x4012: m_strAddr[0] = d; return;
+    case 0x4035: m_strAddr[1] = d & 0x7f; return;
+    case 0x4036: m_strAddr[2] = d; return;
+    case 0x4031: m_str[0].volume = d; return;
+    case 0x4032: m_str[1].volume = d; return;
+    case 0x4039: if (d & 0x10) m_str[0].on = 0; if (d & 8) m_str[1].on = 0; return;
+    case 0x4033:
+        if (d & 0x80) m_str[0].on = m_str[1].on = 0;
+        if (!(d & 0x40)) return;
+        for (int i = 0; i < 2; i++) if (d & (0x10 >> i)) {
+            const uint8_t v = m_str[i].volume;
+            m_str[i] = Stream();
+            m_str[i].at = uint32_t(m_strAddr[0]) << 6 | uint32_t(m_strAddr[1]) << 14 | uint32_t(m_strAddr[2]) << 21;
+            m_str[i].volume = v; m_str[i].on = 1;
+        }
+    }
+}
+
+float Vt369Core::streamMix()
+{
+    static const int STEP[89] = { 7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767 };
+    static const int MOVE[8] = { -1, -1, -1, -1, 1, 2, 4, 6 };
+    static const int PERIOD[16] = { 428, 380, 340, 320, 286, 254, 226, 214, 190, 160, 142, 128, 106, 84, 72, 54 };
+    float out = 0;
+    for (Stream& q : m_str) {
+        if (!q.on) continue;
+        q.acc += 4;                                                         // this runs at a quarter of the CPU's 1.79 MHz
+        if (q.acc >= uint32_t(PERIOD[m_strRate])) {
+            q.acc -= uint32_t(PERIOD[m_strRate]);
+            const uint8_t b = q.at < m_rom.size() ? m_rom[q.at] : 0xff;
+            if (!q.nibble) {
+                if (b == 0xff && (q.quiet >= 9 || (q.count >= 2048 && std::max(q.before, q.high - q.low) < 67))) { q.on = 0; continue; }
+                q.quiet = b & 0x77 ? 0 : q.quiet + 1;
+                if (!(q.count++ & 511)) { q.before = q.high - q.low; q.low = q.high = q.pred; }            // how far the sound moved lately
+            }
+            const int c = q.nibble ? b & 15 : b >> 4, s = STEP[q.index];
+            const int d = (s >> 3) + (c & 1 ? s >> 2 : 0) + (c & 2 ? s >> 1 : 0) + (c & 4 ? s : 0);
+            q.pred = std::max(-32768, std::min(32767, q.pred + (c & 8 ? -d : d)));
+            q.index = uint8_t(std::max(0, std::min(88, q.index + MOVE[c & 7])));
+            q.low = std::min(q.low, q.pred); q.high = std::max(q.high, q.pred);
+            q.at += q.nibble; q.nibble ^= 1;
+        }
+        out += float(q.pred) * float(q.volume) * (0.5f / 32768.0f / 128.0f);
+    }
+    return out;
+}
+
 bool Vt369Core::saveState(std::vector<uint8_t>& out)
 {
     out.clear();
@@ -2631,6 +2720,7 @@ bool Vt369Core::saveState(std::vector<uint8_t>& out)
     if (m_cfg.soc == 3) put(&m_sh, sizeof(m_sh));
     if (apu2()) put(&m_apu2, sizeof(m_apu2));
     if (m_cfg.vt32) { m_v32.key = m_cpu.m_key; m_v32.keyNext = m_cpu.m_keyNext; put(&m_v32, sizeof(m_v32)); }
+    if (m_cfg.streams) { put(m_strAddr, 3); put(&m_strRate, 1); put(m_str, sizeof(m_str)); }
     if (m_cfg.spiFlashWrites) {
         // the flash blocks the loader rewrote (the game copied from the card)
         put(m_flashDirty, sizeof(m_flashDirty));
@@ -2642,6 +2732,18 @@ bool Vt369Core::saveState(std::vector<uint8_t>& out)
 
 bool Vt369Core::loadState(const std::vector<uint8_t>& in)
 {
+    if (m_cfg.streams) {
+        const size_t n = 4 + sizeof(m_str);
+        if (in.size() < n) return false;
+        m_cfg.streams = false;
+        const bool ok = loadState(std::vector<uint8_t>(in.begin(), in.end() - ptrdiff_t(n)));
+        m_cfg.streams = true;
+        if (!ok) return false;
+        const uint8_t* p = in.data() + in.size() - n;
+        memcpy(m_strAddr, p, 3); m_strRate = p[3] & 15; memcpy(m_str, p + 4, sizeof(m_str));
+        for (Stream& q : m_str) q.index = std::min<uint8_t>(q.index, 88);
+        return true;
+    }
     size_t need = 4 + sizeof(m_s) + 7 + 1 + sizeof(m_bitmapBuf) + (m_cfg.soc == 3 ? sizeof(m_sh) : 0) + (m_cfg.vt32 ? sizeof(m_v32) : 0) + (apu2() ? sizeof(m_apu2) : 0);
     // states from before the second sound generator was there: the same, without it
     const bool oldApu = apu2() && in.size() == need - sizeof(m_apu2);
