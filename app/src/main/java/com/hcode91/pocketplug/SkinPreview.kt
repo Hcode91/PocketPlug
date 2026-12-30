@@ -101,6 +101,7 @@ object SkinPreview {
         Skin.APPLE2 -> Apple2View(ctx)
         Skin.PC98 -> Pc98View(ctx, m.badge)
         Skin.FM_TOWNS -> TownsView(ctx)
+        Skin.PLATO -> PlatoView(ctx)
         Skin.BEOS_PC -> BeosView(ctx)
         Skin.PHONE_PAD -> stack(ctx, tv(ctx) to 0.85f, PhonePadView(ctx) to 0.8f)
         Skin.TV_CONSOLE -> stack(ctx, tv(ctx) to 0.85f, Arcade3dConsoleView(ctx) to 0.42f, Arcade3dPadView(ctx) to 0.5f)

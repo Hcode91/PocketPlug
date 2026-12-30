@@ -1,0 +1,206 @@
+package com.hcode91.pocketplug
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.*
+import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.min
+
+/**
+ * A PLATO terminal: the square plasma screen, which is also the touch panel, in its dark case, and the keyset with
+ * PLATO's own keys (NEXT, BACK, HELP, LAB, DATA, STOP ...). Upright the keyset is under the screen, sideways beside it.
+ * SHIFT stays down for the next key when it's tapped on its own. No maker's name or logo.
+ */
+@SuppressLint("ViewConstructor")
+class PlatoView(ctx: Context) : View(ctx), SkinPicture {
+    /** the byte a key sends (plato.h) */
+    var onKey: ((Int) -> Unit)? = null
+    /** the panel was touched, 0..1 from the top left */
+    var onTouch: ((Float, Float) -> Unit)? = null
+    var onMenu: (() -> Unit)? = null
+    var onLessons: (() -> Unit)? = null
+    /** bit 0 connected, 1 connecting, 2 the host wants touches, 3 signing on by itself */
+    var state = 0
+        set(v) { if (v != field) { field = v; postInvalidate() } }
+
+    companion object {
+        const val SIZE = 512
+        private const val SHIFT = -1; private const val MENU = -2; private const val LESSONS = -3
+
+        /** PLATO's keys: plain and shifted code */
+        val NEXT = 0x0d to 0x1e; val BACK = 0x02 to 0x0e; val HELP = 0x0b to 0x09; val LAB = 0x0c to 0x0f
+        val DATA = 0x12 to 0x1d; val STOP = 0x01 to 0x11; val EDIT = 0x1a to 0x18; val ERASE = 0x08 to 0x19
+        val ANS = 0x07 to 0x07; val COPY = 0x03 to 0x16; val TERM = 0x14 to 0x14; val SUPER = 0x13 to 0x17; val SUB = 0x04 to 0x05
+        val MICRO = 0x7b to 0x7b; val FONT = 0x7f to 0x7f
+
+        /** a real keyboard or gamepad; -1 = not one of ours. The arrows are PLATO's: w, a, d and x around the s. */
+        fun code(key: Int, e: KeyEvent): Int {
+            val sh = e.isShiftPressed
+            fun of(k: Pair<Int, Int>) = if (sh) k.second else k.first
+            return when (key) {
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_START -> of(NEXT)
+                KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_FORWARD_DEL -> of(ERASE)
+                KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_B -> of(BACK)
+                KeyEvent.KEYCODE_BUTTON_X -> DATA.first; KeyEvent.KEYCODE_BUTTON_Y -> LAB.first
+                KeyEvent.KEYCODE_BUTTON_SELECT -> HELP.first
+                KeyEvent.KEYCODE_BUTTON_L1 -> BACK.second; KeyEvent.KEYCODE_BUTTON_R1 -> NEXT.second
+                KeyEvent.KEYCODE_DPAD_UP -> 'w'.code; KeyEvent.KEYCODE_DPAD_DOWN -> 'x'.code
+                KeyEvent.KEYCODE_DPAD_LEFT -> 'a'.code; KeyEvent.KEYCODE_DPAD_RIGHT -> 'd'.code
+                KeyEvent.KEYCODE_F1 -> of(HELP); KeyEvent.KEYCODE_F2 -> of(LAB); KeyEvent.KEYCODE_F3 -> of(DATA); KeyEvent.KEYCODE_F4 -> of(BACK)
+                KeyEvent.KEYCODE_F5 -> of(EDIT); KeyEvent.KEYCODE_F6 -> of(COPY); KeyEvent.KEYCODE_F7 -> of(TERM); KeyEvent.KEYCODE_F8 -> of(ANS)
+                KeyEvent.KEYCODE_F9 -> of(SUPER); KeyEvent.KEYCODE_F10 -> of(SUB); KeyEvent.KEYCODE_F12 -> of(STOP)
+                KeyEvent.KEYCODE_TAB -> of(DATA)
+                else -> {
+                    if (e.isCtrlPressed) when (key) {
+                        KeyEvent.KEYCODE_N -> of(NEXT); KeyEvent.KEYCODE_B -> of(BACK); KeyEvent.KEYCODE_H -> of(HELP); KeyEvent.KEYCODE_L -> of(LAB)
+                        KeyEvent.KEYCODE_D -> of(DATA); KeyEvent.KEYCODE_S -> of(STOP); KeyEvent.KEYCODE_E -> of(EDIT); KeyEvent.KEYCODE_R -> of(ERASE)
+                        KeyEvent.KEYCODE_A -> of(ANS); KeyEvent.KEYCODE_C -> of(COPY); KeyEvent.KEYCODE_T -> of(TERM); KeyEvent.KEYCODE_P -> of(SUPER)
+                        KeyEvent.KEYCODE_Y -> of(SUB); KeyEvent.KEYCODE_M -> of(MICRO); KeyEvent.KEYCODE_F -> of(FONT)
+                        else -> -1
+                    } else e.getUnicodeChar(e.metaState).let { if (it in 0x20..0x7e) it else -1 }
+                }
+            }
+        }
+    }
+
+    private class Key(val label: String, val code: Int, val shifted: Int, val units: Float = 1f, val special: Boolean = false) { val r = RectF(); var down = false }
+    private fun c(a: Char, b: Char) = Key(a.toString(), a.code, b.code)
+    private fun f(l: String, k: Pair<Int, Int>, u: Float = 1.5f) = Key(l, k.first, k.second, u, true)
+    private val rows: List<List<Key>> = listOf(
+        listOf(f("HELP", HELP), f("LAB", LAB), f("DATA", DATA), f("EDIT", EDIT), f("BACK", BACK), f("STOP", STOP), Key("NEXT", NEXT.first, NEXT.second, 2f, true)),
+        listOf(f("TERM", TERM, 1.4f), f("ANS", ANS, 1.3f), f("COPY", COPY, 1.4f), f("SUPER", SUPER, 1.4f), f("SUB", SUB, 1.3f), f("MICRO", MICRO, 1.4f), f("FONT", FONT, 1.3f), Key("GAMES", LESSONS, LESSONS, 1.6f, true)),
+        "1234567890-=".zip("!@#$%^&*()_+").map { (a, b) -> c(a, b) },
+        "qwertyuiop[]".zip("QWERTYUIOP{}").map { (a, b) -> c(a, b) },
+        "asdfghjkl;'".zip("ASDFGHJKL:\"").map { (a, b) -> c(a, b) } + f("ERASE", ERASE, 1.4f),
+        listOf(Key("SHIFT", SHIFT, SHIFT, 1.6f, true)) + "zxcvbnm,./".zip("ZXCVBNM<>?").map { (a, b) -> c(a, b) } + c('\\', '|'),
+        listOf(Key("MENU", MENU, MENU, 1.6f, true), Key("", 0x20, 0x20, 7f), Key("NEXT", NEXT.first, NEXT.second, 2.6f, true)),
+    )
+    private val keys = rows.flatten()
+    /** the eight arrows of the PLATO keyset */
+    private val arrows = mapOf('q' to "↖", 'w' to "↑", 'e' to "↗", 'a' to "←", 'd' to "→", 'z' to "↙", 'x' to "↓", 'c' to "↘")
+    private var shift = false
+    private var shiftHeld = -1; private var shiftUsed = false
+    private val pointers = HashMap<Int, Key>()
+
+    private val frame = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+    private val px = IntArray(SIZE * SIZE)
+    private val case = RectF(); private val screen = RectF(); private val board = RectF()
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+
+    fun updateFrame(pixels: IntArray) {
+        if (pixels.size < px.size) return
+        synchronized(px) { System.arraycopy(pixels, 0, px, 0, px.size) }
+        postInvalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        val side: Float
+        if (h >= w * 0.8f) { // upright, and near-square (foldables, second screens): the keyset gets the full width
+            side = min(w * 0.94f, h * 0.58f)
+            screen.set((w - side) / 2, h * 0.02f + side * 0.02f, (w + side) / 2, h * 0.02f + side * 1.02f)
+            case.set(screen.left - side * 0.03f, screen.top - side * 0.03f, screen.right + side * 0.03f, screen.bottom + side * 0.045f)
+            val room = h - case.bottom
+            val need = min(room * 0.97f, w * 0.98f / 12.6f * 7 * 2f)
+            board.set(w * 0.01f, case.bottom + (room - need) * 0.5f, w * 0.99f, case.bottom + (room - need) * 0.5f + need)
+        } else {
+            side = min(h * 0.93f, w * 0.56f)
+            val top = (h - side) / 2
+            screen.set(side * 0.035f, top, side * 1.035f, top + side)
+            case.set(screen.left - side * 0.03f, screen.top - side * 0.03f, screen.right + side * 0.03f, screen.bottom + side * 0.03f)
+            val l = case.right + w * 0.01f; val need = min(h * 0.96f, (w * 0.995f - l) / 12.6f * 7 * 2f)
+            board.set(l, (h - need) / 2, w * 0.995f, (h + need) / 2)
+        }
+        val u = board.width() / 12.6f; val rh = board.height() / (rows.size + 0.3f)
+        rows.forEachIndexed { i, r ->
+            val total = r.sumOf { it.units.toDouble() }.toFloat()
+            val s = if (total > 12.2f) 12.2f / total else 1f
+            var x = board.centerX() - total * u * s / 2; val y = board.top + rh * (0.15f + i)
+            for (k in r) { k.r.set(x + u * 0.05f, y + rh * 0.06f, x + k.units * u * s - u * 0.05f, y + rh * 0.94f); x += k.units * u * s }
+        }
+    }
+
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float) = keys.any { it.r.around(x, y, it.r.height() * 0.1f) }
+    override val keepsShape: Boolean get() = true
+
+    override fun onDraw(c: Canvas) {
+        backdrop(c, 0xFF15161A.toInt())
+        p.style = Paint.Style.FILL; p.color = 0xFF000000.toInt()
+        val r = case.width() * 0.03f
+        p.shader = LinearGradient(0f, case.top, 0f, case.bottom, 0xFF4A4B50.toInt(), 0xFF2B2C30.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(case, r, r, p); p.shader = null
+        p.color = 0xFF050404.toInt()
+        c.drawRect(screen.left - r * 0.25f, screen.top - r * 0.25f, screen.right + r * 0.25f, screen.bottom + r * 0.25f, p)
+        synchronized(px) { frame.setPixels(px, 0, SIZE, 0, 0, SIZE, SIZE) }
+        c.drawBitmap(frame, null, screen, smooth)
+        // lamps on the lower edge: connected (or trying), and the touch panel listening
+        val ly = (screen.bottom + case.bottom) / 2 + r * 0.1f
+        p.color = if (state and 1 != 0) 0xFF46E070.toInt() else if (state and 2 != 0) 0xFFFFC83A.toInt() else 0xFF5A2020.toInt()
+        c.drawCircle(case.left + r * 1.2f, ly, r * 0.16f, p)
+        p.color = if (state and 4 != 0) 0xFFFF9A1F.toInt() else 0xFF3A2A1A.toInt()
+        c.drawCircle(case.left + r * 1.9f, ly, r * 0.16f, p)
+
+        p.shader = LinearGradient(0f, board.top, 0f, board.bottom, 0xFF3C3D42.toInt(), 0xFF26272B.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(board, r * 0.7f, r * 0.7f, p); p.shader = null
+        for (k in keys) {
+            val on = k.down || (k.code == SHIFT && shift)
+            val kr = min(k.r.width(), k.r.height()) * 0.14f
+            p.color = 0xFF0C0C0E.toInt(); c.drawRoundRect(k.r.left, k.r.top + kr * 0.4f, k.r.right, k.r.bottom + kr * 0.5f, kr, kr, p)
+            val base = when { k.code == LESSONS || k.code == MENU -> 0xFF8A4A14.toInt(); k.label == "NEXT" -> 0xFFC9661A.toInt(); k.special -> 0xFF5C5E66.toInt(); else -> 0xFFDCD8CC.toInt() }
+            fun dim(f: Float) = Color.rgb((Color.red(base) * f).toInt(), (Color.green(base) * f).toInt(), (Color.blue(base) * f).toInt())
+            p.color = if (on) dim(0.65f) else base; c.drawRoundRect(k.r, kr, kr, p)
+            if (k.special) {
+                t.color = 0xFFFFFFFF.toInt(); t.textSize = min(k.r.height() * 0.36f, k.r.width() * 1.35f / k.label.length)
+                c.drawText(k.label, k.r.centerX(), k.r.centerY() + t.textSize * 0.36f, t)
+            } else if (k.label.isNotEmpty()) {
+                t.color = 0xFF1B1B1D.toInt()
+                val letter = k.label[0].isLetter()
+                val s = min(k.r.height() * 0.5f, k.r.width() * 0.62f)
+                t.textSize = s
+                val show = if (letter) (if (shift) k.shifted.toChar().toString() else k.label) else if (shift) k.shifted.toChar().toString() else k.label
+                val arrow = arrows[k.label[0]]
+                c.drawText(show, k.r.centerX() - (if (arrow != null) k.r.width() * 0.14f else 0f), k.r.centerY() + s * 0.36f, t)
+                if (arrow != null || !letter) {
+                    t.textSize = s * 0.55f; t.color = 0xFF9A5010.toInt()
+                    c.drawText(arrow ?: if (shift) k.label else k.shifted.toChar().toString(), k.r.right - k.r.width() * 0.22f, k.r.top + k.r.height() * 0.36f, t)
+                }
+            }
+        }
+    }
+
+    private fun press(k: Key) {
+        when (k.code) {
+            MENU -> onMenu?.invoke()
+            LESSONS -> onLessons?.invoke()
+            else -> { onKey?.invoke(if (shift) k.shifted else k.code); if (shiftHeld >= 0) shiftUsed = true else shift = false }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val i = e.actionIndex; val id = e.getPointerId(i)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val x = e.getX(i); val y = e.getY(i)
+                val k = keys.firstOrNull { it.r.around(x, y, it.r.height() * 0.05f) }
+                if (k == null) { if (screen.contains(x, y)) onTouch?.invoke((x - screen.left) / screen.width(), (y - screen.top) / screen.height()); return true }
+                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                k.down = true; pointers[id] = k
+                if (k.code == SHIFT) { shiftUsed = shift; shift = true; shiftHeld = id } else press(k)
+                invalidate()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                // held with another key it's an ordinary shift; tapped it waits for the next key, tapped again it's off
+                if (id == shiftHeld || e.actionMasked == MotionEvent.ACTION_CANCEL) { if (shiftUsed) shift = false; shiftHeld = -1 }
+                pointers.remove(id)?.down = false
+                if (e.actionMasked == MotionEvent.ACTION_CANCEL) { pointers.values.forEach { it.down = false }; pointers.clear() }
+                invalidate()
+            }
+        }
+        return true
+    }
+}

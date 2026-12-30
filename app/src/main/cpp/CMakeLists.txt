@@ -104,6 +104,11 @@ set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/beos/seabios.cpp P
     COMPILE_DEFINITIONS "PP_SEABIOS_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/third_party/pcbox/rom/seabios.z\""
     OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/pcbox/rom/seabios.z)
 
+# PLATO's mainframe: DtCyber (GPL-3) as a shared library of its own, for 64-bit processors
+if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/dtcyber/CMakeLists.txt)
+endif()
+
 # Nintendo DS / DSi: melonDS (GPL-3+) as a shared library of its own
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/melonds/CMakeLists.txt)
 

@@ -1,0 +1,243 @@
+# Lessons on the CYBIS disks, each started once here to check it opens: file|title as the lesson shows it|group
+0empire|Empire|Game
+0moria|Moria|Game
+0airfight|Airfight|Game
+0dogfight|Dogfight|Game
+0moonwar|Moonwar|Game
+0fishwar|Fishwar|Game
+0battleshi|Sea Battle|Game
+0battles|Sea Battle (0battles)|Game
+0ccbattle|Battleship|Game
+0racetrack|Racetrack|Game
+0edl|Horse Race|Game
+0mazewar|Mazewar|Game
+0freecell|Freecell|Game
+0solitaire|Solitaire|Game
+0checkers|Checkers|Game
+0ychess1|Chess|Game
+0ychess2|Chess by Mail|Game
+0backgam|Backgammon|Game
+0playgo|Go|Game
+0contract|Contract Bridge|Game
+0bingo|Bingo|Game
+0hangman|Hangman|Game
+0tictac|Tic Tac Toe|Game
+0concentra|Concentration: A Memory Skill Game|Game
+0bagels|Bagels|Game
+0zguess|Guess My Number|Game
+0darts|Darts|Game
+0ddarts|Decimal Darts|Game
+0sea|Torpedo|Game
+0candy|Candy Factory|Game
+0candywh|Candy Warehouse|Game
+0moonbattl|Arithmabattle|Game
+0mreact|Mathreact|Game
+0lrcarace|Car Races|Game
+0lrmagic|The Magician|Game
+0lrpoker|Poker Player|Game
+0lrshoot|Shooting Gallery|Game
+0deutsch|The Trucking Game|Game
+0personnel|The Personnel Game|Game
+0aerogames|Aerospace Engineering Games|Game
+0areneg|Aromatic Synthesis Game|Game
+0elements|Elements Game|Game
+0curtiss22|Neurostakes: A Competitive Quiz in Neurology and Neuroanatomy|Game
+0cursusa|Cursus Honorum|Game
+0emergency|Emergency|Game
+0biocycles|Biocycles|Game
+0astro|Astrology: A Heritage from the Stars|Game
+0pad2|Add and Subtract Mixed Numbers|Maths
+0hs3|Addition by Using an Easier Problem: Part 3|Maths
+0addhex|Addition of Hexadecimal Numbers|Maths
+0elstat6|Binomial Distribution|Maths
+0blogic|Boolean Algebra|Maths
+0boolex|Boolean Expressions|Maths
+0elstat11a|Chi-Square for Association|Maths
+0change|Counting Money|Maths
+0dectable|Decision Tables: An Introduction|Maths
+0dtrev|Decision Theory|Maths
+0group|Group Theory I|Maths
+0ccprob|Introduction to Probability|Maths
+0ratios|Introduction to Ratios|Maths
+0manip|Manipulating Logical Expressions|Maths
+0wmg08|Mixed Drill|Maths
+0elstat7|Moments About the Mean|Maths
+0elstat10|Pearson-Product-Moment Correlation & Linear Regression|Maths
+0elstat2|Probability|Maths
+0elstat4|Reliability and Validity|Maths
+0quad3|Solving Quadratic Equations by Factoring|Maths
+0rods|Sticks and String|Maths
+0simtest|Test on Systems of Equations|Maths
+0crprob|The Law of Large Numbers|Maths
+0bsigns|What's the Operation?|Maths
+0wordp|Word Problems with Signed Numbers|Maths
+0zeiss|A Model Planetarium|Physics and engineering
+0dynintro|Dynamics of a Pressurized Water Reactor|Physics and engineering
+0bioinst2|Equilibrium and Nonequilibrium Potentials|Physics and engineering
+0collide|Exercise on Conservation of Linear Momentum in Collisions|Physics and engineering
+0civeng1|Internal Force|Physics and engineering
+0conserve|Momentum|Physics and engineering
+0decay|Nuclear Decay Process|Physics and engineering
+0cb6|Nuclear Reactions|Physics and engineering
+0orbits|Orbit Simulator|Physics and engineering
+0enpar|Parallel Circuits|Physics and engineering
+0enser|Series Circuits|Physics and engineering
+0cb10|Some Types of Forces and What They Do|Physics and engineering
+0wind|Wind Triangles|Physics and engineering
+0dz|Work and Kinetic Energy: For Constant Forces|Physics and engineering
+0cdcons|Community Development Consultant|Business and money
+0contrlsys|Implementing, Controlling and Evaluating Plans|Business and money
+0consume|Income Determination Without Government|Business and money
+0fpcomp|Micro-Economie III: Concurrence Parfaite|Business and money
+0fmunit2|Planning and Budget Control|Business and money
+0eco103|Review for End of Course: International Trade|Business and money
+0eco101|Review for Second Hour Exam: Micro-Economic Material|Business and money
+0credit2|Rights of the Credit Consumer|Business and money
+0consume1|Taxes and Government: Income Determination with Government|Business and money
+0buylea|The Lease-or-Buy Decision: A Net Present Cost Approach|Business and money
+0bos|Welcome to the Six Faces of You|Business and money
+0crwoman|Women and Credit|Business and money
+0cti1a|An Introduction to the IST|Computing
+0stackalot|Bottom-Up Analysis of Expressions|Computing
+0charing|Build Your Own Characters|Computing
+0coboledit|COBOL Editing Pictures|Computing
+0numbers|Computer Numbers|Computing
+0pltitle|Copyrights and Credits|Computing
+0editing3|Editing Time Savers 2: Using the Search Directive|Computing
+0formatsim|FORTRAN Format Simulator|Computing
+0abe23|Indexing|Computing
+0multchar|Multchar (design large characters)|Computing
+0csmini|Plotting Recursively Defined Curves|Computing
+0schedule|Terminal Scheduler|Computing
+0editing1|The Elements of PLATO Text Editing|Computing
+0emus|A Lesson in Music Fundamentals|Music
+0conduct1|Musical Terms for Student Conductors|Music
+0eng92d|A Lot About Pronouns|English
+0eng92m|An Introduction to Sentences|English
+0adjc|Complex Sentences with Adjective Clauses|English
+0advc|Complex Sentences with Adverbial Clauses|English
+0compound1|Compound Sentences 1: With Noun, Pronoun Subjects|English
+0do|Direct and Indirect Objects|English
+0ellipses|Ellipses|English
+0eng92f|Irregular Verbs|English
+0eng92g|More Terrific Things About Verbs|English
+0pronouns|Pronouns|English
+0eng92j|Tiny Test on Grammar and Usage|English
+0eng92|Welcome to Parts of Speech|English
+0eng92e|Welcome to Semicolons and More About Commas|English
+0eng92o|Welcome to Verbs|English
+0eng92b|Welcome to: Introduction to Verbs|English
+0eng92a|Welcome to: Singulars, Plurals, and Possessives|English
+0abprob|Acid-Base Reactions: Practice Problems|Chemistry
+0vucurve|Acid-Base Titrations|Chemistry
+0alkchem|Alkane Nomenclature|Chemistry
+0alkenet|Alkene Chemistry|Chemistry
+0alkynes|Alkyne Chemistry|Chemistry
+0tbal|Balancing Chemical Equations|Chemistry
+0balredox|Balancing Oxidation-Reduction Equations|Chemistry
+0equil2|Chemical Equilibrium: Problems Involving Kₐ, Kb, and pH|Chemistry
+0chemnom3|Chemical Nomenclature: Naming Acids and Bases|Chemistry
+0chemnom2|Chemical Nomenclature: Naming Ions and Salts|Chemistry
+0conform|Conformational Representation of Organic Compounds|Chemistry
+0atom4|Electronic Structure of Atoms: Part II|Chemistry
+0arene|Electrophilic Aromatic Substitution|Chemistry
+0esters|Esters of Carboxylic Acids|Chemistry
+0compound|Inorganic Nomenclature Drills|Chemistry
+0chiral|Introduction to Optical Activity|Chemistry
+0enthalpy|Law of Hess: General Chemistry|Chemistry
+0fgroup|Names and Structures of Common Functional Groups|Chemistry
+0amino|Natural Amino Acids: Structures, Names, Abbreviations|Chemistry
+0nomc|Organic Nomenclature|Chemistry
+0rohprob|Preparation and Reactions of Alcohols: Practice Problems|Chemistry
+0acidprob|Preparation and Reactions of Carboxylic Acids: Problems|Chemistry
+0delem|Properties of the Elements|Chemistry
+0quald|Qualitative Organic Analysis|Chemistry
+0cyclo|Structure and Conformation of Cycloalkanes|Chemistry
+0atom1|Structure of Atoms Part 1: Atomic Number and Atomic Mass|Chemistry
+0adrenal|Adrenal Gland Steroid Biosythesis|Biology and medicine
+0micc|An Introduction to Medical Library Cataloguing|Biology and medicine
+0anaterm1|Anatomical Terminology: How to Analyze Anatomical Terms|Biology and medicine
+0anaterm6|Anatomy Vocabulary Drill|Biology and medicine
+0curtiss19|And You Are There: The Big City Neurologist and Mrs. Cribblecrobbles|Biology and medicine
+0anxious|Anxiety|Biology and medicine
+0bcoag2|Blood Coagulation II|Biology and medicine
+0bcoag1|Blood Coagulation Quizzes|Biology and medicine
+0coli|Cell Growth|Biology and medicine
+0feinz3|Clinical Problem Solving: A Cough|Biology and medicine
+0feinz9|Clinical Problem Solving: A Return Visit|Biology and medicine
+0feinz7|Clinical Problem Solving: Backache|Biology and medicine
+0feinz4|Clinical Problem Solving: Indigestion|Biology and medicine
+0botf|Coleoptiles|Biology and medicine
+0curtiss17|Cranial Nerve Review and Drill|Biology and medicine
+0cranny|Cranial Nerves I|Biology and medicine
+0cyter|Cytology|Biology and medicine
+0coli6|Death Phase|Biology and medicine
+0enzyme|Enzyme|Biology and medicine
+0ph2|Enzyme Experiments|Biology and medicine
+0uiccbio4|Enzyme Kinetics|Biology and medicine
+0ecos|Experimental Technique|Biology and medicine
+0eyeq|EyeQ|Biology and medicine
+0fetal2|Fetal Monitoring Graphic Analysis|Biology and medicine
+0lamaze|Lamaze|Biology and medicine
+0ameba2|Medical Parasitology II: Pathogenic Amoebae|Biology and medicine
+0flag|Medical Parasitology VII: Tissue and Lumen-Dwelling Flagellates|Biology and medicine
+0curtiss13|Mysterious Spinal Cord Case II: The Brown-Sequard Syndrome|Biology and medicine
+0curtiss15|Mysterious Spine Cord Cases: Case No. 4 - The Syndrome of Anterios Spinal Artery Occlusion|Biology and medicine
+0ocneo|Oral Contraceptives and Neoplasia|Biology and medicine
+0cruise2|PLATO's Annals of Epidemiology|Biology and medicine
+0anaterm5|Quiz on Roots, Prefixes and Suffixes|Biology and medicine
+0respir|Respiration and Enzymes|Biology and medicine
+0averager|Skeletal Muscle Physiology: Part I|Biology and medicine
+0curtiss5|Spinal Cord Anatomy: A Clinical Approach|Biology and medicine
+0curtiss10|Spinal Nerve Lesion|Biology and medicine
+0fibula|Swollen Palpable Mass in a Seven Year-Old Boy|Biology and medicine
+0femur|Tender, Painful Extremities: Management and Prognosis|Biology and medicine
+0anxpt|The Anxious Patient: A Simulated Patient Care Problem|Biology and medicine
+0beglat1|Beginning Latin 1|Languages
+0beglat2|Beginning Latin 2|Languages
+0beglat3|Beginning Latin 3|Languages
+0beglat4|Beginning Latin 4|Languages
+0beglat5|Beginning Latin 5|Languages
+0beglat6|Beginning Latin 6|Languages
+0beglat7|Beginning Latin 7|Languages
+0beglat8|Beginning Latin 8|Languages
+0beglat9|Beginning Latin 9|Languages
+0beglat10|Beginning Latin 10|Languages
+0beglat11|Beginning Latin 11|Languages
+0beglat12|Beginning Latin 12|Languages
+0beglat13|Beginning Latin 13|Languages
+0beglat14|Beginning Latin 14|Languages
+0beglat15|Beginning Latin 15|Languages
+0beglat16|Beginning Latin 16|Languages
+0beglat17|Beginning Latin 17|Languages
+0beglat18|Beginning Latin 18|Languages
+0beglat19|Beginning Latin 19|Languages
+0beglat20|Beginning Latin 20|Languages
+0beglat21|Beginning Latin 21|Languages
+0beglat22|Beginning Latin 22|Languages
+0beglat23|Beginning Latin 23|Languages
+0beglat24|Beginning Latin 24|Languages
+0beglat25|Beginning Latin 25|Languages
+0beglat26|Beginning Latin 26|Languages
+0beglat27|Beginning Latin 27|Languages
+0beglat28|Beginning Latin 28|Languages
+0beglat29|Beginning Latin 29|Languages
+0beglat30|Beginning Latin 30|Languages
+0beglat31|Beginning Latin 31|Languages
+0beglat32|Beginning Latin 32|Languages
+0beglat33|Beginning Latin 33|Languages
+0beglat34|Beginning Latin 34|Languages
+0beglat35|Beginning Latin 35|Languages
+0beglat36|Beginning Latin 36|Languages
+0beglat37|Beginning Latin 37|Languages
+0beglat38|Beginning Latin 38|Languages
+0beglat39|Beginning Latin 39|Languages
+0beglat40|Beginning Latin 40|Languages
+0espo0|Esperanto Overview|Languages
+0espovoc|Esperanto Vocabulary Drill Number 1: Some Easy Word Lists|Languages
+0espo2|Esperanto: Leciono 2|Languages
+0espo21|Esperanto: Lesson 2 - Part 1: Nouns and Verbs|Languages
+0espo22|Esperanto: Lesson 2 - Part 2:  Affixes and Correlatives|Languages
+0espo32|Esperanto: Lesson 3 - Part 2: Useful Little Words|Languages
+0espo10|Esperanto: Pronunciation Rules and Introduction to Numbers|Languages
+0factory2|The Verb Factory|Languages

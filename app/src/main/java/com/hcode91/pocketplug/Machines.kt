@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -183,6 +183,14 @@ private val TOWNS_SETUP = listOf(
     "The picture is the mouse: drag to move the pointer, tap to click, tap with two fingers for the right button. KEYS swaps the pad for the keyboard. Turn the phone sideways for a bigger picture.",
     "Games that save need a disk: open Floppy drive 1 and make a blank formatted disk.",
     "Menu: save states, CPU speed (try 16 MHz if a game runs too fast), a six-button pad, memory and the model.",
+)
+
+private val PLATO_SETUP = listOf(
+    "You need nos287rtr-full-865.zip (650 MB), the ready-to-run system that DtCyber's NOS 2.8.7 installer downloads. Pick it once: it takes about 730 MB on the phone.",
+    "The mainframe takes a few minutes to start each time. Then the terminal signs on by itself, as the system's guest.",
+    "Tap GAMES for the list of games and lessons. The first start of a lesson takes a little longer.",
+    "NEXT goes on, BACK goes back, HELP explains, and SHIFT then STOP leaves a game. Many games move with the arrows on the keys around S.",
+    "Leave with the back button, so the mainframe can stop and keep your characters and scores.",
 )
 
 private val BEOS_SETUP = listOf(
@@ -5573,6 +5581,19 @@ object Machines {
             ),
             skin = Skin.FM_TOWNS,
             setup = TOWNS_SETUP,
+        ),
+        MachineDef(
+            id = "plato",
+            title = "PLATO terminal (CDC Cyber mainframe)",
+            subtitle = "The computer network of the 1970s with its orange touch screen, and the games that began on it: Empire, "
+                + "Moria, Airfight, Dogfight, Freecell and hundreds of lessons. Runs the whole Control Data mainframe on the phone, "
+                + "from the ready-to-run NOS 2.8.7 system with CYBIS, as PLATO was later called. No connection needed. 64-bit phones",
+            chip = "CDC Cyber 865 (DtCyber), PLATO ASCII terminal",
+            region = "USA",
+            year = "1972",
+            roms = emptyList(),
+            skin = Skin.PLATO,
+            setup = PLATO_SETUP,
         ),
         MachineDef(
             id = "beos",

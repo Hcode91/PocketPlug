@@ -104,6 +104,7 @@ class EmulatorActivity : Activity() {
     private var pc98: Pc98View? = null
     private var towns: TownsView? = null
     private var beos: BeosView? = null
+    private var plato: PlatoView? = null
     /** touches for the BeOS PC, in order: what (the core's stick), x, y */
     private val beosActs = java.util.concurrent.ConcurrentLinkedQueue<FloatArray>()
     private var beosHat = 0
@@ -463,6 +464,18 @@ class EmulatorActivity : Activity() {
                     val img = townsDisks.image(f)
                     if (img != null && Native.mediaInsert(handle, d, img.absolutePath) == null && d == 3) v.discLabel = townsDisks.label(f)
                 }
+            }
+            Skin.PLATO -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = PlatoView(this).apply {
+                    onKey = { code -> keyQueue.add(code or 0x100) }
+                    onTouch = { x, y -> synchronized(coreLock) { Native.setAnalog(handle, 0, x, y) } }
+                    onMenu = { showMenu() }
+                    onLessons = { showPlatoLessons() }
+                }
+                plato = v
+                setContentView(v)
+                startPlato()
             }
             Skin.BEOS_PC -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
@@ -2074,6 +2087,7 @@ class EmulatorActivity : Activity() {
 
     // ---- BeOS: its PC's hard disk, made from the user's CD, and the files that go into it ----
     private val PICK_BEOS_CD = 77
+    private val PICK_PLATO = 87
     private val PICK_BEOS_FILES = 78
     private val PICK_BEOS_DISC = 79
     private val beosDir by lazy { java.io.File(filesDir, "beos").apply { mkdirs() } }
@@ -2086,6 +2100,144 @@ class EmulatorActivity : Activity() {
     private fun nameOfUri(u: android.net.Uri): String = contentResolver.query(u, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
         if (it.moveToFirst()) it.getString(0) else null
     } ?: "file"
+
+    // ---- PLATO: the mainframe in its own process (PlatoHost.kt) and what the terminal does with it ----
+    @Volatile private var platoState = 0
+    private var platoBound = false
+    private var platoReady = false
+    private var platoShown = ""
+    private var platoLesson: PlatoHost.Lesson? = null
+    private val platoHere get() = android.os.Process.is64Bit()
+    private val platoCyber1 get() = !platoHere || getSharedPreferences("settings", MODE_PRIVATE).getInt("plato_host", 0) == 1
+    private val platoLink = object : android.content.ServiceConnection {
+        override fun onServiceConnected(n: android.content.ComponentName?, b: android.os.IBinder?) {}
+        // its process ended (an earlier one that was still stopping, or the phone took it): it is started again by itself
+        override fun onServiceDisconnected(n: android.content.ComponentName?) { platoReady = false; platoShown = "" }
+    }
+    private val platoTick = object : Runnable {
+        override fun run() {
+            if (plato == null || isFinishing || isDestroyed) return
+            if (platoBound && !platoReady) {
+                val st = PlatoHost.status(this@EmulatorActivity)
+                val say = when {
+                    st == "ready" -> { platoReady = true; runPlato(); "" }
+                    st.startsWith("error ") -> "\n" + st.removePrefix("error ").chunked(60).joinToString("\n")
+                    else -> {
+                        val f = st.split(' '); val sec = f.getOrNull(2)?.toIntOrNull() ?: 0
+                        "\nSTARTING THE MAINFRAME\n\n" + (if (f.getOrNull(1) == "1") "The system is up. Starting PLATO ..." else "Loading the NOS operating system ...") +
+                            "\n\n%d:%02d   (this takes a few minutes)".format(sec / 60, sec % 60) + (platoLesson?.let { "\n\nNext: ${it.title}" } ?: "\n\nTap GAMES to choose what to play.")
+                    }
+                }
+                if (say.isNotEmpty() && say != platoShown) { platoShown = say; synchronized(coreLock) { Native.mediaInsert(handle, 2, say) } }
+            }
+            window.decorView.postDelayed(this, 500)
+        }
+    }
+
+    private fun startPlato() {
+        if (platoCyber1) { dialCyber1(); return }
+        if (!PlatoHost.installed(this)) {
+            synchronized(coreLock) { Native.mediaInsert(handle, 2, "\nPLATO\n\nThe mainframe's system isn't here yet.\nTap MENU to add it.") }
+            plato?.postDelayed({ if (!isFinishing) askPlato() }, 400)
+            return
+        }
+        if (!platoBound) {
+            PlatoHost.clearStatus(this)
+            platoReady = false; platoShown = ""
+            platoBound = bindService(android.content.Intent(this, PlatoHostService::class.java), platoLink, BIND_AUTO_CREATE)
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            window.decorView.removeCallbacks(platoTick); platoTick.run()
+        }
+    }
+
+    private fun stopPlato() {
+        window.decorView.removeCallbacks(platoTick)
+        if (platoBound) { platoBound = false; platoReady = false; runCatching { unbindService(platoLink) } }
+    }
+
+    private fun runPlato() { synchronized(coreLock) { Native.mediaInsert(handle, 1, PlatoHost.script(platoLesson?.file)) } }
+
+    private fun dialCyber1() {
+        Thread {
+            val err = synchronized(coreLock) { if (handle != 0L) Native.mediaInsert(handle, 0, "cyberserv.org:8005") else null }
+            if (err != null) runOnUiThread { Toast.makeText(this, "Cyber1: $err", Toast.LENGTH_LONG).show() }
+        }.start()
+    }
+
+    private fun askPlato() {
+        paused = true
+        AlertDialog.Builder(this)
+            .setTitle("Add the PLATO system")
+            .setMessage("Pick nos287rtr-full-865.zip: the ready-to-run NOS 2.8.7 system with CYBIS (PLATO) that DtCyber's installer downloads (650 MB). It takes about 730 MB on the phone, and a few minutes to unpack.")
+            .setPositiveButton("Pick the file") { _, _ -> pickBeos(PICK_PLATO, false) }
+            .setNegativeButton("Not now") { _, _ -> paused = false }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
+
+    private fun addPlato(u: android.net.Uri) {
+        val read = java.util.concurrent.atomic.AtomicLong()
+        if (filesDir.usableSpace < 1_100_000_000L) {
+            paused = false
+            AlertDialog.Builder(this).setTitle("Not enough room").setMessage("PLATO needs about 1.1 GB free: 730 MB for the system, the rest for what you do on it.").setPositiveButton("OK", null).show()
+            return
+        }
+        beosWork("Unpacking the mainframe", { "${read.get() / 1_000_000} MB read" }, { PlatoHost.install(this, u, read) }) { startPlato() }
+    }
+
+    private fun showPlatoLessons() {
+        if (platoCyber1) { Toast.makeText(this, "On Cyber1 you choose lessons on the screen, after signing on", Toast.LENGTH_LONG).show(); return }
+        if (!PlatoHost.installed(this)) { askPlato(); return }
+        val all = PlatoHost.lessons(this)
+        paused = true
+        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 8, 40, 0) }
+        val find = android.widget.EditText(this).apply { hint = "Search ${all.size} games and lessons"; isSingleLine = true }
+        val list = android.widget.ListView(this)
+        box.addView(find); box.addView(list, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        var shown = all
+        fun fill() {
+            val q = find.text.toString().trim().lowercase()
+            shown = if (q.isEmpty()) all else all.filter { it.title.lowercase().contains(q) || it.group.lowercase().contains(q) || it.file.contains(q) }
+            list.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { "${it.title}\n${it.group}" })
+        }
+        fill()
+        find.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) { fill() }
+        })
+        val dlg = AlertDialog.Builder(this).setTitle("PLATO").setView(box).setNegativeButton("Close") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        list.setOnItemClickListener { _, _, i, _ ->
+            dlg.dismiss(); paused = false
+            platoLesson = shown[i]; platoShown = ""
+            if (platoReady) runPlato() else startPlato()
+        }
+    }
+
+    private fun platoMenu(items: MutableList<Pair<String, () -> Unit>>) {
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        items += "Games and lessons..." to { showPlatoLessons() }
+        if (platoCyber1) items += "Connect to Cyber1 again" to { dialCyber1() }
+        else if (platoReady) items += "Sign on again" to { platoLesson = null; runPlato() }
+        if (platoHere) items += (if (platoCyber1) "System: Cyber1, online (tap for this phone's)" else "System: this phone's (tap for Cyber1, online: needs your own account)") to {
+            val on = !platoCyber1
+            prefs.edit().putInt("plato_host", if (on) 1 else 0).apply()
+            stopPlato()
+            synchronized(coreLock) { Native.mediaInsert(handle, 0, "") }
+            startPlato()
+        }
+        if (!platoCyber1 && !PlatoHost.installed(this)) items += "Add the PLATO system (.zip)..." to { askPlato() }
+        if (!platoCyber1 && PlatoHost.installed(this)) items += "Delete the PLATO system..." to {
+            paused = true
+            AlertDialog.Builder(this)
+                .setTitle("Delete the PLATO system?")
+                .setMessage("Its disks go, with your characters and scores. You'll need nos287rtr-full-865.zip to add it again.")
+                .setPositiveButton("Delete") { _, _ -> stopPlato(); beosWork("Deleting", { "One moment" }, { Thread.sleep(6000); PlatoHost.remove(this); null }) { finish() } }
+                .setNegativeButton("Keep it") { _, _ -> paused = false }
+                .setOnCancelListener { paused = false }
+                .show()
+        }
+    }
 
     private fun showBeosFiles() {
         val items = ArrayList<Pair<String, () -> Unit>>()
@@ -2911,6 +3063,11 @@ class EmulatorActivity : Activity() {
             if (uris.isNotEmpty()) addToZodiacCard(uris)
             return
         }
+        if (requestCode == PICK_PLATO) {
+            val u = data?.data?.takeIf { resultCode == RESULT_OK }
+            if (u == null) paused = false else addPlato(u)
+            return
+        }
         if (requestCode == PICK_BEOS_CD || requestCode == PICK_BEOS_FILES || requestCode == PICK_BEOS_DISC) {
             paused = false
             if (resultCode != RESULT_OK || data == null) return
@@ -3065,6 +3222,7 @@ class EmulatorActivity : Activity() {
         runCatching { (getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager).unregisterDisplayListener(displayListener) }
         closeSecondScreen()
         stopToyCamera()
+        stopPlato()
         stop()
         if (handle != 0L) { Native.destroy(handle); handle = 0L }
         linkedFds.forEach { runCatching { it.close() } }
@@ -3227,6 +3385,7 @@ class EmulatorActivity : Activity() {
                 }
                 val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
+                if (plato != null) platoState = Native.mediaActivity(handle)
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
                 if (raOn) Native.raFrame(true)
                 tvGlobe?.update(Native.mediaActivity(handle))
@@ -3257,6 +3416,7 @@ class EmulatorActivity : Activity() {
             else if (pc98 != null) pc98?.updateFrame(pixels)
             else if (towns != null) towns?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
+            else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
             else if (laptop != null) laptop?.updateFrame(pixels)
             else if (pet != null) pet?.updateFrame(pixels)
             else if (phone != null) phone?.updateFrame(pixels)
@@ -3592,6 +3752,10 @@ class EmulatorActivity : Activity() {
             onTap = { showMenu() }
             if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
             if (handCamera) hands = newHands()
+            if (plato != null) {
+                var down = false
+                onAim = { on, x, y -> if (on && !down) synchronized(coreLock) { Native.setAnalog(handle, 0, x, y) }; down = on }
+            }
             if (beos != null) {
                 // the desktop is a touch screen here too
                 var down = false
@@ -4098,6 +4262,7 @@ class EmulatorActivity : Activity() {
             items += "Memory: ${TOWNS_RAM[cur("fmtowns_ram", 2)]}... (restarts)" to { townsChoice("Memory", TOWNS_RAM, "fmtowns_ram", 2, 3, true) }
             items += "Start from: ${TOWNS_BOOT[cur("fmtowns_boot", 0)]}... (restarts)" to { townsChoice("Start from", TOWNS_BOOT, "fmtowns_boot", 0, 2, true) }
         }
+        if (plato != null) platoMenu(items)
         if (beos != null) {
             items += "Files and CDs..." to { showBeosFiles() }
             fun cur(k: String, d: Int) = prefs.getInt(k, d)
@@ -5186,6 +5351,12 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        if (plato != null) {
+            val k = PlatoView.code(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            keyQueue.add(k or 0x100)
+            return true
+        }
         if (beos != null) {
             // the shoulder keys are the mouse's buttons
             val mb = when (keyCode) { KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> BeosView.RIGHT; KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> BeosView.LEFT; else -> 0 }
@@ -5348,6 +5519,7 @@ class EmulatorActivity : Activity() {
             keyQueue.add(k)
             return true
         }
+        if (plato != null) return if (PlatoView.code(keyCode, event) < 0) super.onKeyUp(keyCode, event) else true
         if (beos != null) {
             val mb = when (keyCode) { KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_L2 -> BeosView.RIGHT; KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_R2 -> BeosView.LEFT; else -> 0 }
             if (mb != 0) { keyInputs = keyInputs and mb.inv(); return true }

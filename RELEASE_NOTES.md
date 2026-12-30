@@ -1,6 +1,6 @@
-**New in 1.41.1** (everything since 1.16.0)
+**New in 1.42.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -10,6 +10,15 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the ColecoV
 - Save states, including what a DSiWare game saved to the console, and .sav files you can import and export.
 - Two equal screens filling the display, upright or sideways, with buttons you can hide; one screen on each display on dual-screen handhelds. Stylus, microphone and the DSi's cameras.
 - Tested with 007: Blood Stone, 99Moves and the DSi Menu. RetroAchievements unlocks haven't been tested with a real account yet. No wireless play. 32-bit phones may be too slow.
+
+**PLATO terminal** (1972)
+
+- The computer network with the orange touch screens, and the games that began on it: Empire, Moria, Airfight, Dogfight, Moonwar, Freecell, 47 games in all, and nearly 200 lessons.
+- Everything runs on the phone: a Control Data Cyber 865 mainframe (DtCyber) with its own operating system. No connection needed. 64-bit phones only.
+- Needs nos287rtr-full-865.zip (650 MB), the ready-to-run system of DtCyber's NOS 2.8.7 installer. It takes about 730 MB on the phone.
+- The mainframe takes a few minutes to start; the terminal then signs on by itself. GAMES lists what there is.
+- Characters and scores are kept when you leave with the back button.
+- Tested on a PC, not on a phone yet. The Cyber1 connection (online, with your own account there) hasn't been tested.
 
 **ColecoVision** (1982), American and European
 
@@ -190,6 +199,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.41.1.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.42.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

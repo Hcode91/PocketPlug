@@ -84,6 +84,7 @@
 #include "cores/advision/advision.h"
 #include "cores/adam/adam.h"
 #include "cores/bit90/bit90.h"
+#include "cores/plato/plato.h"
 #include "cores/coleco/coleco.h"
 #include "cores/bk/bk.h"
 #include "cores/blit/blit.h"
@@ -1023,6 +1024,8 @@ Core* createCore(const std::string& id)
         return new Bit90Core();
     if (id == "coleco" || id == "colecop")   // ColecoVision, NTSC / PAL (BIOS + cartridge)
         return new ColecoCore(id == "colecop");
+    if (id == "plato")        // PLATO terminal
+        return new PlatoCore();
     if (id == "adam")         // Coleco ADAM (SmartWriter, ColecoVision cartridges)
         return new AdamCore();
     if (id == "advision")     // Entex Adventure Vision (BIOS + cartridge)

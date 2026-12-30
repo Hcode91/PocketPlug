@@ -139,6 +139,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech V.Smile Motion | `vsmilem` | as the V.Smile, on V.Dream's vdcore | Its BIOS + V.Smile or Motion cartridges; asks for a cartridge without one. The joystick pad stands in for the motion controller |
 | VTech V.Smile Baby | `vsmileb` | as the V.Smile, on V.Dream's vdcore | BIOS (with its built-in game, Learn & Discover Home) + Baby cartridges. Big-key pad with the cloud, ball, EXIT and the three-way mode switch |
 | ColecoVision, ColecoVision (PAL) | `coleco`, `colecop` | Z80 (a wait on every opcode fetch) + TMS9928A / TMS9929A + SN76489A; Super Game Module (32 KB, AY-3-8910); MegaCart, 31/63-in-1, SGC and Activision (EEPROM) boards; hand, Super Action, steering-wheel and roller controllers | Open-source CVBasic games and demos (plain, 128 KB MegaCart and Super Game Module), and own tests of the other boards, EEPROM and save states; not yet run with the real BIOS or a commercial game |
+| PLATO terminal (CDC Cyber mainframe) | `plato` | PLATO ASCII terminal (512 x 512, 8 character sets, touch panel) + the CDC Cyber 865 of DtCyber in its own process, 64-bit | NOS 2.8.7 with CYBIS starts by itself; Empire, Moria, Airfight, Dogfight, Moonwar, Fishwar, Freecell, Solitaire, Checkers, Hangman, Go, Mazewar, Tic Tac Toe and the lessons in the list start |
 | APF M-1000 / MP1000 | `apfm1000` | Motorola MC6800 (the MC6801 core in 6800 mode) + MC6847 VDG and MC6821 PIA (own ports) | Rocket Patrol from the BIOS; the menu and play frames match MAME pixel for pixel with the same presses |
 | Atari Flashback (mini 7800) | `afbm7800` | NES-compatible clone with an MMC3-style mapper (VT02/03 PPU + 2A03 APU, PAL timing as in MAME) | Menu and games match MAME's frames; RESET on the console returns to the menu |
 | 4 Player System 10-in-1 (Advance Bright) | `abl4play` | 65C816 TV game SoC ("trkfldch": tile layers, sprites, YUV palette, DMA) | Menu and all games start and play, up to four players; matches MAME's frames. No sound (unknown, as in MAME) |
@@ -1244,6 +1245,25 @@ Add games (raw 4 KB files, zips, or MAME's software-list zip). The red LED
 picture appears in the window; the joystick is in the middle, with the four
 buttons on both sides (the left and right panels work the same, as on the
 real one). The sound switch mutes; tap the top band for the menu.
+
+### PLATO terminal
+
+- PLATO was the University of Illinois' computer network of the 1960s to 1980s, with orange plasma
+  touch screens; Control Data sold it as PLATO and later CYBIS. PocketPlug has the terminal, and
+  runs the mainframe itself with DtCyber, so nothing has to be online.
+- It needs `nos287rtr-full-865.zip` (650 MB), the ready-to-run system of DtCyber's NOS 2.8.7 installer
+  (`node install readytorun` in github.com/kej715/DtCyber downloads it). Pick it once from the
+  terminal's menu. The disks are kept deflated: about 730 MB on the phone.
+- The mainframe takes a few minutes to start. The terminal then signs on as the system's guest;
+  GAMES lists the games and lessons. A lesson's first start takes longer: PLATO compiles it.
+- Leave with the back button. What you did (characters, scores) is kept when the mainframe stops;
+  if Android ends the app first, everything is as it was at the last proper stop.
+- Keys: NEXT (Enter, gamepad A), BACK (Esc, B), DATA (F3, X), LAB (F2, Y), HELP (F1, Select),
+  Shift-STOP (Shift-F12) leaves a lesson. The arrows of the PLATO keyset are the keys around S,
+  and the gamepad's D-pad.
+- The menu can also connect the terminal to Cyber1, the PLATO community's online system, which
+  needs your own account there.
+- The mainframe only listens on the phone itself (127.0.0.1).
 
 ### ColecoVision
 
