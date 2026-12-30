@@ -332,7 +332,7 @@ add_library(pcbox SHARED ${PCB_SOURCES} ${PCB_BACKEND} ${PCB}/plat/plat_pocket.c
 set(PCB_CHDR ${PCB}/src/cdrom/libchdr)
 target_include_directories(pcbox PRIVATE ${PCB}/stub ${PCB}/plat ${PCB}/src ${PCB}/src/include ${PCB}/src/cpu ${PCB}/src/codegen ${PCB}/src/cpu/softfloat3e
     ${PCB_CHDR}/include ${PCB_CHDR}/deps/zstd-1.5.7 ${PCB_CHDR}/deps/miniz-3.1.1 ${PCB_CHDR}/deps/lzma-25.01/include)
-target_compile_definitions(pcbox PRIVATE USE_DYNAREC RELEASE_BUILD USE_SDL_UI _FILE_OFFSET_BITS=64 _LARGEFILE_SOURCE=1 _LARGEFILE64_SOURCE=1)
+target_compile_definitions(pcbox PRIVATE _GNU_SOURCE=1 USE_DYNAREC RELEASE_BUILD USE_SDL_UI _FILE_OFFSET_BITS=64 _LARGEFILE_SOURCE=1 _LARGEFILE64_SOURCE=1)
 target_compile_options(pcbox PRIVATE -O2 -w -fvisibility=hidden -fno-strict-aliasing -fomit-frame-pointer -ffunction-sections -fdata-sections
     $<$<COMPILE_LANG_AND_ID:C,Clang>:-Wno-error=incompatible-function-pointer-types>
     $<$<COMPILE_LANG_AND_ID:C,Clang>:-Wno-error=implicit-function-declaration>)

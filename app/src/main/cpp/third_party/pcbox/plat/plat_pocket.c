@@ -6,7 +6,9 @@
  * The path and string helpers follow 86Box's src/unix/sdl_plat.c and sdl_plat_unix.c (Sarah Walker, Miran Grca, Fred N. van
  * Kempen and others).
  */
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include <errno.h>
 #include <pthread.h>
 #include <setjmp.h>
