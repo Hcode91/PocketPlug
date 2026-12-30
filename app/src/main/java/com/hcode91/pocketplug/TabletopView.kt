@@ -21,7 +21,7 @@ import kotlin.math.min
  * Tap the top band for the menu. Input bits: up 0x01, down 0x02, left 0x04,
  * right 0x08, buttons 1-4 = 0x10, 0x20, 0x40, 0x80.
  */
-class TabletopView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx) {
+class TabletopView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -197,6 +197,10 @@ class TabletopView(ctx: Context, private val srcW: Int, private val srcH: Int) :
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = picture
+    override fun controlAt(x: Float, y: Float): Boolean = band.around(x, y) || muteR.around(x, y, muteR.height() * 0.8f) || buttonAt(x, y) != 0 || stick.around(x, y, stickR * 1.8f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

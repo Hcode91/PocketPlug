@@ -24,7 +24,7 @@ import kotlin.math.min
  * input bits: up 1, down 2, left 4, right 8, left button 0x10, right button
  * 0x20, keypad 0-9 # * = bits 8-19.
  */
-class AdamView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx) {
+class AdamView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onPad: ((Int) -> Unit)? = null
@@ -322,6 +322,11 @@ class AdamView(ctx: Context, private val srcW: Int, private val srcH: Int) : Vie
         for (i in 0 until 12) if (RectF(keypad[i]).apply { inset(-width() * 0.05f, -height() * 0.12f) }.contains(x, y)) return 1 shl (8 + keypadBit[i])
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = disc.around(x, y, discR * 1.3f) || fireL.around(x, y, fireL.height() * 0.2f) || fireR.around(x, y, fireR.height() * 0.2f) || keypad.any { it.around(x, y, it.height() * 0.12f) } ||
+        menuR.around(x, y, menuR.height() * 0.3f) || switchR.around(x, y, switchR.height() * 0.3f) || strip.around(x, y) || allKeys.any { it.r.around(x, y, it.r.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

@@ -19,7 +19,7 @@ import kotlin.math.min
  * 1 (rounding).
  */
 @SuppressLint("ViewConstructor")
-class BusicomView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx) {
+class BusicomView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onOption: ((Int, Int) -> Unit)? = null
@@ -118,6 +118,10 @@ class BusicomView(ctx: Context, private val fw: Int, private val fh: Int) : View
         paint.color = 0xFF8A8E96.toInt(); c.drawRect(x - 2f, r.top + r.height() * 0.28f, x + 2f, y, paint)
         for ((i, n) in names.withIndex()) { text.color = if (i == at) 0xFFFFE9A0.toInt() else 0xFFD8D8D4.toInt(); text.textSize = min(r.height() * 0.32f, step * 0.5f); c.drawText(n, r.left + step * (i + 0.5f), r.bottom, text) }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = paper
+    override fun controlAt(x: Float, y: Float): Boolean = dpR.around(x, y) || rndR.around(x, y) || all.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

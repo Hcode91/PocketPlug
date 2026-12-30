@@ -43,7 +43,7 @@ object CmpBits {
  * one screen of a dual-screen device. The emulator's menu opens from the small "≡" by the
  * speaker slots (the round key is the console's own Menu key, back to its game list).
  */
-class ClassicMaxView(ctx: Context, private val fw: Int, private val fh: Int, private val vertical: Boolean) : View(ctx) {
+class ClassicMaxView(ctx: Context, private val fw: Int, private val fh: Int, private val vertical: Boolean) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -292,6 +292,10 @@ class ClassicMaxView(ctx: Context, private val fw: Int, private val fh: Int, pri
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0 || emuMenu.around(x, y, emuMenuR * 1.8f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

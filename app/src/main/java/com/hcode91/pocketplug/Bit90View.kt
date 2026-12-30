@@ -22,7 +22,7 @@ import kotlin.math.hypot
  * keypad 0-9, #, * in bits 8-19). Tap the TV for the menu.
  */
 @SuppressLint("ViewConstructor")
-class Bit90View(ctx: Context) : View(ctx) {
+class Bit90View(ctx: Context) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onInput: ((Int) -> Unit)? = null
@@ -223,6 +223,10 @@ class Bit90View(ctx: Context) : View(ctx) {
         for (m in latched) onKey?.invoke(m, false)
         latched.clear()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = strip.around(x, y) || all.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

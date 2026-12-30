@@ -18,7 +18,7 @@ import android.view.View
  * for the next key. Tap the monitor for the menu.
  */
 @SuppressLint("ViewConstructor")
-class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx) {
+class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -174,6 +174,10 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
         for (m in latched) onKey?.invoke(m, false)
         latched.clear()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = all.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

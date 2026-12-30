@@ -16,7 +16,7 @@ import kotlin.math.*
  *
  * Input bits: Up 0x01, Down 0x02, Left 0x04, Right 0x08, A 0x10, B 0x20, Start 0x40.
  */
-class HandheldView(ctx: Context) : View(ctx) {
+class HandheldView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -203,6 +203,10 @@ class HandheldView(ctx: Context) : View(ctx) {
         if (RectF(btnStart).apply { inset(-btnStart.width() * 0.3f, -btnStart.height() * 1.2f) }.contains(x, y)) return START
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = logo.around(x, y) || dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

@@ -19,7 +19,7 @@ import kotlin.math.hypot
  * back (B) 0x20, row (START) 0x40.
  */
 @SuppressLint("ViewConstructor")
-class KaraokeMicView(ctx: Context, private val fw: Int = 640, private val fh: Int = 480) : View(ctx) {
+class KaraokeMicView(ctx: Context, private val fw: Int = 640, private val fh: Int = 480) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -208,6 +208,10 @@ class KaraokeMicView(ctx: Context, private val fw: Int = 640, private val fh: In
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = hit(x, y) != 0 || stand.around(x, y)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

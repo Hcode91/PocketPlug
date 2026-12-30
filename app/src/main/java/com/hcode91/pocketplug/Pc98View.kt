@@ -21,7 +21,7 @@ import kotlin.math.hypot
  * emulator menu.
  */
 @SuppressLint("ViewConstructor")
-class Pc98View(ctx: Context, private val style: String) : View(ctx) {
+class Pc98View(ctx: Context, private val style: String) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -370,6 +370,10 @@ class Pc98View(ctx: Context, private val style: String) : View(ctx) {
         onMouseButtons?.invoke(b)
         invalidate()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = plate.around(x, y, u * 0.3f) || drives.around(x, y, u * 0.2f) || mouseButtons.any { it.around(x, y, u * 0.1f) } || all.any { it.rect.around(x, y, u * 0.08f) }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         when (e.actionMasked) {

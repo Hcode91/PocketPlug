@@ -25,7 +25,7 @@ import android.view.View
  * main menu.
  */
 @SuppressLint("ViewConstructor")
-class BkView(ctx: Context, private val eleven: Boolean) : View(ctx), DesktopSkin {
+class BkView(ctx: Context, private val eleven: Boolean) : View(ctx), DesktopSkin, SkinPicture {
 
     override var onKey: ((Int, Boolean) -> Unit)? = null
     override var onMenu: (() -> Unit)? = null
@@ -293,6 +293,10 @@ class BkView(ctx: Context, private val eleven: Boolean) : View(ctx), DesktopSkin
         if (k.kind == Kind.SYMBOL && longFired !== k) send(k.code)
         if (longFired === k) longFired = null
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = knob.around(x, y, knobR * 1.3f) || badge.around(x, y) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

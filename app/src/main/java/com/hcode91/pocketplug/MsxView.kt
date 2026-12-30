@@ -20,7 +20,7 @@ import android.view.View
  * and CODE latch for the next key. Tap the TV for the menu.
  */
 @SuppressLint("ViewConstructor")
-class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx) {
+class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -184,6 +184,10 @@ class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx
         for (m in latched) onKey?.invoke(m, false)
         latched.clear()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = all.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

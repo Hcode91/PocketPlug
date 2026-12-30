@@ -22,7 +22,7 @@ import kotlin.math.hypot
  * (top) and SOUND (lower right, sent as SELECT) keys, START bottom left and a speaker grille.
  */
 @SuppressLint("ViewConstructor")
-class WideHandheldView(ctx: Context, private val baobao: Boolean = false) : View(ctx) {
+class WideHandheldView(ctx: Context, private val baobao: Boolean = false) : View(ctx), SkinPicture {
 
     var onReset: (() -> Unit)? = null
     private val btnReset = PointF(); private val grille = PointF()
@@ -270,6 +270,10 @@ class WideHandheldView(ctx: Context, private val baobao: Boolean = false) : View
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuStrip.around(x, y) || dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0 || (baobao && btnReset.around(x, y, smallR * 1.6f))
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

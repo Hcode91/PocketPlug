@@ -19,7 +19,7 @@ import kotlin.math.hypot
  * Input bits as the NES pad: A 0x01, B 0x02, Select 0x04, Start 0x08,
  * Up 0x10, Down 0x20, Left 0x40, Right 0x80.
  */
-class MiniFcView(ctx: Context) : View(ctx) {
+class MiniFcView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -165,6 +165,10 @@ class MiniFcView(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0 || menuKey.around(x, y, menuR * 1.8f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

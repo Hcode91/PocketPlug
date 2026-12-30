@@ -25,7 +25,7 @@ import kotlin.math.min
  * Tap the marquee for the menu; ON/OFF resets, the sound key steps the volume.
  * Input bits as gpl951: A 0x01, B 0x02, Start 0x08, Up 0x10, Down 0x20, Left 0x40, Right 0x80.
  */
-class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
+class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx), SkinPicture {
     companion object {
         const val MAZE = 0; const val SWARM = 1; const val DIG = 2; const val CHASE = 3; const val SPY = 4; const val BLOCKS = 5; const val REPAIR = 6
         fun styleFor(id: String) = when (id) {
@@ -361,6 +361,13 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
             if (m and mask.inv() != 0) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             mask = m; onInput?.invoke(m); invalidate()
         }
+    }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = RectF(screen).let { RectF(ox + it.left * sc, oy + it.top * sc, ox + it.right * sc, oy + it.bottom * sc) }
+    override fun controlAt(x: Float, y: Float): Boolean {
+        val vx = (x - ox) / sc; val vy = (y - oy) / sc
+        return hit(vx, vy) != 0 || hypot(vx - stick.x, vy - stick.y + 30f) < 70f || marquee.around(vx, vy) || power.around(vx, vy, 15f) || sound.around(vx, vy, 15f)
     }
 
     @SuppressLint("ClickableViewAccessibility")

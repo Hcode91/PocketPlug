@@ -50,6 +50,7 @@ class PhonePadView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
+        p.color = Color.BLACK     // what the last drawing left (a see-through colour) would dim the first shaded part
         backdrop(c, 0xFF0B0814.toInt())
         val lit = mask or externalMask
         val bw = body.width(); val bh = body.height()

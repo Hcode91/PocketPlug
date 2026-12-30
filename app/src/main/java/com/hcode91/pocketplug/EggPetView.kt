@@ -26,7 +26,7 @@ import kotlin.math.*
  * blue waves, used by the built-in ocean pet; tapping the shell works its
  * touch sensor, e.g. to scare off a predator).
  */
-class EggPetView(ctx: Context, private val style: String = "gen1") : View(ctx) {
+class EggPetView(ctx: Context, private val style: String = "gen1") : View(ctx), SkinPicture {
     private val angel = style == "angel"
     private val reef = style == "reef"
     private val umino = style == "umino"
@@ -794,6 +794,11 @@ class EggPetView(ctx: Context, private val style: String = "gen1") : View(ctx) {
         for (i in 0 until 3) if (hypot(x - btn[i].x, y - btn[i].y) < btnR * 1.9f) return i
         return -1
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = lcd
+    override fun controlAt(x: Float, y: Float): Boolean = btn.any { it.around(x, y, btnR * 1.4f) } || wingL.around(x, y) || wingR.around(x, y) || (!centred && !reef && ring.around(x, y, ringR * 1.1f))
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

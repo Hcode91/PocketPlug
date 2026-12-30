@@ -511,6 +511,7 @@ private fun invaderCase(): HhSkin {
             tile(195f, 1690f, 150f, 150f, orange, 0x10, "FIRE", 48f, brown),
             redSlide(128f, 1455f, 0, "LEVEL", Color.WHITE, "AM", "PRO"),
         ),
+        picture = RectF(146f, 250f, 854f, 1280f),
         leds = listOf(digit(9, 430f, 352f, 92f), digit(8, 500f, 352f, 92f), digit(7, 570f, 352f, 92f)),
         overlay = { c, p, on ->
             fun figure(k: Int, x: Float, y: Float, lit: Boolean) {
@@ -634,6 +635,7 @@ private fun bowlingLane(): HhSkin {
             key(160f, 1710f, 130f, 110f, 0xFFE2E2DC.toInt(), 0x20, "NEW\nGAME", 32f, 0xFF22242A.toInt()),
             slide(320f, 1700f, 0, "PLAYERS", Color.WHITE, "1", "2"), slide(475f, 1700f, 1, "AIM", Color.WHITE, "1", "2"),
         ),
+        picture = RectF(76f, 58f, 924f, 1122f),
         leds = leds,
         overlay = { c, p, on ->
             for ((i, w) in listOf("2,PLAYER I", "3,PLAYER II", "4,STRIKE", "6,SPARE").withIndex()) c.drawText(w.substringAfter(','), 800f, 175f + i * 44f, type(34f, if (on(6, w.substringBefore(',').toInt())) AMBER else 0xFF33291A.toInt()))

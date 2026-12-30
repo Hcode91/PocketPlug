@@ -22,7 +22,7 @@ import kotlin.math.sin
  *
  * Frames: 39x16, 0xFF000000 = dot on. Input bits: 0 MODE, 1 SELECT, 2 SOUND, 3 HANDLE.
  */
-class KeychainGameView(ctx: Context) : View(ctx) {
+class KeychainGameView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -197,6 +197,11 @@ class KeychainGameView(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = RectF(lcd).let { RectF(ox + it.left * sc, oy + it.top * sc, ox + it.right * sc, oy + it.bottom * sc) }
+    override fun controlAt(x: Float, y: Float): Boolean = hit(x, y) > 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

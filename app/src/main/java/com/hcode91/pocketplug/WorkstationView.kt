@@ -17,7 +17,7 @@ import android.view.View
  * latch for the next key when tapped on their own. Tap the floppy slot for
  * the disk menu and the monitor's power switch for the emulator menu.
  */
-class WorkstationView(ctx: Context) : View(ctx), DesktopSkin {
+class WorkstationView(ctx: Context) : View(ctx), DesktopSkin, SkinPicture {
 
     override var onKey: ((Int, Boolean) -> Unit)? = null
     override var onMenu: (() -> Unit)? = null
@@ -309,6 +309,10 @@ class WorkstationView(ctx: Context) : View(ctx), DesktopSkin {
             latched.clear()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = power.around(x, y, power.height()) || module.around(x, y) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

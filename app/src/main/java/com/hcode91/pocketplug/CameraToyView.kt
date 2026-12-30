@@ -55,7 +55,7 @@ object CamToyBits {
  * and stars in relief, a heart-shaped lens in a ring of holes at the top and a keyhole beside the screen for its golden toy key.
  * The heart at the bottom is HOME.
  */
-class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : View(ctx) {
+class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : View(ctx), SkinPicture {
 
     /** a finger on the picture, 0-1 across and down */
     var onPicture: ((Float, Float) -> Unit)? = null
@@ -323,6 +323,10 @@ class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : Vi
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = yellow.around(x, y, starR * 1.2f) || purple.around(x, y, starR * 1.2f) || back.around(x, y, backR * 1.4f) || shutter.around(x, y, starR * 0.3f) || menuDot.around(x, y, menuR * 1.6f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

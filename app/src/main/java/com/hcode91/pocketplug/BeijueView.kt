@@ -27,7 +27,7 @@ import kotlin.math.hypot
  * one, in glossy blue with the fine end lines in a darker blue and a black screen frame.
  */
 @SuppressLint("ViewConstructor")
-class BeijueView(ctx: Context, private val kid: Boolean = false, private val blue: Boolean = false) : View(ctx) {
+class BeijueView(ctx: Context, private val kid: Boolean = false, private val blue: Boolean = false) : View(ctx), SkinPicture {
 
     var onReset: (() -> Unit)? = null
 
@@ -327,6 +327,10 @@ class BeijueView(ctx: Context, private val kid: Boolean = false, private val blu
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuStrip.around(x, y) || dpad.around(x, y, dpadR * 1.2f) || key(x, y).isNotEmpty()
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

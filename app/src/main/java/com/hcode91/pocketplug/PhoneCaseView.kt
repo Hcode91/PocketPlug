@@ -23,7 +23,7 @@ import kotlin.math.*
  * Input bits follow the VT369 controller: A 0x01, B 0x02, Select 0x04, Start 0x08,
  * Up 0x10, Down 0x20, Left 0x40, Right 0x80.
  */
-class PhoneCaseView(ctx: Context, private val classic: Boolean = false) : View(ctx) {
+class PhoneCaseView(ctx: Context, private val classic: Boolean = false) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -376,6 +376,10 @@ class PhoneCaseView(ctx: Context, private val classic: Boolean = false) : View(c
         onInput?.invoke(m)
         invalidate()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0 || camera.around(x, y)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

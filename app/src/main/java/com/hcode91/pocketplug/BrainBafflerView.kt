@@ -20,7 +20,7 @@ import kotlin.math.min
  * [d * 16 + s] = brightness of digit d (left to right) segment s, MAME's 14-segment order.
  */
 @SuppressLint("ViewConstructor")
-class BrainBafflerView(ctx: Context) : View(ctx) {
+class BrainBafflerView(ctx: Context) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -156,6 +156,11 @@ class BrainBafflerView(ctx: Context) : View(ctx) {
         } else if (k.down > 0 && --k.down == 0) onKey?.invoke(k.code, false)
         invalidate()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = RectF(X(520f), Y(170f), X(1120f), Y(300f))
+    override fun controlAt(x: Float, y: Float): Boolean = menuR.around(x, y) || keys.any { it.rect.around(x, y, 10f * sc) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

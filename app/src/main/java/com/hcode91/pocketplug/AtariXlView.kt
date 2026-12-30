@@ -23,7 +23,7 @@ import kotlin.math.hypot
  * when tapped on their own. The cartridge slot and the drive open the disk
  * menu, the small MENU plate by the power light the emulator menu.
  */
-class AtariXlView(ctx: Context, private val model: Int) : View(ctx) {
+class AtariXlView(ctx: Context, private val model: Int) : View(ctx), SkinPicture {
 
     private val xe = model == MODEL_XE
     private val m400 = model == MODEL_400
@@ -301,6 +301,8 @@ class AtariXlView(ctx: Context, private val model: Int) : View(ctx) {
         backdrop(cv, 0xFF1E1B18.toInt())
         drawTv(cv)
         drawComputer(cv)
+        // a wide window has no room under the computer
+        if (stickBase.height() < 8f) return
         drawJoystick(cv)
         drawDrive(cv)
     }
@@ -643,6 +645,10 @@ class AtariXlView(ctx: Context, private val model: Int) : View(ctx) {
 
     private fun inFire(x: Float, y: Float) =
         RectF(fireButton).apply { inset(-fireButton.width() * 0.5f, -fireButton.height() * 0.5f) }.contains(x, y)
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuPlate.around(x, y, unit * 0.2f) || drive.around(x, y) || slot.around(x, y, unit * 0.2f) || stickBase.around(x, y, stickBase.width() * 0.05f) || fireButton.around(x, y, fireButton.width() * 0.2f) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

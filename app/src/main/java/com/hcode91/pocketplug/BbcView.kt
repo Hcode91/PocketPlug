@@ -22,7 +22,7 @@ import kotlin.math.hypot
  * The pad sends [setInputs] bits: 0 left, 1 right, 2 up, 3 down, 4 RETURN,
  * 5 SPACE.
  */
-class BbcView(ctx: Context, private val model: Int) : View(ctx) {
+class BbcView(ctx: Context, private val model: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -477,6 +477,10 @@ class BbcView(ctx: Context, private val model: Int) : View(ctx) {
         if (RectF(btnB).apply { inset(-grow, -grow) }.contains(x, y)) return SPACE
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuPlate.around(x, y, unit * 0.1f) || drive.around(x, y) || dpad.around(x, y, dpad.width() * 0.05f) || btnA.around(x, y, btnA.width() * 0.1f) || btnB.around(x, y, btnB.width() * 0.1f) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

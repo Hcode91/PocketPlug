@@ -48,7 +48,7 @@ object ZodBits {
  * with coloured dots (blue top, yellow right, green bottom, red left); shoulder triggers on
  * the top corners. Touching the screen is the stylus.
  */
-class ZodiacView(ctx: Context) : View(ctx) {
+class ZodiacView(ctx: Context) : View(ctx), SkinPicture {
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     /** stick 0: analog stick (-1..1); stick 2: stylus (0..1 on the screen, x < 0 = lifted) */
@@ -210,6 +210,10 @@ class ZodiacView(ctx: Context) : View(ctx) {
     private fun pen(x: Float, y: Float) {
         onAnalog?.invoke(2, ((x - screen.left) / screen.width()).coerceIn(0f, 1f), ((y - screen.top) / screen.height()).coerceIn(0f, 1f))
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = cross.around(x, y, crossR * 1.1f) || stick.around(x, y, stickR * 1.4f) || menu.around(x, y, menuR * 1.5f) || power.around(x, y, keyR * 1.5f) || func.around(x, y, keyR * 1.5f) || home.around(x, y, keyR * 1.5f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

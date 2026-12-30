@@ -46,7 +46,7 @@ object GizBits {
  * below them. No maker's name or logo is drawn. The emulator's menu opens from
  * the small round key above the D-pad.
  */
-class GizmondoView(ctx: Context) : View(ctx) {
+class GizmondoView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -262,6 +262,10 @@ class GizmondoView(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = dpad.around(x, y, dpadR * 1.2f) || hit(x, y) != 0 || menuKey.around(x, y, menuR * 1.6f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

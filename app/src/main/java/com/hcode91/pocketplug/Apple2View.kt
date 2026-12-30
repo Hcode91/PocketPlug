@@ -22,7 +22,7 @@ import kotlin.math.hypot
  * real machine; OPEN / SOLID send 0x81 / 0x82 while held.
  * The pad sends [setInputs] bits: 0 up, 1 down, 2 left, 3 right, 4 button 0, 5 button 1.
  */
-class Apple2View(ctx: Context) : View(ctx) {
+class Apple2View(ctx: Context) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -410,6 +410,10 @@ class Apple2View(ctx: Context) : View(ctx) {
         if (RectF(btnB).apply { inset(-grow, -grow) }.contains(x, y)) return BTN1
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuPlate.around(x, y, unit * 0.1f) || drive.around(x, y) || dpad.around(x, y, dpad.width() * 0.05f) || btnA.around(x, y, btnA.width() * 0.1f) || btnB.around(x, y, btnB.width() * 0.1f) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

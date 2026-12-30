@@ -17,7 +17,7 @@ import android.view.View
  * drive cabinet for the disk menu and the monitor's power rocker for the menu.
  */
 @SuppressLint("ViewConstructor")
-class CpmTerminalView(ctx: Context, private val fw: Int, private val fh: Int, private val style: Int = BOARD) : View(ctx), DesktopSkin {
+class CpmTerminalView(ctx: Context, private val fw: Int, private val fh: Int, private val style: Int = BOARD) : View(ctx), DesktopSkin, SkinPicture {
 
     companion object {
         /** the bare blue board with two 8" drives beside it (Big Board, MK-82, Moj mikro) */
@@ -299,6 +299,10 @@ class CpmTerminalView(ctx: Context, private val fw: Int, private val fh: Int, pr
         onKey?.invoke(code, true)
         onKey?.invoke(code, false)
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = power.around(x, y, power.width() * 0.3f) || mouseBtn.any { it.around(x, y) } || allKeys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

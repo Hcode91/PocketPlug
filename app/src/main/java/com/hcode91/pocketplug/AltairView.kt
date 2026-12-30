@@ -23,7 +23,7 @@ import kotlin.math.min
  * ASCII; SHIFT and CTRL latch until the next key, CAPS LOCK starts on. Panel
  * switches go out as input bits. No maker's name or logo is drawn.
  */
-class AltairView(ctx: Context, private val turnkey: Boolean) : View(ctx) {
+class AltairView(ctx: Context, private val turnkey: Boolean) : View(ctx), SkinPicture {
 
     var onKey: ((Int) -> Unit)? = null
     var onInput: ((Int) -> Unit)? = null
@@ -453,6 +453,14 @@ class AltairView(ctx: Context, private val turnkey: Boolean) : View(ctx) {
         shift = false; ctrl = false
         heldKey = k
         invalidate()
+    }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = if (showTerminal) rect(screenR) else null
+    override fun controlAt(x: Float, y: Float): Boolean {
+        val vx = (x - ox) / sc; val vy = (y - oy) / sc
+        return tkeys.any { vx >= it.x - 4f && vx < it.x + it.w + 4f && vy >= it.y - 4f && vy < it.y + 68f } || menuR.around(vx, vy) || diskR.around(vx, vy) ||
+            if (turnkey) runStopR.around(vx, vy) || readyR.around(vx, vy) || protR.around(vx, vy) || rocker.around(vx, vy, 20f) else panelBtnR.around(vx, vy)
     }
 
     @SuppressLint("ClickableViewAccessibility")

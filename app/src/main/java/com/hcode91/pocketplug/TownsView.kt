@@ -46,7 +46,7 @@ object TownsBits {
  * Keys send FM TOWNS JIS key codes; SHIFT, CTRL and ALT stay down for the next key when tapped on their own.
  */
 @SuppressLint("ViewConstructor")
-class TownsView(ctx: Context) : View(ctx) {
+class TownsView(ctx: Context) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     /** pad and mouse buttons ([TownsBits]) */
@@ -555,6 +555,12 @@ class TownsView(ctx: Context) : View(ctx) {
     }
 
     private fun near(r: RectF, x: Float, y: Float): Boolean = !r.isEmpty && x >= r.left - r.height() * 0.12f && x <= r.right + r.height() * 0.12f && y >= r.top - r.height() * 0.2f && y <= r.bottom + r.height() * 0.2f
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = near(menuKey, x, y) || near(swapKey, x, y) || near(disks, x, y) || mouseKeys.any { near(it, x, y) } ||
+        (padOn && (cross.around(x, y, cross.width() * 0.05f) || round.any { hypot(x - it.x, y - it.y) < it.r * 1.15f } || pills.any { it.pill.around(x, y, it.pill.height() * 0.4f) })) ||
+        (boardOn && all.any { it.rect.around(x, y, it.rect.height() * 0.1f) })
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

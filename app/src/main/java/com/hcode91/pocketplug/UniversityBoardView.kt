@@ -19,7 +19,7 @@ import android.view.View
  * Frame: 256 x 193; rows 0-191 the video board picture, row 192 the board's
  * digits (pixels 0-9, segment bits a-g + point) and LEDs (pixel 10).
  */
-class UniversityBoardView(ctx: Context, private val video: Boolean) : View(ctx) {
+class UniversityBoardView(ctx: Context, private val video: Boolean) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -285,6 +285,10 @@ class UniversityBoardView(ctx: Context, private val video: Boolean) : View(ctx) 
         for (v in pointers.values) { if (v == -2) m = m or 1; if (v == -3) m = m or 2 }
         if (m != joyMask) { joyMask = m; onJoy?.invoke(m); invalidate() }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = if (video) tube else display
+    override fun controlAt(x: Float, y: Float): Boolean = menuChip.around(x, y, menuChip.height() * 0.2f) || loadSw.around(x, y, loadSw.height() * 0.4f) || (video && (joy1.around(x, y, joyR * 1.4f) || joy2.around(x, y, joyR * 1.4f))) || keyAt(x, y) >= 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

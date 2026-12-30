@@ -41,7 +41,7 @@ object GeniusBits {
  * light on the right. Drawn for the phone held sideways; no maker's name is
  * shown. The power key opens the emulator's menu.
  */
-class ArcadeGeniusView(ctx: Context) : View(ctx) {
+class ArcadeGeniusView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -257,6 +257,10 @@ class ArcadeGeniusView(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = hit(x, y) != 0 || dpad.around(x, y, dpadR * 1.2f) || power.around(x, y, roundR * 1.5f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

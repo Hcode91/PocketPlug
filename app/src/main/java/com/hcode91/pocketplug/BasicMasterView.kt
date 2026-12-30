@@ -25,7 +25,7 @@ import android.view.View
  * Tap the screen for the menu. No maker's name or logo is drawn.
  */
 @SuppressLint("ViewConstructor")
-class BasicMasterView(ctx: Context, private val style: String, private val fw: Int, private val fh: Int) : View(ctx) {
+class BasicMasterView(ctx: Context, private val style: String, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -257,6 +257,10 @@ class BasicMasterView(ctx: Context, private val style: String, private val fw: I
         for (m in latched) onKey?.invoke(m, false)
         latched.clear()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = all.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

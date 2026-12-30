@@ -20,7 +20,7 @@ import kotlin.math.min
  * MAME's led16seg order. Keys go back as row * 8 + bit codes; RESET is input
  * bit 0. Shift and CTRL latch until the next key. No maker's name or logo.
  */
-class AimView(ctx: Context) : View(ctx) {
+class AimView(ctx: Context) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onReset: ((Boolean) -> Unit)? = null
@@ -267,6 +267,11 @@ class AimView(ctx: Context) : View(ctx) {
         }
         invalidate()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = rect(110f, 6f, 1490f, 470f)
+    override fun controlAt(x: Float, y: Float): Boolean = keyAt(x, y) != -1
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

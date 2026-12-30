@@ -23,7 +23,7 @@ import kotlin.math.min
  *
  * caseStyle: "orange" (white base, orange lid), "yellow", "red", "pink" or "blue".
  */
-class KidsLaptopView(ctx: Context, caseStyle: String) : View(ctx) {
+class KidsLaptopView(ctx: Context, caseStyle: String) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -313,6 +313,10 @@ class KidsLaptopView(ctx: Context, caseStyle: String) : View(ctx) {
     private fun setButtons(v: Int) {
         if (v != buttons) { buttons = v; onMouseButtons?.invoke(v); invalidate() }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuPlate.around(x, y, u * 0.3f) || mouse.around(x, y, u * 0.2f) || keyAt(x, y) != null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

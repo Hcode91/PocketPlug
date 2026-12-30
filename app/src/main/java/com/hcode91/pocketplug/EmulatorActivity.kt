@@ -1247,7 +1247,11 @@ class EmulatorActivity : Activity() {
 
     override fun setContentView(view: View?) {
         rootView = view
-        super.setContentView(view)
+        if (view is SkinPicture) super.setContentView(SkinFrame(this, view).also { f ->
+            // on a second display it is there for its controls
+            f.placeOf = { wide -> if (f.isAttachedToWindow && f.rootView !== window.decorView) null else placeFor("skin", wide) }
+            skinFrame = f
+        }) else super.setContentView(view)
     }
 
     override fun onStart() {
@@ -3329,6 +3333,7 @@ class EmulatorActivity : Activity() {
         onPads = { dsPrefs.edit().putBoolean("ds_pads", !dsPads()).apply(); applyDsLook() }
         smoothing = dsPrefs.getBoolean("ds_smooth", false)
         externalMask = keyInputs or stickMask
+        for (sl in arrayOf(topSlot, bottomSlot)) sl.placeOf = { wide -> if (isAttachedToWindow && rootView !== window.decorView) null else placeFor(sl.mode, wide) }
     }
 
     /** Each screen on its own display when there are two (the lower one, with the stylus, on the second). */
@@ -3433,6 +3438,10 @@ class EmulatorActivity : Activity() {
             items += (if (on) "Dual screen: on (turn off)" else "Dual screen: off (turn on)") to { p.edit().putBoolean(DualScreen.PREF, !on).apply(); updateScreens() }
             if (on) items += "Swap the screens" to { p.edit().putBoolean(DualScreen.SWAP, !p.getBoolean(DualScreen.SWAP, false)).apply(); updateScreens() }
         }
+        ds?.takeIf { it.isAttachedToWindow && it.width > 0 }?.let { v ->
+            if (v.topSlot.shown) items += "Resize the upper screen" to { startResize(v.topSlot) }
+            if (v.bottomSlot.shown) items += "Resize the lower screen" to { startResize(v.bottomSlot) }
+        }
         val full = p.getInt("ds_layout", 0) == 0
         if (presentation == null) items += "Screens: ${DsView.LAYOUTS[p.getInt("ds_layout", 0)]}..." to {
             paused = true
@@ -3493,6 +3502,8 @@ class EmulatorActivity : Activity() {
     private var presentationDisplay = -1
     /** the skin (with its controls), as built for this machine */
     private var skinRoot: View? = null
+    /** round the skin of a machine that has its own screen: shows that screen at another size */
+    private var skinFrame: SkinFrame? = null
     private var skinParams: android.view.ViewGroup.LayoutParams? = null
     private var skinOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     private val pictureOk get() = PictureView.isPicture(width, height)
@@ -3574,20 +3585,21 @@ class EmulatorActivity : Activity() {
 
     /** how the machine is shown now: its skin, the picture alone, or either with a second screen */
     private fun modeOf(v: ResizableScreen) = when {
+        v is DsView.Slot -> v.mode
         v is PictureView -> if (presentation != null || secondDisplay() != null) "picture2" else "picture"
         v === tv && dual?.active == true -> "tv2"
         else -> "skin"
     }
 
     /** the picture that can be resized on this screen, if there is one */
-    private fun resizable(): ResizableScreen? = listOf<View?>(picture, beos, tv)
+    private fun resizable(): ResizableScreen? = listOf<View?>(picture, beos, tv, skinFrame?.takeIf { it.resizable })
         .firstOrNull { it != null && it.isAttachedToWindow && it.rootView === window.decorView && it.width > 0 } as? ResizableScreen
 
-    private fun startResize() {
-        val v = resizable() ?: return
+    private fun startResize(v: ResizableScreen? = resizable()) {
+        if (v == null) return
         paused = true
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)
-        val ed = ScreenEditor(this, v, prefs.getBoolean("screen_shape_${machine.id}", false)).apply {
+        val ed = ScreenEditor(this, v, prefs.getBoolean("screen_shape_${machine.id}", (v as? SkinFrame)?.keepsShape == true)).apply {
             onKeepShape = { on -> prefs.edit().putBoolean("screen_shape_${machine.id}", on).apply() }
             onPlace = { r -> places[placeKey(modeOf(v), v.host.width > v.host.height)] = r; v.placeChanged() }
             onDone = { endResize() }

@@ -25,7 +25,7 @@ import kotlin.math.min
  * segment a-g / dp of digit d (MAME's digit numbering). Keys go back as
  * input bits (see acrnsys1.h). No maker's name or logo is drawn.
  */
-class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
+class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -339,6 +339,11 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = if (style == "bob85") rect(480f, 420f, 1680f, 540f) else rect(762f, 262f, 1352f, 430f)
+    override fun controlAt(x: Float, y: Float): Boolean = menuR.around(x, y) || keyAt(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

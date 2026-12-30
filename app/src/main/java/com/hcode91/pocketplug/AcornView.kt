@@ -26,7 +26,7 @@ import kotlin.math.hypot
  * ALT latch for the next key when tapped on their own. The floppy drive opens
  * the disk menu, the MENU plate on the unit the emulator menu.
  */
-class AcornView(ctx: Context, private val style: String) : View(ctx) {
+class AcornView(ctx: Context, private val style: String) : View(ctx), SkinPicture {
 
     private val plus = style == "a7000p"
     private val kind = when (style) {
@@ -583,6 +583,10 @@ class AcornView(ctx: Context, private val style: String) : View(ctx) {
     private fun setButtons(b: Int) {
         if (b != buttons) { buttons = b; onMouseButtons?.invoke(b); invalidate() }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = menuPlate.around(x, y, u * 0.3f) || floppy.around(x, y, u * 0.6f) || mouseButtons.any { it.around(x, y, u * 0.15f) } || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

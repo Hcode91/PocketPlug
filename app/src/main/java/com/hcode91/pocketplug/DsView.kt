@@ -118,6 +118,28 @@ class DsView(ctx: Context, private val dsi: Boolean, private val part: Part = Pa
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) = arrange()
 
+    // ---- each screen where the player wants it (ScreenEditor) ----
+
+    /** one of the two screens, to be moved and resized on its own */
+    inner class Slot(private val r: RectF, private val name: String) : ResizableScreen {
+        /** the place belongs to one way of arranging the screens */
+        val mode get() = "ds${if (part == Part.BOTH) layout else part.ordinal + 10}_$name"
+        override var placeOf: ((wide: Boolean) -> RectF?)? = null
+        override val host: View get() = this@DsView
+        override fun pictureNow() = RectF(r)
+        override fun placeChanged() { arrange(); invalidate() }
+        val shown get() = !r.isEmpty
+        internal fun apply(): Boolean {
+            if (r.isEmpty) return false
+            r.set(placed(placeOf?.invoke(width > height) ?: return false, width.toFloat(), height.toFloat()))
+            return true
+        }
+    }
+    val topSlot = Slot(top, "top")
+    val bottomSlot = Slot(bottom, "bottom")
+    /** a screen has been moved: it may lie under the buttons */
+    private var moved = false
+
     // ---- layout ----
 
     /** What a way of arranging the screens gives: the upper and the lower one, relative to nothing yet. */
@@ -144,6 +166,12 @@ class DsView(ctx: Context, private val dsi: Boolean, private val part: Part = Pa
     }
 
     private fun arrange() {
+        arrangeAll()
+        moved = false
+        if (width > 0 && height > 0) for (s in arrayOf(topSlot, bottomSlot)) if (s.apply()) moved = true
+    }
+
+    private fun arrangeAll() {
         val w = width.toFloat(); val h = height.toFloat()
         if (w <= 0 || h <= 0) return
         for (r in arrayOf(top, bottom, hinge, lid, base, shoulderL, shoulderR, blow, menu, toggle)) r.setEmpty()
@@ -282,7 +310,7 @@ class DsView(ctx: Context, private val dsi: Boolean, private val part: Part = Pa
         picture.isFilterBitmap = smoothing
         screen(c, upper, top, m); screen(c, lower, bottom, m)
         // over the picture the buttons are see-through
-        val layer = if (!shell && pads && part == Part.BOTH) c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), 150) else -1
+        val layer = if (pads && ((!shell && part == Part.BOTH) || moved)) c.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), 150) else -1
         if (dpadR > 0) cross(c, held)
         if (faceR > 0) {
             val names = arrayOf("A", "B", "X", "Y"); val bits = intArrayOf(DsBits.A, DsBits.B, DsBits.X, DsBits.Y)

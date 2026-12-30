@@ -228,6 +228,7 @@ class LetsTvView(ctx: Context, private val theme: String) : View(ctx) {
     // ---- drawing ----
 
     override fun onDraw(c: Canvas) {
+        paint.color = Color.BLACK     // what the last drawing left (a see-through colour) would dim the first shaded part
         val held = touchMask or externalMask or punchMask
         when (theme) {
             "tamagotchi" -> drawTamagotchi(c)

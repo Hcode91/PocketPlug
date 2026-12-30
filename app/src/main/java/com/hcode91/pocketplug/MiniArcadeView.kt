@@ -20,7 +20,7 @@ import kotlin.math.*
  * Input bits (arcade10 core): Up 0x01, Down 0x02, Left 0x04, Right 0x08, A 0x10, B 0x20,
  * START 0x40, SOUND 0x80.
  */
-class MiniArcadeView(ctx: Context) : View(ctx) {
+class MiniArcadeView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -166,6 +166,10 @@ class MiniArcadeView(ctx: Context) : View(ctx) {
         if (RectF(start).apply { inset(-start.width() * 0.3f, -start.height() * 1.2f) }.contains(x, y)) return START
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = hit(x, y) != 0 || reset.around(x, y, resetR * 1.5f)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

@@ -35,7 +35,7 @@ import kotlin.math.min
  *
  * No maker's name or logo is drawn (the Academy's LCD shows what its ROM writes).
  */
-class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
+class ChessComputerView(ctx: Context, private val style: String) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onBoard: ((Int) -> Unit)? = null      // a ChessBoardKey code
@@ -844,6 +844,11 @@ class ChessComputerView(ctx: Context, private val style: String) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = lcdR
+    override fun controlAt(x: Float, y: Float): Boolean = boardCode(x, y) != -1 || keyAt(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

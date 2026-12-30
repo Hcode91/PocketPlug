@@ -135,7 +135,14 @@ class ScreenEditor(ctx: Context, private val target: ResizableScreen, private va
         val ws = floatArrayOf(76 * dp, 116 * dp, 76 * dp)
         val total = ws.sum() + gap * 2
         var x = (f.centerX() - total / 2).coerceIn(gap, maxOf(gap, width - total - gap))
-        val y = (f.centerY() - h / 2).coerceIn(gap, maxOf(gap, height - h - gap))
+        // a small frame needs its handles: the buttons go under or over it
+        val away = 26 * dp
+        val y = when {
+            f.width() > total + 2 * away && f.height() > h + 2 * away -> f.centerY() - h / 2
+            f.bottom + away + h + gap < height -> f.bottom + away
+            f.top - away - h > gap -> f.top - away - h
+            else -> f.centerY() - h / 2
+        }.coerceIn(gap, maxOf(gap, height - h - gap))
         for (i in 0..2) { buttons[i].set(x, y, x + ws[i], y + h); x += ws[i] + gap }
     }
 
@@ -172,7 +179,7 @@ class ScreenEditor(ctx: Context, private val target: ResizableScreen, private va
                 if (pressed >= 0) { if (hypot(dx, dy) < 12 * dp) return true; pressed = -1; sides = 0 }
                 val w = target.host.width.toFloat(); val h = target.host.height.toFloat()
                 if (w <= 0f || h <= 0f) return true
-                val r = FrameDrag.drag(start, sides, dx, dy, w, h, minOf(w, h) * 0.2f, shape)
+                val r = FrameDrag.drag(start, sides, dx, dy, w, h, minOf(minOf(w, h) * 0.2f, start.width(), start.height()), shape)
                 onPlace?.invoke(RectF(r.left / w, r.top / h, r.right / w, r.bottom / h))
                 postInvalidateOnAnimation()
             }

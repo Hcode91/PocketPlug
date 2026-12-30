@@ -25,7 +25,7 @@ import android.view.View
  * left button. The mouse itself has all three buttons to hold down. Tap the
  * floppy drive for the disk menu and the power switch for the emulator menu.
  */
-class Desktop3b1View(ctx: Context) : View(ctx), DesktopSkin {
+class Desktop3b1View(ctx: Context) : View(ctx), DesktopSkin, SkinPicture {
 
     override var onKey: ((Int, Boolean) -> Unit)? = null
     override var onMenu: (() -> Unit)? = null
@@ -395,6 +395,10 @@ class Desktop3b1View(ctx: Context) : View(ctx), DesktopSkin {
     private fun heldButtons(): Int { var b = 0; for (v in buttonPointers.values) b = b or v; return b }
 
     private val clickUp = Runnable { setButtons(heldButtons()) }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = power.around(x, y, power.height() * 0.6f) || drive.around(x, y) || mouse.around(x, y) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

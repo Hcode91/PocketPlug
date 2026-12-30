@@ -30,7 +30,7 @@ import kotlin.math.min
  * matrix, 40 = RE, 64 + n = swipe card n (see fidcard.h).
  */
 @SuppressLint("ViewConstructor")
-class FidCardView(ctx: Context, private val style: String) : View(ctx) {
+class FidCardView(ctx: Context, private val style: String) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -111,6 +111,7 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
+        paint.color = Color.BLACK     // what the last drawing left (a see-through colour) would dim the first shaded part
         backdrop(c, 0xFF121212.toInt())
         if (bidder) drawBidderBody(c) else drawTrayBody(c)
         drawDisplay(c)
@@ -315,6 +316,16 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
         } else if (k.down > 0 && --k.down == 0) onKey?.invoke(k.code, false)
         invalidate()
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = when {
+        bidder -> RectF(X(330f), Y(200f), X(910f), Y(310f))
+        style == "bv3" -> RectF(X(320f), Y(190f), X(900f), Y(300f))
+        adv -> RectF(X(250f), Y(215f), X(690f), Y(315f))
+        else -> RectF(X(120f), Y(200f), X(900f), Y(320f))
+    }
+    override fun controlAt(x: Float, y: Float): Boolean = menuR.around(x, y) || keys.any { it.rect.around(x, y, it.rect.height() * 0.1f) } || cards.any { it.rect.around(x, y, it.rect.height() * 0.1f) }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

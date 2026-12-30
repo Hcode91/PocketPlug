@@ -21,7 +21,7 @@ import kotlin.math.min
  * Input bits (hh_base.h): 0 up, 1 down, 2 left, 3 right, 4.. buttons;
  * switches are core options (setOption) and go out through [onOption].
  */
-class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, private val srcH: Int) : View(ctx) {
+class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, private val srcH: Int) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onOption: ((Int, Int) -> Unit)? = null
@@ -89,6 +89,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     }
 
     override fun onDraw(c: Canvas) {
+        paint.color = Color.BLACK     // what the last drawing left (a see-through colour) would dim the first shaded part
         backdrop(c, skin.backdrop)
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         skin.drawBody(c, paint, stroke)
@@ -457,6 +458,22 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     private val roll = FloatArray(4)
     /** how far ball [n] was dragged since the last call, in the skin's own units */
     fun takeRoll(n: Int): Pair<Float, Float> = synchronized(roll) { (roll[n * 2] to roll[n * 2 + 1]).also { roll[n * 2] = 0f; roll[n * 2 + 1] = 0f } }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = skin.leds.isNotEmpty() || skin.parts.isNotEmpty()
+    override fun pictureArea(): RectF? {
+        val r = RectF()
+        if (skin.picture != null) r.set(skin.picture)
+        else if (skin.leds.isNotEmpty()) {
+            // the lamps together, unless they are among the buttons
+            for (l in skin.leds) { val w = l.r * if (l.kind == HhSkin.LedKind.DIGIT) 0.4f else 1.4f; val h = l.r * if (l.kind == HhSkin.LedKind.DIGIT) 0.65f else 1.4f; r.union(l.x - w, l.y - h, l.x + w, l.y + h) }
+            // (a few lamps are not a picture)
+            if (skin.leds.sumOf { l -> if (l.kind == HhSkin.LedKind.DIGIT) 3 else 1 as Int } < 6 || skin.controls.count { r.contains(it.x, it.y) } > 2) return null
+        } else if (skin.parts.isNotEmpty()) for (p in skin.parts) r.union(p.dst)
+        else r.set(skin.screen)
+        return if (r.isEmpty) null else RectF(ox + r.left * sc, oy + r.top * sc, ox + r.right * sc, oy + r.bottom * sc)
+    }
+    override fun controlAt(x: Float, y: Float): Boolean = hit(x, y) != -1
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -1437,6 +1454,8 @@ class HhSkin(
     val screenRotate: Int = 0,
     /** drawn over the body, for artwork that changes with the switches (gets each option's position) */
     val drawSwitched: ((Canvas, Paint, Paint, IntArray) -> Unit)? = null,
+    /** what counts as the game's screen when it is resized, where the body or the overlay draws part of it */
+    val picture: RectF? = null,
 ) {
     class ScreenPart(val srcTop: Float, val srcBottom: Float, val dst: RectF)
     enum class Kind { STICK, BUTTON, SWITCH }
@@ -2630,6 +2649,7 @@ class HhSkin(
                 1000f, 1720f, 0xFF1E2228.toInt(),
                 screen = RectF(), bezel = 0, bezelPad = 0f,
                 menu = PointF(500f, 1690f),
+                picture = fl,
                 controls = listOf(
                     key(cols[1], rows[0], 1, "▲", blue), key(cols[3], rows[0], 3, "CLR", red),
                     key(cols[0], rows[1], 4, "◀", blue), key(cols[1], rows[1], 0, "HOLD", white), key(cols[2], rows[1], 6, "▶", blue), key(cols[3], rows[1], 2, "FIRE", red),

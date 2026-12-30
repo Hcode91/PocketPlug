@@ -19,7 +19,7 @@ import kotlin.math.min
  * again; the frame's top edge (over the panel) opens the emulator menu.
  * Drawn for the phone held sideways; no maker's name is shown.
  */
-class BackgammonView(ctx: Context) : View(ctx) {
+class BackgammonView(ctx: Context) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -363,6 +363,11 @@ class BackgammonView(ctx: Context) : View(ctx) {
             invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = window
+    override fun controlAt(x: Float, y: Float): Boolean = frame.around(x, y) || keyAt(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

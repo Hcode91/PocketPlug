@@ -19,7 +19,7 @@ import kotlin.random.Random
  * Tap the marquee for the menu. Input bits follow the VT369 controller:
  * A 0x01, B 0x02, Select 0x04, Start 0x08, Up 0x10, Down 0x20, Left 0x40, Right 0x80.
  */
-class ArcadeCabinetView(ctx: Context, private val a6: Boolean = false, private val fw: Int = 256) : View(ctx) {
+class ArcadeCabinetView(ctx: Context, private val a6: Boolean = false, private val fw: Int = 256) : View(ctx), SkinPicture {
     // fw: picture width (256 for the NES-type chips, 320 for the GPL951 mini arcades)
     // a6 = true: the A6Plus type (white and blue cabinet, red ball-top stick,
     // eight red action buttons and small SELECT / START / RESET buttons)
@@ -509,6 +509,10 @@ class ArcadeCabinetView(ctx: Context, private val a6: Boolean = false, private v
         if (hypot(x - btnVol.x, y - btnVol.y) < smallR * 2.6f) return 0x4000
         return 0
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override fun pictureArea(): RectF? = screen
+    override fun controlAt(x: Float, y: Float): Boolean = marquee.around(x, y) || hit(x, y) != 0 || hypot(x - stick.x, y - (stick.y - stickR * 0.8f)) < stickR * 1.6f
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {

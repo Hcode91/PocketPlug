@@ -28,7 +28,7 @@ import kotlin.math.sin
  * 0-3 G7 H8 9/SET CE, 4-7 D4 E5 F6 TIME, 8-11 A1 B2 C3 RANK, 12-15 0 - B/W ENTER), bit 16 = RESET.
  */
 @SuppressLint("ViewConstructor")
-class BorisView(ctx: Context, private val dpl: Boolean) : View(ctx) {
+class BorisView(ctx: Context, private val dpl: Boolean) : View(ctx), SkinPicture {
 
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
@@ -96,6 +96,7 @@ class BorisView(ctx: Context, private val dpl: Boolean) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
+        paint.color = Color.BLACK     // what the last drawing left (a see-through colour) would dim the first shaded part
         backdrop(c, 0xFF15120F.toInt())
         if (dpl) drawDiplomat(c) else drawBoris(c)
         paint.color = 0x66000000; c.drawRoundRect(menuR, 10f * sc, 10f * sc, paint)
@@ -282,6 +283,11 @@ class BorisView(ctx: Context, private val dpl: Boolean) : View(ctx) {
             mask = m; onInput?.invoke(m); invalidate()
         }
     }
+
+    // ---- the screen at another size (SkinFrame) ----
+    override val keepsShape get() = true
+    override fun pictureArea(): RectF? = if (dpl) R(105f, 370f, 490f, 560f) else R(100f, 395f, 900f, 600f)
+    override fun controlAt(x: Float, y: Float): Boolean = menuR.around(x, y) || keyAt(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
