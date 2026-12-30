@@ -20,7 +20,22 @@ import android.view.View
  * systems were actually played. The emulated picture is shown at 4:3 on a
  * curved, scanlined screen.
  */
-class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx) {
+class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(ctx), ResizableScreen {
+
+    override var placeOf: ((wide: Boolean) -> RectF?)? = null
+    override val host: View get() = parent as? StackLayout ?: this
+    override fun pictureNow() = RectF(screen).apply { if (host !== this@TvView) offset(left0(), top0()) }
+    private fun left0() = left.toFloat()
+    private fun top0() = top.toFloat()
+    override fun placeChanged() { host.requestLayout() }
+    /** the picture's place in fractions of this view, which then has the whole stack to itself (set by [StackLayout]) */
+    var custom: RectF? = null
+        set(v) { if (v != field) { field = v; if (width > 0) place(width, height); invalidate() } }
+    /** where the controllers over it begin */
+    var coverTop = Int.MAX_VALUE
+        set(v) { if (v != field) { field = v; if (width > 0) place(width, height); invalidate() } }
+    /** the MENU key has moved onto the picture, its own place being off the screen or under a controller */
+    private var menuFloats = false
 
     var onMenu: (() -> Unit)? = null
     /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
@@ -61,7 +76,9 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
         postInvalidateOnAnimation()
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = place(w, h)
+
+    private fun place(w: Int, h: Int) {
         val pad = w * 0.04f
         // cabinet: screen (4:3) plus a control strip below it
         var cw = w - pad * 2
@@ -82,13 +99,30 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
         var sh = sw * 3f / 4f
         if (sh > maxH) { sh = maxH; sw = sh * 4f / 3f }
         screen.set(bezel.centerX() - sw / 2, bezel.centerY() - sh / 2, bezel.centerX() + sw / 2, bezel.centerY() + sh / 2)
-        val r = sw * 0.06f
+        custom?.let { f ->
+            // the set is built round the picture instead
+            screen.set(placed(f, w.toFloat(), h.toFloat()))
+            sw = screen.width(); sh = screen.height()
+            cw = minOf(sw, sh * 4f / 3f) / 0.84f
+            bezel.set(screen); bezel.inset(-cw * 0.025f, -cw * 0.025f)
+            cabinet.set(bezel.left - cw * 0.055f, bezel.top - cw * 0.055f, bezel.right + cw * 0.055f, bezel.bottom + cw * 0.055f + cw * 0.112f)
+        }
+        val r = minOf(sw, sh * 4f / 3f) * 0.06f
         screenPath.reset()
         screenPath.addRoundRect(screen, r, r, Path.Direction.CW)
 
-        panel.set(cabinet.left + border, bezel.bottom + border * 0.4f, cabinet.right - border, cabinet.bottom - border * 0.5f)
+        val edge = if (custom != null) cw * 0.055f else border
+        panel.set(cabinet.left + edge, bezel.bottom + edge * 0.4f, cabinet.right - edge, cabinet.bottom - edge * 0.5f)
         val mh = panel.height() * 0.62f
         menuBtn.set(panel.right - mh * 3.2f, panel.centerY() - mh / 2, panel.right - mh * 0.6f, panel.centerY() + mh / 2)
+
+        menuFloats = custom != null && (menuBtn.bottom > minOf(h, coverTop) || menuBtn.right > w || menuBtn.left < 0)
+        if (menuFloats) {
+            // on the picture's top corner, a size to hit
+            val k = resources.displayMetrics.density * 30f
+            val x = minOf(screen.right, w.toFloat()) - k * 0.3f; val y = maxOf(screen.top, 0f) + k * 0.3f
+            menuBtn.set(x - k * 2.4f, y, x, y + k)
+        }
 
         pWall.shader = RadialGradient(cx, h * 0.45f, w * 0.9f, 0xFF2B2140.toInt(), 0xFF0B0814.toInt(), Shader.TileMode.CLAMP)
         pCabinet.shader = LinearGradient(0f, cabinet.top, 0f, cabinet.bottom,
@@ -134,6 +168,18 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
         c.restore()
 
         // control strip: brand, speaker grille, power LED, knobs, menu
+        if (!menuFloats) drawStrip(c)
+        pMisc.color = if (menuFloats) 0x901B1C20.toInt() else 0xFF1B1C20.toInt()
+        c.drawRoundRect(menuBtn, menuBtn.height() / 2, menuBtn.height() / 2, pMisc)
+        val t = pText.textSize
+        pText.textSize = menuBtn.height() * 0.5f
+        pText.color = Color.WHITE
+        c.drawText("MENU", menuBtn.centerX(), menuBtn.centerY() + pText.textSize * 0.36f, pText)
+        pText.textSize = t
+        pText.color = 0xFFB9BCC6.toInt()
+    }
+
+    private fun drawStrip(c: Canvas) {
         c.drawText("PocketPlug", panel.left + panel.width() * 0.17f, panel.centerY() + pText.textSize * 0.35f, pText)
         pMisc.color = 0xFF1B1C20.toInt()
         val gx0 = panel.left + panel.width() * 0.34f
@@ -150,19 +196,17 @@ class TvView(ctx: Context, private val srcW: Int, private val srcH: Int) : View(
             pMisc.color = 0xFF4A4C55.toInt(); c.drawCircle(kx, panel.centerY(), panel.height() * 0.19f, pMisc)
             pMisc.color = 0xFF9EA2AD.toInt(); c.drawRect(kx - 2, panel.centerY() - panel.height() * 0.17f, kx + 2, panel.centerY(), pMisc)
         }
-        pMisc.color = 0xFF1B1C20.toInt()
-        c.drawRoundRect(menuBtn, menuBtn.height() / 2, menuBtn.height() / 2, pMisc)
-        val t = pText.textSize
-        pText.textSize = menuBtn.height() * 0.5f
-        pText.color = Color.WHITE
-        c.drawText("MENU", menuBtn.centerX(), menuBtn.centerY() + pText.textSize * 0.36f, pText)
-        pText.textSize = t
-        pText.color = 0xFFB9BCC6.toInt()
     }
 
     private var aiming = false
 
+    private var menuDown = false
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (menuFloats) {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) menuDown = menuBtn.contains(e.x, e.y)
+            if (menuDown) { if (e.actionMasked == MotionEvent.ACTION_UP) { menuDown = false; onMenu?.invoke() }; return true }
+        }
         hands?.let { if (it.onTouch(e, screen)) return true }
         onAim?.let { if (e.actionMasked == MotionEvent.ACTION_DOWN) aiming = screen.contains(e.x, e.y)
             if (aiming) { aimTouch(e, screen, it); return true } }

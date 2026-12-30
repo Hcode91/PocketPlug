@@ -145,7 +145,7 @@ class VSmilePadView(ctx: Context) : MultiTouchPad(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E1A2E.toInt())
+        backdrop(c, 0xFF0E1A2E.toInt())
         val lit = mask or externalMask
         val rad = body.height() * 0.3f
         p.color = 0x55000000; c.drawRoundRect(RectF(body.left, body.top + 8f, body.right, body.bottom + 8f), rad, rad, p)
@@ -225,7 +225,7 @@ class VSmileBabyPadView(ctx: Context) : MultiTouchPad(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E1A2E.toInt())
+        backdrop(c, 0xFF0E1A2E.toInt())
         val lit = mask or externalMask
         val rad = body.height() * 0.4f
         p.color = 0x55000000; c.drawRoundRect(RectF(body.left, body.top + 8f, body.right, body.bottom + 8f), rad, rad, p)
@@ -283,7 +283,7 @@ class VSmileConsoleView(ctx: Context, private val baby: Boolean) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E1A2E.toInt())
+        backdrop(c, 0xFF0E1A2E.toInt())
         val rad = body.height() * 0.25f
         p.shader = LinearGradient(0f, body.top, 0f, body.bottom,
             if (baby) 0xFFFAFCFE.toInt() else 0xFF3C8EE0.toInt(), if (baby) 0xFFD6E4F0.toInt() else 0xFF1E5CB0.toInt(), Shader.TileMode.CLAMP)

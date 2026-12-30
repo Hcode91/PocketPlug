@@ -77,7 +77,7 @@ class BeenaView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         // lid: white rim, teal face
         p.color = 0xFFE8ECEC.toInt(); c.drawRoundRect(10f, 0f, 990f, 390f, 50f, 50f, p)

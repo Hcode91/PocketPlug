@@ -255,7 +255,7 @@ class ArcadeCabinetView(ctx: Context, private val a6: Boolean = false, private v
     // ---------------- drawing ----------------
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(if (a6) 0xFF101826.toInt() else 0xFF0B0814.toInt())
+        backdrop(c, if (a6) 0xFF101826.toInt() else 0xFF0B0814.toInt())
         val cw = cab.width()
         art?.let { c.drawBitmap(it, 0f, 0f, null) }
         drawMarquee(c, cw)

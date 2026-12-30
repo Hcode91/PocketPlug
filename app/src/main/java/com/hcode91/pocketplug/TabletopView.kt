@@ -91,7 +91,7 @@ class TabletopView(ctx: Context, private val srcW: Int, private val srcH: Int) :
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1B1712.toInt())
+        backdrop(c, 0xFF1B1712.toInt())
         // cream body
         paint.color = 0xFFE9E1C9.toInt(); c.drawRoundRect(cab, cab.width() * 0.04f, cab.width() * 0.04f, paint)
         paint.shader = LinearGradient(cab.left, 0f, cab.left + cab.width() * 0.08f, 0f, 0xFFCFC6AB.toInt(), 0xFFEDE6CF.toInt(), Shader.TileMode.CLAMP)

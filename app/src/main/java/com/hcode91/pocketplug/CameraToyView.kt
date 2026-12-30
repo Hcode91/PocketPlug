@@ -135,7 +135,7 @@ class CameraToyView(ctx: Context, private val touchScreen: Boolean = false) : Vi
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1B1626.toInt())
+        backdrop(c, 0xFF1B1626.toInt())
         val held = touchMask or externalMask
         val u = min(body.width(), body.height())
 

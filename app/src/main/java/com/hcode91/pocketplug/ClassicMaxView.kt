@@ -149,7 +149,7 @@ class ClassicMaxView(ctx: Context, private val fw: Int, private val fh: Int, pri
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF101418.toInt())
+        backdrop(c, 0xFF101418.toInt())
         val held = touchMask or externalMask
         val u = min(body.width(), body.height())
 

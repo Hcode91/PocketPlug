@@ -76,7 +76,7 @@ class HandheldView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val bw = body.width()
         val r = bw * 0.14f
 

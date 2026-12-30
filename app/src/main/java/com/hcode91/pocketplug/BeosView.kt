@@ -21,7 +21,14 @@ import kotlin.math.hypot
  * that hide it. SHIFT, CTRL, ALT and the Windows key stay down for the next key when tapped on their own.
  */
 @SuppressLint("ViewConstructor")
-class BeosView(ctx: Context) : View(ctx) {
+class BeosView(ctx: Context) : View(ctx), ResizableScreen {
+
+    override var placeOf: ((wide: Boolean) -> RectF?)? = null
+    override val host: View get() = this
+    override fun pictureNow(): RectF { fit(); return RectF(shown) }
+    override fun placeChanged() { place(width, height); invalidate() }
+    /** the picture is where the player put it; the keys lie over it */
+    private var custom = false
 
     /** PC set 1 scan codes, extended keys + 0x80 */
     var onKey: ((Int, Boolean) -> Unit)? = null
@@ -161,6 +168,9 @@ class BeosView(ctx: Context) : View(ctx) {
         releaseAll()
         wide = w > h * 1.15f
         if (wide) placeWide(w, h) else placeTall(w, h)
+        val f = placeOf?.invoke(w > h)
+        custom = f != null
+        if (f != null) { screen.set(placed(f, w, h)); monitor.set(screen); monitor.inset(-minOf(w, h) * 0.012f, -minOf(w, h) * 0.012f) }
     }
 
     private fun placeTall(w: Float, h: Float) {
@@ -232,15 +242,15 @@ class BeosView(ctx: Context) : View(ctx) {
         paint.color = c(0xFF101113)
         canvas.drawRoundRect(RectF(screen).apply { inset(-m * 0.008f, -m * 0.008f) }, m * 0.012f, m * 0.012f, paint)
         synchronized(framePx) { frame.setPixels(framePx, 0, W, 0, 0, fw, fh); src.set(0, 0, fw, fh) }
-        // the picture keeps its shape inside the glass
-        val k = minOf(screen.width() / fw, screen.height() / fh)
-        shown.set(screen.centerX() - fw * k / 2, screen.centerY() - fh * k / 2, screen.centerX() + fw * k / 2, screen.centerY() + fh * k / 2)
+        fit()
         canvas.drawBitmap(frame, src, shown, pixelPaint)
-        if (!wide) {
+        if (!wide && !custom) {
             // the monitor's light
             paint.color = c(0xFF5BD46A)
             canvas.drawCircle(monitor.right - monitor.width() * 0.05f, (screen.bottom + monitor.bottom) / 2 + m * 0.004f, m * 0.005f, paint)
         }
+        // keys over the picture let it through
+        val layer = if (custom && RectF.intersects(screen, case)) canvas.saveLayerAlpha(case, 150) else -1
         if (!case.isEmpty) {
             shade(canvas, case, m * 0.012f, caseLight, caseShade)
             // floppy drive: slot, button and light
@@ -266,17 +276,31 @@ class BeosView(ctx: Context) : View(ctx) {
             light(canvas, menuKey.left + m * 0.036f, menuKey.top - m * 0.018f, indicators and 2 != 0, 0xFFFFB03A, m)
             light(canvas, menuKey.left + m * 0.060f, menuKey.top - m * 0.018f, indicators and 4 != 0, 0xFF6BE07A, m)
         }
+        val plates = if (custom && layer < 0) canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), if (platesOver()) 170 else 255) else -1
         plate(canvas, menuKey, "MENU", false)
         plate(canvas, filesKey, "FILES", false)
         plate(canvas, keysKey, "KEYS", boardOn)
         plate(canvas, mouseKeys[0], if (wide) "LEFT" else "L", sent and LEFT != 0)
         plate(canvas, mouseKeys[1], if (wide) "RIGHT" else "R", sent and RIGHT != 0)
+        if (plates >= 0) canvas.restoreToCount(plates)
+        if (layer >= 0) canvas.restoreToCount(layer)
         if (boardOn) {
+            val b = if (custom && RectF.intersects(screen, board)) canvas.saveLayerAlpha(board, 150) else -1
             shade(canvas, board, u * 0.2f, caseLight, caseMid)
             for (kk in all) drawKey(canvas, kk)
+            if (b >= 0) canvas.restoreToCount(b)
         }
     }
+
+    private fun platesOver() = listOf(menuKey, filesKey, keysKey, mouseKeys[0], mouseKeys[1]).any { !it.isEmpty && RectF.intersects(screen, it) }
     private val shown = RectF()
+
+    /** the picture keeps its shape inside the glass, unless the player gave it another */
+    private fun fit() {
+        if (custom) { shown.set(screen); return }
+        val k = minOf(screen.width() / fw, screen.height() / fh)
+        shown.set(screen.centerX() - fw * k / 2, screen.centerY() - fh * k / 2, screen.centerX() + fw * k / 2, screen.centerY() + fh * k / 2)
+    }
 
     private fun shade(canvas: Canvas, r: RectF, rad: Float, a: Int, b: Int) {
         paint.color = Color.BLACK
@@ -396,7 +420,7 @@ class BeosView(ctx: Context) : View(ctx) {
                     send()
                     return true
                 }
-                if (screen.contains(x, y)) {
+                if (screen.contains(x, y) && !(custom && boardOn && board.contains(x, y))) {
                     if (fingerId < 0) {
                         fingerId = id; sx = x; sy = y; mx = x; my = y; moved = false; second = false; held = false; dragging = false; downAt = e.eventTime
                         if (!trackpad) point(x, y)

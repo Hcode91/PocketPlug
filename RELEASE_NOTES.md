@@ -1,4 +1,4 @@
-**New in 1.38.0** (everything since 1.16.0)
+**New in 1.39.0** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, two cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -10,6 +10,12 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, two cartrid
 - Save states, including what a DSiWare game saved to the console, and .sav files you can import and export.
 - Two equal screens filling the display, upright or sideways, with buttons you can hide; one screen on each display on dual-screen handhelds. Stylus, microphone and the DSi's cameras.
 - Tested with 007: Blood Stone, 99Moves and the DSi Menu. RetroAchievements unlocks haven't been tested with a real account yet. No wireless play. 32-bit phones may be too slow.
+
+**Resize the screen**
+
+- New in the menu: drag the picture's corners or sides to any size and shape, or drag its middle to move it. "Shape: kept" holds its proportions, Reset puts it back.
+- For the machines shown on a TV, for BeOS, and for any machine shown with "Fill the screen". Handhelds and computers whose screen is part of the skin follow later.
+- Controls the picture reaches under turn see-through and keep working. Each machine remembers its size, separately upright and sideways.
 
 **BeOS 5** (2000)
 
@@ -170,6 +176,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.38.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.39.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

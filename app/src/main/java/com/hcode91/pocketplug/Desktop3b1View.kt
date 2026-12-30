@@ -185,7 +185,7 @@ class Desktop3b1View(ctx: Context) : View(ctx), DesktopSkin {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF2B2722.toInt())
+        backdrop(c, 0xFF2B2722.toInt())
         val mw = monitor.width()
         val beigeTop = 0xFFDCD2BC.toInt()
         val beigeBottom = 0xFFC2B79E.toInt()

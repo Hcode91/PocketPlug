@@ -85,7 +85,7 @@ class KaraokeMicView(ctx: Context, private val fw: Int = 640, private val fh: In
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1B1D24.toInt())
+        backdrop(c, 0xFF1B1D24.toInt())
         // TV
         paint.color = 0xFF0A0A0C.toInt()
         c.drawRoundRect(tv, tv.width() * 0.01f, tv.width() * 0.01f, paint)

@@ -135,7 +135,7 @@ class PhoneCaseView(ctx: Context, private val classic: Boolean = false) : View(c
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val cw = case.width()
         val r = cw * 0.11f
         // case body

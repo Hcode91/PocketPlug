@@ -183,7 +183,7 @@ class KidsLaptopView(ctx: Context, caseStyle: String) : View(ctx) {
     }
 
     override fun onDraw(cv: Canvas) {
-        cv.drawColor(0xFF2B2A33.toInt())
+        backdrop(cv, 0xFF2B2A33.toInt())
         // lid
         paint.shader = LinearGradient(0f, lid.top, 0f, lid.bottom, look.lidTop, look.lidBottom, Shader.TileMode.CLAMP)
         cv.drawRoundRect(lid, u * 0.6f, u * 0.6f, paint)

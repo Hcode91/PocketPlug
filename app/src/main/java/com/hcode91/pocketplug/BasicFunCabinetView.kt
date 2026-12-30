@@ -105,7 +105,7 @@ class BasicFunCabinetView(ctx: Context, private val style: Int) : View(ctx) {
     private val blackPlate get() = style == DIG || style == SPY || style == CHASE || style == BLOCKS
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF15161A.toInt())
+        backdrop(c, 0xFF15161A.toInt())
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         // cabinet: top box, slanted control shelf, lower box
         p.color = bodyDark

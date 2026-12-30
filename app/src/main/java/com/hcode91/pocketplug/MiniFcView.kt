@@ -74,7 +74,7 @@ class MiniFcView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF15161A.toInt())
+        backdrop(c, 0xFF15161A.toInt())
         val bw = body.width(); val bh = body.height()
         val r = bw * 0.07f
         paint.color = 0x55000000

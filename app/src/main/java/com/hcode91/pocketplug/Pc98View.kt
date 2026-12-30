@@ -219,7 +219,7 @@ class Pc98View(ctx: Context, private val style: String) : View(ctx) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(c(0xFF2B2A28))
+        backdrop(canvas, c(0xFF2B2A28))
         // monitor
         paint.shader = LinearGradient(0f, monitor.top, 0f, monitor.bottom, caseLight, caseShade, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(monitor, u * 0.4f, u * 0.4f, paint)

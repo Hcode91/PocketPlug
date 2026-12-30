@@ -15,7 +15,16 @@ import android.view.View
  * playing on a landscape screen with real buttons ("fill the screen") and for the picture on
  * a second display. Tapping it calls [onTap] (the menu).
  */
-class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View(ctx) {
+class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View(ctx), ResizableScreen {
+    override var placeOf: ((wide: Boolean) -> RectF?)? = null
+    override val host: View get() = this
+    override fun pictureNow(): RectF { measureDst(); return RectF(dst) }
+    override fun placeChanged() = invalidate()
+
+    /** the part of the frame that holds the picture, from its top left corner (0 = all of it) */
+    private var usedW = 0; private var usedH = 0
+    private val src = android.graphics.Rect()
+    fun use(w: Int, h: Int) { usedW = w.coerceIn(0, fw); usedH = h.coerceIn(0, fh) }
     var onTap: (() -> Unit)? = null
     /** light-gun games: a finger on the picture (0-1 across and down; true = down, false = lifted) */
     var onAim: ((Boolean, Float, Float) -> Unit)? = null
@@ -43,13 +52,19 @@ class PictureView(ctx: Context, private var fw: Int, private var fh: Int) : View
     override fun onDraw(c: Canvas) {
         c.drawColor(Color.BLACK)
         synchronized(this) { bmp.setPixels(px, 0, fw, 0, 0, fw, fh) }
-        val shape = if (aspect > 0f) aspect else fw.toFloat() / fh
+        measureDst()
+        src.set(0, 0, if (usedW > 0) usedW else fw, if (usedH > 0) usedH else fh)
+        c.drawBitmap(bmp, src, dst, paint)
+        cross?.let { drawCross(c, dst, it, paint) }
+    }
+
+    private fun measureDst() {
+        placeOf?.invoke(width > height)?.let { dst.set(placed(it, width.toFloat(), height.toFloat())); return }
+        val shape = if (aspect > 0f) aspect else if (usedW > 0 && usedH > 0) usedW.toFloat() / usedH else fw.toFloat() / fh
         val w = width.toFloat(); val h = height.toFloat()
         var dw = w; var dh = w / shape
         if (dh > h) { dh = h; dw = h * shape }
         dst.set((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2)
-        c.drawBitmap(bmp, null, dst, paint)
-        cross?.let { drawCross(c, dst, it, paint) }
     }
 
     private var handled = false

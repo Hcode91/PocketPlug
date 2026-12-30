@@ -135,7 +135,7 @@ class CpmTerminalView(ctx: Context, private val fw: Int, private val fh: Int, pr
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF17181B.toInt())
+        backdrop(c, 0xFF17181B.toInt())
         val mw = monitor.width()
         // the monitor: light grey with a dark surround
         paint.color = 0x66000000

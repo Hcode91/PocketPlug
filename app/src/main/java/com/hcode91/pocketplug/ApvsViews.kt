@@ -66,7 +66,7 @@ class ApvsConsoleView(ctx: Context, private val badge: String = "1292", private 
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val r = body.height() * 0.07f
         p.color = 0x88000000.toInt()
         c.drawRoundRect(body.left + 6, body.top + 10, body.right + 6, body.bottom + 10, r, r, p)
@@ -209,7 +209,7 @@ class ApvsControllerView(ctx: Context, private val player: Int, private val grey
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         // body
         p.shader = LinearGradient(body.left, 0f, body.right, 0f,
             if (greyBody) intArrayOf(0xFFB8BBC0.toInt(), 0xFFE2E3E6.toInt(), 0xFFA9ACB2.toInt())

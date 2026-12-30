@@ -63,7 +63,7 @@ class Arcade3dConsoleView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val r = body.height() * 0.08f
         p.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFF2B2C30.toInt(), 0xFF101012.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, r, r, p)
@@ -169,7 +169,7 @@ class Arcade3dPadView(ctx: Context, private val blue: Boolean = false) : View(ct
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val lit = mask or externalMask
         // the pad's shape: two rounded grips joined by the middle
         val path = Path().apply {

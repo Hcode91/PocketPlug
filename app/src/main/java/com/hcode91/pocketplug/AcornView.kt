@@ -255,7 +255,7 @@ class AcornView(ctx: Context, private val style: String) : View(ctx) {
     }
 
     override fun onDraw(cv: Canvas) {
-        cv.drawColor(0xFF2A2724.toInt())
+        backdrop(cv, 0xFF2A2724.toInt())
         when (kind) {
             KIND_KEYBOARD -> { drawMonitor(cv); drawKeyboard(cv); drawKeyboardTop(cv) }
             KIND_LAPTOP -> { drawLid(cv); drawKeyboard(cv); drawLaptopTop(cv) }

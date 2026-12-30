@@ -120,7 +120,7 @@ class ClickStartView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E1530.toInt())
+        backdrop(c, 0xFF0E1530.toInt())
         // keyboard body
         val rr = u * 0.6f
         paint.color = 0x55000000

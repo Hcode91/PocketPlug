@@ -121,7 +121,7 @@ class ZodiacView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E0F11.toInt())
+        backdrop(c, 0xFF0E0F11.toInt())
         for ((i, r) in shoulder.withIndex()) {
             paint.color = if (pressed(if (i == 0) ZodBits.L else ZodBits.R)) 0xFF5A5E64.toInt() else 0xFF2A2C30.toInt()
             c.drawRoundRect(r, r.height() / 2, r.height() / 2, paint)

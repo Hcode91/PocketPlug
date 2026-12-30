@@ -85,7 +85,7 @@ class FlightStickView(ctx: Context) : View(ctx) {
     private fun dirs() = (mask or externalMask) and 0x0f
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0E0F12.toInt())
+        backdrop(c, 0xFF0E0F12.toInt())
         val m = mask or externalMask
         // base
         paint.color = 0xFF202226.toInt()

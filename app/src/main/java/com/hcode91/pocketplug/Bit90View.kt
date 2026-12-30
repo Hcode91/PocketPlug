@@ -111,7 +111,7 @@ class Bit90View(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1714.toInt())
+        backdrop(c, 0xFF1A1714.toInt())
         // the TV
         paint.color = 0xFF2A2A2C.toInt(); c.drawRoundRect(tv, tv.width() * 0.04f, tv.width() * 0.04f, paint)
         paint.color = 0xFF0A0A0A.toInt(); c.drawRoundRect(screen.left - 6f, screen.top - 6f, screen.right + 6f, screen.bottom + 6f, 18f, 18f, paint)

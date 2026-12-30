@@ -86,7 +86,7 @@ class KeychainGameView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF17121F.toInt())
+        backdrop(c, 0xFF17121F.toInt())
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         val mask = touchMask or externalMask
 

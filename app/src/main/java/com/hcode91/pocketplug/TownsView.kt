@@ -335,7 +335,7 @@ class TownsView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(desk)
+        backdrop(canvas, desk)
         val m = minOf(width, height).toFloat()
         // monitor
         if (!wide) {

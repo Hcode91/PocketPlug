@@ -99,7 +99,7 @@ class HyperScanPadView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0B0E.toInt())
+        backdrop(c, 0xFF0B0B0E.toInt())
         val lit = mask or externalMask
         // shoulders behind the body
         for (b in buttons.subList(6, 10)) drawButton(c, b, lit)
@@ -228,7 +228,7 @@ class HyperScanConsoleView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0B0E.toInt())
+        backdrop(c, 0xFF0B0B0E.toInt())
         val rad = body.height() * 0.18f
         p.color = 0xFF17181B.toInt(); c.drawRoundRect(body, rad, rad, p)
         p.style = Paint.Style.STROKE; p.strokeWidth = body.height() * 0.035f; p.color = 0xFFB5231F.toInt()

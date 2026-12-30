@@ -237,7 +237,7 @@ class BbcView(ctx: Context, private val model: Int) : View(ctx) {
     }
 
     override fun onDraw(cv: Canvas) {
-        cv.drawColor(0xFF1C1A18.toInt())
+        backdrop(cv, 0xFF1C1A18.toInt())
         drawMonitor(cv)
         drawDrive(cv)
         drawKeyboard(cv)

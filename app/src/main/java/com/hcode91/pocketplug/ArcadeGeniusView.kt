@@ -101,7 +101,7 @@ class ArcadeGeniusView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF17181C.toInt())
+        backdrop(c, 0xFF17181C.toInt())
         val bh = body.height()
         val held = touchMask or externalMask
 

@@ -106,7 +106,7 @@ class DanceMatView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         // black border + silver vinyl
         val r = mat.width() * 0.05f
         pFill.color = 0xFF151517.toInt()

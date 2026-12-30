@@ -105,7 +105,7 @@ class NixieClockView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1B1714.toInt())
+        backdrop(c, 0xFF1B1714.toInt())
         val u = tubes[0].width()
 
         // the board behind and below the tubes

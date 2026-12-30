@@ -75,7 +75,7 @@ class LoopyPadView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1418.toInt())
+        backdrop(c, 0xFF1A1418.toInt())
         val lit = mask or externalMask
         // L / R keys behind the top edge
         for ((rr, bit, label) in listOf(Triple(lKey, LpBits.L1, "L"), Triple(rKey, LpBits.R1, "R"))) {
@@ -196,7 +196,7 @@ class LoopyConsoleView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1418.toInt())
+        backdrop(c, 0xFF1A1418.toInt())
         val rad = body.height() * 0.2f
         p.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFFDF2F6.toInt(), 0xFFE6C8D6.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, rad, rad, p)

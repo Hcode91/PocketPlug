@@ -74,7 +74,7 @@ class ApfConsoleView(ctx: Context, private val cartTitle: String) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val r = body.height() * 0.06f
         // woodgrain base
         val wood = RectF(body.left, body.bottom - body.height() * 0.17f, body.right, body.bottom)
@@ -194,7 +194,7 @@ class ApfControllerView(ctx: Context, private val player: Int) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val lit = ((mask or externalMask) shr (16 * player)) and 0xffff
         // red fire button on the top edge
         val fireOn = (lit and ApfBits.FIRE) != 0

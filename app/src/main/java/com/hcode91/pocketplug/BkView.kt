@@ -158,7 +158,7 @@ class BkView(ctx: Context, private val eleven: Boolean) : View(ctx), DesktopSkin
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1715.toInt())
+        backdrop(c, 0xFF1A1715.toInt())
         val tw = tv.width()
         // the TV
         paint.color = 0x55000000

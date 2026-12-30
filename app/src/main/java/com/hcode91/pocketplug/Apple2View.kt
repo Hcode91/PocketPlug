@@ -170,7 +170,7 @@ class Apple2View(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(cv: Canvas) {
-        cv.drawColor(0xFF1E1C19.toInt())
+        backdrop(cv, 0xFF1E1C19.toInt())
         drawMonitor(cv)
         drawDrive(cv)
         drawKeyboard(cv)

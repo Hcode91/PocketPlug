@@ -64,7 +64,7 @@ class Apvs1392ConsoleView(ctx: Context, private val badge: String, private val c
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val r = body.height() * 0.06f
 
         // shadow + body

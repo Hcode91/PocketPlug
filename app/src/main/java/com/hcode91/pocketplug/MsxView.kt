@@ -123,7 +123,7 @@ class MsxView(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1A1C.toInt())
+        backdrop(c, 0xFF1A1A1C.toInt())
         // the little grey monitor with its row of small buttons
         paint.shader = LinearGradient(0f, tv.top, 0f, tv.bottom, 0xFFB8BCC2.toInt(), 0xFF8A8E94.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(tv, tv.width() * 0.04f, tv.width() * 0.04f, paint); paint.shader = null

@@ -190,7 +190,7 @@ class BeijueView(ctx: Context, private val kid: Boolean = false, private val blu
 
     override fun onDraw(c: Canvas) {
         if (kid) { drawKid(c); return }
-        c.drawColor(0xFF15161A.toInt())
+        backdrop(c, 0xFF15161A.toInt())
         val bh = body.height()
         val r = bh * 0.42f
         paint.color = 0x55000000

@@ -376,7 +376,7 @@ class AblPadView(ctx: Context, private val style: String) : View(ctx) {
 
     // ---- drawing ----
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val held = mask or externalMask
         val bw = body.width(); val bh = body.height()
         // cable up to the TV

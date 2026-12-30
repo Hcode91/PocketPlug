@@ -298,7 +298,7 @@ class AtariXlView(ctx: Context, private val model: Int) : View(ctx) {
     }
 
     override fun onDraw(cv: Canvas) {
-        cv.drawColor(0xFF1E1B18.toInt())
+        backdrop(cv, 0xFF1E1B18.toInt())
         drawTv(cv)
         drawComputer(cv)
         drawJoystick(cv)

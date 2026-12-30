@@ -163,7 +163,7 @@ class BasicMasterView(ctx: Context, private val style: String, private val fw: I
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1B1A18.toInt())
+        backdrop(c, 0xFF1B1A18.toInt())
         // display: a grey TV for the Jr, a cream monitor for the Level 3
         paint.color = if (l3) 0xFFD9D1BA.toInt() else 0xFF3A3A3C.toInt()
         c.drawRoundRect(tv, tv.width() * 0.03f, tv.width() * 0.03f, paint)

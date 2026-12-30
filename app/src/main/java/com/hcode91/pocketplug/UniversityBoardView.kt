@@ -108,7 +108,7 @@ class UniversityBoardView(ctx: Context, private val video: Boolean) : View(ctx) 
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF161A17.toInt())
+        backdrop(c, 0xFF161A17.toInt())
         if (video) drawMonitor(c)
         drawBoard(c)
         drawKeyPanel(c)

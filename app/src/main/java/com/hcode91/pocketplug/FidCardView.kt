@@ -111,7 +111,7 @@ class FidCardView(ctx: Context, private val style: String) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF121212.toInt())
+        backdrop(c, 0xFF121212.toInt())
         if (bidder) drawBidderBody(c) else drawTrayBody(c)
         drawDisplay(c)
         for (k in keys) drawKey(c, k)

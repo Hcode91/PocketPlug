@@ -66,7 +66,7 @@ class HandCameraView(ctx: Context, private val eyepiece: Boolean) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat(); val u = minOf(w / 1000f, h / 800f)
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val shell = if (eyepiece) 0xFF2F7A3E.toInt() else 0xFFE8A424.toInt(); val dark = if (eyepiece) 0xFF14401E.toInt() else 0xFF8A4A0C.toInt(); val trim = if (eyepiece) 0xFFE6E9EC.toInt() else 0xFF2A5FB0.toInt()
         val b = RectF(w / 2 - 480 * u, h / 2 - 380 * u, w / 2 + 480 * u, h / 2 + 380 * u)
         p.color = 0x55000000; c.drawRoundRect(b.left + 8 * u, b.top + 14 * u, b.right + 8 * u, b.bottom + 14 * u, 90 * u, 90 * u, p)

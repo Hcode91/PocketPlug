@@ -158,7 +158,7 @@ class AdamView(ctx: Context, private val srcW: Int, private val srcH: Int) : Vie
 
     // ---- drawing ----
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF201C18.toInt())
+        backdrop(c, 0xFF201C18.toInt())
         // TV
         paint.color = 0xFF2A2724.toInt(); c.drawRoundRect(tv, tv.width() * 0.03f, tv.width() * 0.03f, paint)
         paint.color = 0xFF000000.toInt(); c.drawRoundRect(RectF(screen).apply { inset(-screen.width() * 0.015f, -screen.width() * 0.015f) }, 14f, 14f, paint)

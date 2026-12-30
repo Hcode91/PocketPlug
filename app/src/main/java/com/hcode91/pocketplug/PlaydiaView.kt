@@ -69,7 +69,7 @@ class PlaydiaPadView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0D0E1A.toInt())
+        backdrop(c, 0xFF0D0E1A.toInt())
         val lit = mask or externalMask
         val rad = body.height() * 0.2f
         // a shade underneath gives the slab its thickness
@@ -176,7 +176,7 @@ class PlaydiaConsoleView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0D0E1A.toInt())
+        backdrop(c, 0xFF0D0E1A.toInt())
         val rad = body.height() * 0.14f
         p.shader = null
         p.color = 0xFF22A85C.toInt(); c.drawRoundRect(body, rad, rad, p)                  // green base

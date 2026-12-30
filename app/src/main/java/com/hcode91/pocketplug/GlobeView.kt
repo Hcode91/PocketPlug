@@ -240,7 +240,7 @@ class GlobeView(ctx: Context) : View(ctx) {
 
     // ---- drawing ----
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF101828.toInt())
+        backdrop(c, 0xFF101828.toInt())
         // the black arm, from the top round the right-hand side to the foot
         val gx = globe.centerX(); val gy = globe.centerY(); val ring = radius * 1.075f
         stroke.strokeCap = Paint.Cap.ROUND

@@ -70,7 +70,7 @@ class BridgeCompanionView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         // dark grey top over the cream base, the front lip cut away on the left
         p.color = 0xFFE4D8BC.toInt(); c.drawRoundRect(10f, 30f, 990f, 510f, 30f, 30f, p)

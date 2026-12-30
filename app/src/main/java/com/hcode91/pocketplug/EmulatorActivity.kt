@@ -220,6 +220,7 @@ class EmulatorActivity : Activity() {
             onMenu = { showMenu() }
             if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
             if (handCamera) hands = newHands()
+            placeOf = { wide -> placeFor(modeOf(this), wide) }
         }
 
         when (machine.skin) {
@@ -473,6 +474,7 @@ class EmulatorActivity : Activity() {
                     onKeysShown = { on -> prefs.edit().putBoolean("beos_keys", on).apply() }
                     keysShown = prefs.getBoolean("beos_keys", false)
                     trackpad = prefs.getInt("beos_touch", 0) == 1
+                    placeOf = { wide -> placeFor("skin", wide) }
                 }
                 beos = v
                 setContentView(v)
@@ -3255,6 +3257,7 @@ class EmulatorActivity : Activity() {
             else if (backgammon != null) backgammon?.updateFrame(pixels)
             else if (uboard != null) uboard?.updateFrame(pixels)
             else tv.updateFrame(pixels)
+            if (beos != null) { picture?.use(beosW, beosH); secondPicture?.use(beosW, beosH) }
             picture?.updateFrame(pixels)
             secondPicture?.updateFrame(pixels)
             if (track != null && n > 0 && !ff) {
@@ -3333,6 +3336,7 @@ class EmulatorActivity : Activity() {
         val p = dsPrefs
         val second = if (p.getBoolean(DualScreen.PREF, true)) secondDisplay() else null
         val swap = p.getBoolean(DualScreen.SWAP, false)
+        endResize()
         closeSecondScreen()
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)
         fun show(part: DsView.Part) {
@@ -3544,7 +3548,60 @@ class EmulatorActivity : Activity() {
             onTap = { showMenu() }
             if (lightGun || cameraSword || rollsBall || airCannon) onAim = ::aimGun
             if (handCamera) hands = newHands()
+            if (beos != null) {
+                // the desktop is a touch screen here too
+                var down = false
+                onAim = { on, x, y ->
+                    if (on) beosActs.add(floatArrayOf(8f, x, y))
+                    if (on != down) { down = on; beosActs.add(floatArrayOf(11f, if (on) 1f else 0f, 0f)) }
+                }
+            }
+            placeOf = { wide -> placeFor(modeOf(this), wide) }
         }
+    }
+
+    // ---- the picture's size and place, as the player wants it ----
+    private var editor: ScreenEditor? = null
+
+    /** each machine has its own, for each way of showing it, upright and sideways */
+    private fun placeKey(mode: String, wide: Boolean) = "screen_${machine.id}_${mode}_${if (wide) "wide" else "tall"}"
+    private val places = HashMap<String, android.graphics.RectF?>()
+
+    private fun placeFor(mode: String, wide: Boolean): android.graphics.RectF? = places.getOrPut(placeKey(mode, wide)) {
+        prefs.getString(placeKey(mode, wide), null)?.split(' ')?.mapNotNull { it.toFloatOrNull() }
+            ?.takeIf { it.size == 4 && it[2] > it[0] && it[3] > it[1] }?.let { android.graphics.RectF(it[0], it[1], it[2], it[3]) }
+    }
+
+    /** how the machine is shown now: its skin, the picture alone, or either with a second screen */
+    private fun modeOf(v: ResizableScreen) = when {
+        v is PictureView -> if (presentation != null || secondDisplay() != null) "picture2" else "picture"
+        v === tv && dual?.active == true -> "tv2"
+        else -> "skin"
+    }
+
+    /** the picture that can be resized on this screen, if there is one */
+    private fun resizable(): ResizableScreen? = listOf<View?>(picture, beos, tv)
+        .firstOrNull { it != null && it.isAttachedToWindow && it.rootView === window.decorView && it.width > 0 } as? ResizableScreen
+
+    private fun startResize() {
+        val v = resizable() ?: return
+        paused = true
+        val content = findViewById<android.view.ViewGroup>(android.R.id.content)
+        val ed = ScreenEditor(this, v, prefs.getBoolean("screen_shape_${machine.id}", false)).apply {
+            onKeepShape = { on -> prefs.edit().putBoolean("screen_shape_${machine.id}", on).apply() }
+            onPlace = { r -> places[placeKey(modeOf(v), v.host.width > v.host.height)] = r; v.placeChanged() }
+            onDone = { endResize() }
+        }
+        editor = ed
+        content.addView(ed, android.widget.FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun endResize() {
+        val ed = editor ?: return
+        editor = null
+        detach(ed)
+        prefs.edit().apply { for ((k, r) in places) if (r == null) remove(k) else putString(k, "${r.left} ${r.top} ${r.right} ${r.bottom}") }.apply()
+        paused = false
     }
 
     private fun detach(v: View?) { (v?.parent as? android.view.ViewGroup)?.removeView(v) }
@@ -3770,6 +3827,7 @@ class EmulatorActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
         items += "Fast forward: ${if (ffOn) "on" else "off"} (${ffLabel(ffSpeed)})..." to { showFastForwardMenu() }
+        if (resizable() != null) items += "Resize the screen" to { startResize() }
         if (Translations.available(this, machine.id)) {
             val on = Translations.isOn(this, machine.id)
             items += (if (on) "English translation (by AI): on (turn off)" else "Translate to English (by AI)...") to {
@@ -4072,7 +4130,7 @@ class EmulatorActivity : Activity() {
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() { showMenu() }
+    override fun onBackPressed() { if (editor != null) endResize() else showMenu() }
 
     // an achievement unlocked: save it and slide a banner in at the top for a few seconds
     private fun achUnlocked(i: Int) {

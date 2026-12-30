@@ -76,7 +76,7 @@ class BusicomView(ctx: Context, private val fw: Int, private val fh: Int) : View
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1C1D20.toInt())
+        backdrop(c, 0xFF1C1D20.toInt())
         // the case, the printer's black cover, the paper
         paint.shader = LinearGradient(0f, body.top, 0f, body.bottom, 0xFFE6E2D4.toInt(), 0xFFC9C4B2.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(body, 34f, 34f, paint); paint.shader = null

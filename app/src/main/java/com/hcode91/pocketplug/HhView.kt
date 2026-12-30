@@ -89,7 +89,7 @@ class HhView(ctx: Context, private val skin: HhSkin, private val srcW: Int, priv
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(skin.backdrop)
+        backdrop(c, skin.backdrop)
         c.save(); c.translate(ox, oy); c.scale(sc, sc)
         skin.drawBody(c, paint, stroke)
         skin.drawSwitched?.invoke(c, paint, stroke, optValue)

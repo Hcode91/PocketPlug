@@ -113,7 +113,7 @@ class ElectronView(ctx: Context, private val fw: Int, private val fh: Int) : Vie
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF161618.toInt())
+        backdrop(c, 0xFF161618.toInt())
         // the monitor
         paint.shader = LinearGradient(0f, tv.top, 0f, tv.bottom, 0xFFD8D2C2.toInt(), 0xFFB8B2A2.toInt(), Shader.TileMode.CLAMP)
         c.drawRoundRect(tv, tv.width() * 0.04f, tv.width() * 0.04f, paint); paint.shader = null

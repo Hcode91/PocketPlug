@@ -89,7 +89,7 @@ class BrainBafflerView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF161412.toInt())
+        backdrop(c, 0xFF161412.toInt())
         // case
         val body = RectF(X(30f), Y(30f), X(1610f), Y(970f))
         paint.color = 0x66000000; c.drawRoundRect(body.left + 8f * sc, body.top + 12f * sc, body.right + 8f * sc, body.bottom + 12f * sc, 40f * sc, 40f * sc, paint)

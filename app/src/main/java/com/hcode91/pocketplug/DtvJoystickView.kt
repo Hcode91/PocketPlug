@@ -49,7 +49,7 @@ class DtvJoystickView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val bw = base.width()
         // cable going up to the TV
         stroke.color = 0xFF202020.toInt(); stroke.strokeWidth = bw * 0.012f

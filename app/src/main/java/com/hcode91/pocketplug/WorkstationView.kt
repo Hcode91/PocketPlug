@@ -145,7 +145,7 @@ class WorkstationView(ctx: Context) : View(ctx), DesktopSkin {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1714.toInt())
+        backdrop(c, 0xFF1A1714.toInt())
         val mw = monitor.width()
 
         // monitor housing: warm grey with a darker screen surround

@@ -94,7 +94,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx) {
     private fun rect(l: Float, t: Float, r: Float, b: Float) = RectF(X(l), Y(t), X(r), Y(b))
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF15171A.toInt())
+        backdrop(c, 0xFF15171A.toInt())
         if (style == "bob85") {
             drawBob(c)
         } else {

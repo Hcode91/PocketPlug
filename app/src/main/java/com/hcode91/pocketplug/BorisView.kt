@@ -96,7 +96,7 @@ class BorisView(ctx: Context, private val dpl: Boolean) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF15120F.toInt())
+        backdrop(c, 0xFF15120F.toInt())
         if (dpl) drawDiplomat(c) else drawBoris(c)
         paint.color = 0x66000000; c.drawRoundRect(menuR, 10f * sc, 10f * sc, paint)
         text.color = 0xCCFFFFFF.toInt(); text.textSize = 26f * sc

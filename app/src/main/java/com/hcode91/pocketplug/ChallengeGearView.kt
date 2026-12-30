@@ -104,7 +104,7 @@ class ChallengeGearPadView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1C1430.toInt())
+        backdrop(c, 0xFF1C1430.toInt())
         p.shader = LinearGradient(0f, body.top, 0f, body.bottom, intArrayOf(0xFF8A62C8.toInt(), 0xFF6A44A8.toInt()), null, Shader.TileMode.CLAMP)
         c.drawRoundRect(body, body.width() * 0.06f, body.width() * 0.06f, p); p.shader = null
         val lit = mask or externalMask

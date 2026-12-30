@@ -108,7 +108,7 @@ class GizmondoView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF15161A.toInt())
+        backdrop(c, 0xFF15161A.toInt())
         val bh = body.height()
         val held = touchMask or externalMask
 

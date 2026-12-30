@@ -104,7 +104,7 @@ class MiniArcadeView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF0B0814.toInt())
+        backdrop(c, 0xFF0B0814.toInt())
         val held = touchMask or externalMask
         // shell
         paint.shader = LinearGradient(body.left, 0f, body.right, 0f, intArrayOf(0xFF1A1A1C.toInt(), 0xFF2A2B2E.toInt(), 0xFF151517.toInt()),

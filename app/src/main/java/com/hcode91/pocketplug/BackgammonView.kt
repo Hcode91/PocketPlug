@@ -116,7 +116,7 @@ class BackgammonView(ctx: Context) : View(ctx) {
     private fun pointTop(p: Int) = p <= 12
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF1A1512.toInt())
+        backdrop(c, 0xFF1A1512.toInt())
         val fh = frame.height()
         // walnut frame
         paint.shader = LinearGradient(frame.left, frame.top, frame.right, frame.bottom,

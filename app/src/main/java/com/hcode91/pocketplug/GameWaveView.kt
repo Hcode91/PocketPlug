@@ -114,7 +114,7 @@ class GameWaveRemoteView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF101114.toInt())
+        backdrop(c, 0xFF101114.toInt())
         val accent = GwBits.REMOTE_COLORS[remote]
         // remote picker
         for (i in 0 until 6) {
@@ -246,7 +246,7 @@ class GameWaveConsoleView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(0xFF101114.toInt())
+        backdrop(c, 0xFF101114.toInt())
         val rad = body.height() * 0.12f
         // top shell, then the front face
         p.shader = LinearGradient(0f, body.top, 0f, front.top, 0xFFE4E6E9.toInt(), 0xFFB9BCC1.toInt(), Shader.TileMode.CLAMP)

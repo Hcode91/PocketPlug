@@ -171,7 +171,7 @@ class WideHandheldView(ctx: Context, private val baobao: Boolean = false) : View
 
     override fun onDraw(c: Canvas) {
         if (baobao) { drawBaobao(c); return }
-        c.drawColor(0xFF15161A.toInt())
+        backdrop(c, 0xFF15161A.toInt())
         val bh = body.height()
         val r = bh * 0.42f
         paint.color = 0x55000000
