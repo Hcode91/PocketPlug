@@ -28,6 +28,9 @@ class PlatoView(ctx: Context) : View(ctx), SkinPicture {
 
     companion object {
         const val SIZE = 512
+        private val PLASMA = IntArray(256) { val v = Math.pow(it / 255.0, 0.85); Color.rgb((38 + 217 * v).toInt(), (12 + 104 * v).toInt(), (14 + 26 * v).toInt()) }
+        /** blue is what lessons use for backgrounds, so it stays dark; red and green text comes out bright */
+        private fun lum(c: Int) = min(255, ((c shr 16 and 255) * 141 + (c shr 8 and 255) * 192 + (c and 255) * 26) shr 8)
         private const val SHIFT = -1; private const val MENU = -2; private const val LESSONS = -3
 
         /** PLATO's keys: plain and shifted code */
@@ -86,7 +89,10 @@ class PlatoView(ctx: Context) : View(ctx), SkinPicture {
     private val pointers = HashMap<Int, Key>()
 
     private val frame = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
-    private val px = IntArray(SIZE * SIZE)
+    private val px = IntArray(SIZE * SIZE); private val glow = IntArray(SIZE * SIZE)
+    /** show everything in the orange of the real plasma panel */
+    var plasma = false
+        set(v) { if (v != field) { field = v; postInvalidate() } }
     private val case = RectF(); private val screen = RectF(); private val board = RectF()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
@@ -100,21 +106,21 @@ class PlatoView(ctx: Context) : View(ctx), SkinPicture {
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
         val side: Float
         if (h >= w * 0.8f) { // upright, and near-square (foldables, second screens): the keyset gets the full width
-            side = min(w * 0.94f, h * 0.58f)
+            side = min(w * 0.91f, h * 0.57f)
             screen.set((w - side) / 2, h * 0.02f + side * 0.02f, (w + side) / 2, h * 0.02f + side * 1.02f)
-            case.set(screen.left - side * 0.03f, screen.top - side * 0.03f, screen.right + side * 0.03f, screen.bottom + side * 0.045f)
+            case.set(screen.left - side * 0.045f, screen.top - side * 0.035f, screen.right + side * 0.045f, screen.bottom + side * 0.085f)
             val room = h - case.bottom
-            val need = min(room * 0.97f, w * 0.98f / 12.6f * 7 * 2f)
+            val need = min(room * 0.97f, w * 0.98f / 12.95f * 7 * 2f)
             board.set(w * 0.01f, case.bottom + (room - need) * 0.5f, w * 0.99f, case.bottom + (room - need) * 0.5f + need)
         } else {
-            side = min(h * 0.93f, w * 0.56f)
-            val top = (h - side) / 2
-            screen.set(side * 0.035f, top, side * 1.035f, top + side)
-            case.set(screen.left - side * 0.03f, screen.top - side * 0.03f, screen.right + side * 0.03f, screen.bottom + side * 0.03f)
-            val l = case.right + w * 0.01f; val need = min(h * 0.96f, (w * 0.995f - l) / 12.6f * 7 * 2f)
+            side = min(h * 0.875f, w * 0.54f)
+            val top = (h - side * 1.12f) / 2 + side * 0.035f
+            screen.set(side * 0.05f, top, side * 1.05f, top + side)
+            case.set(screen.left - side * 0.045f, screen.top - side * 0.035f, screen.right + side * 0.045f, screen.bottom + side * 0.085f)
+            val l = case.right + w * 0.01f; val need = min(h * 0.96f, (w * 0.995f - l) / 12.95f * 7 * 2f)
             board.set(l, (h - need) / 2, w * 0.995f, (h + need) / 2)
         }
-        val u = board.width() / 12.6f; val rh = board.height() / (rows.size + 0.3f)
+        val u = board.width() / 12.95f; val rh = board.height() / (rows.size + 0.3f)
         rows.forEachIndexed { i, r ->
             val total = r.sumOf { it.units.toDouble() }.toFloat()
             val s = if (total > 12.2f) 12.2f / total else 1f
@@ -131,30 +137,42 @@ class PlatoView(ctx: Context) : View(ctx), SkinPicture {
         backdrop(c, 0xFF15161A.toInt())
         p.style = Paint.Style.FILL; p.color = 0xFF000000.toInt()
         val r = case.width() * 0.03f
-        p.shader = LinearGradient(0f, case.top, 0f, case.bottom, 0xFF4A4B50.toInt(), 0xFF2B2C30.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(case, r, r, p); p.shader = null
-        p.color = 0xFF050404.toInt()
-        c.drawRect(screen.left - r * 0.25f, screen.top - r * 0.25f, screen.right + r * 0.25f, screen.bottom + r * 0.25f, p)
-        synchronized(px) { frame.setPixels(px, 0, SIZE, 0, 0, SIZE, SIZE) }
+        // the PLATO V terminal: a plum face between wooden sides, a copper line, and the dark panel with its lamps
+        val side = r * 1.05f; val lip = screen.bottom + r * 0.62f
+        p.shader = LinearGradient(0f, case.top, 0f, lip, 0xFF43222F.toInt(), 0xFF2F1822.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(case.left, case.top, case.right, case.bottom, r * 0.6f, r * 0.6f, p); p.shader = null
+        p.color = 0xFF14101A.toInt(); c.drawRect(case.left + side, lip, case.right - side, case.bottom - r * 0.1f, p)
+        p.color = 0xFF9A5A43.toInt(); c.drawRect(case.left + side, lip, case.right - side, lip + r * 0.16f, p)
+        p.color = 0xFF57303B.toInt(); c.drawRect(case.left + side, case.top + r * 0.2f, case.right - side, case.top + r * 0.34f, p)
+        wood(c, case.left, case.top, case.left + side, case.bottom, r * 0.5f); wood(c, case.right - side, case.top, case.right, case.bottom, r * 0.5f)
+        p.color = 0xFF0B0608.toInt()
+        c.drawRect(screen.left - r * 0.2f, screen.top - r * 0.2f, screen.right + r * 0.2f, screen.bottom + r * 0.2f, p)
+        synchronized(px) {
+            if (plasma) { for (n in px.indices) glow[n] = PLASMA[lum(px[n])]; frame.setPixels(glow, 0, SIZE, 0, 0, SIZE, SIZE) }
+            else frame.setPixels(px, 0, SIZE, 0, 0, SIZE, SIZE)
+        }
         c.drawBitmap(frame, null, screen, smooth)
-        // lamps on the lower edge: connected (or trying), and the touch panel listening
-        val ly = (screen.bottom + case.bottom) / 2 + r * 0.1f
-        p.color = if (state and 1 != 0) 0xFF46E070.toInt() else if (state and 2 != 0) 0xFFFFC83A.toInt() else 0xFF5A2020.toInt()
-        c.drawCircle(case.left + r * 1.2f, ly, r * 0.16f, p)
-        p.color = if (state and 4 != 0) 0xFFFF9A1F.toInt() else 0xFF3A2A1A.toInt()
-        c.drawCircle(case.left + r * 1.9f, ly, r * 0.16f, p)
+        // lamps on the lower panel: connected (or trying), and the touch panel listening
+        val ly = (lip + r * 0.16f + case.bottom) / 2
+        fun lamp(x: Float, col: Int) { p.color = 0xFF3A2830.toInt(); c.drawRoundRect(x - r * 0.5f, ly - r * 0.3f, x + r * 0.5f, ly + r * 0.3f, r * 0.12f, r * 0.12f, p); p.color = col; c.drawRoundRect(x - r * 0.36f, ly - r * 0.17f, x + r * 0.36f, ly + r * 0.17f, r * 0.08f, r * 0.08f, p) }
+        lamp(case.right - r * 8f, if (state and 1 != 0) 0xFFFF7A30.toInt() else if (state and 2 != 0) 0xFFFFC83A.toInt() else 0xFF5A3A3A.toInt())
+        lamp(case.right - r * 4f, if (state and 4 != 0) 0xFFFF7A30.toInt() else 0xFF5A3A3A.toInt())
+        p.color = 0xFF6B4A45.toInt(); c.drawRoundRect(case.left + r * 3f, ly - r * 0.14f, case.left + r * 5.6f, ly + r * 0.14f, r * 0.1f, r * 0.1f, p)
 
-        p.shader = LinearGradient(0f, board.top, 0f, board.bottom, 0xFF3C3D42.toInt(), 0xFF26272B.toInt(), Shader.TileMode.CLAMP)
-        c.drawRoundRect(board, r * 0.7f, r * 0.7f, p); p.shader = null
+        val end = board.width() * 0.0135f
+        p.shader = LinearGradient(0f, board.top, 0f, board.bottom, 0xFF38202B.toInt(), 0xFF26141C.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(board, end, end, p); p.shader = null
+        p.color = 0xFF9A5A43.toInt(); c.drawRect(board.left + end, board.bottom - end * 0.55f, board.right - end, board.bottom - end * 0.25f, p)
+        wood(c, board.left, board.top, board.left + end, board.bottom, end * 0.45f); wood(c, board.right - end, board.top, board.right, board.bottom, end * 0.45f)
         for (k in keys) {
             val on = k.down || (k.code == SHIFT && shift)
             val kr = min(k.r.width(), k.r.height()) * 0.14f
-            p.color = 0xFF0C0C0E.toInt(); c.drawRoundRect(k.r.left, k.r.top + kr * 0.4f, k.r.right, k.r.bottom + kr * 0.5f, kr, kr, p)
-            val base = when { k.code == LESSONS || k.code == MENU -> 0xFF8A4A14.toInt(); k.label == "NEXT" -> 0xFFC9661A.toInt(); k.special -> 0xFF5C5E66.toInt(); else -> 0xFFDCD8CC.toInt() }
+            p.color = 0xFF120A0E.toInt(); c.drawRoundRect(k.r.left, k.r.top + kr * 0.4f, k.r.right, k.r.bottom + kr * 0.5f, kr, kr, p)
+            val base = when { k.code == LESSONS || k.code == MENU -> 0xFFB0694A.toInt(); k.special -> 0xFFEADFCB.toInt(); else -> 0xFFD2AE7E.toInt() }
             fun dim(f: Float) = Color.rgb((Color.red(base) * f).toInt(), (Color.green(base) * f).toInt(), (Color.blue(base) * f).toInt())
             p.color = if (on) dim(0.65f) else base; c.drawRoundRect(k.r, kr, kr, p)
             if (k.special) {
-                t.color = 0xFFFFFFFF.toInt(); t.textSize = min(k.r.height() * 0.36f, k.r.width() * 1.35f / k.label.length)
+                t.color = 0xFF2A1A16.toInt(); t.textSize = min(k.r.height() * 0.36f, k.r.width() * 1.35f / k.label.length)
                 c.drawText(k.label, k.r.centerX(), k.r.centerY() + t.textSize * 0.36f, t)
             } else if (k.label.isNotEmpty()) {
                 t.color = 0xFF1B1B1D.toInt()
@@ -165,11 +183,16 @@ class PlatoView(ctx: Context) : View(ctx), SkinPicture {
                 val arrow = arrows[k.label[0]]
                 c.drawText(show, k.r.centerX() - (if (arrow != null) k.r.width() * 0.14f else 0f), k.r.centerY() + s * 0.36f, t)
                 if (arrow != null || !letter) {
-                    t.textSize = s * 0.55f; t.color = 0xFF9A5010.toInt()
+                    t.textSize = s * 0.55f; t.color = 0xFF7A2E10.toInt()
                     c.drawText(arrow ?: if (shift) k.label else k.shifted.toChar().toString(), k.r.right - k.r.width() * 0.22f, k.r.top + k.r.height() * 0.36f, t)
                 }
             }
         }
+    }
+
+    private fun wood(c: Canvas, l: Float, t: Float, r: Float, b: Float, k: Float) {
+        p.shader = LinearGradient(l, 0f, r, 0f, 0xFFD39B62.toInt(), 0xFFB87C48.toInt(), Shader.TileMode.CLAMP)
+        c.drawRoundRect(l, t, r, b, k, k, p); p.shader = null
     }
 
     private fun press(k: Key) {

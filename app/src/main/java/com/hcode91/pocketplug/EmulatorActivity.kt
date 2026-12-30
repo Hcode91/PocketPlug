@@ -468,6 +468,7 @@ class EmulatorActivity : Activity() {
             Skin.PLATO -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 val v = PlatoView(this).apply {
+                    plasma = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("plato_plasma", false)
                     onKey = { code -> keyQueue.add(code or 0x100) }
                     onTouch = { x, y -> synchronized(coreLock) { Native.setAnalog(handle, 0, x, y) } }
                     onMenu = { showMenu() }
@@ -2217,6 +2218,10 @@ class EmulatorActivity : Activity() {
     private fun platoMenu(items: MutableList<Pair<String, () -> Unit>>) {
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         items += "Games and lessons..." to { showPlatoLessons() }
+        val orange = prefs.getBoolean("plato_plasma", false)
+        items += (if (orange) "Screen: orange plasma, like the PLATO V (tap for colour)" else "Screen: colour (tap for the PLATO V's orange plasma)") to {
+            prefs.edit().putBoolean("plato_plasma", !orange).apply(); plato?.plasma = !orange
+        }
         if (platoCyber1) items += "Connect to Cyber1 again" to { dialCyber1() }
         else if (platoReady) items += "Sign on again" to { platoLesson = null; runPlato() }
         if (platoHere) items += (if (platoCyber1) "System: Cyber1, online (tap for this phone's)" else "System: this phone's (tap for Cyber1, online: needs your own account)") to {

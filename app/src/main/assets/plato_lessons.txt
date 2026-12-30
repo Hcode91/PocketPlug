@@ -1,6 +1,9 @@
 # Lessons on the CYBIS disks, each started once here to check it opens: file|title as the lesson shows it|group
 0empire|Empire|Game
+2avatar|Avatar|Game
 0moria|Moria|Game
+labyrinth|Labyrinth|Game
+wilderness|The Wilderness|Game
 0airfight|Airfight|Game
 0dogfight|Dogfight|Game
 0moonwar|Moonwar|Game
@@ -10,9 +13,11 @@
 0ccbattle|Battleship|Game
 0racetrack|Racetrack|Game
 0edl|Horse Race|Game
+0racing|Racing Games|Game
 0mazewar|Mazewar|Game
 0freecell|Freecell|Game
 0solitaire|Solitaire|Game
+mahjongg|Mah-Jongg|Game
 0checkers|Checkers|Game
 0ychess1|Chess|Game
 0ychess2|Chess by Mail|Game
@@ -46,83 +51,168 @@
 0emergency|Emergency|Game
 0biocycles|Biocycles|Game
 0astro|Astrology: A Heritage from the Stars|Game
+slots|Monster Slots|Game
+west|How the West Was Won|Game
+0zspeedway|Speedway|Game
+0mlcnim|Nim|Game
+0noise4|The Dice Game|Game
+0ttt|Tic-Tac-Toe with Points|Game
+0facts|Facts Practice|Game
+0bees|Beehive|Game
+0drib|Fractions Basketball|Game
+0crosswdn|Crossword Puzzle|Game
+0calculate|Calculation: A Touch Lesson|Game
+0adgame|The Advertising Game|Game
+0langame|The Language Game|Game
+0erswk|Ask|Game
+0wmg04|Probability Game|Game
+0accum|Number Accumulator|Game
+0torgame|Olympic Games Involving Torque|Game
+0musgame2|The Key Spinner Game|Game
+0syng|The Great Synthesis Race|Game
+0syng2|The Great Synthesis Race (two terminals)|Game
+0zgas|Service Station Simulation|Game
 0pad2|Add and Subtract Mixed Numbers|Maths
 0hs3|Addition by Using an Easier Problem: Part 3|Maths
 0addhex|Addition of Hexadecimal Numbers|Maths
+0addoctal|Addition of Octal Numbers|Maths
+0anova|Analysis of Variance|Maths
 0elstat6|Binomial Distribution|Maths
 0blogic|Boolean Algebra|Maths
 0boolex|Boolean Expressions|Maths
 0elstat11a|Chi-Square for Association|Maths
 0change|Counting Money|Maths
+0con|Decimal Names for Fractions & Fraction Names for Decimal Numbers|Maths
 0dectable|Decision Tables: An Introduction|Maths
 0dtrev|Decision Theory|Maths
+0eqsimp|Equations: Combining and Collecting Like Terms|Maths
+0egen|Equivalent Fractions Generalized|Maths
+0decision|Expected Monetary Value and the Decision Tree Diagram|Maths
 0group|Group Theory I|Maths
+0eqintro|Introduction to Equations|Maths
 0ccprob|Introduction to Probability|Maths
 0ratios|Introduction to Ratios|Maths
 0manip|Manipulating Logical Expressions|Maths
 0wmg08|Mixed Drill|Maths
 0elstat7|Moments About the Mean|Maths
 0elstat10|Pearson-Product-Moment Correlation & Linear Regression|Maths
+0elstat8|Permutations and Combinations|Maths
 0elstat2|Probability|Maths
 0elstat4|Reliability and Validity|Maths
+0elstat3|Sampling Distributions|Maths
+0divide|Signed Numbers: Division|Maths
 0quad3|Solving Quadratic Equations by Factoring|Maths
+0trig5|Solving Right Triangles|Maths
 0rods|Sticks and String|Maths
 0simtest|Test on Systems of Equations|Maths
+0elstat11|The Chi-Square Distribution and Goodness-of-Fit Test|Maths
 0crprob|The Law of Large Numbers|Maths
+0elstat9|Transformations, Z-Scores and the Normal Curve|Maths
 0bsigns|What's the Operation?|Maths
 0wordp|Word Problems with Signed Numbers|Maths
+0dtutil|Your Utility Curve|Maths
 0zeiss|A Model Planetarium|Physics and engineering
+2acmocon|AC Motor Control Circuits|Physics and engineering
+0atflight|Airline Transport Pilot: Airplane Written Examination Study Guide|Physics and engineering
+2license|Boiler License|Physics and engineering
+0cflight|Commercial Pilot: Airplane Written Examination Study Guide|Physics and engineering
+0cdcstar|Constellation Study|Physics and engineering
+0dimanal|Conversion Factors and Dimensional Analysis|Physics and engineering
+0crsplt2|Crossplot Analysis|Physics and engineering
+0endc|DC Power|Physics and engineering
 0dynintro|Dynamics of a Pressurized Water Reactor|Physics and engineering
+0eshuse|Earth-Sheltered Housing|Physics and engineering
+2elprob|Electrical Operating Quiz|Physics and engineering
 0bioinst2|Equilibrium and Nonequilibrium Potentials|Physics and engineering
 0collide|Exercise on Conservation of Linear Momentum in Collisions|Physics and engineering
+0fflight|Flight Instructor: Airplane Written Examination Study Guide|Physics and engineering
 0civeng1|Internal Force|Physics and engineering
+0abe12|Keys and Keyways|Physics and engineering
 0conserve|Momentum|Physics and engineering
+0cb7|Motion of a Wheel: Sliding and Rolling|Physics and engineering
 0decay|Nuclear Decay Process|Physics and engineering
 0cb6|Nuclear Reactions|Physics and engineering
+0enohm|Ohm's Law|Physics and engineering
 0orbits|Orbit Simulator|Physics and engineering
 0enpar|Parallel Circuits|Physics and engineering
+0perunit|Per Unit System|Physics and engineering
+2peexam|Professional Engineers Exam|Physics and engineering
+0calorie|Properties of Matter: Specific Heat|Physics and engineering
+lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0enser|Series Circuits|Physics and engineering
+0ensrp|Series Parallel Circuits|Physics and engineering
+0starmove|Sky Motions|Physics and engineering
 0cb10|Some Types of Forces and What They Do|Physics and engineering
+0abe17|Spur Gear Calculations and Nomenclature|Physics and engineering
 0wind|Wind Triangles|Physics and engineering
 0dz|Work and Kinetic Energy: For Constant Forces|Physics and engineering
+0bcycles|Business Cycles|Business and money
 0cdcons|Community Development Consultant|Business and money
+0crverify|Credit Verification|Business and money
+0bkeven|Determining the Break-Even Point for a Business|Business and money
+0budget|Developing Operational Plans|Business and money
+0stocks|How to Read the Stock Tables|Business and money
 0contrlsys|Implementing, Controlling and Evaluating Plans|Business and money
 0consume|Income Determination Without Government|Business and money
 0fpcomp|Micro-Economie III: Concurrence Parfaite|Business and money
 0fmunit2|Planning and Budget Control|Business and money
+0costacct1|Process Cost Accounting: Lesson 1|Business and money
 0eco103|Review for End of Course: International Trade|Business and money
+0eco100|Review for First Hour Exam: Introductory Material|Business and money
 0eco101|Review for Second Hour Exam: Micro-Economic Material|Business and money
+0eco102|Review for Third Hour Exam: Macro-Economic Material|Business and money
 0credit2|Rights of the Credit Consumer|Business and money
 0consume1|Taxes and Government: Income Determination with Government|Business and money
+0crball|The Continental Baseball League|Business and money
 0buylea|The Lease-or-Buy Decision: A Net Present Cost Approach|Business and money
 0bos|Welcome to the Six Faces of You|Business and money
 0crwoman|Women and Credit|Business and money
+0computer|An Introduction to Computers|Computing
 0cti1a|An Introduction to the IST|Computing
+0basim|BASIC Simulator|Computing
+0btype|Beginning Typing|Computing
 0stackalot|Bottom-Up Analysis of Expressions|Computing
 0charing|Build Your Own Characters|Computing
 0coboledit|COBOL Editing Pictures|Computing
+0colorjl2|Color: A Lesson on the Use of Color|Computing
 0numbers|Computer Numbers|Computing
 0pltitle|Copyrights and Credits|Computing
+0editing2|Editing Time Savers 1: More Editing Directives|Computing
 0editing3|Editing Time Savers 2: Using the Search Directive|Computing
 0formatsim|FORTRAN Format Simulator|Computing
 0abe23|Indexing|Computing
 0multchar|Multchar (design large characters)|Computing
+0muchoq|Multiple Choice Quiz Construction|Computing
 0csmini|Plotting Recursively Defined Curves|Computing
+0sd|SD: Display Generation Options in the TUTOR Editor|Computing
+0swords1|Specific Word Processing: The Workstation|Computing
+0hypo|Structure of a Computer and Machine Language Simulation|Computing
 0schedule|Terminal Scheduler|Computing
+0analog|The Analog Computer|Computing
 0editing1|The Elements of PLATO Text Editing|Computing
+0basicbasi|Welcome to Basic BASIC|Computing
 0emus|A Lesson in Music Fundamentals|Music
+0emus2|Hand Signals|Music
 0conduct1|Musical Terms for Student Conductors|Music
+0mus421g|Romantic Era Composers: A Quiz|Music
 0eng92d|A Lot About Pronouns|English
+0eng92h|A Test on Hard Verbs|English
 0eng92m|An Introduction to Sentences|English
 0adjc|Complex Sentences with Adjective Clauses|English
 0advc|Complex Sentences with Adverbial Clauses|English
+0compound2|Compound Sentences|English
 0compound1|Compound Sentences 1: With Noun, Pronoun Subjects|English
 0do|Direct and Indirect Objects|English
+0eng92k|Double Negatives|English
 0ellipses|Ellipses|English
 0eng92f|Irregular Verbs|English
 0eng92g|More Terrific Things About Verbs|English
 0pronouns|Pronouns|English
 0eng92j|Tiny Test on Grammar and Usage|English
+0eng92i|Using Words Correctly|English
+0eng92c|Welcome to Basic Punctuation: Periods and a Lot About Commas|English
+0eng92l|Welcome to Copulative Verbs|English
+0eng92n|Welcome to Dangling Participles and Misplaced Modifiers|English
 0eng92|Welcome to Parts of Speech|English
 0eng92e|Welcome to Semicolons and More About Commas|English
 0eng92o|Welcome to Verbs|English
@@ -135,64 +225,120 @@
 0alkynes|Alkyne Chemistry|Chemistry
 0tbal|Balancing Chemical Equations|Chemistry
 0balredox|Balancing Oxidation-Reduction Equations|Chemistry
+0equil|Chemical Equilibrium: Problems Involving Keq - Part 1|Chemistry
 0equil2|Chemical Equilibrium: Problems Involving Kₐ, Kb, and pH|Chemistry
 0chemnom3|Chemical Nomenclature: Naming Acids and Bases|Chemistry
+0chemnom4|Chemical Nomenclature: Naming Compounds with Multivalent Cations|Chemistry
 0chemnom2|Chemical Nomenclature: Naming Ions and Salts|Chemistry
 0conform|Conformational Representation of Organic Compounds|Chemistry
+0covalent|Covalent Bonding|Chemistry
+0crystals|Crystals: Basic Concepts|Chemistry
+0atom3|Electronic Structure of Atoms: Part I|Chemistry
 0atom4|Electronic Structure of Atoms: Part II|Chemistry
 0arene|Electrophilic Aromatic Substitution|Chemistry
 0esters|Esters of Carboxylic Acids|Chemistry
+0distill|Fractional Distillation Experiment|Chemistry
 0compound|Inorganic Nomenclature Drills|Chemistry
+0chemnom|Inorganic Nomenclature: How to Name Some Chemical Compounds|Chemistry
 0chiral|Introduction to Optical Activity|Chemistry
 0enthalpy|Law of Hess: General Chemistry|Chemistry
+0extract|Liquid-Liquid Extractions|Chemistry
 0fgroup|Names and Structures of Common Functional Groups|Chemistry
 0amino|Natural Amino Acids: Structures, Names, Abbreviations|Chemistry
 0nomc|Organic Nomenclature|Chemistry
 0rohprob|Preparation and Reactions of Alcohols: Practice Problems|Chemistry
+0eneprob|Preparation and Reactions of Alkenes|Chemistry
+0amines|Preparation and Reactions of Amines|Chemistry
+0amineprob|Preparation and Reactions of Amines: Practice Problems|Chemistry
 0acidprob|Preparation and Reactions of Carboxylic Acids: Problems|Chemistry
 0delem|Properties of the Elements|Chemistry
+0cry2|Purification by Crystallization|Chemistry
+0crystal|Purification of Organic Compounds by Crystallization|Chemistry
 0quald|Qualitative Organic Analysis|Chemistry
+0conc|Solutions: Concentration|Chemistry
 0cyclo|Structure and Conformation of Cycloalkanes|Chemistry
 0atom1|Structure of Atoms Part 1: Atomic Number and Atomic Mass|Chemistry
+0atom2|Valence Electrons|Chemistry
+0blackwell|A Simulated Clinical Case Regarding the Intrauterine Device|Biology and medicine
 0adrenal|Adrenal Gland Steroid Biosythesis|Biology and medicine
 0micc|An Introduction to Medical Library Cataloguing|Biology and medicine
+0shp56|Anatomical Reference Terminology|Biology and medicine
+0anaterm2|Anatomical Terminology: Dictionary and Drills|Biology and medicine
 0anaterm1|Anatomical Terminology: How to Analyze Anatomical Terms|Biology and medicine
 0anaterm6|Anatomy Vocabulary Drill|Biology and medicine
+0curtiss21|And You Are There: Stroke Syndrome Case Study Number Two|Biology and medicine
 0curtiss19|And You Are There: The Big City Neurologist and Mrs. Cribblecrobbles|Biology and medicine
 0anxious|Anxiety|Biology and medicine
+0curtiss4|Basic Brain Anatomy|Biology and medicine
+0bcoag3|Blood Coagulation I|Biology and medicine
 0bcoag2|Blood Coagulation II|Biology and medicine
 0bcoag1|Blood Coagulation Quizzes|Biology and medicine
+0mcarbcon|Carbohydrate Metabolism IV: A Quiz|Biology and medicine
 0coli|Cell Growth|Biology and medicine
+0feinz8|Clinical Problem Solving: A Checkup|Biology and medicine
 0feinz3|Clinical Problem Solving: A Cough|Biology and medicine
 0feinz9|Clinical Problem Solving: A Return Visit|Biology and medicine
+0feinz1|Clinical Problem Solving: A Sore Throat|Biology and medicine
+0feinz2|Clinical Problem Solving: An Ear Infection|Biology and medicine
 0feinz7|Clinical Problem Solving: Backache|Biology and medicine
 0feinz4|Clinical Problem Solving: Indigestion|Biology and medicine
+0feinz5|Clinical Problem Solving: Stomach Trouble|Biology and medicine
+0feinz6|Clinical Problem Solving: Weakness|Biology and medicine
 0botf|Coleoptiles|Biology and medicine
+0ra1|Comprehensive Quiz: Skeletal Muscle Physiology|Biology and medicine
+0prevent|Contraceptive Methods|Biology and medicine
 0curtiss17|Cranial Nerve Review and Drill|Biology and medicine
 0cranny|Cranial Nerves I|Biology and medicine
 0cyter|Cytology|Biology and medicine
 0coli6|Death Phase|Biology and medicine
+0ekg0|Electrocardiography|Biology and medicine
 0enzyme|Enzyme|Biology and medicine
 0ph2|Enzyme Experiments|Biology and medicine
 0uiccbio4|Enzyme Kinetics|Biology and medicine
+0epidemt|Epidemiology Terminology|Biology and medicine
 0ecos|Experimental Technique|Biology and medicine
 0eyeq|EyeQ|Biology and medicine
 0fetal2|Fetal Monitoring Graphic Analysis|Biology and medicine
+0fetalmon|Fetal Monitoring Techniques|Biology and medicine
+0bota|Flowering and Photoperiod|Biology and medicine
+fly|Fruit Fly Genetics|Biology and medicine
+0botb|Fruiting and Leaf Senescence|Biology and medicine
+0cardio1|Interpretation of EKG|Biology and medicine
+0coli7|Lag Phase|Biology and medicine
 0lamaze|Lamaze|Biology and medicine
+0ecos2|Life in a Microcosm|Biology and medicine
+0mnurse11|Maternal-Child Nursing Course: Vocabulary Quizzes|Biology and medicine
+0ameba1|Medical Parasitology I: Commensal Amoebae|Biology and medicine
 0ameba2|Medical Parasitology II: Pathogenic Amoebae|Biology and medicine
+0cilia|Medical Parasitology VI: Tissue and Lumen Dwelling Ciliates|Biology and medicine
 0flag|Medical Parasitology VII: Tissue and Lumen-Dwelling Flagellates|Biology and medicine
+0delivery|Medications for Use in Obstetrics|Biology and medicine
 0curtiss13|Mysterious Spinal Cord Case II: The Brown-Sequard Syndrome|Biology and medicine
+0curtiss12|Mysterious Spinal Cord Cases: Case Number One - The Tumor and Mrs. X|Biology and medicine
+0curtiss14|Mysterious Spinal Cord Cases: Case Number Three - The Neurogenic Bladder|Biology and medicine
 0curtiss15|Mysterious Spine Cord Cases: Case No. 4 - The Syndrome of Anterios Spinal Artery Occlusion|Biology and medicine
+0apgar|Neonatal Assessment|Biology and medicine
+0obstetric|Obstetrical Patient Management Simulation|Biology and medicine
 0ocneo|Oral Contraceptives and Neoplasia|Biology and medicine
 0cruise2|PLATO's Annals of Epidemiology|Biology and medicine
+0paraquiz|Quiz on Medical Protozoan Parasitology|Biology and medicine
 0anaterm5|Quiz on Roots, Prefixes and Suffixes|Biology and medicine
 0respir|Respiration and Enzymes|Biology and medicine
+0anaterm0|Self-Assessment Quiz on Medical and Anatomical Roots, Prefixes, and Suffixes|Biology and medicine
+0sam1|Simulated Exercise on Sanger Oligonucleotide|Biology and medicine
+0shp79|Simulated Patient Encounter|Biology and medicine
 0averager|Skeletal Muscle Physiology: Part I|Biology and medicine
 0curtiss5|Spinal Cord Anatomy: A Clinical Approach|Biology and medicine
 0curtiss10|Spinal Nerve Lesion|Biology and medicine
+0coli5|Stationary Phase|Biology and medicine
 0fibula|Swollen Palpable Mass in a Seven Year-Old Boy|Biology and medicine
 0femur|Tender, Painful Extremities: Management and Prognosis|Biology and medicine
 0anxpt|The Anxious Patient: A Simulated Patient Care Problem|Biology and medicine
+0depend|The Concept of Dependence|Biology and medicine
+0digestion|The Human Digestive System|Biology and medicine
+0curtiss20|The Unanswerable Word: Language Dysfunction|Biology and medicine
+0equine2|You, Too, Can Understand Horse Talk|Biology and medicine
+0chinese36|Basic Chinese: Introduction to Chinese Characters|Languages
 0beglat1|Beginning Latin 1|Languages
 0beglat2|Beginning Latin 2|Languages
 0beglat3|Beginning Latin 3|Languages
@@ -233,11 +379,18 @@
 0beglat38|Beginning Latin 38|Languages
 0beglat39|Beginning Latin 39|Languages
 0beglat40|Beginning Latin 40|Languages
+0espo3|Esperanto Crossword: Number One|Languages
 0espo0|Esperanto Overview|Languages
 0espovoc|Esperanto Vocabulary Drill Number 1: Some Easy Word Lists|Languages
+0espo1|Esperanto: Leciono 1|Languages
 0espo2|Esperanto: Leciono 2|Languages
 0espo21|Esperanto: Lesson 2 - Part 1: Nouns and Verbs|Languages
 0espo22|Esperanto: Lesson 2 - Part 2:  Affixes and Correlatives|Languages
+0espo31|Esperanto: Lesson 3 - Part 1: Adjectives|Languages
 0espo32|Esperanto: Lesson 3 - Part 2: Useful Little Words|Languages
+0espo33|Esperanto: Lesson 3 - Part 3: Pronouns, Review of Numbers|Languages
 0espo10|Esperanto: Pronunciation Rules and Introduction to Numbers|Languages
 0factory2|The Verb Factory|Languages
+0factory1|The Verb Factory 1|Languages
+0cocos|The Coconut Story|Other
+0africa|Welcome to Africa|Other
