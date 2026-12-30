@@ -5,6 +5,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Compiled files are kept between builds (ccache), so only what changed is compiled again
+env:
+  CCACHE_COMPILERCHECK: content   # the NDK is unpacked afresh each time: its date says nothing
+  CCACHE_NOHASHDIR: "true"
+  CCACHE_MAXSIZE: 2G
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,8 +19,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Compiled files of earlier builds
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ccache-
+
+      - name: Install ccache
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ccache
+          mkdir -p "$HOME/.ccache"
+          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+          CCACHE_DIR="$HOME/.ccache" ccache --zero-stats
+
       - name: Core build check (desktop)
-        run: make -C tools
+        run: PATH="/usr/lib/ccache:$PATH" make -C tools
 
       - uses: actions/setup-java@v5
         with:
@@ -45,7 +65,20 @@ jobs:
       - name: Build
         env:
           PP_KEYSTORE_PASSWORD: ${{ secrets.POCKETPLUG_KEYSTORE_PASSWORD }}
+          PP_CCACHE: "1"
         run: gradle --no-daemon assembleDebug assembleRelease
+
+      # also after a failed build, so the next one starts from what did compile
+      - name: How much was reused
+        if: ${{ !cancelled() }}
+        run: ccache --show-stats -v
+
+      - name: Keep the compiled files
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/upload-artifact@v4
         with:

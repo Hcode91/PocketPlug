@@ -73,8 +73,21 @@ PBSRC = $(shell find $(CPP)/third_party/pcbox -type f)
 MDLIB = obj/melonds/libmelonds.so
 MDSRC = $(shell find $(CPP)/third_party/melonds -type f)
 
-headless: $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(PBLIB) $(MDLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(SRC) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(PBLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds' -lpthread -lz -lm
+# our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
+CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
+
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(PBLIB) $(MDLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(TSLIB) $(PBLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds' -lpthread -lz -lm
+
+obj/headless.cpp.o: headless.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(DEFS) -MMD -MP -c $< -o $@
+
+obj/%.cpp.o: $(CPP)/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(DEFS) -MMD -MP -c $< -o $@
+
+-include $(CXXOBJ:.o=.d)
 
 $(VCLIB): $(VCSRC) vice_dtv/CMakeLists.txt
 	cmake -S vice_dtv -B obj/vice_dtv -DCMAKE_BUILD_TYPE=Release > /dev/null

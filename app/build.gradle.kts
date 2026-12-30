@@ -15,7 +15,13 @@ android {
         versionCode = 176
         versionName = "1.39.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
-        externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_static" } }
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_STL=c++_static"
+                // the build server keeps compiled files between builds
+                if (System.getenv("PP_CCACHE") != null) arguments += listOf("-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache")
+            }
+        }
     }
 
     // One fixed signing key (kept as GitHub secrets, decoded by the workflow) so every build
