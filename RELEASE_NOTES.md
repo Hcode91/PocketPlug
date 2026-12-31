@@ -1,6 +1,11 @@
-**New in 1.51.0** (everything since 1.16.0)
+**New in 1.52.0** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+
+**RetroAchievements: one sign-in for every machine**
+
+- The 🏆 button at the top of the main screen signs you in once, for the Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -280,6 +285,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.51.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.52.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

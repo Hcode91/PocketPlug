@@ -5276,13 +5276,13 @@ class EmulatorActivity : Activity() {
     private fun raEvent(e: String) {
         val f = RetroAch.handle(this, e)
         when (f.getOrNull(0)) {
-            "login" -> Toast.makeText(this, if (f.getOrNull(1) == "ok") "RetroAchievements: signed in as ${f.getOrNull(2)}" else "RetroAchievements: ${f.getOrNull(2)}", Toast.LENGTH_LONG).show()
+            "login" -> RetroAch.loginText(f)?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
             "game" -> if (f.getOrNull(1) == "ok") {
                 raGame = "${f.getOrNull(2)}: ${f.getOrNull(3)} of ${f.getOrNull(4)} achievements, ${f.getOrNull(5)} points (softcore)"
                 Toast.makeText(this, "RetroAchievements: $raGame", Toast.LENGTH_LONG).show()
             } else {
                 raGame = null
-                if (RetroAch.user(this) != null) Toast.makeText(this, "RetroAchievements: ${f.getOrNull(2)}", Toast.LENGTH_LONG).show()
+                if (RetroAch.user(this) != null) Toast.makeText(this, "RetroAchievements: ${f.getOrNull(2)?.ifBlank { null } ?: "no connection. It's tried again while you play."}", Toast.LENGTH_LONG).show()
             }
             "unlock" -> banner("🏆  ${f.getOrNull(1)}  ·  ${f.getOrNull(3)} points\n${f.getOrNull(2)}")
             "mastered" -> banner("⭐  ${f.getOrNull(1)} mastered (softcore)")
@@ -5298,35 +5298,8 @@ class EmulatorActivity : Activity() {
 
     private fun showRetroAchMenu() {
         paused = true
-        val user = RetroAch.displayName(this)
-        if (user == null) {
-            val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(48, 16, 48, 0) }
-            val name = android.widget.EditText(this).apply { hint = "User name"; isSingleLine = true }
-            val pass = android.widget.EditText(this).apply {
-                hint = "Password"; isSingleLine = true
-                inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            }
-            box.addView(name); box.addView(pass)
-            AlertDialog.Builder(this)
-                .setTitle("RetroAchievements")
-                .setMessage("Sign in with your retroachievements.org account. Achievements are softcore: save states and the rest stay on. Only the sign-in token is kept on the phone.")
-                .setView(box)
-                .setPositiveButton("Sign in") { _, _ ->
-                    paused = false
-                    if (name.text.isNotBlank() && pass.text.isNotEmpty()) RetroAch.signIn(name.text.toString().trim(), pass.text.toString())
-                }
-                .setNegativeButton("Cancel") { _, _ -> paused = false }
-                .setOnCancelListener { paused = false }
-                .show()
-            return
-        }
-        AlertDialog.Builder(this)
-            .setTitle("RetroAchievements: $user")
-            .setMessage((raGame ?: (if (machine.skin == Skin.APPLE2) "No game recognised yet: boot a disk." else "No game recognised yet.")) + "\n\nSoftcore: unlocks count on your softcore score.")
-            .setPositiveButton("Close") { _, _ -> paused = false }
-            .setNegativeButton("Sign out") { _, _ -> paused = false; RetroAch.signOut(this); raGame = null; Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show() }
-            .setOnCancelListener { paused = false }
-            .show()
+        RetroAch.showDialog(this, (raGame ?: (if (machine.skin == Skin.APPLE2) "No game recognised yet: boot a disk." else "No game recognised yet.")) + "\n\nSoftcore: unlocks count on your softcore score. The sign-in is the same on every machine.",
+            signedOut = { raGame = null }) { paused = false }
     }
 
     // ---- gamepad / keyboard ----

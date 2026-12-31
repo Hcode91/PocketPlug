@@ -406,6 +406,18 @@ Java_com_hcode91_pocketplug_Native_raFrame(JNIEnv*, jclass, jboolean ran)
     retroach::frame(ran);
 }
 
+JNIEXPORT void JNICALL
+Java_com_hcode91_pocketplug_Native_raIdle(JNIEnv*, jclass)
+{
+    retroach::idle();
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_hcode91_pocketplug_Native_raLoggedIn(JNIEnv*, jclass)
+{
+    return retroach::loggedIn();
+}
+
 /** [id, url, post data, content type] for each request waiting to be sent */
 JNIEXPORT jobjectArray JNICALL
 Java_com_hcode91_pocketplug_Native_raRequests(JNIEnv* env, jclass)

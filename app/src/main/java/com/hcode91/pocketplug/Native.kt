@@ -57,6 +57,9 @@ object Native {
     @JvmStatic external fun raUnloadGame(handle: Long)
     /** after a frame (ran) or while paused: applies answers, checks achievements */
     @JvmStatic external fun raFrame(ran: Boolean)
+    /** the same without a machine: only applies the answers that came in */
+    @JvmStatic external fun raIdle()
+    @JvmStatic external fun raLoggedIn(): Boolean
     /** [id, url, post, content type] per request, or null */
     @JvmStatic external fun raRequests(): Array<String>?
     @JvmStatic external fun raHttpDone(id: Int, status: Int, body: String)

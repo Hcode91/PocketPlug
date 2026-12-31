@@ -86,6 +86,7 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 setShadowLayer(18f, 0f, 0f, ACCENT)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(raChip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(TextView(this@MainActivity).apply {
                 text = "⋮"
                 textSize = 26f
@@ -222,9 +223,52 @@ class MainActivity : Activity() {
             .putExtra("machine", m.id).putExtra("cart", cart.file.absolutePath).putExtra("title", cart.title), m, cart.file, finishAfter = true)
     }
 
+    // ---- RetroAchievements: one sign-in for every machine ----
+    private val raChip by lazy {
+        TextView(this).apply {
+            textSize = 14f; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END; maxWidth = dp(150)
+            setTextColor(Color.WHITE)
+            setPadding(dp(12), dp(7), dp(12), dp(7))
+            contentDescription = "RetroAchievements"
+            setOnClickListener { showRetroAch() }
+        }
+    }
+
+    private fun styleRaChip() {
+        val name = RetroAch.displayName(this)
+        raChip.text = if (RetroAch.working && name == null) "🏆 …" else "🏆 " + (name ?: "Sign in")
+        raChip.background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(0xFF1F1740.toInt()); if (name != null) setStroke(dp(1), ACCENT) }
+    }
+
+    private fun showRetroAch() {
+        RetroAch.start(this)                          // (tries a saved sign-in, so that this tells whether it still holds)
+        RetroAch.showDialog(this, "Signed in on every machine that has them: ${RetroAch.machines().joinToString(", ")}.\n\nSoftcore: unlocks count on your softcore score.", signedOut = { styleRaChip() })
+        ui.removeCallbacks(raTick); ui.post(raTick)
+    }
+
+    /** sends the sign-in and takes its answer, while the main screen is open */
+    private val raTick = object : Runnable {
+        override fun run() {
+            RetroAch.pump(); Native.raIdle()
+            for (e in Native.raEvents() ?: emptyArray()) {
+                val f = RetroAch.handle(this@MainActivity, e)
+                if (f.getOrNull(0) == "login") RetroAch.loginText(f)?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show() }
+            }
+            styleRaChip()
+            ui.postDelayed(this, 150)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        ui.removeCallbacks(raTick)                    // (a machine takes over from here)
+    }
+
     override fun onResume() {
         super.onResume()
         rebuild()
+        styleRaChip()
+        if (RetroAch.working) ui.post(raTick)
     }
 
     @Deprecated("Deprecated in Java")

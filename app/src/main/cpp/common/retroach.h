@@ -31,6 +31,8 @@ void loadGame(Core* core, int consoleId, const std::string& path);
 void unloadGame(Core* core);   // also when the core goes away
 /** after a frame ran (ran = true) or while paused (ran = false) */
 void frame(bool ran);
+/** the answers alone, with no machine running (the main screen signing in) */
+void idle();
 void reset();            // the machine was reset
 /** RetroAchievements' progress (counters, primed conditions) to keep with a save state; false if no game */
 bool saveProgress(std::vector<uint8_t>& out);

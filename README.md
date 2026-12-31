@@ -936,7 +936,9 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 
 ### RetroAchievements
 
-The Apple //e (`apple2ee`), Nintendo DS (`nds`) and Nintendo DSi (`dsi`) work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+One sign-in serves every machine: the 🏆 button at the top of the main screen, or any of these machines' menus. It's kept until you sign out. Without a connection it's tried again while you play.
+
+The Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 
