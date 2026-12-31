@@ -47,6 +47,8 @@
 #include "printer.h"
 #endif
 
+/* PocketPlug: the C64 build has no drive ROMs built in either; they come from the user's files */
+#ifndef __X64SC__
 #include "drivedos1540.h"
 #include "drivedos1541.h"
 #include "drived1541II.h"
@@ -61,6 +63,7 @@
 #include "drivedos3040.h"
 #include "drivedos4040.h"
 #include "drivedos9000.h"
+#endif
 #ifdef USE_PRINTER
 #include "printermps803.h"
 #include "printernl10cbm.h"
@@ -71,6 +74,7 @@ static embedded_t commonfiles[] = {
     { MPS803_ROM_NAME, MAX_ROM_SIZE, MAX_ROM_SIZE, MAX_ROM_SIZE, printerdrv_mps803_rom },
     { NL10_ROM_NAME, NL10_ROM_SIZE, NL10_ROM_SIZE, NL10_ROM_SIZE, printerdrv_nl10_rom },
 #endif
+#ifndef __X64SC__
     { DRIVE_ROM1540_NAME, DRIVE_ROM1540_SIZE, DRIVE_ROM1540_SIZE_EXPANDED, DRIVE_ROM1540_SIZE, drive_rom1540_rom },
     { DRIVE_ROM1541_NAME, DRIVE_ROM1541_SIZE, DRIVE_ROM1541_SIZE_EXPANDED, DRIVE_ROM1541_SIZE, drive_rom1541_rom },
     { DRIVE_ROM1541II_NAME, DRIVE_ROM1541II_SIZE, DRIVE_ROM1541II_SIZE_EXPANDED, DRIVE_ROM1541II_SIZE, drive_rom1541ii_rom },
@@ -85,6 +89,7 @@ static embedded_t commonfiles[] = {
     { DRIVE_ROM3040_NAME, DRIVE_ROM3040_SIZE, DRIVE_ROM3040_SIZE, DRIVE_ROM3040_SIZE, drive_rom3040_rom },
     { DRIVE_ROM4040_NAME, DRIVE_ROM4040_SIZE, DRIVE_ROM4040_SIZE, DRIVE_ROM4040_SIZE, drive_rom4040_rom },
     { DRIVE_ROM9000_NAME, DRIVE_ROM9000_SIZE, DRIVE_ROM9000_SIZE, DRIVE_ROM9000_SIZE, drive_rom9000_rom },
+#endif
     { NULL }
 };
 

@@ -37,20 +37,21 @@
 #define container_of(ptr, type, member) ((type*)((char*)(ptr) - offsetof(type, member)))
 #endif
 
+/* PocketPlug: static, as the C64 and C64 DTV builds are linked together */
 #ifndef acia1_snapshot_read_module
-int acia1_snapshot_read_module(struct snapshot_s *p) { return 0; };
+static int acia1_snapshot_read_module(struct snapshot_s *p) { return 0; };
 #endif
 
 #ifndef _acia_snapshot_read_module
-int _acia_snapshot_read_module(struct snapshot_s *p) { return 0; };
+static int _acia_snapshot_read_module(struct snapshot_s *p) { return 0; };
 #endif
 
 #ifndef acia1_store
-void acia1_store(uint16_t a, uint8_t b) {};
+static void acia1_store(uint16_t a, uint8_t b) {};
 #endif
 
 #ifndef acia_store
-void acia_store(uint16_t a, uint8_t b) {};
+static void acia_store(uint16_t a, uint8_t b) {};
 #endif
 
 typedef struct snapshot_file_stream_s snapshot_file_stream_t;

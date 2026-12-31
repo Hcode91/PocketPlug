@@ -391,6 +391,9 @@ int gzread(gzFile file, voidp buf, unsigned len)
 #else
 #  undef gzgetc
 #endif
+#ifdef __X64SC__
+#  define gzgetc vc64_gzgetc   /* PocketPlug: the C64 build sits beside the C64 DTV's */
+#endif
 int gzgetc(gzFile file)
 {
    int ret;

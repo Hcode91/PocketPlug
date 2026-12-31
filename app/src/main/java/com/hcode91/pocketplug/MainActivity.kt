@@ -178,6 +178,11 @@ class MainActivity : Activity() {
             return false
         }
         if (m.id == "telnet") { startActivity(Intent(this, TelnetActivity::class.java).putExtra("title", cartTitle)); return true }
+        if (m.skin == Skin.C64 && cartTitle.isNotEmpty()) {
+            val g = C64Games(GameLibrary.diskDir(this, "c64")).find(cartTitle)
+            if (g == null) Toast.makeText(this, "No game called \"$cartTitle\" yet: add it from the disk drive", Toast.LENGTH_LONG).show()
+            return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("disk", g?.files?.get(0)?.absolutePath), m, null, finishAfter = true)
+        }
         if (m.media != MediaKind.CARTRIDGE)
             return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id), m, null, finishAfter = true)
         val carts = RomStore.listCarts(this, m)
@@ -1054,7 +1059,7 @@ class MainActivity : Activity() {
 
     private fun gameTarget(g: RomScanner.GameHit) = when (g.kind) {
         RomScanner.GameKind.CART -> g.machines.first().title + if (g.machines.size > 1) " (+${g.machines.size - 1})" else ""
-        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; else -> "BBC Micro" }
+        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; "c64" -> "Commodore 64"; else -> "BBC Micro" }
         RomScanner.GameKind.PALM -> g.machines.first().title
     }
 

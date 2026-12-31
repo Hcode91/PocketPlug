@@ -119,8 +119,9 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/third_party/melonds/src/{sha1,tiny-AES-c}/*` | public domain | SHA-1 (Steve Reid), tiny-AES-c (kokke) |
 | `app/src/main/cpp/third_party/melonds/src/{xxhash,blip-buf}/*` | BSD-2-Clause, LGPL-2.1-or-later | xxHash (Yann Collet), blip_buf (Shay Green) |
 | `app/src/main/cpp/third_party/melonds/pp/*`, `app/src/main/cpp/cores/nds/*` | GPL-3.0-or-later | PocketPlug's system layer for melonDS and the Nintendo DS / DSi core |
-| `app/src/main/cpp/third_party/vice_dtv/*` | GPL-2.0-or-later | VICE (the VICE team) in its libretro edition (github.com/libretro/vice-libretro; libretro team and contributors), the files used by its x64dtv build - `vice_dtv/COPYING`. Includes zlib (zlib licence), 7-Zip's LZMA decoder (public domain) and libretro-common (MIT) |
+| `app/src/main/cpp/third_party/vice_dtv/*` | GPL-2.0-or-later | VICE (the VICE team) in its libretro edition (github.com/libretro/vice-libretro; libretro team and contributors), the files used by its x64dtv and x64sc builds - `vice_dtv/COPYING`. Includes zlib (zlib licence), 7-Zip's LZMA decoder (public domain) and libretro-common (MIT) |
 | `app/src/main/cpp/third_party/vice_dtv/pp/*`, `app/src/main/cpp/cores/c64dtv/*` | GPL-2.0-or-later | PocketPlug's glue for VICE: the symbol renaming and the Commodore 64 DTV core |
+| `app/src/main/cpp/third_party/vice_c64/*`, `app/src/main/cpp/cores/c64/*` | GPL-2.0-or-later | PocketPlug's glue for VICE: the build file, the symbol renaming and the Commodore 64 core. The x64sc build adds reSID (Dag Lem) and libresidfp (Antti Lankila, Leandro Nini), GPL-2.0-or-later. No ROMs are built into it |
 | `app/src/main/cpp/third_party/np2kai/sdl/libretro/libretro-common/*` | MIT | libretro-common (The RetroArch team) |
 | `app/src/main/cpp/third_party/np2kai/pp/*`, `app/src/main/cpp/cores/pc98/*` | MIT | PocketPlug's glue for NP2kai: disk, key and memory calls, the symbol renaming, and the NEC PC-9801 / PC-9821 core (the PC-9801 BIOS and font assembled from MAME's chip layout) |
 | `app/src/main/cpp/third_party/applewin/minizip/*` | Zlib | MiniZip (Gilles Vollant, Mathias Svensson) |

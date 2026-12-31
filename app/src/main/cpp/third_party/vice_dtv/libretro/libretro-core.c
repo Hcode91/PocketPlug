@@ -8653,6 +8653,8 @@ bool retro_load_game(const struct retro_game_info *info)
    else if (runstate == RUNSTATE_RUNNING)
    {
       /* load game was called while core is already running */
+      /* PocketPlug: and the new content goes through the whole start-up, or nothing would be autostarted */
+      request_reload_restart = true;
       /* so we update runstate and do the deferred autostart_reset in retro_run */
       /* the autostart_reset has to be deferred because a bunch of other init stuff */
       /* is done between retro_load_game() and retro_run() at a higher level */
@@ -8685,7 +8687,11 @@ void retro_unload_game(void)
    file_system_detach_disk_shutdown();
 
    if (dc)
+   {
       dc_reset(dc);
+      /* PocketPlug: after a tape or cartridge the drive counts again (or JiffyDOS would stay off) */
+      dc->unit = 8;
+   }
 
    free(autostartString);
    autostartString = NULL;

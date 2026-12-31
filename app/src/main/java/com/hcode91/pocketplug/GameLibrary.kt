@@ -5,7 +5,7 @@ import java.io.File
 
 /**
  * Where each machine's games are kept: a console's cartridges, the shared disk
- * libraries of the Apple II, Atari and BBC machines, and the Palm apps waiting to
+ * libraries of the Apple II, Atari, BBC and Commodore 64 machines, and the Palm apps waiting to
  * go onto a Zodiac's SD card (with a list of the apps put on it).
  */
 object GameLibrary {
@@ -14,11 +14,14 @@ object GameLibrary {
     val atariExts = setOf("atr", "atx", "xfd", "xex", "car", "cas")
     val bbcExts = setOf("ssd", "dsd", "uef")
 
+    val c64Exts = C64Games.EXTS
+
     /** Where a machine's games live: one disk library shared by every model of a computer, or the machine's own. */
     fun libraryOf(m: MachineDef): String? = when {
         m.skin == Skin.APPLE2 -> "apple2"
         m.skin == Skin.ATARI_XL -> "atari8"
         m.skin == Skin.BBC -> "bbcmicro"
+        m.skin == Skin.C64 -> "c64"
         m.skin == Skin.ZODIAC -> "zodiac_${m.id}"
         m.media == MediaKind.CARTRIDGE -> "cart_${m.id}"
         else -> null
@@ -27,7 +30,7 @@ object GameLibrary {
     /** The folder of a shared disk library (the same ones the machines' disk menus use). */
     fun diskDir(ctx: Context, lib: String) = File(ctx.filesDir, lib).apply { mkdirs() }
     fun extsOf(lib: String): Set<String> = when (lib) {
-        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; else -> emptySet()
+        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64" -> c64Exts; else -> emptySet()
     }
 
     // ---- Zodiac: Palm apps wait in a folder until the machine next starts, then go onto its card ----

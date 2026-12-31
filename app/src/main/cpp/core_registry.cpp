@@ -39,6 +39,7 @@
 #include "cores/beos/beos.h"
 #include "cores/nds/nds.h"
 #include "cores/c64dtv/c64dtv.h"
+#include "cores/c64/c64.h"
 #include "cores/chess/accord.h"
 #include "cores/chess/almeria.h"
 #include "cores/chess/mephmod1.h"
@@ -1233,6 +1234,7 @@ Core* createCore(const std::string& id)
     // Apple //e (enhanced), on AppleWin
     if (id == "apple2ee") return new Apple2Core();
     if (id == "c64dtv") return new C64DtvCore();
+    if (id == "c64") return new C64Core();
     if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);
     if (id == "nds" || id == "dsi") return new NdsCore(id == "dsi");   // Nintendo DS / DSi (melonDS)
     if (id == "fmtowns") return new FmTownsCore();

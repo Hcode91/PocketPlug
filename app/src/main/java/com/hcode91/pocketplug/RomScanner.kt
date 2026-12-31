@@ -254,6 +254,15 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
             "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) "bbcmicro" else null
             "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) "bbcmicro" else null
+            "d64" -> if (size in setOf(174848L, 175531L, 196608L, 197376L)) "c64" else null
+            "g64" -> if (magic("GCR-1541")) "c64" else null
+            "d71" -> if (size == 349696L || size == 351062L) "c64" else null
+            "d81" -> if (size in 819200L..822400L) "c64" else null
+            "tap" -> if (magic("C64-TAPE-RAW")) "c64" else null
+            "t64" -> if (magic("C64")) "c64" else null
+            "crt" -> if (magic("C64 CARTRIDGE")) "c64" else null
+            // a BASIC-startable program; the PET's and VIC-20's load elsewhere
+            "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else null
             "prc", "pdb" -> "palm"
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null

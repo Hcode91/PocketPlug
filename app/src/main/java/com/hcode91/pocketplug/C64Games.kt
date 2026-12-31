@@ -1,0 +1,156 @@
+package com.hcode91.pocketplug
+
+import java.io.File
+import java.io.InputStream
+import java.util.zip.ZipInputStream
+
+/**
+ * The Commodore 64's games: disk, tape, cartridge and program files in one folder of the app. Disks and tapes that
+ * belong together by their names ("... (Disk 1)", "... (Side B)") are one game. No Android in here, so it can be tested.
+ */
+class C64Games(val dir: File) {
+    class Game(val title: String, val files: List<File>) {
+        val isTape get() = ext(files[0].name) in TAPES
+        val isCart get() = ext(files[0].name) == "crt"
+    }
+
+    companion object {
+        val DISKS = setOf("d64", "g64", "d71", "g71", "d81", "x64", "nib")
+        val TAPES = setOf("tap", "t64")
+        val EXTS = DISKS + TAPES + setOf("crt", "prg", "p00")
+
+        fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
+        fun clean(name: String) = name.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[\\x00-\\x1f/\\\\:*?\"<>|]"), "_").trim().ifEmpty { "game" }
+
+        // "(Disk 1 of 2)", "[Side A]", "Disk 2 Side B", "- Tape 1" ...
+        private const val PART = "(?:disk|disc|side|tape|cassette|part)[ _.-]*(?:[0-9]{1,2}|[a-h])(?![a-z0-9])(?:[ _]*of[ _]*[0-9]{1,2})?"
+        private val MARK = Regex("[ _-]*[(\\[]?[ _]*($PART(?:[ _,-]*$PART)*)[ _]*[)\\]]?", RegexOption.IGNORE_CASE)
+
+        /** a file's name as (the game it belongs to, which part of it): the part is empty for a game of one file */
+        fun split(name: String): Pair<String, String> {
+            val base = name.substringBeforeLast('.')
+            val m = MARK.find(base) ?: return base to ""
+            return (base.substring(0, m.range.first) + base.substring(m.range.last + 1)).trim() to m.groupValues[1].lowercase()
+        }
+
+        /** a title without "(1985)(Maker)[tags]", punctuation and capitals; "Hobbit, The" is "the hobbit" */
+        fun plain(name: String): String {
+            val t = split("$name.x").first.replace(Regex("[(\\[].*"), "").trim()
+            return Regex("^(.*), (the|a|an)$", RegexOption.IGNORE_CASE).replace(t) { "${it.groupValues[2]} ${it.groupValues[1]}" }.lowercase().filter { it.isLetterOrDigit() }
+        }
+
+        /** "side 10" after "side 9" */
+        private fun natural(s: String) = Regex("[0-9]+").replace(s.lowercase()) { it.value.padStart(4, '0') }
+
+        /** An empty formatted 1541 disk, for saved games */
+        fun blankDisk(name: String = "SAVED GAMES"): ByteArray {
+            fun sectors(t: Int) = if (t < 18) 21 else if (t < 25) 19 else if (t < 31) 18 else 17
+            val d = ByteArray(174848)
+            val bam = (1 until 18).sumOf { sectors(it) } * 256
+            d[bam] = 18; d[bam + 1] = 1; d[bam + 2] = 0x41
+            for (t in 1..35) {
+                var free = (1 shl sectors(t)) - 1
+                if (t == 18) free = free and 3.inv()
+                val o = bam + 4 * t
+                d[o] = Integer.bitCount(free).toByte()
+                for (i in 0..2) d[o + 1 + i] = (free shr (8 * i)).toByte()
+            }
+            for (i in 0x90..0xaa) d[bam + i] = 0xa0.toByte()
+            for ((i, c) in name.take(16).withIndex()) d[bam + 0x90 + i] = c.code.toByte()
+            d[bam + 0xa2] = '6'.code.toByte(); d[bam + 0xa3] = '4'.code.toByte()
+            d[bam + 0xa5] = '2'.code.toByte(); d[bam + 0xa6] = 'A'.code.toByte()
+            d[bam + 257] = 0xff.toByte()   // the directory's one empty sector
+            return d
+        }
+    }
+
+    init { dir.mkdirs() }
+
+    fun list(): List<Game> {
+        val files = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in EXTS } ?: return emptyList()
+        return files.groupBy { f -> split(f.name).let { (t, part) -> if (part.isEmpty()) f.name else t.lowercase() + "|" + ext(f.name) } }.values.map { g ->
+            val all = g.sortedBy { natural(split(it.name).second) }
+            Game(if (all.size > 1) split(all[0].name).first.ifEmpty { all[0].nameWithoutExtension } else all[0].nameWithoutExtension, all)
+        }.let { l ->
+            // the same game in several formats
+            val twice = l.groupingBy { it.title.lowercase() }.eachCount().filter { it.value > 1 }.keys
+            l.map { if (it.title.lowercase() in twice) Game("${it.title} (${ext(it.files[0].name).uppercase()})", it.files) else it }
+        }.sortedBy { it.title.lowercase() }
+    }
+
+    /** the game a file belongs to, or one of that name */
+    fun find(f: File): Game? = list().firstOrNull { g -> f in g.files }
+    fun find(title: String): Game? = list().let { l -> l.firstOrNull { it.title.equals(title, true) } ?: l.firstOrNull { split(it.files[0].name).first.equals(title, true) }
+        ?: l.firstOrNull { plain(it.files[0].nameWithoutExtension) == plain(title) } ?: l.firstOrNull { g -> g.files.any { it.nameWithoutExtension.equals(title, true) || it.name.equals(title, true) } } }
+
+    /** what VICE is told to start: the file itself, or a list of the game's disks for swapping */
+    fun startFile(g: Game): File {
+        if (g.files.size == 1) return g.files[0]
+        return File(dir, ".playing.m3u").apply { writeText(g.files.joinToString("\n") { it.absolutePath } + "\n") }
+    }
+
+    private fun save(ins: InputStream, name: String): File {
+        val to = File(dir, name)
+        val part = File(dir, ".$name.part")
+        try {
+            part.outputStream().use { ins.copyTo(it, 1 shl 16) }
+            if (!part.renameTo(to)) { to.delete(); part.renameTo(to) }
+        } finally { part.delete() }
+        return to
+    }
+
+    /**
+     * Adds a picked file; a .zip gives up every C64 file in it, also from zips inside it. Disks only called
+     * "disk1" or "a" and "b" in there take the zip's name, so that they stay one game. A game that is already
+     * there is kept as it is (it may have saved games on it). Returns what is now in the list from this file.
+     */
+    fun add(name: String, ins: InputStream): List<File> = if (ext(name) == "zip") unzip(ins, clean(name).substringBeforeLast('.'), 0) else {
+        val n = clean(name)
+        if (ext(n) !in EXTS) emptyList() else listOf(File(dir, n).takeIf { it.exists() } ?: save(ins, n))
+    }
+
+    private fun unzip(ins: InputStream, title: String, depth: Int): List<File> {
+        val got = ArrayList<File>()
+        val fresh = ArrayList<File>()
+        val z = ZipInputStream(ins.buffered(1 shl 16))
+        while (true) {
+            val e = z.nextEntry ?: break
+            if (e.isDirectory || e.name.contains("__MACOSX/")) continue
+            val n = clean(e.name)
+            if (n.startsWith(".")) continue
+            if (ext(n) == "zip" && depth < 3) got += unzip(object : java.io.FilterInputStream(z) { override fun close() {} }, n.substringBeforeLast('.'), depth + 1)
+            else if (ext(n) in EXTS) {
+                val old = File(dir, n)
+                if (old.exists()) got += old else fresh += save(z, n)
+            }
+        }
+        // several disks (or tapes) of one zip whose names say nothing but which one they are
+        for (set in listOf(DISKS, TAPES)) {
+            val some = fresh.filter { ext(it.name) in set }
+            if (some.size < 2) continue
+            val bases = some.map { it.nameWithoutExtension }
+            val marked = bases.map { split(it + ".x") }
+            val named: List<String>? = when {
+                marked.all { it.second.isNotEmpty() } -> if (marked.any { it.first.isEmpty() }) bases.map { b -> "$title ($b)" } else null
+                // game1 / game2, gamea / gameb: the same but for the last character
+                bases.all { it.isNotEmpty() && it.last().lowercaseChar() in "0123456789abcdefgh" } && bases.map { it.dropLast(1).lowercase() }.toSet().size == 1 &&
+                    bases.map { it.last().lowercaseChar() }.toSet().size == bases.size && (bases[0].length == 1 || !bases[0][bases[0].length - 2].isDigit() || bases.all { it.last().isLetter() }) ->
+                    bases.map { b -> "$title (Side ${b.last().uppercaseChar()})" }
+                else -> null
+            }
+            if (named != null) for ((i, f) in some.withIndex()) {
+                val to = File(dir, clean(named[i] + "." + ext(f.name)))
+                fresh.remove(f)
+                if (to.exists()) f.delete() else if (!f.renameTo(to)) { fresh += f; continue }
+                got += to
+            }
+        }
+        return got + fresh
+    }
+
+    fun newDisk(): File {
+        var n = 1
+        while (File(dir, "Save disk $n.d64").exists()) n++
+        return File(dir, "Save disk $n.d64").apply { writeBytes(blankDisk()) }
+    }
+}

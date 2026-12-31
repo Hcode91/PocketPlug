@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -170,6 +170,13 @@ private val vc4000Titles: Map<Long, String> = mapOf(
 )
 
 /** Getting-started steps shared by the Archimedes family (Arculator). */
+private val C64_SETUP = listOf(
+    "Tap the disk drive for your games: disks (.d64 .g64 .d71 .d81), tapes (.tap .t64), cartridges (.crt) and programs (.prg), or a .zip of them. They start by themselves; loading runs at high speed.",
+    "Most games want joystick port 2, some port 1: if the stick does nothing, tap PORT. AUTO is rapid fire. F1, SPACE or fire start most games.",
+    "A game with several disks shows SWAP on the drive: tap it when the game asks for the next disk or side. With a tape in, the drive becomes the cassette deck with its keys.",
+    "SHIFT, CTRL and C= stay down for the next key when tapped on their own. Menu: PAL or NTSC, JiffyDOS, sound chip, border size, save states.",
+)
+
 private val PC98_SETUP = listOf(
     "Tap the floppy drives for the disk menu: put a game in drive 1 or 2 (it restarts from drive 1 if you ask), or a hard disk image. Most PC-98 games boot straight from their first floppy; ones marked \"Req Install\" need MS-DOS on a hard disk.",
     "With no disk the PC-9801 starts N88-BASIC(86): answer \"How many files\" with RETURN.",
@@ -5437,6 +5444,27 @@ object Machines {
             ),
             skin = Skin.APPLE2,
             setup = APPLE2_SETUP,
+        ),
+        MachineDef(
+            id = "c64",
+            title = "Commodore 64",
+            subtitle = "1982: the best-selling home computer of all, with its SID sound chip and thousands of games. Disks, tapes, cartridges and "
+                + "programs, joystick and full keyboard, two players with two gamepads, PAL and NTSC, JiffyDOS, save states. Runs on VICE's cycle-exact "
+                + "C64 (MAME sets: c64 and c1541)",
+            chip = "MOS 6510, VIC-II, SID 6581 / 8580, 64 KB, 1541 disk drive (VICE)",
+            region = "Worldwide",
+            year = "1982",
+            roms = listOf(
+                RomSpec("901226-01.u3", 0x2000L, 0xf833d117L),
+                RomSpec("901227-03.u4", 0x2000L, 0xdbe3e7c7L),
+                RomSpec("901225-01.u5", 0x1000L, 0xec4272eeL),
+                RomSpec("325302-01.uab4", 0x2000L, 0x29ae9752L),
+                RomSpec("901229-05 ae.uab5", 0x2000L, 0x361c9f37L),
+                RomSpec("jiffydos c64.u4", 0x2000L, 0x2f79984cL, optional = true),
+                RomSpec("jiffydos 1541.uab5", 0x2000L, 0xbc7e4aebL, optional = true),
+            ),
+            skin = Skin.C64,
+            setup = C64_SETUP,
         ),
         MachineDef(
             id = "c64dtv",

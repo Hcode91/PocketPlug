@@ -99,6 +99,7 @@ object SkinPreview {
         Skin.ELECTRON -> ElectronView(ctx, 640, 256)
         Skin.BUSICOM -> BusicomView(ctx, 680, 524)
         Skin.APPLE2 -> Apple2View(ctx)
+        Skin.C64 -> C64View(ctx)
         Skin.PC98 -> Pc98View(ctx, m.badge)
         Skin.FM_TOWNS -> TownsView(ctx)
         Skin.PLATO -> PlatoView(ctx)
