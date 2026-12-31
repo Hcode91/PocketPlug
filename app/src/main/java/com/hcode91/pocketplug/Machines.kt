@@ -205,6 +205,12 @@ private val CPC_SETUP = listOf(
     "What a game saves on its disk is kept beside it: your .dsk file isn't changed. Disks... in the list has a second drive and empty disks.",
     "On the CPC 464 disks need cpcados.rom as well, which is in cpc6128.zip.",
 )
+private val IIGS_SETUP = listOf(
+    "Tap GAMES and add disks (.2mg .po .dsk .hdv .woz .sdk or a .zip). The computer starts with them. A game's second disk goes into the second drive by itself.",
+    "When a game asks for its other disk: GAMES, then \"Put in\". Wait until the drive's light is out.",
+    "The picture is the mouse pad: drag to move, tap to click, hold still for a moment and then drag to pull down menus or move things.",
+    "Disks that don't start by themselves need Apple's system disk: start that, and put the other one in drive 2 (GAMES, Disks...).",
+)
 private val PCW_SETUP = listOf(
     "Tap the drive and add disks (.dsk or .zip). Games with a start of their own begin by themselves.",
     "The others need CP/M Plus: add its disk once, like a game. PocketPlug finds it, starts with it, changes the disks over and types the game's name.",
@@ -5942,6 +5948,30 @@ object Machines {
             roms = listOf(RomSpec("cpc464.rom", 0x8000L, 0x40852f25L), RomSpec("cpcados.rom", 0x4000L, 0x1fe22ecdL, optional = true)),
             skin = Skin.HOME_COMPUTER,
             setup = CPC_SETUP,
+        ),
+        MachineDef(
+            id = "apple2gs",
+            title = "Apple IIGS (ROM 3)",
+            subtitle = "1989: the last and strongest Apple II, with 4096 colours, a mouse and Ensoniq's 32-voice sound. 3.5 and 5.25 inch disks and hard disks start by themselves, "
+                + "mouse, joystick, two drives, Control Panel, save states. Import apple2gs.zip, then add disks. Runs on KEGS (MAME set: apple2gs)",
+            chip = "WDC 65C816 @ 2.8 MHz, Ensoniq 5503 DOC, 1 MB and up to 8 MB more (KEGS)",
+            region = "United States",
+            year = "1989",
+            roms = listOf(RomSpec("341-0728", 0x20000L, 0x8d410067L), RomSpec("341-0748", 0x20000L, 0x18190283L), RomSpec("344s0047.bin", 0x4000L, 0x2d541944L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = IIGS_SETUP,
+        ),
+        MachineDef(
+            id = "apple2gsr1",
+            title = "Apple IIGS (ROM 01)",
+            subtitle = "1987: the Apple IIGS most games were written on. It shares its disks with the ROM 3 one; try it when a game doesn't like the later computer. "
+                + "Import apple2gsr1.zip and apple2gs.zip. Runs on KEGS (MAME set: apple2gsr1)",
+            chip = "WDC 65C816 @ 2.8 MHz, Ensoniq 5503 DOC, 256 KB and up to 8 MB more (KEGS)",
+            region = "United States",
+            year = "1987",
+            roms = listOf(RomSpec("342-0077-b", 0x20000L, 0x42f124b0L), RomSpec("344s0047.bin", 0x4000L, 0x2d541944L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = IIGS_SETUP,
         ),
         MachineDef(
             id = "pcw8256",

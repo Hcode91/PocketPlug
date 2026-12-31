@@ -247,9 +247,10 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         val acorn = if ("electron" in name.lowercase()) "electron" else "bbcmicro"
         return when (ext) {
             "woz" -> if (magic("WOZ")) "apple2" else null
-            "2mg" -> if (magic("2IMG")) "apple2" else null
+            "2mg", "2img" -> if (magic("2IMG")) { if (size > 200_000L) "iigs" else if (ext == "2mg") "apple2" else null } else null
+            "hdv" -> if (size >= 200_000L) "iigs" else null
             "nib" -> if (size == 232960L) "apple2" else null
-            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
+            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "po" && size >= 819200L) "iigs" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
                 // a .dsk with Amstrad's header: the PCW numbers its sectors from 1, the CPC from 41 or C1
                 else if (ext == "dsk" && head != null && (magic("MV - CPC") || magic("EXTENDED CPC DSK"))) { if (head.invoke().let { it.size > 0x11a && it[0x11a].toInt() in 1..9 }) "pcw" else "cpc" }
                 else if (ext == "dsk" && head == null && "pcw" in name.lowercase()) "pcw"

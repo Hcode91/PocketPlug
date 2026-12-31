@@ -96,6 +96,7 @@
 #include "cores/pcw/pcw.h"
 #include "cores/cpc/cpc.h"
 #include "cores/amiga/amiga.h"
+#include "cores/apple2gs/apple2gs.h"
 #include "cores/gamegear/gamegear.h"
 #include "cores/palm/palm.h"
 #include "cores/genesis/genesis.h"
@@ -1258,6 +1259,7 @@ Core* createCore(const std::string& id)
     if (id == "pcw8256" || id == "pcw9512") return new PcwCore(id == "pcw9512");
     if (id == "cpc464" || id == "cpc6128") return new CpcCore(id == "cpc464");   // Caprice32
     if (id == "cd32") return new AmigaCore();                           // PUAE
+    if (id == "apple2gs" || id == "apple2gsr1") return new Apple2gsCore(id == "apple2gs");   // KEGS
     if (id == "sms") return new GameGearCore(true);                     // the same, as a Master System
     if (id == "genesis") return new GenesisCore();                      // BlastEm
     if (id == "nes") return new NesCore();                              // Nestopia UE

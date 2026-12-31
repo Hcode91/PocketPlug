@@ -1,6 +1,6 @@
-**New in 1.55.0** (everything since 1.16.0)
+**New in 1.56.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -46,13 +46,22 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Amstrad's colour home computers. Disks, tapes and snapshots load and start by themselves; two joysticks, two drives, empty disks for saving, colour or green monitor. Runs on Caprice32.
 - RetroAchievements in casual (softcore) mode. Unlocks haven't been tested yet.
 - Needs MAME's cpc6128.zip; for the 464 cpc464.zip.
-- Tested on a PC with one disk game, a tape made for the test, and programs saved to disk. Drawn without photos so far.
+- Tested on a PC with one disk game, a tape made for the test, and programs saved to disk.
 
 **Commodore Amiga CD32** (1993)
 
 - The Amiga as a console, with its CD drive and the pad with four coloured buttons. Discs as .chd, .iso or a .zip of .cue and .bin; two players with two gamepads; saved games kept for each disc. Runs on PUAE.
 - Needs MAME's cd32.zip.
-- Tested on a PC with Akira. Drawn without photos so far. No RetroAchievements, as they have none for it.
+- Tested on a PC with Akira. No RetroAchievements, as they have none for it.
+
+**Apple IIGS, ROM 01** (1987) **and ROM 3** (1989)
+
+- The last and strongest Apple II, with its colours, mouse and 32-voice sound. 3.5 and 5.25 inch disks and hard disks start by themselves; a game's second disk waits in the second drive. Runs on KEGS.
+- The picture is the mouse pad: drag, tap to click, hold and drag for menus. Joystick, arrow keys or keys of your choice on the pad; Control Panel, 1 MHz speed, up to 8 MB more memory.
+- What is written to a disk goes to a copy, so your files stay as they were. The copies can be put back to the originals.
+- Save states, which KEGS itself doesn't have. No RetroAchievements, as they have none for it.
+- Needs MAME's apple2gs.zip; for ROM 01 apple2gsr1.zip as well.
+- Tested on a PC: about twenty games start, and Marble Madness, Paperboy, Silpheed and The Immortal were played a little.
 
 **Emerson Arcadia 2001** (1982)
 
@@ -335,6 +344,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.55.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.56.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

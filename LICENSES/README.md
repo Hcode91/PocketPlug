@@ -99,7 +99,9 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/third_party/cap32/*` | GPL-2.0-or-later (libretro parts MIT) | Caprice32 (Ulrich Doewich and others), with PocketPlug's own front end (`pp/`) in place of libretro-cap32's, without the CPC's ROMs; see UPSTREAM.txt |
 | `app/src/main/cpp/cores/cpc/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
 | `app/src/main/cpp/third_party/uae/*` | GPL-2.0-or-later (7-Zip parts public domain, zlib, libchdr and zstd BSD, libretro parts MIT) | PUAE, the libretro edition of UAE / WinUAE (Bernd Schmidt, Toni Wilen and others), without the AROS and HRTmon ROMs, the WHDLoad package and recorded sounds; see UPSTREAM.txt |
+| `app/src/main/cpp/third_party/kegs/*` | GPL-3.0 | KEGS 1.38 (Kent Dickey), with PocketPlug's own front end and save states (`pp/`), without the Apple IIGS's letters and the Disk II code; `COPYING.txt`, see UPSTREAM.txt |
 | `app/src/main/cpp/cores/amiga/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
+| `app/src/main/cpp/cores/apple2gs/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
 | `app/src/main/cpp/cores/arcadia/*` | GPL-2.0-or-later | PocketPlug's Arcadia 2001 core, written after MAME's arcadia/arcadia.cpp, arcadia_v.cpp and arcadia_a.cpp (Peter Trauner, David Viens; GPL-2.0+) and bus/arcadia (Fabio Priuli, BSD-3) |
 | `app/src/main/cpp/cores/alice/*`, `app/src/main/cpp/common/ef9345.h` | GPL-2.0-or-later | PocketPlug's Alice 32 / 90 core, written after MAME's trs/mc10.cpp (BSD-3) and video/ef9345.cpp (GPL-2.0+) |
 | `app/src/main/cpp/cores/apple1/*` | BSD-3-Clause | PocketPlug's Apple I core, written after MAME's apple/apple1.cpp and bus/a1bus/a1cassette.cpp (R. Belmont) |

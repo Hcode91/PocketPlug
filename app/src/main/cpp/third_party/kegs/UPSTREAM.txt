@@ -1,0 +1,8 @@
+KEGS 1.38 by Kent Dickey (http://kegs.sourceforge.net), GPL-3.0, from https://github.com/digarok/gsplus (upstream/kegs) at 41e71031debbde98e66ea5c5c67498e9b4726a6d
+
+Left out: kegsfont.h (it's the letters of Apple's Mega II chip), the table that turned part of the user's ROM into the Disk II card's
+(src/config.c), ProDOS's boot block (src/dynapro.c), the drivers of windows, sound, joysticks and serial ports, the example disks.
+Changed (marked "PocketPlug"): src/smartport.c starts slot 6 when only that has a disk; src/*.h are taken in once each; src/config.c takes the ROM from pp/pp_kegs.c and starts no other
+programs; src/engine_c.c has fixed places for the memory that never changes in size; src/debugger.c keeps next to no log; src/video.c
+takes the letters from pp/pp_kegs.c; a few declarations that didn't agree with each other.
+Added: pp/ (PocketPlug's front end, with save states), CMakeLists.txt.

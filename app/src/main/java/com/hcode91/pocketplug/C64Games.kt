@@ -12,7 +12,7 @@ import java.util.zip.ZipInputStream
 class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS) {
     class Game(val title: String, val files: List<File>) {
         val isTape get() = ext(files[0].name).let { it in TAPES || it == "uef" }
-        val isDisk get() = ext(files[0].name) in setOf("dsk", "img", "imd")
+        val isDisk get() = ext(files[0].name).let { it in IIGS || it == "imd" }
         val isCart get() = ext(files[0].name) == "crt"
     }
 
@@ -25,16 +25,19 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         val MSX_EXTS = setOf("rom", "mx1", "mx2", "ri", "dsk", "di1", "di2", "cas")
         fun msx(dir: File) = C64Games(dir, setOf("dsk"), setOf("cas"), MSX_EXTS - setOf("di1", "di2"))
 
+        /** all the disks of [home]: the Apple IIGS's kinds, and the others' */
+        val IIGS = setOf("2mg", "2img", "po", "do", "dsk", "hdv", "woz", "nib", "sdk", "dc", "image", "img")
         /** the computers of [HomeLook] */
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
             "apple1" -> setOf("wav", "txt", "mon", "hex", "snp")
             "cpc" -> setOf("dsk", "cdt", "sna", "cpr")
+            "iigs" -> IIGS
             "abc80" -> setOf("dsk", "img", "imd", "wav", "bac", "bas")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, setOf("dsk", "img", "imd"), setOf("k7", "cas", "wav", "cdt"), homeExts(lib))
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd", setOf("k7", "cas", "wav", "cdt"), homeExts(lib))
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -57,6 +60,18 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
                 o.write(ByteArray(9 * 512) { 0xe5.toByte() })
             }
             return o.toByteArray()
+        }
+        /** an empty 800 KB disk, formatted for ProDOS, called SAVES */
+        fun blankProdos(): ByteArray {
+            val d = ByteArray(1600 * 512)
+            fun w(at: Int, v: Int) { d[at] = v.toByte(); d[at + 1] = (v shr 8).toByte() }
+            for (b in 2..5) { w(b * 512, if (b == 2) 0 else b - 1); w(b * 512 + 2, if (b == 5) 0 else b + 1) }
+            val h = 2 * 512 + 4; val name = "SAVES"
+            d[h] = (0xf0 or name.length).toByte(); name.toByteArray(Charsets.US_ASCII).copyInto(d, h + 1)
+            d[h + 0x1e] = 0xc3.toByte(); d[h + 0x1f] = 0x27; d[h + 0x20] = 0x0d; w(h + 0x23, 6); w(h + 0x25, 1600)
+            // free blocks are 1s, block 0 the highest bit: 0 to 6 are taken
+            for (b in 7 until 1600) d[6 * 512 + b / 8] = (d[6 * 512 + b / 8].toInt() or (0x80 shr (b % 8))).toByte()
+            return d
         }
         private fun isCpmPlus(d: ByteArray): Boolean {
             // names in the directory: the top bits are marks. J14CPM3 .EMS, J14GCPM3.EMS ...

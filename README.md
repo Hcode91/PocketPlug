@@ -192,6 +192,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
 | Amstrad CPC 464 (1984) and CPC 6128 (1985) | `cpc464`, `cpc6128` | Caprice32: Z80A, 6845, gate array, AY-3-8912, uPD765 | BASIC, a disk game and a tape made for the test load and start by themselves on both; saving to disk, two drives, save states, snapshots (`.sna`), RetroAchievements (casual). Cartridges (`.cpr`) are taken but haven't been tested |
 | Commodore Amiga CD32 (1993) | `cd32` | PUAE: 68EC020, AGA, Akiko, CD drive | Akira was started and its first stage played, from `.cue`, `.chd`, `.iso` and `.zip`; two pads, saved games in the console's memory, save states. The FMV module isn't emulated |
+| Apple IIGS, ROM 01 (1987) and ROM 3 (1989) | `apple2gsr1`, `apple2gs` | KEGS: 65C816, VGC, Ensoniq 5503, IWM, ADB | Some twenty 3.5 inch games start, four were played a little; test disks start from 5.25 inch and hard disk; mouse, joystick, Control Panel, writing to disks, save states. Nothing is connected to the serial ports |
 | Emerson Arcadia 2001 and its many relatives (1982) | `arcadia` | Signetics 2650 at 895 kHz, 2637 UVI (picture and sound); no ROM of its own | 61 of the 62 cartridges of MAME's list start with picture and sound (the other is a translator with modules); two controllers, save states, RetroAchievements (casual) |
 | Matra & Hachette Alice 32 (1984) and Alice 90 (1985) | `alice32`, `alice90` | MC6803, EF9345, one-bit sound, tapes | Nearly all of some 80 tapes load and start by themselves (GEOFRA stops with an error); Crocky and Galaxion were played. Saving to tape, save states |
 | Apple I (1976) | `apple1` | 6502, 6820, the 40 x 24 terminal, cassette card, BASIC in RAM | All 37 programs of MAME's list start; real tape loading, saving and reading back work; save states. No sound, as on the real one |
@@ -800,6 +801,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Amstrad CPC 6128 | `cpc6128` | `cpc6128.rom`, `cpcados.rom` (cpc6128.zip) | 32 KB, 16 KB | `9e827fe1`, `1fe22ecd` |
 | Amstrad CPC 464 | `cpc464` | `cpc464.rom` (cpc464.zip); for disks also `cpcados.rom` (cpc6128.zip) | 32 KB, 16 KB | `40852f25`, `1fe22ecd` |
 | Commodore Amiga CD32 | `cd32` | `391640-03.u6a` (cd32.zip) | 1 MB | `d3837ae4` |
+| Apple IIGS (ROM 3) | `apple2gs` | `341-0728`, `341-0748`, `344s0047.bin` (apple2gs.zip) | 128 KB, 128 KB, 16 KB | `8d410067`, `18190283`, `2d541944` |
+| Apple IIGS (ROM 01) | `apple2gsr1` | `342-0077-b` (apple2gsr1.zip), `344s0047.bin` (apple2gs.zip) | 128 KB, 16 KB | `42f124b0`, `2d541944` |
 | Emerson Arcadia 2001 | `arcadia` | No BIOS: games only (`.bin`) | up to 20 KB | - |
 | Matra & Hachette Alice 32 / Alice 90 | `alice32`, `alice90` | `alice32.rom`, `charset.rom` (alice32.zip or alice90.zip) | 16 KB, 8 KB | `c3854ddf`, `b2f49eb3` |
 | Apple I | `apple1` | `apple-a2.a2`, `apple-a1.a1`, `s2513.d2` (apple1.zip) | 256, 256, 512 bytes | `254bfb95`, `434f8ce6`, `a7e567fc` |
@@ -1373,6 +1376,15 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Gamepad: A red, B blue, X green, Y yellow, L1 and R1 the shoulders, Start play. A second gamepad is player 2.
 - Saved games go to the console's own memory, kept for each disc. The menu has an American (NTSC) console and 8 MB more memory.
 - `cd32/Akira` as the game ID starts that game.
+
+### Apple IIGS
+
+- Tap GAMES to add disks (`.2mg`, `.po`, `.dsk`, `.do`, `.hdv`, `.woz`, `.nib`, `.sdk`) or a `.zip`. The computer starts with them; the second disk of a game goes into the second drive. When a game asks for its other disk, it's under *Put in...*; wait until the drive's light is out.
+- The picture is the mouse pad: drag to move, tap to click, hold still and then drag (or put a second finger down) to keep the button pressed. A gamepad's right stick is the mouse, its left one the joystick.
+- A disk that doesn't start by itself needs Apple's system disk: start that, and put the other one in drive 2 with *Disks...*, where there are empty ProDOS disks too.
+- What is written goes to a copy of the disk; *Put this game's disks back as they were* throws it away. The Control Panel's settings are kept.
+- The menu has the Control Panel, Control-Reset, 1 MHz for games that run too fast, and the size of the memory.
+- `apple2gs/The Immortal` as the game ID starts that game.
 
 ### Emerson Arcadia 2001
 

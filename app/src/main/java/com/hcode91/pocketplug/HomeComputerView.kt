@@ -14,8 +14,10 @@ import kotlin.math.hypot
 enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean, val drives: Boolean = false) {
     ALICE32("alice", true, false), ALICE90("alice", true, false), APPLE1("apple1", false, true), ABC80("abc80", true, true),
     PCW8256("pcw", true, false, true), PCW9512("pcw", true, false, true),
-    CPC464("cpc", true, false), CPC6128("cpc", true, false, true);
+    CPC464("cpc", true, false), CPC6128("cpc", true, false, true), APPLE2GS("iigs", true, false, true);
     val isCpc get() = library == "cpc"
+    /** its picture is the mouse pad */
+    val hasMouse get() = this == APPLE2GS
 
     /** One key: what it sends, what it sends with SHIFT (machines that take characters), its second legend and the word above it. */
     class K(val label: String, val code: Int, val units: Float = 1f, val top: String = "", val alt: Int = 0, val word: String = "", val tint: Int = 0) { val rect = RectF(); var down = false }
@@ -26,6 +28,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         ABC80 -> abc80()
         PCW8256, PCW9512 -> pcw()
         CPC464, CPC6128 -> cpc()
+        APPLE2GS -> iigs()
     } }
     /** how far each row starts from the left, in keys */
     val inset: FloatArray get() = when (this) {
@@ -35,7 +38,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
     }
     val width: Float get() = rows.withIndex().maxOf { (i, r) -> inset[i] + r.sumOf { it.units.toDouble() }.toFloat() }
     /** keys that stay down for the next one */
-    val mods: Set<Int> get() = when (this) { ALICE32, ALICE90 -> setOf(62, 6); PCW8256, PCW9512 -> setOf(21, 87, 73); CPC464, CPC6128 -> setOf(21, 23); else -> setOf(SHIFT, CTRL) }
+    val mods: Set<Int> get() = when (this) { ALICE32, ALICE90 -> setOf(62, 6); PCW8256, PCW9512 -> setOf(21, 87, 73); CPC464, CPC6128 -> setOf(21, 23); APPLE2GS -> setOf(54, 55, 56, 58); else -> setOf(SHIFT, CTRL) }
 
     val sets: List<Keys> by lazy { when (this) {
         ALICE32, ALICE90 -> listOf(set("Q S Z W", "Z", "W", "Q", "S", "SPACE", "ENTER"), set("S D", "E", "X", "S", "D", "SPACE", "ENTER"), set("K M O ;", "O", ";", "K", "M", "SPACE", "ENTER"))
@@ -43,10 +46,11 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         PCW8256, PCW9512 -> listOf(set("Q A O P", "Q", "A", "O", "P", "SPACE", "RETURN"), set("Cursor keys", "↑", "↓", "←", "→", "SPACE", "RETURN"), set("A Z , .", "A", "Z", ",", ".", "SPACE", "RETURN"),
             Keys("Joystick", intArrayOf(JOY, JOY + 1, JOY + 2, JOY + 3, JOY + 4, codeOf("SPACE"))))
         CPC464, CPC6128 -> listOf(Keys("Joystick", IntArray(6) { JOY + it }), set("Q A O P", "Q", "A", "O", "P", "SPACE", "RETURN"), set("Cursor keys", "↑", "↓", "←", "→", "COPY", "SPACE"), set("Q A \\ Z", "Q", "A", "\\", "Z", "SPACE", "RETURN"))
+        APPLE2GS -> listOf(Keys("Joystick", IntArray(6) { JOY + it }), set("Arrow keys", "↑", "↓", "←", "→", "SPACE", "RETURN"), set("I M J K", "I", "M", "J", "K", "SPACE", "RETURN"), set("A Z , .", "A", "Z", ",", ".", "SPACE", "RETURN"))
         APPLE1 -> listOf(Keys("", IntArray(6)))
     } }
     /** the three small keys by the pad */
-    val small: List<String> get() = when (this) { ALICE32, ALICE90 -> listOf("1", "O", "N"); ABC80 -> listOf("1", "J", "N"); CPC464, CPC6128 -> listOf("1", "SPACE", "RETURN"); else -> listOf("1", "S", "N") }
+    val small: List<String> get() = when (this) { ALICE32, ALICE90 -> listOf("1", "O", "N"); ABC80 -> listOf("1", "J", "N"); CPC464, CPC6128, APPLE2GS -> listOf("1", "SPACE", "RETURN"); else -> listOf("1", "S", "N") }
 
     /** what the pad presses: up, down, left, right, the big button, the second one; JOY = the joystick instead */
     class Keys(val name: String, val codes: IntArray)
@@ -116,15 +120,27 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
 
     // CPC: row * 8 + bit of the keyboard matrix; its number pad (the f keys) is a row of its own at the top
     private fun cpc(): List<List<K>> {
-        fun k(l: String, code: Int, top: String = "", u: Float = 1f, tint: Int = 0) = K(l, code, u, top, tint = tint)
+        fun k(l: String, code: Int, top: String = "", u: Float = 1f, tint: Int = 0) = K(l, code, u, top, tint = if (this == CPC464) tint else 0)
         return listOf(
-            listOf(15, 13, 14, 5, 20, 12, 4, 10, 11, 3).mapIndexed { i, c -> k("f$i", c, u = 1.2f, tint = 5) } + listOf(k("f.", 7, u = 1.2f, tint = 5), k("ENTER", 6, u = 1.8f, tint = 5)),
+            listOf(15, 13, 14, 5, 20, 12, 4, 10, 11, 3).mapIndexed { i, c -> k("f$i", c, u = 1.2f) } + listOf(k("f.", 7, u = 1.2f), k("ENTER", 6, u = 1.8f, tint = 5)),
             listOf(k("ESC", 66, tint = 3), k("1", 64, "!"), k("2", 65, "\""), k("3", 57, "#"), k("4", 56, "$"), k("5", 49, "%"), k("6", 48, "&"), k("7", 41, "'"), k("8", 40, "("), k("9", 33, ")"), k("0", 32, "_"), k("-", 25, "="), k("^", 24, "£"),
-                k("CLR", 16, tint = 4), k("DEL", 79, tint = 4)),
+                k("CLR", 16), k("DEL", 79, tint = 4)),
             listOf(k("TAB", 68, u = 1.4f, tint = 4), k("Q", 67), k("W", 59), k("E", 58), k("R", 50), k("T", 51), k("Y", 43), k("U", 42), k("I", 35), k("O", 34), k("P", 27), k("@", 26, "|"), k("[", 17, "{"), k("RETURN", 18, u = 1.6f, tint = 5)),
             listOf(k("CAPS", 70, u = 1.7f, tint = 4), k("A", 69), k("S", 60), k("D", 61), k("F", 53), k("G", 52), k("H", 44), k("J", 45), k("K", 37), k("L", 36), k(":", 29, "*"), k(";", 28, "+"), k("]", 19, "}"), k("RETURN", 18, u = 1.3f, tint = 5)),
             listOf(k("SHIFT", 21, u = 2.1f, tint = 4), k("Z", 71), k("X", 63), k("C", 62), k("V", 55), k("B", 54), k("N", 46), k("M", 38), k(",", 39, "<"), k(".", 31, ">"), k("/", 30, "?"), k("\\", 22, "`"), k("SHIFT", 21, u = 1.9f, tint = 4)),
-            listOf(k("CTRL", 23, u = 1.6f, tint = 4), k("COPY", 9, u = 1.4f, tint = 4), k("", 47, u = 6.4f), k("ENTER", 6, u = 1.6f, tint = 5), k("←", 8, tint = 5), k("↑", 0, tint = 5), k("↓", 2, tint = 5), k("→", 1, tint = 5)),
+            listOf(k("CTRL", 23, u = 1.6f, tint = 4), k("COPY", 9, u = 1.4f, tint = 4), k("", 47, u = 6.4f), k("ENTER", 6, u = 1.6f, tint = 5), k("←", 8), k("↑", 0), k("↓", 2), k("→", 1)),
+        )
+    }
+
+    // Apple IIGS: the codes of the Apple Desktop Bus
+    private fun iigs(): List<List<K>> {
+        fun k(l: String, code: Int, top: String = "", u: Float = 1f, tint: Int = 0) = K(l, code, u, top, tint = tint)
+        return listOf(
+            listOf(k("`", 50, "~")) + "1234567890".mapIndexed { i, ch -> k("$ch", intArrayOf(18, 19, 20, 21, 23, 22, 26, 28, 25, 29)[i], "!@#$%^&*()"[i].toString()) } + listOf(k("-", 27, "_"), k("=", 24, "+"), k("DELETE", 51, u = 1.5f)),
+            listOf(k("TAB", 48, u = 1.5f), k("Q", 12), k("W", 13), k("E", 14), k("R", 15), k("T", 17), k("Y", 16), k("U", 32), k("I", 34), k("O", 31), k("P", 35), k("[", 33, "{"), k("]", 30, "}"), k("\\", 42, "|")),
+            listOf(K("CAPS", LOCK, 1.75f), k("A", 0), k("S", 1), k("D", 2), k("F", 3), k("G", 5), k("H", 4), k("J", 38), k("K", 40), k("L", 37), k(";", 41, ":"), k("'", 39, "\""), k("RETURN", 36, u = 1.75f)),
+            listOf(k("SHIFT", 56, u = 2.25f), k("Z", 6), k("X", 7), k("C", 8), k("V", 9), k("B", 11), k("N", 45), k("M", 46), k(",", 43, "<"), k(".", 47, ">"), k("/", 44, "?"), k("SHIFT", 56, u = 2.25f)),
+            listOf(k("CTRL", 54, u = 1.25f), k("OPTION", 58, u = 1.25f), k("APPLE", 55, u = 1.25f), K("", 49, 5.75f), k("ESC", 53), k("←", 59), k("→", 60), k("↓", 61), k("↑", 62)),
         )
     }
 
@@ -132,7 +148,8 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         const val JOY = 1000; const val SHIFT = -1; const val CTRL = -2; const val LOCK = -3
         /** plus a key of the Alice: that key with CONTROL */
         const val COMBO = 300
-        fun of(id: String) = when (id) { "alice32" -> ALICE32; "alice90" -> ALICE90; "apple1" -> APPLE1; "abc80" -> ABC80; "pcw9512" -> PCW9512; "cpc464" -> CPC464; "cpc6128" -> CPC6128; else -> PCW8256 }
+        const val MOUSE = 1 shl 8
+        fun of(id: String) = when (id) { "alice32" -> ALICE32; "alice90" -> ALICE90; "apple1" -> APPLE1; "abc80" -> ABC80; "pcw9512" -> PCW9512; "cpc464" -> CPC464; "cpc6128" -> CPC6128; "apple2gs", "apple2gsr1" -> APPLE2GS; else -> PCW8256 }
         val PARTS = listOf("Up", "Down", "Left", "Right", "Big button", "Second button")
     }
 }
@@ -140,7 +157,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
 /**
  * A home computer of around 1980: its screen, its recorder or disk drives (tap them for games), its keyboard, and
  * where it has any use a pad that presses the keys a game is steered with ([HomeLook.Keys], chosen for each game).
- * All after photos, with no maker's name on them, but the CPCs.
+ * All after photos, with no maker's name on them. The Apple IIGS's picture is its mouse pad.
  *
  * Upright: screen, recorder, keyboard, and the pad as well when there's room, else keyboard or pad. Sideways: the
  * picture with the keyboard under it, or between the halves of the pad.
@@ -149,6 +166,8 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
 class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, val look: HomeLook) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
+    /** how far the mouse went, in dots of the computer's picture of 640 x 200 */
+    var onMouse: ((Float, Float) -> Unit)? = null
     var onJoy: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onGames: (() -> Unit)? = null
@@ -170,7 +189,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
     private val all = rows.flatten()
     private val latched = HashSet<Int>()
     /** the ABC 80's letters are capitals unless this is off */
-    private var capitals = true
+    private var capitals = look != HomeLook.APPLE2GS
 
     private class Colors(val caseA: Long, val caseB: Long, val keyA: Long, val keyB: Long, val ink: Long, val tintA: Long, val tintB: Long, val tintInk: Long, val desk: Long, val fire: Long, val tv: Long)
     private val col = when (look) {
@@ -179,8 +198,9 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         HomeLook.APPLE1 -> Colors(0xFFC47A35, 0xFF8E4E1C, 0xFFEDE8DC, 0xFFC6C0B2, 0xFF2A2722, 0xFF7A7268, 0xFF554E46, 0xFFFFFFFF, 0xFFE9E6E0, 0xFFD8302A, 0xFF9A5A26)
         HomeLook.ABC80 -> Colors(0xFFDDD2BC, 0xFFBFB196, 0xFFFFFDF6, 0xFFDDD5C4, 0xFF2B2B33, 0xFFEE5136, 0xFFBE3018, 0xFF2A0E08, 0xFF6F7F78, 0xFFE0462C, 0xFF35312C)
         HomeLook.PCW9512 -> Colors(0xFFE2DBB6, 0xFFC3BA92, 0xFFF1E7C4, 0xFFD6C99E, 0xFF22221E, 0xFFA39B7C, 0xFF7E775C, 0xFF22221E, 0xFFB9BDC0, 0xFF6F7F92, 0xFFDDD6B0)
-        HomeLook.CPC464 -> Colors(0xFF45464A, 0xFF2A2B2E, 0xFF5E6066, 0xFF3E4045, 0xFFFFFFFF, 0xFF3A6FC4, 0xFF24498A, 0xFFFFFFFF, 0xFF8E8372, 0xFFD43A2C, 0xFF2E2F32)
-        HomeLook.CPC6128 -> Colors(0xFF4A4B4F, 0xFF2C2D30, 0xFFE4E2DA, 0xFFBDBBB2, 0xFF1E1E20, 0xFF8E9096, 0xFF66686E, 0xFFFFFFFF, 0xFF8E8372, 0xFFD43A2C, 0xFF2E2F32)
+        HomeLook.CPC464 -> Colors(0xFF46494B, 0xFF2A2C2E, 0xFF3C3E41, 0xFF1D1E20, 0xFFF2F2F2, 0xFF2F66BE, 0xFF1D4487, 0xFFFFFFFF, 0xFFBDB9B4, 0xFFD9283A, 0xFF46494B)
+        HomeLook.CPC6128 -> Colors(0xFF494A48, 0xFF2C2D2C, 0xFFE2D9C2, 0xFFB9AE93, 0xFF2E2B24, 0xFFE2D9C2, 0xFFB9AE93, 0xFF2E2B24, 0xFFBDB9B4, 0xFFB9AE93, 0xFF494A48)
+        HomeLook.APPLE2GS -> Colors(0xFFE6E0C9, 0xFFC6BFA4, 0xFFF3F0E6, 0xFFD5D0BF, 0xFF45433B, 0xFFF3F0E6, 0xFFD5D0BF, 0xFF45433B, 0xFF8C8A86, 0xFF8C897E, 0xFFE6E0C9)
         else -> Colors(0xFFE3E1D6, 0xFFC2BFB2, 0xFFF3F2EA, 0xFFD5D3C8, 0xFF22221E, 0xFFC9C7BB, 0xFFA5A397, 0xFF22221E, 0xFF7C858C, 0xFF3E8E54, 0xFFDBD8CC)
     }
 
@@ -263,6 +283,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         // how much of the case shows round the keys: at the sides, above, below
         val (sd, up, dn) = when (look) {
             HomeLook.ALICE32 -> Triple(0.05f, 0.19f, 0.07f); HomeLook.ALICE90 -> Triple(0.045f, 0.09f, 0.08f); HomeLook.APPLE1 -> Triple(0.045f, 0.08f, 0.08f)
+            HomeLook.CPC464, HomeLook.CPC6128 -> Triple(0.03f, 0.12f, 0.06f); HomeLook.APPLE2GS -> Triple(0.035f, 0.07f, 0.06f)
             HomeLook.ABC80 -> Triple(0.05f, 0.13f, 0.12f); HomeLook.PCW8256, HomeLook.PCW9512 -> Triple(0.025f, 0.085f, 0.05f); else -> Triple(0.025f, 0.045f, 0.04f)
         }
         val m = r.width() * sd
@@ -298,7 +319,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         frame.setPixels(px, 0, fw, 0, 0, fw, fh)
         val e = tv.width() * 0.03f
         paint.color = 0x50000000; cv.drawRoundRect(RectF(tv).apply { offset(0f, e * 0.4f) }, e, e, paint)
-        if (look == HomeLook.APPLE1) wood(cv, tv, e * 0.4f) else slab(cv, tv, e, c(col.tv), if (look.drives && !look.isCpc) c(col.caseB) else c(0xFF141414))
+        if (look == HomeLook.APPLE1) wood(cv, tv, e * 0.4f) else slab(cv, tv, e, c(col.tv), if (look.isCpc || look.drives) c(col.caseB) else c(0xFF141414))
         paint.color = Color.BLACK; cv.drawRoundRect(RectF(screen).apply { inset(-e * 0.35f, -e * 0.35f) }, e * 0.6f, e * 0.6f, paint)
         cv.drawBitmap(frame, null, screen, smooth)
         drawDeck(cv)
@@ -319,7 +340,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         if (isDisc) {
             // a drive's front: slot, latch, light, and the disk's label showing in it
             val slot = RectF(t.left + w * 0.05f, t.top + h * 0.52f, t.right - w * 0.05f, t.top + h * 0.66f)
-            paint.color = c(0xFF2E2E30); cv.drawRoundRect(RectF(t).apply { inset(h * 0.05f, h * 0.05f) }, rad, rad, paint)
+            if (look == HomeLook.APPLE2GS) slab(cv, RectF(t).apply { inset(h * 0.03f, h * 0.03f) }, rad, c(col.caseA), c(col.caseB)) else { paint.color = c(0xFF2E2E30); cv.drawRoundRect(RectF(t).apply { inset(h * 0.05f, h * 0.05f) }, rad, rad, paint) }
             paint.color = Color.BLACK; cv.drawRoundRect(slot, h * 0.03f, h * 0.03f, paint)
             label?.let { s ->
                 val l = RectF(t.left + w * 0.08f, t.top + h * 0.12f, t.right - w * 0.08f, slot.centerY())
@@ -328,7 +349,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
             }
             paint.color = if (activity and 12 != 0) c(0xFFFF3A2C) else c(0xFF5A1A14); cv.drawRoundRect(RectF(t.left + w * 0.06f, t.top + h * 0.76f, t.left + w * 0.06f + h * 0.2f, t.top + h * 0.86f), h * 0.02f, h * 0.02f, paint)
             paint.color = c(0xFF4A4A4E); cv.drawRoundRect(RectF(t.right - w * 0.06f - h * 0.35f, t.top + h * 0.74f, t.right - w * 0.06f, t.top + h * 0.88f), h * 0.03f, h * 0.03f, paint)
-            if (label == null) { text.color = c(0xFFB8B8B8); fit(cv, "Tap to add a game", RectF(t.left, t.top, t.right, slot.top), h * 0.28f) }
+            if (label == null) { text.color = if (look == HomeLook.APPLE2GS) c(col.ink) else c(0xFFB8B8B8); fit(cv, "Tap to add a game", RectF(t.left, t.top, t.right, slot.top), h * 0.28f) }
             return
         }
         if (label == null) { text.color = c(0xFFD0D0D0); fit(cv, if (look == HomeLook.APPLE1) "Tap to add a program" else "Tap to add a game", t, h * 0.3f); return }
@@ -391,6 +412,17 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
                 paint.color = if (look == HomeLook.PCW9512) c(0xFF7F8C9C) else c(0xFF2B2E2C)
                 val y = board.top + h * 0.018f; cv.drawRect(board.left + w * 0.02f, y, if (look == HomeLook.PCW9512) board.right - w * 0.02f else board.left + w * 0.36f, y + h * 0.042f, paint)
             }
+            HomeLook.CPC464, HomeLook.CPC6128 -> {
+                // the comb of cooling ribs along the back, the thin line round the name plate and its three coloured bars, the light
+                paint.color = c(0xFF37393B); var x = board.left + w * 0.01f; while (x < board.right - w * 0.01f) { cv.drawRect(x, board.top - h * 0.012f, x + w * 0.007f, board.top + h * 0.03f, paint); x += w * 0.0125f }
+                slab(cv, board, rad * 0.8f, c(col.caseA), c(col.caseB))
+                val p = RectF(first.left, board.top + h * 0.035f, last.right, first.top - h * 0.022f); line(cv, 0x40FFFFFF, h * 0.003f); cv.drawRect(p, pen)
+                for ((i, k) in longArrayOf(0xFFD9283A, 0xFF35A55A, 0xFF2F66BE).withIndex()) { paint.color = c(k); val l = p.left + p.width() * (0.62f + 0.045f * i); cv.drawRect(l, p.centerY() - p.height() * 0.16f, l + p.width() * 0.04f, p.centerY() + p.height() * 0.16f, paint) }
+                paint.color = c(0xFFFF3A5C); cv.drawCircle(p.right - p.width() * 0.03f, p.centerY(), p.height() * 0.12f, paint)
+                plate(u * 0.05f, 0xFF18191A)
+            }
+            HomeLook.APPLE2GS -> { slab(cv, board, rad * 1.3f, c(col.caseA), c(col.caseB)); line(cv, 0x24000000, h * 0.006f)
+                cv.drawRoundRect(RectF(first.left - u * 0.12f, first.top - h * 0.025f, last.right + u * 0.12f, last.bottom + h * 0.025f), rad * 0.6f, rad * 0.6f, pen); plate(u * 0.03f, 0xFFA8A28C) }
             else -> slab(cv, board, rad, c(col.caseA), c(col.caseB))
         }
     }
@@ -423,15 +455,15 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
             // the CPC 464's keys are red, green and blue
             val bright = look == HomeLook.CPC464
             val red = (bright || look == HomeLook.APPLE1) && k.tint == 3
-            val a = if (red) 0xFFD8402F else if (bright && k.tint == 4) 0xFF3F9A4C else if (k.tint != 0) col.tintA else col.keyA
-            val b = if (red) 0xFF97251A else if (bright && k.tint == 4) 0xFF276632 else if (k.tint != 0) col.tintB else col.keyB
+            val a = if (red) 0xFFDE2F3C else if (bright && k.tint == 4) 0xFF3DAE62 else if (k.tint != 0) col.tintA else col.keyA
+            val b = if (red) 0xFF9A1B26 else if (bright && k.tint == 4) 0xFF257A40 else if (k.tint != 0) col.tintB else col.keyB
             slab(cv, f, u * 0.09f, if (held) c(0xFFE5C65A) else c(a), if (held) c(0xFFC7A63C) else c(b))
             if (k.label.isEmpty()) continue
             text.color = if (held) c(0xFF22221E) else if (k.tint != 0) c(col.tintInk) else c(col.ink)
-            val s = minOf(u, f.height())
+            val s = minOf(u, f.height()); val name = if (look == HomeLook.CPC464 && k.label == "RETURN") "ENTER" else if (k.label == "CTRL" && look == HomeLook.CPC6128) "CONTROL" else k.label
             val main = if (k.top.isNotEmpty()) f.top + f.height() * 0.7f else f.centerY()
             if (k.top.isNotEmpty()) fit(cv, k.top, f, s * (if (k.top.length > 1) 0.26f else 0.38f), f.top + f.height() * 0.27f)
-            fit(cv, k.label, f, s * (if (k.label.length > 1) 0.32f else if (k.top.isNotEmpty()) 0.46f else 0.56f), main)
+            fit(cv, name, f, s * (if (k.label.length > 1) 0.32f else if (k.top.isNotEmpty()) 0.46f else 0.56f), main)
         }
     }
 
@@ -483,6 +515,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         for (k in fingers.values) if (k.code >= HomeLook.COMBO) { now += 6; now += k.code - HomeLook.COMBO } else if (k.code >= 0) now += sent.getOrPut(k) { codeNow(k) }
         sent.keys.retainAll(fingers.values.toSet())
         if (!look.ascii) now += latched
+        if (look.hasMouse) { if (capitals) now += 57; if (mouseHeld) j = j or HomeLook.MOUSE }
         for (i in smallAt.values) if (i < 3) now += smallCodes[i]
         // letting go first: a slide from one key to the next never holds both
         for (k in down.toList()) if (k !in now) { down.remove(k); onKey?.invoke(k, false) }
@@ -490,7 +523,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         if (j != joy) { joy = j; onJoy?.invoke(j) }
         postInvalidate()
     }
-    private fun letGo() { for (k in fingers.values) k.down = false; fingers.clear(); padAt.clear(); smallAt.clear(); latched.clear(); padMask = 0; press() }
+    private fun letGo() { for (k in fingers.values) k.down = false; fingers.clear(); padAt.clear(); smallAt.clear(); latched.clear(); padMask = 0; mouseId = -1; mouseHeld = false; removeCallbacks(holdMouse); press() }
 
     private fun parts(x: Float, y: Float): Int {
         val ax = x - dx; val ay = y - dy; val d = hypot(ax, ay)
@@ -504,10 +537,43 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
     private fun near(r: RectF, x: Float, y: Float) = r.around(x, y, r.height() * 0.08f)
     private fun keyAt(x: Float, y: Float) = if (boardOn) all.firstOrNull { it.rect.around(x, y, u * 0.04f) } else null
 
+    // ---- the mouse: drag over the picture to move it, tap to click, hold still (or put a second finger down) to press its button and drag ----
+    private var mouseId = -1; private var mx = 0f; private var my = 0f; private var far = 0f; private var mouseHeld = false; private var second = -1
+    private val holdMouse = Runnable { if (mouseId >= 0 && far < width * 0.02f) { mouseHeld = true; performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); press() } }
+    private val freeMouse = Runnable { mouseHeld = false; press() }
+    private fun mouse(e: MotionEvent): Boolean {
+        val i = e.actionIndex; val id = e.getPointerId(i)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (!screen.contains(e.getX(i), e.getY(i))) return false
+                removeCallbacks(freeMouse)
+                if (mouseId < 0) { mouseId = id; mx = e.getX(i); my = e.getY(i); far = 0f; mouseHeld = false; press(); postDelayed(holdMouse, 380) }
+                else if (second < 0) { second = id; removeCallbacks(holdMouse); mouseHeld = true; press() }
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val n = e.findPointerIndex(mouseId); if (mouseId < 0 || n < 0) return false
+                val x = e.getX(n); val y = e.getY(n); far += hypot(x - mx, y - my)
+                if (far > width * 0.012f) onMouse?.invoke((x - mx) * fw / screen.width(), (y - my) * fh / 2 / screen.height())
+                mx = x; my = y
+                return e.pointerCount == 1
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (id == second) { second = -1; mouseHeld = false; press(); return true }
+                if (id != mouseId) return false
+                mouseId = -1; second = -1; removeCallbacks(holdMouse)
+                if (mouseHeld) { mouseHeld = false; press() } else if (far < width * 0.012f) { mouseHeld = true; press(); postDelayed(freeMouse, 90) }
+                return true
+            }
+        }
+        return false
+    }
+
     override fun pictureArea(): RectF = screen
     override fun controlAt(x: Float, y: Float) = near(menuKey, x, y) || near(swapKey, x, y) || cassette.contains(x, y) || keyAt(x, y) != null || padOn && (parts(x, y) >= 0 || small.any { near(it, x, y) })
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (look.hasMouse && mouse(e)) return true
         val i = e.actionIndex; val id = e.getPointerId(i); val x = e.getX(i); val y = e.getY(i)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -555,13 +621,14 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         val n = when (keyCode) {
             KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_START -> if (look == HomeLook.ALICE32 || look == HomeLook.ALICE90) "ENTER" else "RETURN"
             KeyEvent.KEYCODE_SPACE -> "SPACE"
-            KeyEvent.KEYCODE_DEL -> when (look) { HomeLook.APPLE1 -> "_"; HomeLook.ABC80 -> "←"; HomeLook.PCW8256, HomeLook.PCW9512 -> "← DEL"; HomeLook.CPC464, HomeLook.CPC6128 -> "DEL"; else -> return 8 }
+            KeyEvent.KEYCODE_DEL -> when (look) { HomeLook.APPLE1 -> "_"; HomeLook.ABC80 -> "←"; HomeLook.PCW8256, HomeLook.PCW9512 -> "← DEL"; HomeLook.CPC464, HomeLook.CPC6128 -> "DEL"; HomeLook.APPLE2GS -> "DELETE"; else -> return 8 }
             KeyEvent.KEYCODE_FORWARD_DEL -> if (look.isCpc) "CLR" else "DEL →"
-            KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> if (look.isCpc) "COPY" else return -1
+            KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> if (look.isCpc) "COPY" else if (look == HomeLook.APPLE2GS) "OPTION" else return -1
+            KeyEvent.KEYCODE_META_LEFT, KeyEvent.KEYCODE_META_RIGHT -> if (look == HomeLook.APPLE2GS) "APPLE" else return -1
             KeyEvent.KEYCODE_CAPS_LOCK -> if (look.isCpc) "CAPS" else "LOCK"
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> if (look.ascii) return -1 else "SHIFT"
             KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> if (look.ascii) return -1 else if (look.library == "pcw") "ALT" else "CTRL"
-            KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_SELECT -> when { look.library == "pcw" -> "STOP"; look.isCpc -> "ESC"; look == HomeLook.APPLE1 -> "ESC"; look.ascii -> return 3; else -> "BREAK" }
+            KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_SELECT -> when { look.library == "pcw" -> "STOP"; look.isCpc || look == HomeLook.APPLE2GS -> "ESC"; look == HomeLook.APPLE1 -> "ESC"; look.ascii -> return 3; else -> "BREAK" }
             KeyEvent.KEYCODE_TAB -> "TAB"; KeyEvent.KEYCODE_INSERT -> "EXTRA"; KeyEvent.KEYCODE_MOVE_HOME -> "CAN"; KeyEvent.KEYCODE_MOVE_END -> "EXIT"
             KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_F2 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f1 f2"; KeyEvent.KEYCODE_F3, KeyEvent.KEYCODE_F4 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f3 f4"; KeyEvent.KEYCODE_F5, KeyEvent.KEYCODE_F6 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f5 f6"; KeyEvent.KEYCODE_F7, KeyEvent.KEYCODE_F8 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f7 f8"
             KeyEvent.KEYCODE_F12 -> "RESET"

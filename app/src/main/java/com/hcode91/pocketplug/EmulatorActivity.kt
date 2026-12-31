@@ -542,6 +542,7 @@ class EmulatorActivity : Activity() {
                     onMenu = { showMenu() }
                     onGames = { showHomeGames() }
                     onKeys = { chooseHomeKeys() }
+                    onMouse = { dx, dy -> synchronized(mouseLock) { mouseDx += dx; mouseDy += dy } }
                     onKeysShown = { on -> prefs.edit().putBoolean("${homeLib}_keys", on).apply() }
                     keysShown = prefs.getBoolean("${homeLib}_keys", true)
                 }
@@ -2684,11 +2685,15 @@ class EmulatorActivity : Activity() {
     /** the disk in the second drive */
     private var homeSecond: java.io.File? = null
     private var homeSaves = false
-    private val homeDrive2 get() = if (homeLib == "pcw" || homeLib == "cpc") 3 else 4
-    private val homeSwap get() = if (homeLib == "cpc") 1 else 2
+    private val homeDrive2 get() = if (homeLib == "pcw" || homeLib == "cpc" || homeLib == "iigs") 3 else 4
+    private val homeSwap get() = if (homeLib == "cpc" || homeLib == "iigs") 1 else 2
     private val homeFast get() = if (homeLib == "alice" || homeLib == "cpc") 4 else 5
     /** has a recorder that saves */
-    private val homeRec get() = homeLib != "pcw" && homeLib != "cpc"
+    private val homeRec get() = homeLib != "pcw" && homeLib != "cpc" && homeLib != "iigs"
+    /** the Apple IIGS keeps whole copies of the disks that were written to, under the same names */
+    private fun iigsSaves() = java.io.File(filesDir, "saves/apple2gs").apply { mkdirs() }
+    /** makes disk files of its own for saving */
+    private val homeOwnDisk get() = homeLib == "cpc" || homeLib == "iigs"
     /** where the CPC keeps what was written to a disk */
     private fun cpcSaves() = java.io.File(filesDir, "saves/cpc").apply { mkdirs() }
     private val PCW_SCREEN = arrayOf<CharSequence>("the machine's own", "green", "white")
@@ -2697,12 +2702,13 @@ class EmulatorActivity : Activity() {
     private fun homeOption(id: Int, v: Int) = synchronized(coreLock) { Native.setOption(handle, id, v) }
 
     private fun homeOptions() {
-        if (homeLib != "pcw") homeOption(homeFast, prefs.getInt("${homeLib}_fast", 1))
+        if (homeLib != "pcw" && homeLib != "iigs") homeOption(homeFast, prefs.getInt("${homeLib}_fast", 1))
         when (homeLib) {
             "alice" -> homeOption(5, prefs.getInt("alice_small", 0))
             "apple1" -> homeOption(4, prefs.getInt("apple1_quick", 0))
             "abc80" -> homeOption(7, prefs.getInt("abc80_ram", 0))
             "cpc" -> { synchronized(coreLock) { Native.mediaInsert(handle, 8, cpcSaves().absolutePath) }; homeOption(2, prefs.getInt("cpc_green", 0)) }
+            "iigs" -> { homeOption(3, prefs.getInt("iigs_mb", 4)); synchronized(coreLock) { Native.mediaInsert(handle, 8, iigsSaves().absolutePath) } }
             "pcw" -> homeOption(8, prefs.getInt("pcw_screen_${machine.id}", 0))
         }
     }
@@ -2741,6 +2747,11 @@ class EmulatorActivity : Activity() {
             return
         }
         homeGame = g; homeFile = f; homeSaves = false
+        if (homeLib == "iigs") {
+            // a game's second disk waits in the second drive
+            homeOption(2, prefs.getInt("iigs_slow_${f.name}", 0)); homeSecond = null
+            g.files.getOrNull(1)?.let { b -> if (synchronized(coreLock) { Native.mediaInsert(handle, 3, b.absolutePath) } == null) homeSecond = b }
+        }
         prefs.edit().putString("${homeLib}_game", f.name).apply()
         raGameFile(f)
         home?.let { v -> v.isDisc = g.isDisk; v.label = g.title; v.keys = v.look.parse(prefs.getString("${homeLib}_pad_${f.name}", null)) ?: v.look.sets[0] }
@@ -2751,6 +2762,7 @@ class EmulatorActivity : Activity() {
         if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
         if (homeGame?.files?.contains(f) != true) homeGame = homeGames.find(f)
         homeFile = f; homeSaves = false; home?.label = f.nameWithoutExtension
+        if (homeSecond == f) homeSecond = null
     }
     private fun secondHome(f: java.io.File?) {
         keepHome()
@@ -2762,14 +2774,14 @@ class EmulatorActivity : Activity() {
     }
     /** a new disk of its own for saving; its file appears when something is saved on it */
     private fun newHomeDisk(second: Boolean) {
-        var n = 1; while (java.io.File(homeGames.dir, "Save disk $n.dsk").exists()) n++
-        val f = java.io.File(homeGames.dir, "Save disk $n.dsk")
+        var n = 1; val x = if (homeLib == "iigs") "po" else "dsk"; while (java.io.File(homeGames.dir, "Save disk $n.$x").exists()) n++
+        val f = java.io.File(homeGames.dir, "Save disk $n.$x")
         keepHome()
-        if (homeLib == "cpc") f.writeBytes(C64Games.blankCpcDisk())
-        val err = synchronized(coreLock) { Native.mediaInsert(handle, if (second) homeDrive2 else homeSwap, if (homeLib == "cpc") f.absolutePath else "") }
+        if (homeOwnDisk) f.writeBytes(if (homeLib == "iigs") C64Games.blankProdos() else C64Games.blankCpcDisk())
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, if (second) homeDrive2 else homeSwap, if (homeOwnDisk) f.absolutePath else "") }
         if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
         if (second) homeSecond = f else { homeFile = f; homeGame = C64Games.Game(f.nameWithoutExtension, listOf(f)); home?.label = f.nameWithoutExtension; home?.isDisc = true }
-        Toast.makeText(this, if (homeLib == "cpc") "${f.nameWithoutExtension} is in, ready for SAVE" else "A new disk is in. It's kept once something is saved on it.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, if (homeLib == "iigs") "${f.nameWithoutExtension} is in: an empty ProDOS disk called SAVES" else if (homeLib == "cpc") "${f.nameWithoutExtension} is in, ready for SAVE" else "A new disk is in. It's kept once something is saved on it.", Toast.LENGTH_LONG).show()
     }
 
     private fun setHomeKeys(k: HomeLook.Keys) {
@@ -2786,7 +2798,7 @@ class EmulatorActivity : Activity() {
     }
     private fun oneHomeKey() {
         val v = home ?: return; val now = v.keys
-        val more = if (v.look.isCpc) (0..5).map { "Joystick " + v.look.nameOf(HomeLook.JOY + it) to HomeLook.JOY + it } else if (v.look.drives) (0..4).map { "Joystick " + v.look.nameOf(HomeLook.JOY + it) to HomeLook.JOY + it } else emptyList()
+        val more = if (v.look.isCpc || v.look.hasMouse) (0..5).map { "Joystick " + v.look.nameOf(HomeLook.JOY + it) to HomeLook.JOY + it } else if (v.look.drives) (0..4).map { "Joystick " + v.look.nameOf(HomeLook.JOY + it) to HomeLook.JOY + it } else emptyList()
         townsMenu("Which part of the pad?", HomeLook.PARTS.mapIndexed { i, p -> "$p: ${v.look.nameOf(now.codes[i])}" to {
             townsMenu("$p presses", (v.look.names + more).map { (n, code) -> n to { setHomeKeys(HomeLook.Keys("My own", now.codes.copyOf().also { it[i] = code })); oneHomeKey() } })
         } } + ("Done" to {}))
@@ -2795,9 +2807,9 @@ class EmulatorActivity : Activity() {
     private fun showHomeGames(find: String = "") {
         val games = homeGames.list()
         val items = ArrayList<Pair<String, () -> Unit>>()
-        val disks = homeLib == "pcw" || homeLib == "cpc" && RomStore.present(this, machine).any { it.name == "cpcados.rom" } || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
+        val disks = homeLib == "pcw" || homeLib == "iigs" || homeLib == "cpc" && RomStore.present(this, machine).any { it.name == "cpcados.rom" } || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
         if (find.isEmpty()) {
-            items += "Add ${if (homeLib == "apple1") "programs" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
+            items += "Add ${if (homeLib == "apple1") "programs" else if (homeLib == "iigs") "disks" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
             if (homeLib == "pcw" && C64Games.systemFiles("pcw", homeGames.dir).isEmpty()) items += "Many games need a CP/M Plus disk: add one here" to { pickHome() }
             if (homeLib == "apple1" && Native.mediaActivity(handle) and 16 == 0) items += "Most programs need Apple I BASIC: add its tape here" to { pickHome() }
             homeGame?.let { g -> if (g.files.size > 1) for (f in g.files) items += "Put in ${f.nameWithoutExtension}" to { swapHome(f) } }
@@ -2812,17 +2824,23 @@ class EmulatorActivity : Activity() {
         for (g in games) if (g.title.contains(find, true)) items += ("Play ${g.title}" + if (g.files.size > 1) "  (${g.files.size} ${if (g.isDisk) "disks" else "tapes"})" else "") to { playHome(g) }
         if (find.isEmpty()) {
             if (homeGame != null) items += "Take everything out" to {
-                keepHome(); synchronized(coreLock) { if (homeLib == "cpc") Native.mediaInsert(handle, 0, "") else { Native.mediaEject(handle, 0); if (homeRec) Native.mediaEject(handle, 1); Native.reset(handle) }; if (raOn) Native.raUnloadGame(handle) }
-                homeGame = null; homeFile = null; home?.label = null; prefs.edit().remove("${homeLib}_game").apply()
+                keepHome(); synchronized(coreLock) { if (homeOwnDisk) Native.mediaInsert(handle, 0, "") else { Native.mediaEject(handle, 0); if (homeRec) Native.mediaEject(handle, 1); Native.reset(handle) }; if (raOn) Native.raUnloadGame(handle) }
+                homeGame = null; homeFile = null; home?.label = null; if (homeLib == "iigs") homeSecond = null; prefs.edit().remove("${homeLib}_game").apply()
             }
+            if (homeLib == "iigs") homeGame?.takeIf { g -> g.files.any { java.io.File(iigsSaves(), it.name).exists() } }?.let { g -> items += "Put this game's disks back as they were..." to {
+                paused = true
+                AlertDialog.Builder(this).setTitle(g.title).setMessage("Everything that was saved on its disks goes, and it starts again from the files you added.")
+                    .setPositiveButton("Put them back") { _, _ -> synchronized(coreLock) { Native.mediaInsert(handle, 0, "") }; homeSecond = null; homeGame = null; g.files.forEach { java.io.File(iigsSaves(), it.name).delete() }; playHome(g); paused = false }
+                    .setNegativeButton("Keep them") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+            } }
             if (games.isNotEmpty()) items += "Delete a game from the app..." to {
                 townsMenu("Delete which?", games.map { g -> g.title to {
                     paused = true
                     AlertDialog.Builder(this).setTitle("Delete ${g.title}?").setMessage("Its copy in PocketPlug goes, with anything you saved in it. The file you added it from stays.")
                         .setPositiveButton("Delete") { _, _ ->
-                            if (homeGame?.files == g.files) { homeGame = null; homeFile = null; home?.label = null; prefs.edit().remove("${homeLib}_game").apply() }
-                            if (homeSecond in g.files) homeSecond = null
-                            g.files.forEach { if (homeLib == "cpc") java.io.File(cpcSaves(), it.name + ".sav").delete() else if (!g.isDisk) homeTape(it).delete(); it.delete() }; paused = false
+                            if (homeGame?.files == g.files) { if (homeLib == "iigs") { synchronized(coreLock) { Native.mediaInsert(handle, 0, "") }; homeSecond = null }; homeGame = null; homeFile = null; home?.label = null; prefs.edit().remove("${homeLib}_game").apply() }
+                            if (homeSecond in g.files) { if (homeLib == "iigs") synchronized(coreLock) { Native.mediaEject(handle, 3) }; homeSecond = null }
+                            g.files.forEach { if (homeLib == "cpc") java.io.File(cpcSaves(), it.name + ".sav").delete() else if (homeLib == "iigs") java.io.File(iigsSaves(), it.name).delete() else if (!g.isDisk) homeTape(it).delete(); it.delete() }; paused = false
                         }
                         .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
                 } })
@@ -2832,7 +2850,7 @@ class EmulatorActivity : Activity() {
     }
     private fun showHomeDisks(games: List<C64Games.Game>) {
         val all = games.filter { it.isDisk }.flatMap { it.files }
-        val b = if (homeLib != "abc80") "B" else "1"; val a = if (homeLib != "abc80") "A" else "0"
+        val b = if (homeLib == "iigs") "2" else if (homeLib != "abc80") "B" else "1"; val a = if (homeLib == "iigs") "1" else if (homeLib != "abc80") "A" else "0"
         townsMenu("Disks", listOf<Pair<String, () -> Unit>>(
             "Change the disk in drive $a..." to { townsMenu("Drive $a", all.map { f -> f.nameWithoutExtension to { swapHome(f) } }) },
             "New disk in drive $a" to { newHomeDisk(false) },
@@ -4333,7 +4351,7 @@ class EmulatorActivity : Activity() {
                     if (held and 0x400 != 0) synchronized(mouseLock) { mouseDx -= sp }
                     if (held and 0x800 != 0) synchronized(mouseLock) { mouseDx += sp }
                 }
-                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98 || machine.skin == Skin.CLICKSTART || towns != null) {
+                if (machine.skin == Skin.DESKTOP_3B1 || machine.skin == Skin.ACORN || machine.skin == Skin.KIDS_LAPTOP || machine.skin == Skin.PC98 || machine.skin == Skin.CLICKSTART || towns != null || home?.look?.hasMouse == true) {
                     // a gamepad's right stick moves the FM TOWNS's mouse
                     if (townsStickX != 0f || townsStickY != 0f) synchronized(mouseLock) { mouseDx += townsStickX * 6f; mouseDy += townsStickY * 6f }
                     val (dx, dy) = synchronized(mouseLock) { (mouseDx to mouseDy).also { mouseDx = 0f; mouseDy = 0f } }
@@ -4382,7 +4400,7 @@ class EmulatorActivity : Activity() {
                 towns?.indicators = Native.mediaActivity(handle)
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
-                home?.let { v -> val a = Native.mediaActivity(handle); v.activity = if (v.look.isCpc) (a shr 30 and 1) or (a shr 29 and 1 shl 2) else a }
+                home?.let { v -> val a = Native.mediaActivity(handle); v.activity = if (v.look.isCpc || v.look.hasMouse) (a shr 30 and 1) or (a shr 29 and 1 shl 2) else a }
                 if (classic != null || cd32 != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
                 // MSX games change between 50 and 60 pictures a second
                 if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
@@ -5370,6 +5388,14 @@ class EmulatorActivity : Activity() {
         home?.let { v ->
             items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib == "alice") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
             homeGame?.let { g -> items += "Start ${g.title} again" to { homeOption(1, 1) } }
+            if (homeLib == "iigs") {
+                items += "Open the Control Panel (Control-Apple-Escape)" to { for (k in intArrayOf(54, 55, 53)) keyQueue.add(k or 0x100); v.postDelayed({ for (k in intArrayOf(53, 55, 54)) keyQueue.add(k) }, 120) }
+                items += "Control-Reset" to { homeOption(4, 1) }
+                homeFile?.let { f -> val slow = prefs.getInt("iigs_slow_${f.name}", 0)
+                    items += (if (slow == 1) "Speed: 1 MHz, as an Apple II (tap for 2.8 MHz)" else "Speed: 2.8 MHz (tap for 1 MHz, for games that run too fast)") to { prefs.edit().putInt("iigs_slow_${f.name}", 1 - slow).apply(); homeOption(2, 1 - slow) } }
+                val mb = prefs.getInt("iigs_mb", 4)
+                items += "Added memory: $mb MB..." to { townsMenu("Added memory (starts again)", listOf(0, 1, 2, 4, 8).map { n -> (if (n == mb) "● " else "") + "$n MB" to { prefs.edit().putInt("iigs_mb", n).apply(); homeOption(3, n) } }) }
+            }
             if (homeLib == "cpc") {
                 if (homeGame?.let { C64Games.ext(it.files[0].name) } == "cdt") {
                     items += "Tape: press PLAY" to { homeOption(3, 1) }
@@ -5882,6 +5908,12 @@ class EmulatorActivity : Activity() {
             if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
                 val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
                 val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                if (v.look.hasMouse) {
+                    // the right stick is the mouse; the left one the joystick, all of its way, while the pad is one
+                    fun dead(a: Float) = if (kotlin.math.abs(a) < 0.15f) 0f else a
+                    townsStickX = dead(event.getAxisValue(android.view.MotionEvent.AXIS_Z)); townsStickY = dead(event.getAxisValue(android.view.MotionEvent.AXIS_RZ)) * 0.5f
+                    if (v.keys.codes[0] == HomeLook.JOY) { Native.setAnalog(handle, 0, dead(x), dead(y)); stickMask = 0; v.externalMask = keyInputs; return true }
+                }
                 val m = (if (y < -0.5f) 1 else 0) or (if (y > 0.5f) 2 else 0) or (if (x < -0.5f) 4 else 0) or (if (x > 0.5f) 8 else 0)
                 if (v.look.isCpc && c64Player(event.deviceId) != 0) { msxPad2 = msxPad2 and 0x30 or m; setTouch(2, msxPad2 shl 16) } else { stickMask = m; v.externalMask = keyInputs or stickMask }
                 return true

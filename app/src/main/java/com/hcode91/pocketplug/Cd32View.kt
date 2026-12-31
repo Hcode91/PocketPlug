@@ -11,8 +11,8 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * The Amiga CD32, drawn from descriptions and without names: a dark grey console with a round lid for the disc, and its pad with four coloured
- * buttons, a play button and one on each shoulder. Upright a television stands over the console, whose lid tells the game (tap: menu) and whose
+ * The Amiga CD32 after a photo, without its names: a dark grey console with a round lid for the disc and ribs beside it, and its horseshoe of a pad
+ * with four coloured buttons, a play button and one on each shoulder. Upright a television stands over the console, whose lid tells the game (tap: menu) and whose
  * RESET works, with the pad under it; sideways the picture is between the halves of the pad.
  *
  * Bits as in cores/amiga/amiga.h: red 0, green 1, play 3, up 4, down 5, left 6, right 7, blue 8, yellow 9, left shoulder 10, right 11.
@@ -43,7 +43,7 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
     }
 
     private class B(val name: String, val bit: Int, val a: Long, val z: Long, val wide: Boolean = false) { var x = 0f; var y = 0f; var r = 0f }
-    private val buttons = listOf(B("RED", 0x001, 0xFFF0463A, 0xFFA31C14), B("BLUE", 0x100, 0xFF4A86F0, 0xFF1E479C), B("GREEN", 0x002, 0xFF3FBF5C, 0xFF1D7433), B("YELLOW", 0x200, 0xFFF6D046, 0xFFB38C12),
+    private val buttons = listOf(B("RED", 0x001, 0xFFF24A4E, 0xFFC02A30), B("BLUE", 0x100, 0xFF3E78CC, 0xFF1F4F9C), B("GREEN", 0x002, 0xFF45C795, 0xFF239068), B("YELLOW", 0x200, 0xFFFFD23C, 0xFFD39F10),
         B("PLAY", 0x008, 0xFF6A6D73, 0xFF3A3C41, true), B("L", 0x400, 0xFF6A6D73, 0xFF3A3C41, true), B("R", 0x800, 0xFF6A6D73, 0xFF3A3C41, true))
 
     private fun c(v: Long) = v.toInt()
@@ -60,6 +60,9 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
 
     private fun put(i: Int, x: Float, y: Float, r: Float) { buttons[i].x = x; buttons[i].y = y; buttons[i].r = r }
 
+    /** green and yellow over the larger red and blue */
+    private fun four(x: Float, y: Float, r: Float) { val d = r * 1.16f; put(2, x - d, y - d, r); put(3, x + d, y - d, r); put(0, x - d, y + d, r * 1.12f); put(1, x + d, y + d, r) }
+
     override fun onSizeChanged(vw: Int, vh: Int, ow: Int, oh: Int) {
         held.clear(); update()
         val w = vw.toFloat(); val h = vh.toFloat(); val g = minOf(w, h) * 0.012f
@@ -70,18 +73,17 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
             val room = h - box.bottom - g * 2; val k = minOf(room, w * 0.68f); val t = box.bottom + g + (room - k) / 2
             pad.set(w * 0.012f, t, w * 0.988f, t + k)
             val l = pad.left; val pwid = pad.width(); val r = minOf(pwid * 0.066f, k * 0.115f)
-            dr = minOf(pwid * 0.165f, k * 0.28f); dx = l + pwid * 0.22f; dy = t + k * 0.5f
-            val bx = l + pwid * 0.775f; val by = t + k * 0.5f; val d = r * 1.5f
-            put(0, bx, by + d, r); put(1, bx + d, by, r); put(2, bx - d, by, r); put(3, bx, by - d, r)
-            put(4, l + pwid * 0.5f, t + k * 0.5f, r * 0.8f); put(5, dx, t + k * 0.1f, r * 0.75f); put(6, bx, t + k * 0.1f, r * 0.75f)
+            dr = minOf(pwid * 0.145f, k * 0.25f); dx = l + pwid * 0.175f; dy = t + k * 0.47f
+            val bx = l + pwid * 0.82f; val by = t + k * 0.46f; four(bx, by, r)
+            put(4, l + pwid * 0.5f, t + k * 0.72f, r * 0.8f); put(5, dx, t + k * 0.075f, r * 0.75f); put(6, bx, t + k * 0.075f, r * 0.75f)
         } else {
             val sh = minOf(h * 0.86f, w * (if (w > h * 1.5f) 0.6f else 0.5f) * 0.75f); val sw = sh / 0.75f; val e = g * 1.3f
             screen.set(w / 2 - sw / 2, g + e, w / 2 + sw / 2, g + e + sh); tv.set(screen.left - e, g, screen.right + e, screen.bottom + e)
             box.set(tv.left, tv.bottom + g * 0.8f, tv.right, minOf(h - g * 0.6f, tv.bottom + g + h * 0.12f)); pad.setEmpty()
-            val s = tv.left; val r = minOf(s * 0.15f, h * 0.1f); val d = r * 1.65f
+            val s = tv.left; val r = minOf(s * 0.18f, h * 0.11f)
             dr = minOf(s * 0.42f, h * 0.27f); dx = s * 0.5f; dy = h * 0.55f
             val bx = tv.right + s * 0.5f; val by = h * 0.53f
-            put(0, bx, by + d, r); put(1, bx + d, by, r); put(2, bx - d, by, r); put(3, bx, by - d, r)
+            four(bx, by, r)
             val p = minOf(s * 0.2f, h * 0.055f)
             put(4, bx, h * 0.92f, p); put(5, s * 0.5f, h * 0.13f, p); put(6, bx, h * 0.13f, p)
         }
@@ -101,35 +103,42 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
         backdrop(cv, c(0xFF2D3040)); val m = minOf(width, height).toFloat(); val on = mask or externalMask
         slab(cv, tv, m * 0.025f, c(0xFF2B2D30), c(0xFF17181A)); paint.color = Color.BLACK; cv.drawRoundRect(screen, m * 0.008f, m * 0.008f, paint)
         frame.setPixels(px, 0, fw, 0, 0, pw, ph); cv.drawBitmap(frame, Rect(0, 0, pw, ph), screen, smooth)
-        // the console: its lid with the disc under a window, the game's name on it
-        val w = box.width(); val h = box.height()
-        slab(cv, box, h * 0.12f, c(0xFF63666D), c(0xFF33353A))
-        val o = RectF(box.centerX() - w * 0.26f, box.top + h * 0.05f, box.centerX() + w * 0.26f, box.top + h * 0.95f)
-        paint.color = c(0xFF4B4E55); cv.drawOval(o, paint); line.color = c(0xFF7E828A); line.strokeWidth = maxOf(1f, h * 0.014f); cv.drawOval(o, line)
-        val i = RectF(o).apply { inset(o.width() * 0.09f, o.height() * 0.09f) }
-        paint.shader = SweepGradient(i.centerX(), i.centerY(), intArrayOf(c(0xFFB9C4D8), c(0xFFE8D8F0), c(0xFF9FB8C8), c(0xFFDCE8D0), c(0xFFB9C4D8)), null); cv.drawOval(i, paint); paint.shader = null
-        val l = RectF(i.left + i.width() * 0.06f, i.centerY() - h * 0.14f, i.right - i.width() * 0.06f, i.centerY() + h * 0.14f)
-        paint.color = c(0xE6202228); cv.drawRoundRect(l, h * 0.05f, h * 0.05f, paint); text.color = Color.WHITE; fit(cv, label ?: "NO DISC", l.centerX(), l.centerY(), l.width() * 0.92f, h * 0.16f)
-        text.color = c(0xFFE4E6EA); fit(cv, "≡ MENU", box.left + w * 0.12f, box.top + h * 0.74f, w * 0.18f, h * 0.17f)
-        paint.color = c(0xFF46D46A); cv.drawCircle(box.left + w * 0.06f, box.top + h * 0.28f, h * 0.035f, paint); paint.color = c(0xFFFFA63A); cv.drawCircle(box.left + w * 0.1f, box.top + h * 0.28f, h * 0.035f, paint)
-        slab(cv, reset, h * 0.06f, c(0xFF82868E), c(0xFF53565D)); text.color = Color.WHITE; fit(cv, "RESET", reset.centerX(), reset.centerY(), reset.width() * 0.8f, reset.height() * 0.55f)
+        // the console from above: the round lid with its dark window over the disc on the left, ribs, RESET and the volume on the right
+        val w = box.width(); val h = box.height(); val split = box.left + w * 0.6f
+        slab(cv, box, h * 0.05f, c(0xFF55585B), c(0xFF35373A))
+        line.color = c(0xFF1C1D1F); line.strokeWidth = maxOf(1f, h * 0.014f); cv.drawLine(split, box.top, split, box.bottom, line)
+        val o = RectF(box.left + w * 0.05f, box.top + h * 0.06f, split - w * 0.05f, box.top + h * 0.94f)
+        slab(cv, o, o.height() / 2, c(0xFF4B4E51), c(0xFF3E4043)); line.color = c(0xFF66696D); cv.drawRoundRect(o, o.height() / 2, o.height() / 2, line)
+        val win = RectF(o.left + o.width() * 0.07f, o.top + o.height() * 0.3f, o.right - o.width() * 0.07f, o.bottom - o.height() * 0.08f)
+        cv.save(); cv.clipPath(Path().apply { moveTo(win.left, win.top); quadTo(win.centerX(), win.top + win.height() * 0.05f, win.right, win.top); quadTo(win.right - win.width() * 0.04f, win.bottom, win.centerX(), win.bottom); quadTo(win.left + win.width() * 0.04f, win.bottom, win.left, win.top); close() })
+        cv.drawColor(c(0xFF0B0B0D)); if (label != null) { paint.color = Color.BLACK; paint.shader = SweepGradient(o.centerX(), o.centerY(), intArrayOf(c(0x50B9C4D8), c(0x70E8D8F0), c(0x409FB8C8), c(0x60DCE8D0), c(0x50B9C4D8)), null); cv.drawOval(o, paint); paint.shader = null }
+        text.color = Color.WHITE; fit(cv, label ?: "NO DISC", win.centerX(), win.top + win.height() * 0.42f, win.width() * 0.84f, h * 0.17f); cv.restore()
+        line.color = c(0xFF232527); line.strokeWidth = maxOf(1f, h * 0.02f)
+        for (i in 0..6) { val y = box.top + h * (0.1f + i * 0.055f); cv.drawLine(split + w * 0.02f, y, box.right - w * 0.015f, y, line) }
+        text.color = c(0xFFE4E6EA); fit(cv, "≡ MENU", split + w * 0.1f, reset.centerY(), w * 0.14f, h * 0.15f)
+        paint.color = c(0xFF46D46A); cv.drawRect(split + w * 0.04f, box.top + h * 0.54f, split + w * 0.08f, box.top + h * 0.565f, paint); paint.color = c(0xFFFFA63A); cv.drawRect(split + w * 0.1f, box.top + h * 0.54f, split + w * 0.14f, box.top + h * 0.565f, paint)
+        slab(cv, reset, reset.height() / 2, c(0xFF6B6E72), c(0xFF4A4D50)); text.color = Color.WHITE; fit(cv, "RESET", reset.centerX(), reset.centerY(), reset.width() * 0.8f, reset.height() * 0.5f)
         if (!pad.isEmpty) {
             val pwid = pad.width(); val k = pad.height(); val x = pad.left; val y = pad.top
+            // two grips that stand up, and the bow between them
             val p = Path().apply {
-                moveTo(x + pwid * 0.2f, y + k * 0.14f); lineTo(x + pwid * 0.8f, y + k * 0.14f)
-                cubicTo(x + pwid * 0.98f, y + k * 0.14f, x + pwid * 1.02f, y + k * 0.55f, x + pwid * 0.97f, y + k * 0.84f); quadTo(x + pwid * 0.92f, y + k * 1.04f, x + pwid * 0.78f, y + k * 0.92f)
-                quadTo(x + pwid * 0.5f, y + k * 0.66f, x + pwid * 0.22f, y + k * 0.92f); quadTo(x + pwid * 0.08f, y + k * 1.04f, x + pwid * 0.03f, y + k * 0.84f)
-                cubicTo(x - pwid * 0.02f, y + k * 0.55f, x + pwid * 0.02f, y + k * 0.14f, x + pwid * 0.2f, y + k * 0.14f); close()
+                moveTo(x + pwid * 0.05f, y + k * 0.14f); lineTo(x + pwid * 0.325f, y + k * 0.11f); quadTo(x + pwid * 0.37f, y + k * 0.11f, x + pwid * 0.37f, y + k * 0.2f); lineTo(x + pwid * 0.35f, y + k * 0.4f)
+                quadTo(x + pwid * 0.345f, y + k * 0.5f, x + pwid * 0.395f, y + k * 0.5f); quadTo(x + pwid * 0.5f, y + k * 0.54f, x + pwid * 0.605f, y + k * 0.5f); quadTo(x + pwid * 0.655f, y + k * 0.5f, x + pwid * 0.65f, y + k * 0.4f)
+                lineTo(x + pwid * 0.63f, y + k * 0.2f); quadTo(x + pwid * 0.63f, y + k * 0.11f, x + pwid * 0.675f, y + k * 0.11f); lineTo(x + pwid * 0.95f, y + k * 0.14f)
+                quadTo(x + pwid * 0.985f, y + k * 0.16f, x + pwid * 0.99f, y + k * 0.28f); lineTo(x + pwid, y + k * 0.66f); quadTo(x + pwid, y + k * 0.82f, x + pwid * 0.93f, y + k * 0.86f)
+                cubicTo(x + pwid * 0.7f, y + k * 0.99f, x + pwid * 0.3f, y + k * 0.99f, x + pwid * 0.07f, y + k * 0.86f); quadTo(x, y + k * 0.82f, x, y + k * 0.66f); lineTo(x + pwid * 0.01f, y + k * 0.28f)
+                quadTo(x + pwid * 0.015f, y + k * 0.16f, x + pwid * 0.05f, y + k * 0.14f); close()
             }
             for (b in buttons.takeLast(2)) button(cv, b, on and b.bit != 0)
             cv.save(); cv.translate(0f, k * 0.02f); paint.color = c(0x66000000); cv.drawPath(p, paint); cv.restore()
-            paint.color = Color.BLACK; paint.shader = LinearGradient(0f, y, 0f, pad.bottom, c(0xFF5C5F66), c(0xFF2E3035), Shader.TileMode.CLAMP); cv.drawPath(p, paint); paint.shader = null
+            paint.color = Color.BLACK; paint.shader = LinearGradient(0f, y, 0f, pad.bottom, c(0xFF5F6365), c(0xFF3C3F41), Shader.TileMode.CLAMP); cv.drawPath(p, paint); paint.shader = null
+            line.color = c(0xFF2C2E30); line.strokeWidth = maxOf(1f, k * 0.006f); for (q in floatArrayOf(0.36f, 0.64f)) cv.drawLine(x + pwid * q, y + k * 0.49f, x + pwid * q, y + k * 0.94f, line)
             line.color = c(0xFF7A7E86); line.strokeWidth = maxOf(1f, k * 0.008f); cv.drawPath(p, line)
         }
-        paint.color = c(0xFF1D1F23); cv.drawCircle(dx, dy, dr * 1.06f, paint); slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(0xFF4C4F56), c(0xFF2B2D32))
+        paint.color = c(0xFF1D1F23); cv.drawCircle(dx, dy, dr * 1.06f, paint); slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(0xFF2C2D2F), c(0xFF1A1B1C))
         for ((n, b) in intArrayOf(UP, RIGHT, DOWN, LEFT).withIndex()) {
-            cv.save(); cv.rotate(90f * n, dx, dy); paint.color = if (on and b != 0) c(0xFFFFC860) else c(0xFFB4B8C0); val y = dy - dr * 0.68f; val s = dr * 0.16f
-            cv.drawPath(Path().apply { moveTo(dx, y - s); lineTo(dx + s, y + s * 0.6f); lineTo(dx - s, y + s * 0.6f); close() }, paint); cv.restore()
+            cv.save(); cv.rotate(90f * n, dx, dy); paint.color = if (on and b != 0) c(0xFFFFC860) else c(0xFF5A5D60); val y = dy - dr * 0.68f; val s = dr * 0.16f
+            cv.drawCircle(dx, y, s * 0.8f, paint); cv.restore()
         }
         for (b in if (pad.isEmpty) buttons else buttons.dropLast(2)) button(cv, b, on and b.bit != 0)
     }
