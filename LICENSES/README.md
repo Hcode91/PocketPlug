@@ -96,6 +96,10 @@ Individual files keep their own SPDX tags:
 | `tools/unspdasm/*` | GPL-2.0-or-later | MAME's u'nSP disassembler (Segher Boessenkool, David Haywood) with a small command-line front end, for looking at GeneralPlus code |
 | `app/src/main/cpp/cores/chess/bup.*` | GPL-2.0-or-later | Port of MAME's hegenerglaser/mm2.cpp B&P configuration with mboard.cpp and mdisplay1.cpp (Dirk Verwiebe, Cowering, hap, BSD-3) |
 | `app/src/main/cpp/cores/electron/*` | GPL-2.0-or-later | PocketPlug's Acorn Electron and BT Merlin M2105 core, written after MAME's acorn/electron.cpp, electron_ula.cpp (Wilbert Pol, Nigel Barnes) and bus/electron/m2105.cpp (Nigel Barnes), BSD-3; the 2681 counter after MAME's mc68681.cpp |
+| `app/src/main/cpp/third_party/cap32/*` | GPL-2.0-or-later (libretro parts MIT) | Caprice32 (Ulrich Doewich and others), with PocketPlug's own front end (`pp/`) in place of libretro-cap32's, without the CPC's ROMs; see UPSTREAM.txt |
+| `app/src/main/cpp/cores/cpc/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
+| `app/src/main/cpp/third_party/uae/*` | GPL-2.0-or-later (7-Zip parts public domain, zlib, libchdr and zstd BSD, libretro parts MIT) | PUAE, the libretro edition of UAE / WinUAE (Bernd Schmidt, Toni Wilen and others), without the AROS and HRTmon ROMs, the WHDLoad package and recorded sounds; see UPSTREAM.txt |
+| `app/src/main/cpp/cores/amiga/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
 | `app/src/main/cpp/cores/arcadia/*` | GPL-2.0-or-later | PocketPlug's Arcadia 2001 core, written after MAME's arcadia/arcadia.cpp, arcadia_v.cpp and arcadia_a.cpp (Peter Trauner, David Viens; GPL-2.0+) and bus/arcadia (Fabio Priuli, BSD-3) |
 | `app/src/main/cpp/cores/alice/*`, `app/src/main/cpp/common/ef9345.h` | GPL-2.0-or-later | PocketPlug's Alice 32 / 90 core, written after MAME's trs/mc10.cpp (BSD-3) and video/ef9345.cpp (GPL-2.0+) |
 | `app/src/main/cpp/cores/apple1/*` | BSD-3-Clause | PocketPlug's Apple I core, written after MAME's apple/apple1.cpp and bus/a1bus/a1cassette.cpp (R. Belmont) |

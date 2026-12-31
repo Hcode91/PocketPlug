@@ -1,0 +1,6 @@
+https://github.com/libretro/libretro-uae (PUAE, 2021 and later branch) at 5f08f5b3f54f30417d88485f37a9bccb2cb2201c
+
+Left out: the AROS ROMs, the HRTmon ROM, the WHDLoad package, the drive's recorded noises, the FMV module's MPEG decoder, and the
+processor cores of the MMU and JIT modes (cpuemu 31-35, 40, 50; their tables in cpustbl.c are empty).
+The boot ROM of the DSP3210 chip and the test card picture are left out too (sources/src/dsp3210, sources/src/test_card.c).
+Added: pp/, CMakeLists.txt.

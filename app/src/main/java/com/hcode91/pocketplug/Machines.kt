@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER }
+enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32 }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -100,7 +100,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32 -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -198,6 +198,12 @@ private val ABC80_SETUP = listOf(
     "The computer is Swedish: Ä Ö Å Ü É stand where [ \\ ] ^ @ are elsewhere, and LOCK changes between capitals and small letters.",
     "The fourth small key by the pad chooses what the pad presses, kept for each game.",
     "Programs for the ABC 800 don't run on it.",
+)
+private val CPC_SETUP = listOf(
+    "Tap GAMES and add disks (.dsk), tapes (.cdt), snapshots (.sna) or a .zip. They load and start by themselves.",
+    "The pad is the joystick. The fourth small key by it chooses keys instead (Q A O P, the cursor keys, your own), kept for each game.",
+    "What a game saves on its disk is kept beside it: your .dsk file isn't changed. Disks... in the list has a second drive and empty disks.",
+    "On the CPC 464 disks need cpcados.rom as well, which is in cpc6128.zip.",
 )
 private val PCW_SETUP = listOf(
     "Tap the drive and add disks (.dsk or .zip). Games with a start of their own begin by themselves.",
@@ -5840,6 +5846,26 @@ object Machines {
             setup = ARCADIA_SETUP,
         ),
         MachineDef(
+            id = "cd32",
+            title = "Commodore Amiga CD32",
+            subtitle = "1993: the Amiga as a console, with a CD drive and a pad with four coloured buttons. Discs as .chd or a .zip of their .cue and .bin, two players with two gamepads, "
+                + "saved games in the console's memory, save states. Import cd32.zip, then add discs. Runs on PUAE (MAME set: cd32)",
+            chip = "Motorola 68EC020 @ 14 MHz, AGA chips, Akiko, 2 MB (PUAE)",
+            region = "Europe",
+            year = "1993",
+            roms = listOf(RomSpec("391640-03.u6a", 0x100000L, 0xd3837ae4L)),
+            skin = Skin.CD32,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 900L shl 20,
+            cartDisc = true,
+            builtInGame = "Without a disc",
+            setup = listOf(
+                "Add a game as one file: a .chd, an .iso, or a .zip with its .cue and .bin files in it. The zip is unpacked when it's added.",
+                "Red is the main button. On a gamepad A is red, B blue, X green and Y yellow, Start is play.",
+                "A game that doesn't start may be meant for America: the menu changes the console to NTSC.",
+            ),
+        ),
+        MachineDef(
             id = "alice32",
             title = "Matra & Hachette Alice 32",
             subtitle = "1984: the red French home computer, with the games on its tapes. They load and start by themselves; French keyboard, a pad with the keys you choose, "
@@ -5892,6 +5918,30 @@ object Machines {
             ),
             skin = Skin.HOME_COMPUTER,
             setup = ABC80_SETUP,
+        ),
+        MachineDef(
+            id = "cpc6128",
+            title = "Amstrad CPC 6128",
+            subtitle = "1985: Amstrad's colour home computer with 128 KB and a disk drive, with RetroAchievements. Disks, tapes and snapshots start by themselves, two joysticks, "
+                + "two drives, colour or green monitor, save states. Import cpc6128.zip, then add games. Runs on Caprice32 (MAME set: cpc6128)",
+            chip = "Zilog Z80A @ 4 MHz, 6845 CRTC, AY-3-8912, 128 KB (Caprice32)",
+            region = "Europe",
+            year = "1985",
+            roms = listOf(RomSpec("cpc6128.rom", 0x8000L, 0x9e827fe1L), RomSpec("cpcados.rom", 0x4000L, 0x1fe22ecdL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = CPC_SETUP,
+        ),
+        MachineDef(
+            id = "cpc464",
+            title = "Amstrad CPC 464",
+            subtitle = "1984: the first CPC, with its recorder built in and red, green and blue keys, with RetroAchievements. It shares its games with the CPC 6128. "
+                + "Import cpc464.zip; for disks cpc6128.zip as well. Runs on Caprice32 (MAME set: cpc464)",
+            chip = "Zilog Z80A @ 4 MHz, 6845 CRTC, AY-3-8912, 64 KB (Caprice32)",
+            region = "Europe",
+            year = "1984",
+            roms = listOf(RomSpec("cpc464.rom", 0x8000L, 0x40852f25L), RomSpec("cpcados.rom", 0x4000L, 0x1fe22ecdL, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = CPC_SETUP,
         ),
         MachineDef(
             id = "pcw8256",

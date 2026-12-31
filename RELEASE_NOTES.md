@@ -1,10 +1,10 @@
-**New in 1.54.0** (everything since 1.16.0)
+**New in 1.55.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -41,6 +41,19 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Touch screen as with the stylus, the writing area and its icons, typing with a keyboard, and a pad with the buttons you choose for each game. Upright, sideways and on two screens.
 - Tested on a PC with Serious Sam and Mini Golf in colour and in grey, and with Pilot Mines. Games for Palm OS 5 aren't covered; those need the Tapwave Zodiac. No RetroAchievements.
 
+**Amstrad CPC 464** (1984) **and CPC 6128** (1985)
+
+- Amstrad's colour home computers. Disks, tapes and snapshots load and start by themselves; two joysticks, two drives, empty disks for saving, colour or green monitor. Runs on Caprice32.
+- RetroAchievements in casual (softcore) mode. Unlocks haven't been tested yet.
+- Needs MAME's cpc6128.zip; for the 464 cpc464.zip.
+- Tested on a PC with one disk game, a tape made for the test, and programs saved to disk. Drawn without photos so far.
+
+**Commodore Amiga CD32** (1993)
+
+- The Amiga as a console, with its CD drive and the pad with four coloured buttons. Discs as .chd, .iso or a .zip of .cue and .bin; two players with two gamepads; saved games kept for each disc. Runs on PUAE.
+- Needs MAME's cd32.zip.
+- Tested on a PC with Akira. Drawn without photos so far. No RetroAchievements, as they have none for it.
+
 **Emerson Arcadia 2001** (1982)
 
 - The console sold under some thirty names. It needs no system files: add cartridge dumps and play, alone or with two controllers, upright, sideways and on two screens.
@@ -68,14 +81,14 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Games that need CP/M start by themselves once a CP/M Plus disk is added. The 9512 takes the 8256's disks as well, which the real one refused. Needs MAME's pcw8256.zip or pcw9512.zip.
 - Tested on a PC with some 130 disks. A few stay black, Batman among them.
 
-The Alice, Apple I, ABC 80 and PCW have a full keyboard, all but the Apple I a pad with the keys you choose for each game, save states, and can be resized and turned sideways. Like the Arcadia they are drawn without photos.
+The Alice, Apple I, ABC 80 and PCW have a full keyboard, all but the Apple I a pad with the keys you choose for each game, save states, and can be resized and turned sideways. Like the Arcadia they are drawn after photos of the real ones.
 
 **Arduboy** (2016) **and Arduboy FX** (2021)
 
 - The credit card sized open-source handhelds. No BIOS: add .hex or .arduboy games, most of which are free.
 - The FX has its 16 MB data chip for bigger games, and plays the first Arduboy's as well.
 - RetroAchievements in casual (softcore) mode, saves for each game, save states, the game's coloured light.
-- Runs on Ardens. Upright, sideways and on two screens.
+- Runs on Ardens. Upright, sideways and on two screens. Now drawn after a photo of the real one.
 - Tested on a PC with 55 open-source games and one FX game. RetroAchievements unlocks haven't been tested yet.
 
 **Sega Master System** (1986)
@@ -322,6 +335,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.54.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.55.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

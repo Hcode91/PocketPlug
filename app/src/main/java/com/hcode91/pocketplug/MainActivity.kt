@@ -1125,7 +1125,7 @@ class MainActivity : Activity() {
 
     private fun gameTarget(g: RomScanner.GameHit) = when (g.kind) {
         RomScanner.GameKind.CART -> g.machines.first().title + if (g.machines.size > 1) " (+${g.machines.size - 1})" else ""
-        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; "c64" -> "Commodore 64"; "c128" -> "Commodore 128"; "electron" -> "Acorn Electron"; "msx" -> "MSX"; "alice" -> "Matra Alice"; "apple1" -> "Apple I"; "abc80" -> "ABC 80"; "pcw" -> "Amstrad PCW"; "cart_nes" -> "Nintendo Entertainment System"; "cart_sms" -> "Sega Master System"; "cart_arduboy" -> "Arduboy"; "cart_genesis" -> "Sega Genesis"; else -> "BBC Micro" }
+        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; "c64" -> "Commodore 64"; "c128" -> "Commodore 128"; "electron" -> "Acorn Electron"; "msx" -> "MSX"; "alice" -> "Matra Alice"; "apple1" -> "Apple I"; "abc80" -> "ABC 80"; "pcw" -> "Amstrad PCW"; "cpc" -> "Amstrad CPC"; "cart_nes" -> "Nintendo Entertainment System"; "cart_sms" -> "Sega Master System"; "cart_arduboy" -> "Arduboy"; "cart_genesis" -> "Sega Genesis"; else -> "BBC Micro" }
         RomScanner.GameKind.PALM -> g.machines.first().title
     }
 

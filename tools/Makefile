@@ -84,13 +84,17 @@ NSLIB = obj/nestopia/libnestopia.so
 NSSRC = $(shell find $(CPP)/third_party/nestopia $(CPP)/third_party/libretro_api -type f)
 BMLIB = obj/bluemsx/libbluemsx.so
 BMSRC = $(shell find $(CPP)/third_party/bluemsx $(CPP)/third_party/libretro_api -type f)
+C3LIB = obj/cap32/libcap32.so
+C3SRC = $(shell find $(CPP)/third_party/cap32 $(CPP)/third_party/libretro_api -type f)
+UELIB = obj/uae/libuae.so
+UESRC = $(shell find $(CPP)/third_party/uae $(CPP)/third_party/libretro_api -type f)
 PASRC = $(shell find $(CPP)/third_party/cloudpilot -type f)
 
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -135,6 +139,14 @@ $(NSLIB): $(NSSRC) nestopia/CMakeLists.txt
 $(BMLIB): $(BMSRC) bluemsx/CMakeLists.txt
 	cmake -S bluemsx -B obj/bluemsx -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/bluemsx -j8
+
+$(C3LIB): $(C3SRC) cap32/CMakeLists.txt
+	cmake -S cap32 -B obj/cap32 -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/cap32 -j8
+
+$(UELIB): $(UESRC) uae/CMakeLists.txt
+	cmake -S uae -B obj/uae -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/uae -j8
 
 $(PALIB): $(PASRC) cloudpilot/CMakeLists.txt
 	cmake -S cloudpilot -B obj/cloudpilot -DCMAKE_BUILD_TYPE=Release > /dev/null

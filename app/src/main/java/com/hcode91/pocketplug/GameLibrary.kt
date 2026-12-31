@@ -37,7 +37,7 @@ object GameLibrary {
     /** The folder of a shared disk library (the same ones the machines' disk menus use). */
     fun diskDir(ctx: Context, lib: String) = File(ctx.filesDir, lib).apply { mkdirs() }
     fun extsOf(lib: String): Set<String> = when (lib) {
-        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; "msx" -> C64Games.MSX_EXTS; "alice", "apple1", "abc80", "pcw" -> C64Games.homeExts(lib); else -> emptySet()
+        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; "msx" -> C64Games.MSX_EXTS; "alice", "apple1", "abc80", "pcw", "cpc" -> C64Games.homeExts(lib); else -> emptySet()
     }
 
     // ---- Zodiac: Palm apps wait in a folder until the machine next starts, then go onto its card ----

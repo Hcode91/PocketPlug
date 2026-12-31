@@ -1,0 +1,7 @@
+https://github.com/libretro/libretro-cap32 at 53ad3c3757fb8a7db1e77188248414be21ae20a0
+
+Here: cap32/, Caprice32 itself (GPL-2.0-or-later, Ulrich Doewich and others), and the parts of libretro-common it uses (MIT).
+Left out: the CPC's ROMs, the memory image of CP/M, and libretro-cap32's own front end and light guns (libretro/, cap32/lightgun/),
+which have a licence of their own that doesn't go with the GPL. PocketPlug has its own front end instead, written for it: pp/.
+Changed (marked "PocketPlug"): cap32/cap32.c takes the ROMs from pp/cap32_api.c, no light guns or keyboard translations; cap32/slots.c
+without CP/M's image; cap32/kbdauto.c isn't here.

@@ -190,6 +190,8 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Nintendo Entertainment System / Famicom (1985) | `nes` | Nestopia UE: 2A03 @ 1.79 MHz, 2C02 PPU, its cartridge boards and their extra sound chips | A home-made game plays into its first stage, with sound and save states; two players, light gun and paddle by touch (not tested), NTSC, PAL and Famicom, RetroAchievements (casual). No Famicom Disk System |
 | MSX home computers: Sony HB-75P (MSX, 1984), Sony HB-F700P (MSX2, 1986), Sony HB-F1XV (MSX2+, 1989) | `hb75p`, `hbf700p`, `hbf1xv` | blueMSX: Z80A @ 3.58 MHz, TMS9929A / V9938 / V9958, AY-3-8910, SCC, MSX-MUSIC, 720 KB disk drive | Actman plays on all three; test tapes and test disks of our own start by themselves and save; joystick, keyboard, disk swapping, save states, RetroAchievements (casual) |
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
+| Amstrad CPC 464 (1984) and CPC 6128 (1985) | `cpc464`, `cpc6128` | Caprice32: Z80A, 6845, gate array, AY-3-8912, uPD765 | BASIC, a disk game and a tape made for the test load and start by themselves on both; saving to disk, two drives, save states, snapshots (`.sna`), RetroAchievements (casual). Cartridges (`.cpr`) are taken but haven't been tested |
+| Commodore Amiga CD32 (1993) | `cd32` | PUAE: 68EC020, AGA, Akiko, CD drive | Akira was started and its first stage played, from `.cue`, `.chd`, `.iso` and `.zip`; two pads, saved games in the console's memory, save states. The FMV module isn't emulated |
 | Emerson Arcadia 2001 and its many relatives (1982) | `arcadia` | Signetics 2650 at 895 kHz, 2637 UVI (picture and sound); no ROM of its own | 61 of the 62 cartridges of MAME's list start with picture and sound (the other is a translator with modules); two controllers, save states, RetroAchievements (casual) |
 | Matra & Hachette Alice 32 (1984) and Alice 90 (1985) | `alice32`, `alice90` | MC6803, EF9345, one-bit sound, tapes | Nearly all of some 80 tapes load and start by themselves (GEOFRA stops with an error); Crocky and Galaxion were played. Saving to tape, save states |
 | Apple I (1976) | `apple1` | 6502, 6820, the 40 x 24 terminal, cassette card, BASIC in RAM | All 37 programs of MAME's list start; real tape loading, saving and reading back work; save states. No sound, as on the real one |
@@ -795,6 +797,9 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
+| Amstrad CPC 6128 | `cpc6128` | `cpc6128.rom`, `cpcados.rom` (cpc6128.zip) | 32 KB, 16 KB | `9e827fe1`, `1fe22ecd` |
+| Amstrad CPC 464 | `cpc464` | `cpc464.rom` (cpc464.zip); for disks also `cpcados.rom` (cpc6128.zip) | 32 KB, 16 KB | `40852f25`, `1fe22ecd` |
+| Commodore Amiga CD32 | `cd32` | `391640-03.u6a` (cd32.zip) | 1 MB | `d3837ae4` |
 | Emerson Arcadia 2001 | `arcadia` | No BIOS: games only (`.bin`) | up to 20 KB | - |
 | Matra & Hachette Alice 32 / Alice 90 | `alice32`, `alice90` | `alice32.rom`, `charset.rom` (alice32.zip or alice90.zip) | 16 KB, 8 KB | `c3854ddf`, `b2f49eb3` |
 | Apple I | `apple1` | `apple-a2.a2`, `apple-a1.a1`, `s2513.d2` (apple1.zip) | 256, 256, 512 bytes | `254bfb95`, `434f8ce6`, `a7e567fc` |
@@ -955,7 +960,7 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 
 One sign-in serves every machine: the 🏆 button at the top of the main screen, or any of these machines' menus. It's kept until you sign out. Without a connection it's tried again while you play.
 
-The Arcadia 2001, the VC 4000 family, the Arduboy and Arduboy FX, Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+The Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy and Arduboy FX, Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 
@@ -1354,6 +1359,21 @@ real one). The sound switch mutes; tap the top band for the menu.
 - `.d81` disks play without the 1581's ROM too.
 - `c128/Trinity` as the game ID starts that game.
 
+### Amstrad CPC 464 and 6128
+
+- Tap GAMES to add disks (`.dsk`), tapes (`.cdt`), snapshots (`.sna`) or a `.zip`. They load and start by themselves; the two machines share them.
+- The pad is the joystick, and a second gamepad is joystick 2. Its dark key chooses keys instead, for each game.
+- What is written to a disk is kept beside it, so the `.dsk` file stays as it was. *Disks...* in the list has a second drive and empty disks ready for `SAVE`.
+- The menu has the green monitor, the tape's buttons and the real tape speed. A save state doesn't remember how far a tape was.
+- `cpc6128/Head over Heels` as the game ID starts that game.
+
+### Amiga CD32
+
+- Add a game as one file: a `.chd`, an `.iso`, or a `.zip` of its `.cue` and `.bin` files, which is unpacked when it's added.
+- Gamepad: A red, B blue, X green, Y yellow, L1 and R1 the shoulders, Start play. A second gamepad is player 2.
+- Saved games go to the console's own memory, kept for each disc. The menu has an American (NTSC) console and 8 MB more memory.
+- `cd32/Akira` as the game ID starts that game.
+
 ### Emerson Arcadia 2001
 
 - Add cartridge dumps (`.bin`), also inside a `.zip`. There is nothing else to import.
@@ -1363,7 +1383,7 @@ real one). The sound switch mutes; tap the top band for the menu.
 
 ### Alice 32 and Alice 90, Apple I, ABC 80, Amstrad PCW
 
-- They share one kind of screen: the machine's own keyboard, its recorder or disk drive (tap it to add games), and a pad whose keys you choose for each game (not on the Apple I). Drawn without photos.
+- They share one kind of screen: the machine's own keyboard, its recorder or disk drive (tap it to add games), and a pad whose keys you choose for each game (not on the Apple I). Drawn after photos.
 - **Alice:** tapes (`.k7 .cas .c10 .wav`) load and start by themselves; the two machines share them. The games are in French: O is yes, N is no.
 - **Apple I:** programs as `.wav` tapes, monitor listings (`.txt .mon .hex`) or `.snp`. Most are in BASIC: add its tape as well (basic.zip of MAME's apple1 list) and it's found by itself.
 - **ABC 80:** tapes (`.wav`), programs (`.bac .bas`) and disks (`.dsk .img .imd`, 80 and 160 KB). 16 KB more memory is in the menu.

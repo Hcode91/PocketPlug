@@ -251,8 +251,9 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "nib" -> if (size == 232960L) "apple2" else null
             "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
                 // a .dsk with Amstrad's header: the PCW numbers its sectors from 1, the CPC from 41 or C1
-                else if (ext == "dsk" && head != null && (magic("MV - CPC") || magic("EXTENDED CPC DSK"))) { if (head.invoke().let { it.size > 0x11a && it[0x11a].toInt() in 1..9 }) "pcw" else null }
+                else if (ext == "dsk" && head != null && (magic("MV - CPC") || magic("EXTENDED CPC DSK"))) { if (head.invoke().let { it.size > 0x11a && it[0x11a].toInt() in 1..9 }) "pcw" else "cpc" }
                 else if (ext == "dsk" && head == null && "pcw" in name.lowercase()) "pcw"
+                else if (ext == "dsk" && head == null && Regex("cpc|amstrad").containsMatchIn(name.lowercase())) "cpc"
                 else if (ext == "dsk" && (size == 737280L || size == 368640L)) "msx" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null
@@ -272,6 +273,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             // a BASIC-startable program; the PET's and VIC-20's load elsewhere
             "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
+            "cdt" -> if (magic("ZXTape!")) "cpc" else null
+            "sna" -> if (head != null && magic("MV - SNA")) "cpc" else null
             "k7" -> if (size in 100..200_000L) "alice" else null
             "bac" -> if (size in 100..100_000L) "abc80" else null
             "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
@@ -302,7 +305,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         for (it in items) {
             val n = it.inner ?: it.entry ?: continue
             if (macJunk(n)) continue
-            val lib = libraryFor(n.substringAfterLast('/').let { b -> if ("pcw" in (d.name + n).lowercase() && b.endsWith(".dsk", true)) "pcw $b" else b }, it.size, null)?.let { l -> if (l == "bbcmicro" && "electron" in (d.name + n).lowercase()) "electron" else l } ?: continue
+            val lib = libraryFor(n.substringAfterLast('/').let { b -> if (!b.endsWith(".dsk", true)) b else if ("pcw" in (d.name + n).lowercase()) "pcw $b" else if (Regex("cpc|amstrad").containsMatchIn((d.name + n).lowercase())) "cpc $b" else b }, it.size, null)?.let { l -> if (l == "bbcmicro" && "electron" in (d.name + n).lowercase()) "electron" else l } ?: continue
             if (lib != "palm") archived += Location(d.id, d.name, d.size, it.entry, it.inner) to lib
         }
         for (it in items) if (cartsByCrc.containsKey(it.crc) && byCrc[key(it.crc, it.size)] == null)

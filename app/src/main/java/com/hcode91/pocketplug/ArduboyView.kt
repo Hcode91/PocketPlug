@@ -27,7 +27,7 @@ object ArduBits {
 
 /**
  * The credit card sized open-source handheld (no maker's name or logo): the white circuit board under its clear front, the screws
- * in the corners, the small black-and-white screen at the top with the coloured light beside it, four red direction buttons
+ * in the corners, the small black-and-white screen at the top with the coloured light beside it, four black direction keys
  * and the red A and B. The FX looks the same but for the flash chip on its board. Upright it is the card itself; sideways the
  * screen is in the middle and the buttons go to the hands. MENU is printed under the screen.
  */
@@ -115,8 +115,11 @@ class ArduboyView(ctx: Context, private val fw: Int, private val fh: Int, privat
             cv.drawLine(x - s * 0.55f, y, x + s * 0.55f, y, line); cv.drawLine(x, y - s * 0.55f, x, y + s * 0.55f, line)
         }
         // the processor; the FX has its flash chip beside it
-        ic(cv, chip)
-        if (fx) ic(cv, RectF(chip.right + chip.width() * 0.3f, chip.top + chip.height() * 0.2f, chip.right + chip.width() * 0.85f, chip.bottom - chip.height() * 0.2f))
+        cv.save(); cv.rotate(45f, chip.centerX(), chip.centerY()); ic(cv, chip); cv.restore()
+        for (i in 0..3) part(cv, chip.centerX() + u * 0.125f * (if (i % 2 == 0) -1 else 1), chip.centerY() + u * 0.1f * (if (i < 2) -1 else 1), if (i == 0 || i == 3) -40f else 40f)
+        // the little parts either side of the screen
+        if (tall && glass.left - body.left > u * 0.07f) for (i in 0..5) { val y = glass.top + glass.height() * (0.12f + 0.15f * i); part(cv, (body.left + glass.left) / 2, y, 0f); part(cv, (body.right + glass.right) / 2, y, 0f) }
+        if (fx) ic(cv, RectF(chip.right + chip.width() * 0.75f, chip.top + chip.height() * 0.2f, chip.right + chip.width() * 1.3f, chip.bottom - chip.height() * 0.2f))
         // the light
         paint.color = c(0xFFF4F5F6); cv.drawRoundRect(RectF(lamp.x - u * 0.018f, lamp.y - u * 0.018f, lamp.x + u * 0.018f, lamp.y + u * 0.018f), u * 0.004f, u * 0.004f, paint)
         line.color = c(0xFFB2B7BD); line.strokeWidth = u * 0.003f; cv.drawRect(lamp.x - u * 0.018f, lamp.y - u * 0.018f, lamp.x + u * 0.018f, lamp.y + u * 0.018f, line)
@@ -136,8 +139,11 @@ class ArduboyView(ctx: Context, private val fw: Int, private val fh: Int, privat
 
         val on = mask or externalMask
         val k = dr * 0.33f; val o = dr * 0.68f
-        cap(cv, dx, dy - o, k, on and ArduBits.UP != 0); cap(cv, dx, dy + o, k, on and ArduBits.DOWN != 0)
-        cap(cv, dx - o, dy, k, on and ArduBits.LEFT != 0); cap(cv, dx + o, dy, k, on and ArduBits.RIGHT != 0)
+        // clear plastic round the pad and round the two buttons
+        clear(cv) { it.addCircle(dx, dy, dr * 1.13f, Path.Direction.CW) }
+        clear(cv) { val q = br * 1.32f; it.addRoundRect(RectF(-q, -q, hypot(b.x - a.x, b.y - a.y) + q, q), q, q, Path.Direction.CW)
+            it.transform(Matrix().apply { setRotate(Math.toDegrees(kotlin.math.atan2(b.y - a.y, b.x - a.x).toDouble()).toFloat()); postTranslate(a.x, a.y) }) }
+        for ((i, bit) in intArrayOf(ArduBits.UP, ArduBits.RIGHT, ArduBits.DOWN, ArduBits.LEFT).withIndex()) { cv.save(); cv.rotate(90f * i, dx, dy); petal(cv, dx, dy - o, k * 1.06f, on and bit != 0, i); cv.restore() }
         cap(cv, a.x, a.y, br, on and ArduBits.A != 0); cap(cv, b.x, b.y, br, on and ArduBits.B != 0)
         text.color = c(0xFF4A4F56); text.textSize = br * 0.6f
         cv.drawText("A", a.x, a.y + br * 1.95f, text); cv.drawText("B", b.x, b.y + br * 1.95f, text)
@@ -149,11 +155,34 @@ class ArduboyView(ctx: Context, private val fw: Int, private val fh: Int, privat
         cv.drawPath(Path().apply { moveTo(x0, y0); lineTo(x0, ym - sy * d / 2); lineTo(x0 + sx * d, ym + sy * d / 2); lineTo(x1, ym + sy * d / 2); lineTo(x1, y1) }, line)
     }
 
+    private fun part(cv: Canvas, x: Float, y: Float, turn: Float) {
+        val a = u * 0.018f; val b = u * 0.009f
+        cv.save(); cv.rotate(turn, x, y)
+        paint.color = c(0xFFC9B98F); cv.drawRect(x - a, y - b, x + a, y + b, paint); paint.color = c(0xFF34373C); cv.drawRect(x - a * 0.55f, y - b, x + a * 0.55f, y + b, paint); cv.restore()
+    }
+
     private fun ic(cv: Canvas, r: RectF) {
         line.color = c(0xFFAEB4BA); line.strokeWidth = r.height() * 0.05f
         for (i in 1..5) { val y = r.top + r.height() * i / 6; cv.drawLine(r.left - r.height() * 0.07f, y, r.right + r.height() * 0.07f, y, line) }
         paint.color = c(0xFF24272B); cv.drawRoundRect(r, r.height() * 0.06f, r.height() * 0.06f, paint)
         paint.color = c(0xFF4A4F55); cv.drawCircle(r.left + r.width() * 0.2f, r.top + r.height() * 0.17f, r.height() * 0.05f, paint)
+    }
+
+    private fun clear(cv: Canvas, shape: (Path) -> Unit) {
+        val p = Path().also(shape)
+        paint.color = c(0x38FFFFFF); cv.drawPath(p, paint); line.color = c(0xFFC2C8CE); line.strokeWidth = u * 0.006f; cv.drawPath(p, line)
+        line.color = c(0xCCFFFFFF); line.strokeWidth = u * 0.003f; cv.save(); cv.translate(-u * 0.004f, -u * 0.004f); cv.drawPath(p, line); cv.restore()
+    }
+
+    /** one of the four black keys of the pad, pointing to the middle ([turn] quarter turns were made) */
+    private fun petal(cv: Canvas, x: Float, y: Float, r: Float, down: Boolean, turn: Int) {
+        fun p(e: Float) = Path().apply { moveTo(x - r * e, y - r * 0.98f * e); lineTo(x + r * e, y - r * 0.98f * e); lineTo(x + r * e, y + r * 0.42f * e); lineTo(x, y + r * 1.12f * e); lineTo(x - r * e, y + r * 0.42f * e); close() }
+        paint.pathEffect = CornerPathEffect(r * 0.42f)
+        paint.color = c(0xFFD3D8DD); cv.drawPath(p(1.13f), paint)
+        paint.color = if (down) c(0xFF3A3D44) else c(0xFF101114); cv.drawPath(p(if (down) 0.95f else 1f), paint)
+        // the shine comes from above whichever way the key points
+        val lx = floatArrayOf(-0.35f, -0.45f, 0.35f, 0.45f)[turn] * r; val ly = floatArrayOf(-0.45f, 0.35f, 0.45f, -0.35f)[turn] * r
+        paint.shader = RadialGradient(x + lx, y + ly, r * 0.8f, c(0x90FFFFFF), c(0x00FFFFFF), Shader.TileMode.CLAMP); cv.drawPath(p(0.86f), paint); paint.shader = null; paint.pathEffect = null
     }
 
     /** a red button in its hole through the clear front */

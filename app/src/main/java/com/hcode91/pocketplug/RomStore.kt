@@ -202,7 +202,7 @@ object RomStore {
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
             if (m.cartDs && cc == null && lc == null) return@map Cart(f, f.nameWithoutExtension, dsId(f), false)
-            val crc = cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc) f.length() else crc32(f)
+            val crc = cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }
@@ -381,6 +381,26 @@ object RomStore {
                     if (found.isEmpty()) rejected++
                     for ((name, data) in found) addCart("$name.bin", data)
                 }
+                m.id == "cd32" -> {
+                    val name = queryName(ctx, uri) ?: "disc.chd"
+                    var base = name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "disc" }
+                    if (dir.listFiles().orEmpty().any { it.isFile && it.nameWithoutExtension == base }) dup++
+                    else if (tmp.length() > m.cartMaxSize) rejected++
+                    else if (isZip(magic)) { if (unpackDisc(tmp, dir, base, m.cartMaxSize, progress)) added += base else rejected++ }
+                    else {
+                        val head = ByteArray(16); tmp.inputStream().use { it.read(head) }
+                        val raw = head[0].toInt() == 0 && (1..10).all { head[it].toInt() == -1 }     // whole sectors of 2352 bytes
+                        when {
+                            String(head, 0, 8, Charsets.ISO_8859_1) == "MComprHD" -> { move(tmp, File(dir, "$base.chd")); added += base }
+                            raw -> {
+                                val f = File(dir, "$base.cue.d/disc.bin").apply { parentFile!!.mkdirs() }; move(tmp, f)
+                                File(dir, "$base.cue").writeText("FILE \"${f.absolutePath}\" BINARY\n  TRACK 01 MODE${head[15].toInt().coerceIn(1, 2)}/2352\n    INDEX 01 00:00:00\n"); added += base
+                            }
+                            tmp.length() % 2048 == 0L && tmp.length() > 0x10000 -> { move(tmp, File(dir, "$base.iso")); added += base }
+                            else -> rejected++
+                        }
+                    }
+                }
                 m.cartDisc -> {
                     // a CD image: kept as it is (a zip of .cue + .bin, a .bin or an .iso)
                     val name = queryName(ctx, uri) ?: "game.bin"
@@ -439,6 +459,50 @@ object RomStore {
             tmp.delete()
         }
         return CartImportResult(added, dup, rejected)
+    }
+
+    private fun move(from: File, to: File) { if (!from.renameTo(to)) { from.copyTo(to, true); from.delete() } }
+
+    /** A zipped CD becomes a folder "<game>.cue.d" with its files, and "<game>.cue" beside it, which names them by their full paths. */
+    internal fun unpackDisc(zip: File, dir: File, base: String, max: Long, progress: (String) -> Unit): Boolean {
+        val to = File(dir, "$base.cue.d"); to.deleteRecursively(); to.mkdirs()
+        val files = HashMap<String, File>(); var cue: String? = null; var alone: File? = null
+        try {
+            var total = 0L
+            ZipInputStream(zip.inputStream().buffered(1 shl 16)).use { z ->
+                while (true) {
+                    val e = z.nextEntry ?: break
+                    val n = e.name.substringAfterLast('/').substringAfterLast('\\'); val ext = n.substringAfterLast('.', "").lowercase()
+                    if (e.isDirectory || n.startsWith(".")) continue
+                    if (ext == "cue") { cue = String(z.readBytes(), Charsets.UTF_8); continue }
+                    if (ext !in setOf("bin", "iso", "wav", "mp3", "flac", "chd", "img")) continue
+                    val f = File(to, "%02d.%s".format(files.size + 1, ext))
+                    progress("Unpacking $n")
+                    f.outputStream().use { o -> val b = ByteArray(1 shl 16); while (true) { val r = z.read(b); if (r < 0) break; total += r; if (total > max) return false.also { to.deleteRecursively() }; o.write(b, 0, r) } }
+                    files[n.lowercase()] = f; alone = f
+                }
+            }
+            val one = alone
+            if (cue == null) {
+                // a disc image on its own, or a .chd that was zipped
+                if (files.size != 1 || one == null) { to.deleteRecursively(); return false }
+                if (one.extension != "bin" && one.extension != "img") { move(one, File(dir, "$base.${one.extension}")); to.deleteRecursively(); return true }
+                val h = ByteArray(16); one.inputStream().use { it.read(h) }
+                if (h[1].toInt() != -1) { move(one, File(dir, "$base.iso")); to.deleteRecursively(); return true }
+                cue = "FILE \"x\" BINARY\n  TRACK 01 MODE${h[15].toInt().coerceIn(1, 2)}/2352\n    INDEX 01 00:00:00\n"; files["x"] = one
+            }
+            var missing = false
+            val text = Regex("(?im)^(\\s*FILE\\s+)(\"([^\"]*)\"|(\\S+))").replace(cue!!) { m ->
+                val want = m.groupValues[3].ifEmpty { m.groupValues[4] }.substringAfterLast('/').substringAfterLast('\\').lowercase()
+                // (a cue sheet whose file was renamed: with one file there it can only be that one)
+                val f = files[want] ?: one.takeIf { files.size == 1 }
+                if (f == null) missing = true
+                m.groupValues[1] + "\"" + (f?.absolutePath ?: "") + "\""
+            }
+            if (missing || "FILE" !in text.uppercase()) { to.deleteRecursively(); return false }
+            File(dir, "$base.cue").writeText(text)
+            return true
+        } catch (e: java.io.IOException) { to.deleteRecursively(); throw e }
     }
 
     private fun unzip(data: ByteArray): List<Pair<String, ByteArray>> = ZipInputStream(data.inputStream()).use { z ->

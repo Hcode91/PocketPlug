@@ -29,11 +29,12 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
             "apple1" -> setOf("wav", "txt", "mon", "hex", "snp")
+            "cpc" -> setOf("dsk", "cdt", "sna", "cpr")
             "abc80" -> setOf("dsk", "img", "imd", "wav", "bac", "bas")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, setOf("dsk", "img", "imd"), setOf("k7", "cas", "wav"), homeExts(lib))
+        fun home(lib: String, dir: File) = C64Games(dir, setOf("dsk", "img", "imd"), setOf("k7", "cas", "wav", "cdt"), homeExts(lib))
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -42,6 +43,20 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
                 "pcw" -> all.filter { it.length() < 1L shl 20 && isCpmPlus(it.inputStream().use { i -> val b = ByteArray(0x6000); var n = 0; while (n < b.size) { val r = i.read(b, n, b.size - n); if (r <= 0) break; n += r }; b }) }.sortedBy { if (Regex("(1[.]4e|english|_en)", RegexOption.IGNORE_CASE).containsMatchIn(it.name)) 0 else if (Regex("cp.?m", RegexOption.IGNORE_CASE).containsMatchIn(it.name)) 1 else 2 }
                 else -> emptyList()
             }
+        }
+        /** an empty CPC disk, ready for SAVE" (the DATA format: 40 tracks of nine sectors C1 to C9) */
+        fun blankCpcDisk(): ByteArray {
+            val o = java.io.ByteArrayOutputStream()
+            fun head(text: String, put: (ByteArray) -> Unit) { val b = ByteArray(256); text.toByteArray(Charsets.US_ASCII).copyInto(b); put(b); o.write(b) }
+            head("MV - CPCEMU Disk-File\r\nDisk-Info\r\nPocketPlug") { it[0x30] = 40; it[0x31] = 1; it[0x33] = 0x13 }
+            for (t in 0 until 40) {
+                head("Track-Info\r\n") { b ->
+                    b[0x10] = t.toByte(); b[0x14] = 2; b[0x15] = 9; b[0x16] = 0x4e; b[0x17] = 0xe5.toByte()
+                    for ((i, n) in intArrayOf(1, 6, 2, 7, 3, 8, 4, 9, 5).withIndex()) { b[0x18 + i * 8] = t.toByte(); b[0x1a + i * 8] = (0xc0 + n).toByte(); b[0x1b + i * 8] = 2 }
+                }
+                o.write(ByteArray(9 * 512) { 0xe5.toByte() })
+            }
+            return o.toByteArray()
         }
         private fun isCpmPlus(d: ByteArray): Boolean {
             // names in the directory: the top bits are marks. J14CPM3 .EMS, J14GCPM3.EMS ...
