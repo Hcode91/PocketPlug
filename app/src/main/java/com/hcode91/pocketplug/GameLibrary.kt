@@ -26,6 +26,7 @@ object GameLibrary {
         m.skin == Skin.C128 -> "c128"
         m.skin == Skin.ACORN_ELECTRON -> "electron"
         m.skin == Skin.PALM -> "palm"
+        m.skin == Skin.MSX_HOME -> "msx"
         m.skin == Skin.ZODIAC -> "zodiac_${m.id}"
         m.media == MediaKind.CARTRIDGE -> "cart_${m.id}"
         else -> null
@@ -34,7 +35,7 @@ object GameLibrary {
     /** The folder of a shared disk library (the same ones the machines' disk menus use). */
     fun diskDir(ctx: Context, lib: String) = File(ctx.filesDir, lib).apply { mkdirs() }
     fun extsOf(lib: String): Set<String> = when (lib) {
-        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; else -> emptySet()
+        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; "msx" -> C64Games.MSX_EXTS; else -> emptySet()
     }
 
     // ---- Zodiac: Palm apps wait in a folder until the machine next starts, then go onto its card ----

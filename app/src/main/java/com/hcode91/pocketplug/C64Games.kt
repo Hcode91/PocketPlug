@@ -21,6 +21,8 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         val ELK_DISKS = setOf("ssd", "dsd", "adf", "adl", "adm", "ads")
         val ELK_TAPES = setOf("uef")
         fun electron(dir: File) = C64Games(dir, ELK_DISKS, ELK_TAPES, ELK_DISKS + ELK_TAPES)
+        val MSX_EXTS = setOf("rom", "mx1", "mx2", "ri", "dsk", "di1", "di2", "cas")
+        fun msx(dir: File) = C64Games(dir, setOf("dsk"), setOf("cas"), MSX_EXTS - setOf("di1", "di2"))
         val EXTS = DISKS + TAPES + setOf("crt", "prg", "p00")
 
         fun ext(name: String) = name.substringAfterLast('.', "").lowercase()

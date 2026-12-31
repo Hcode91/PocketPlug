@@ -184,6 +184,9 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
 | Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
+| Sega Genesis / Mega Drive (1988) | `genesis` | BlastEm: 68000 @ 7.67 MHz, Z80, 315-5313 VDP, YM2612, SN76489, cartridge boards with battery RAM and EEPROM | 3 Ninjas Kick Back plays from the title into the first level, with sound and save states; six- and three-button pads, two players, American, Japanese and European console, RetroAchievements (casual). No 32X or Sega CD |
+| Nintendo Entertainment System / Famicom (1985) | `nes` | Nestopia UE: 2A03 @ 1.79 MHz, 2C02 PPU, its cartridge boards and their extra sound chips | A home-made game plays into its first stage, with sound and save states; two players, light gun and paddle by touch (not tested), NTSC, PAL and Famicom, RetroAchievements (casual). No Famicom Disk System |
+| MSX home computers: Sony HB-75P (MSX, 1984), Sony HB-F700P (MSX2, 1986), Sony HB-F1XV (MSX2+, 1989) | `hb75p`, `hbf700p`, `hbf1xv` | blueMSX: Z80A @ 3.58 MHz, TMS9929A / V9938 / V9958, AY-3-8910, SCC, MSX-MUSIC, 720 KB disk drive | Actman plays on all three; test tapes and test disks of our own start by themselves and save; joystick, keyboard, disk swapping, save states, RetroAchievements (casual) |
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
@@ -790,6 +793,11 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Acorn Electron | `electron` | Plus 3 (optional, for DFS discs): `acp_dfs1770_210.rom` (electron_plus3.zip) | 16 KB | `b0661992` |
 | Acorn Electron | `electron` | Plus 1 (optional, for its joystick): `plus1.rom` (electron_plus1.zip) | 4 KB | `ac30b0ed` |
 | Sega Game Gear | `gamegear` | `majbios.rom` (optional: the boot ROM of late consoles) | 1 KB | `0ebea9d4` |
+| Sega Genesis | `genesis` | No BIOS: cartridges only (`.md`, `.gen`, `.bin`, `.smd`) | up to 16 MB | - |
+| Nintendo Entertainment System | `nes` | No BIOS: cartridges only (`.nes`) | up to 8 MB | - |
+| Sony HB-75P (MSX) | `hb75p` | `75pbios.ic42`, `75pnote.ic44` | 32 KB, 16 KB | `e9ccd789`, `492b12f8` |
+| Sony HB-F700P (MSX2) | `hbf700p` | `700pbios.rom.ic5`, `700pext.ic6` | 32 KB each | `b31c851d`, `63e1bffc` |
+| Sony HB-F1XV (MSX2+) | `hbf1xv` | `hb-f1xdj_main.rom`, `f1xvfirm.rom`, `f1xvkfn.rom` | 128 KB, 1 MB, 256 KB | `d89bab74`, `77be583f`, `7016dfd0` |
 | Palm m515 | `palmm515` | `palmos41-en-m515.rom` | 4 MB | `6e143436` |
 | Palm IIIc | `palmiiic` | `palmiiic40-en.rom` | 2 MB | `6b2a5ad2` |
 | Palm Vx | `palmvx` | `palmvx41-en.rom` (`palmvx40-en.rom`, `palmvx33-en.rom` optional: other versions of Palm OS) | 2 MB each | `e59f4dff` (`488e4638`, `3fc0cc6d`) |
@@ -1342,6 +1350,25 @@ real one). The sound switch mutes; tap the top band for the menu.
 - The menu has the RetroAchievements sign-in, save states and a Japanese console (some games change their name and words with it).
 - Cartridge saves are kept for each game. The link cable and the TV tuner aren't emulated.
 - The FM sound chip some Master System cartridges use is silent: Gearsystem's code for it isn't under a free licence, so it was left out. No Game Gear has that chip.
+
+### Sega Genesis and Nintendo Entertainment System
+
+- Only your cartridge dumps are needed: `.md`, `.gen`, `.bin` or `.smd` for the Genesis, `.nes` for the NES, also inside a `.zip` or `.7z`.
+- Tap the console for the menu; its RESET works. The menu has the RetroAchievements sign-in, save states and the console's country.
+- Two players with two gamepads. On the Genesis X, A and B are A, B and C, and L1, Y and R1 are X, Y and Z.
+- The Genesis has six-button pads; a few old games want the three-button ones, which are in the menu.
+- NES light gun and paddle: touch the picture. The games that need them are recognised, and "Second port" in the menu plugs them in for the rest.
+- Battery saves are kept for each game.
+- Not covered: the 32X, the Sega CD and the Famicom Disk System.
+
+### MSX home computers
+
+- **Which one:** the HB-75P is the first MSX, for cartridges and tapes. The HB-F700P (MSX2) and HB-F1XV (Japanese MSX2+) have a disk drive, and play MSX1 games too. They share the games, not the saves.
+- **Adding games:** tap the drive. Cartridges (`.rom`), disks (`.dsk`), tapes (`.cas`) or a `.zip` of them start by themselves; tapes load in a moment.
+- **Controls:** the pad is the joystick and the cursor keys with SPACE at once. The fourth small key chooses other keys for a game. Many games start with SPACE, F1 or a number: PAD / KEYS brings the keyboard.
+- What a game saves on its disk is kept in a file beside it; the `.dsk` isn't changed. Games on several disks swap them from the list.
+- Disks formatted in the emulator hold files but don't start MSX-DOS: the maker's start-up program isn't included. The speech of Playball, Moero!! Nettou Yakyuu '88 and Keyboard Master is silent, as it came from chips in those cartridges.
+- `hbf1xv/Actman` as the game ID starts that game.
 
 ### Palm OS handhelds
 

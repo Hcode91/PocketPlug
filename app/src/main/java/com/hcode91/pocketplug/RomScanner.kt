@@ -249,12 +249,12 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "woz" -> if (magic("WOZ")) "apple2" else null
             "2mg" -> if (magic("2IMG")) "apple2" else null
             "nib" -> if (size == 232960L) "apple2" else null
-            "dsk", "do", "po" -> if (size == 143360L) "apple2" else null
+            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "dsk" && (size == 737280L || size == 368640L)) "msx" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null
             "atx" -> if (magic("AT8X")) "atari8" else null
             "car" -> if (magic("CART")) "atari8" else null
-            "cas" -> if (magic("FUJI")) "atari8" else null
+            "cas" -> if (magic("FUJI")) "atari8" else if (head != null && starts(0x1f, 0xa6, 0xde, 0xba)) "msx" else null
             "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
             "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) acorn else null
             "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) acorn else null
@@ -268,6 +268,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             // a BASIC-startable program; the PET's and VIC-20's load elsewhere
             "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
+            "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
+            "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null
         }
@@ -343,7 +345,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         // computer disks go to the library every model of that computer shares
         fun diskHit(loc: Location, lib: String, name: String) {
             val machines = libMachines(lib).ifEmpty { return }
-            if (File(GameLibrary.diskDir(ctx, lib), name).exists() || !seen.add("$lib:${name.lowercase()}")) return
+            if (diskPlace(lib, name).exists() || !seen.add("$lib:${name.lowercase()}")) return
             out += GameHit(name.substringBeforeLast('.'), GameKind.DISK, loc, machines, lib, fileName = name)
         }
         for ((d, lib) in diskDocs) if (lib != "palm" && lib != "ds") diskHit(Location(d.id, d.name, d.size), lib, d.name)
@@ -384,7 +386,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
                         if (g.linkable) RomStore.addLinkedCart(ctx, m, uri(g.loc.docId), g.title, g.crc, g.size, g.fileName)
                         else copyTo(g.loc, File(RomStore.cartDir(ctx, m), g.fileName.replace(Regex("[^A-Za-z0-9 _().-]"), "_")).let { uniq(it) })
                     }
-                    GameKind.DISK -> copyTo(g.loc, File(GameLibrary.diskDir(ctx, g.library), g.fileName))
+                    GameKind.DISK -> copyTo(g.loc, diskPlace(g.library, g.fileName))
                     GameKind.PALM -> for (m in g.machines) {
                         copyTo(g.loc, File(if (m.skin == Skin.PALM) File(GameLibrary.diskDir(ctx, "palm"), ".found").apply { mkdirs() } else GameLibrary.zodiacPending(ctx, m), g.fileName))
                     }
@@ -396,6 +398,11 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         }
         return added to failed
     }
+
+    /** where a found file goes: a computer's library, or a console's cartridges */
+    private fun diskPlace(lib: String, name: String): File =
+        if (lib.startsWith("cart_")) File(RomStore.cartDir(ctx, Machines.byId(lib.removePrefix("cart_"))!!), name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_") + ".bin")
+        else File(GameLibrary.diskDir(ctx, lib), name)
 
     private fun uniq(f: File): File {
         var o = f; var i = 2

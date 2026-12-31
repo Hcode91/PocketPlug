@@ -90,6 +90,9 @@
 #include "cores/cpm/cpm.h"
 #include "cores/gamegear/gamegear.h"
 #include "cores/palm/palm.h"
+#include "cores/genesis/genesis.h"
+#include "cores/nes/nes.h"
+#include "cores/msxpc/msxpc.h"
 #include "cores/bk/bk.h"
 #include "cores/blit/blit.h"
 #include "cores/bitgraph/bitgraph.h"
@@ -1239,6 +1242,9 @@ Core* createCore(const std::string& id)
     if (id == "c64dtv") return new C64DtvCore();
     if (id == "c64") return new C64Core();
     if (id == "gamegear") return new GameGearCore();                    // Gearsystem
+    if (id == "genesis") return new GenesisCore();                      // BlastEm
+    if (id == "nes") return new NesCore();                              // Nestopia UE
+    if (id == "hb75p" || id == "hbf700p" || id == "hbf1xv") return new MsxPcCore(id);   // blueMSX
     // Palm OS handhelds, on CloudpilotEmu
     if (id == "palmm515") return new PalmCore("PalmM515");
     if (id == "palmiiic") return new PalmCore("PalmIIIc");

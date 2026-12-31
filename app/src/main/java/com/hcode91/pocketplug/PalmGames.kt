@@ -21,6 +21,7 @@ class PalmGames(val dir: File) {
     }
 
     companion object {
+        private val GREY = Regex("gr[ae]y|mono|b&w|bw(?![a-z])", RegexOption.IGNORE_CASE); private val COLOUR = Regex("colou?r", RegexOption.IGNORE_CASE)
         val EXTS = setOf("prc", "pdb", "pqa")
         fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
         fun last(name: String) = name.substringAfterLast('/').substringAfterLast('\\')
@@ -52,7 +53,7 @@ class PalmGames(val dir: File) {
         l.firstOrNull { it.title.equals(title, true) }?.let { return it }
         if (t.isEmpty()) return null
         val same = l.filter { plain(it.title) == t }.ifEmpty { if (t.length < 5) emptyList() else l.filter { val p = plain(it.title); p.startsWith(t) || p.length >= 5 && t.startsWith(p) } }
-        val g = Regex("gr[ae]y|mono|b&w", RegexOption.IGNORE_CASE); val c = Regex("colou?r", RegexOption.IGNORE_CASE)
+        val g = GREY; val c = COLOUR
         return same.firstOrNull { (if (grey) g else c).containsMatchIn(it.title) } ?: same.firstOrNull { !(if (grey) c else g).containsMatchIn(it.title) } ?: same.firstOrNull()
     }
     /** a Palm with nothing added to it */
@@ -88,6 +89,10 @@ class PalmGames(val dir: File) {
         val good = l.filter { it.db != null }
         val folders = good.filter { it.db!!.type == "appl" }.map { it.folder }.distinct()
         if (folders.isEmpty()) return emptySet()
+        // the same program twice beside itself (one for colour, one for black and white): two games, named by their files
+        if (folders.size == 1) { val apps = good.filter { it.db!!.type == "appl" }
+            if (apps.size > 1 && apps.map { it.db!!.creator }.distinct().size == 1 && (apps.map { it.db!!.name.lowercase() }.distinct().size < apps.size || apps.any { COLOUR.containsMatchIn(last(it.path)) } && apps.any { GREY.containsMatchIn(last(it.path)) }))
+                return apps.flatMap { a -> store("$name (${title(a.path)})", good.filter { it === a || it.db!!.type != "appl" }) }.toSet() }
         // many programs side by side are a collection; one or two are a game and its tool
         if (folders.size == 1) return if (good.filter { it.db!!.type == "appl" }.map { it.db!!.creator }.distinct().size > 3) each(good, name, null) else store(name, good)
         return folders.flatMap { f ->

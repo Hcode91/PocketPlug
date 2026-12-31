@@ -290,6 +290,10 @@ object RomStore {
 
         fun addCart(name: String, data: ByteArray) {
             if (data.isEmpty() || data.size > m.cartMaxSize) { rejected++; return }
+            // text files and pictures that come in a game's archive aren't cartridges
+            fun starts(s: String) = data.size >= s.length && s.indices.all { data[it].toInt() == s[it].code }
+            if (m.skin == Skin.NES && !starts("NES\u001a") && !starts("UNIF")) { rejected++; return }
+            if (m.skin == Skin.GENESIS && (data.size < 0x4000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sms", "gg", "nes", "32x"))) { rejected++; return }
             val crc = CRC32().apply { update(data) }.value
             if (crc in have) { dup++; return }
             var base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { "cart" }

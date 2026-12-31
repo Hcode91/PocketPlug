@@ -120,6 +120,12 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/melonds/CMakeLists.txt)
 # Palm OS handhelds: CloudpilotEmu (GPL-3+) as a shared library of its own
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/cloudpilot/CMakeLists.txt)
 
+# Genesis: BlastEm (GPL-3+); NES: Nestopia UE (GPL-2+); MSX: blueMSX (GPL-2+). Each a shared library of its own, reached
+# through the table of third_party/libretro_api/pp_retro.h
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/blastem/CMakeLists.txt)
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/nestopia/CMakeLists.txt)
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/bluemsx/CMakeLists.txt)
+
 add_library(pocketplug SHARED
     jni_bridge.cpp
     core_registry.cpp
@@ -138,7 +144,7 @@ add_library(pocketplug SHARED
 
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot log z)
+target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot blastem nestopia bluemsx log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
 endif()

@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, PALM, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, PALM, NES, GENESIS, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -55,6 +55,13 @@ data class MachineDef(
     val incomplete: String? = null,
 )
 
+private val MSX_SETUP = listOf(
+    "Tap the drive (\"Tap to add a game\") and choose a cartridge (.rom), disk (.dsk), tape (.cas) or a .zip. It starts by itself; tapes load in a moment. The three MSX computers share their games.",
+    "The pad is the joystick and the cursor keys with SPACE at once, which suits most games. The fourth small key chooses other keys for a game.",
+    "Many games start with SPACE, F1 or a number: PAD / KEYS changes between the pad and the keyboard.",
+    "What a game saves on its disk is kept beside it: your .dsk file isn't changed.",
+)
+
 private val PALM_SETUP = listOf(
     "Tap GAMES and add a .prc file together with the .pdb files that came with it, a .zip, or a disc's .bin or .iso. Each game gets a Palm of its own and goes on where you left it.",
     "Touch the screen as with the stylus. Under it are Applications, Menu, Calculator and Find, and the area to write letters in (Menu, \"Type text\" is quicker).",
@@ -93,7 +100,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -1797,6 +1804,42 @@ object Machines {
             ),
             skin = Skin.PALM,
             setup = PALM_SETUP,
+        ),
+        MachineDef(
+            id = "genesis",
+            title = "Sega Genesis",
+            subtitle = "The 16-bit console of 1988 (Mega Drive outside America), with RetroAchievements. Add your cartridge dumps (.md, .gen, .bin, .smd, also inside a "
+                + ".zip or .7z); nothing else is needed. Six-button pads, two players, battery saves, save states. Runs on BlastEm (MAME sets: genesis, megadriv)",
+            chip = "Motorola 68000 @ 7.67 MHz, Z80, 315-5313 VDP, YM2612, SN76489",
+            region = "Worldwide",
+            year = "1988",
+            roms = emptyList(),
+            skin = Skin.GENESIS,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x1000000,
+            setup = listOf(
+                "Add your Genesis or Mega Drive dumps. Tap the console for the menu; RESET works.",
+                "On a gamepad X, A and B are A, B and C; L1, Y and R1 are X, Y and Z. A second gamepad is player 2.",
+                "Menu: RetroAchievements sign-in, save states, the console's country, and three-button pads for the few old games that want them.",
+            ),
+        ),
+        MachineDef(
+            id = "nes",
+            title = "Nintendo Entertainment System",
+            subtitle = "The 8-bit console of 1985 and Japan's Famicom, with RetroAchievements. Add your cartridge dumps (.nes, also inside a .zip or .7z); nothing else is "
+                + "needed. Two players, light gun and paddle by touching the picture, battery saves, save states. Runs on Nestopia UE (MAME sets: nes, famicom)",
+            chip = "Ricoh 2A03 @ 1.79 MHz, 2C02 PPU, 2 KB",
+            region = "Worldwide",
+            year = "1985",
+            roms = emptyList(),
+            skin = Skin.NES,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+            setup = listOf(
+                "Add your NES or Famicom dumps (.nes). Tap the console for the menu; RESET works.",
+                "Games for the light gun or the paddle are recognised: touch the picture to shoot. Menu, \"Second port\" plugs them in for the ones that aren't.",
+                "Menu: RetroAchievements sign-in, save states, the console's country, and sprites without flicker.",
+            ),
         ),
         MachineDef(
             id = "coleco",
@@ -5580,6 +5623,49 @@ object Machines {
             roms = emptyList(),
             skin = Skin.CPM_PORTABLE,
             setup = CPM_SETUP,
+        ),
+        MachineDef(
+            id = "hb75p",
+            title = "Sony HB-75P (MSX)",
+            subtitle = "The first MSX standard, for cartridges and tapes, with RetroAchievements. Import hb75p.zip, then add games (.rom, .cas, .zip): they start by themselves, tapes in a moment. Joystick, full keyboard, save states. Runs on blueMSX (MAME set: hb75p)",
+            chip = "Zilog Z80A @ 3.58 MHz, TMS9929A, AY-3-8910, 64 KB",
+            region = "Europe",
+            year = "1984",
+            roms = listOf(
+                RomSpec("75pbios.ic42", 0x8000L, 0xe9ccd789L),
+                RomSpec("75pnote.ic44", 0x4000L, 0x492b12f8L),
+            ),
+            skin = Skin.MSX_HOME,
+            setup = MSX_SETUP,
+        ),
+        MachineDef(
+            id = "hbf700p",
+            title = "Sony HB-F700P (MSX2)",
+            subtitle = "MSX2, with a disk drive and 256 KB, with RetroAchievements. Import hbf700p.zip, then add games (.rom, .dsk, .cas, .zip). Disk games keep their saves, games on several disks swap them from the list. Runs on blueMSX (MAME set: hbf700p)",
+            chip = "Zilog Z80A @ 3.58 MHz, V9938, S3527, 256 KB, 720 KB drive",
+            region = "Europe",
+            year = "1986",
+            roms = listOf(
+                RomSpec("700pbios.rom.ic5", 0x8000L, 0xb31c851dL),
+                RomSpec("700pext.ic6", 0x8000L, 0x63e1bffcL),
+            ),
+            skin = Skin.MSX_HOME,
+            setup = MSX_SETUP,
+        ),
+        MachineDef(
+            id = "hbf1xv",
+            title = "Sony HB-F1XV (MSX2+)",
+            subtitle = "MSX2+ from Japan: 19,268 colours, smooth scrolling and FM sound (MSX-MUSIC), with RetroAchievements. Import hbf1xv.zip, then add games (.rom, .dsk, .cas, .zip). The one for Japanese games. Runs on blueMSX (MAME set: hbf1xv)",
+            chip = "Zilog Z80A @ 3.58 MHz, V9958, S1985, YM2413, 64 KB, 720 KB drive",
+            region = "Japan",
+            year = "1989",
+            roms = listOf(
+                RomSpec("hb-f1xdj_main.rom", 0x20000L, 0xd89bab74L),
+                RomSpec("f1xvfirm.rom", 0x100000L, 0x77be583fL),
+                RomSpec("f1xvkfn.rom", 0x40000L, 0x7016dfd0L),
+            ),
+            skin = Skin.MSX_HOME,
+            setup = MSX_SETUP,
         ),
         MachineDef(
             id = "electron",

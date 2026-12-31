@@ -13,5 +13,5 @@ target_include_directories(cloudpilot PRIVATE ${CPLT}/pp ${CPLT}/src/common ${CP
     ${CPE}/palm/Platform/Incs/Libraries)
 target_compile_definitions(cloudpilot PRIVATE EMULATION_LEVEL=EMULATION_UNIX)
 # (a failed assertion comes back through the C parts as an exception)
-target_compile_options(cloudpilot PRIVATE -O2 -w -UNDEBUG -fexceptions -fno-strict-aliasing -fvisibility=hidden $<$<COMPILE_LANGUAGE:CXX>:-fvisibility-inlines-hidden> $<$<COMPILE_LANGUAGE:CXX>:-std=c++20 -frtti> $<$<COMPILE_LANGUAGE:C>:-std=gnu11>)
+target_compile_options(cloudpilot PRIVATE -O2 -w -fsigned-char -UNDEBUG -fexceptions -fno-strict-aliasing -fvisibility=hidden $<$<COMPILE_LANGUAGE:CXX>:-fvisibility-inlines-hidden> $<$<COMPILE_LANGUAGE:CXX>:-std=c++20 -frtti> $<$<COMPILE_LANGUAGE:C>:-std=gnu11>)
 target_link_libraries(cloudpilot PRIVATE z)

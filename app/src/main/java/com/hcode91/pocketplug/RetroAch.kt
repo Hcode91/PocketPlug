@@ -20,6 +20,9 @@ object RetroAch {
         Skin.DS -> 18
         Skin.COLECO -> 44
         Skin.GAME_GEAR -> 15
+        Skin.GENESIS -> 1
+        Skin.NES -> 7
+        Skin.MSX_HOME -> 29
         else -> 0
     }
 

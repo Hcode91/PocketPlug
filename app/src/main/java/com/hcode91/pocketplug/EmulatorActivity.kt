@@ -107,6 +107,8 @@ class EmulatorActivity : Activity() {
     private var cpmPc: CpmView? = null
     private var gear: GameGearView? = null
     private var palm: PalmView? = null
+    private var classic: ClassicConsoleView? = null
+    private var msx2: MsxHomeView? = null
     private var elk: AcornElectronView? = null
     private var beos: BeosView? = null
     private var plato: PlatoView? = null
@@ -200,6 +202,8 @@ class EmulatorActivity : Activity() {
         }
         // cores that keep temporary files (AppleWin's save states) put them in the cache folder
         runCatching { android.system.Os.setenv("TMPDIR", cacheDir.absolutePath, true) }
+        // which country's console it is has to be known when it starts
+        if (handle != 0L && (machine.skin == Skin.NES || machine.skin == Skin.GENESIS)) Native.setOption(handle, 0, getSharedPreferences("settings", MODE_PRIVATE).getInt("region_${machine.id}", 0))
         val err = if (handle != 0L) Native.load(handle, names, paths) else "This machine isn't supported by the core"
         if (err != null) {
             Toast.makeText(this, err, Toast.LENGTH_LONG).show()
@@ -436,6 +440,39 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 Native.setOption(handle, 1, CPM_CLOCK[prefs.getInt("cpm_speed", 0)])
                 (intent.getStringExtra("title")?.let { cpmGames.find(it) } ?: prefs.getString("cpm_game", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } })?.let { playCpm(it) }
+            }
+            Skin.NES, Skin.GENESIS -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = ClassicConsoleView(this, machine.skin == Skin.GENESIS, width, height).apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    onReset = { synchronized(coreLock) { if (handle != 0L) Native.reset(handle) } }
+                    onAim = { x, y -> synchronized(coreLock) { if (handle != 0L) Native.setAnalog(handle, 0, x, y) } }
+                    label = if (cartFile != null) title.toString() else null
+                    six = prefs.getInt("gen_three", 0) == 0
+                }
+                classic = v
+                setContentView(v)
+                if (machine.skin == Skin.GENESIS) Native.setOption(handle, 1, prefs.getInt("gen_three", 0))
+                else { Native.setOption(handle, 1, prefs.getInt(nesPortKey(), 0)); Native.setOption(handle, 2, prefs.getInt("nes_sprites", 0)) }
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+            }
+            Skin.MSX_HOME -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = MsxHomeView(this, width, height, machine.id == "hbf1xv").apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onJoy = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    onGames = { showMsxGames() }
+                    onKeys = { chooseMsxKeys() }
+                    onKeysShown = { on -> prefs.edit().putBoolean("msx_keys", on).apply() }
+                    keysShown = prefs.getBoolean("msx_keys", false)
+                }
+                msx2 = v
+                setContentView(v)
+                Native.setOption(handle, 1, prefs.getInt("msx_hz", 0))
+                Native.mediaInsert(handle, 8, java.io.File(filesDir, "saves/${machine.id}").apply { mkdirs() }.absolutePath)
+                (startDisk()?.let { msxGames.find(it) } ?: prefs.getString("msx_game_${machine.id}", null)?.let { msxGames.find(java.io.File(msxGames.dir, it)) })?.let { playMsx(it) }
             }
             Skin.PALM -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
@@ -1532,9 +1569,9 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
         machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
-        ((machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR) && cartFile != null)
+        ((machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS) && cartFile != null)
     private fun saveChipFile() =
-        if (machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        if (machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2256,6 +2293,88 @@ class EmulatorActivity : Activity() {
                 else if (games.isEmpty()) Toast.makeText(this, "No CP/M program in there. It needs a .COM file; disk images go into the Altair, Big Board or Xerox 820.", Toast.LENGTH_LONG).show()
                 else if (games.size == 1) playCpm(games[0])
                 else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showCpmGames() }
+            }
+        }.start()
+    }
+
+    // ---- the MSX computers: cartridges, disks and tapes in one list ----
+    private val PICK_MSX = 92
+    private val msxGames by lazy { C64Games.msx(GameLibrary.diskDir(this, "msx")) }
+    private var msxGame: C64Games.Game? = null
+    private var msxDisk: java.io.File? = null
+    private val nesPortKey: () -> String = { "nes_port_" + (cartFile?.nameWithoutExtension ?: "") }
+
+    private fun playMsx(g: C64Games.Game?) {
+        if (g != null && machine.id == "hb75p" && C64Games.ext(g.files[0].name) == "dsk") { Toast.makeText(this, "This MSX has no disk drive: disks play on the Sony HB-F700P and HB-F1XV", Toast.LENGTH_LONG).show(); return }
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 0, g?.files?.get(0)?.absolutePath ?: "") }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        msxGame = g; msxDisk = g?.files?.get(0)
+        prefs.edit().putString("msx_game_${machine.id}", g?.files?.get(0)?.name).apply()
+        msx2?.label = g?.title
+        msx2?.keys = MsxHomeView.parse(g?.let { prefs.getString("msx_pad_${it.files[0].name}", null) }) ?: MsxHomeView.SETS[0]
+        if (g != null) raGameFile(g.files[0]) else if (raOn) synchronized(coreLock) { Native.raUnloadGame(handle) }
+    }
+    private fun setMsxKeys(k: MsxHomeView.Keys) { msx2?.keys = k; msxGame?.let { prefs.edit().putString("msx_pad_${it.files[0].name}", MsxHomeView.store(k)).apply() } }
+    private fun chooseMsxKeys() {
+        val now = msx2?.keys ?: return
+        townsMenu("What the pad presses", MsxHomeView.SETS.map { k -> (if (k === now) "● " else "") + k.name to { setMsxKeys(k) } } + ("Choose each key..." to { oneMsxKey() }))
+    }
+    private fun oneMsxKey() {
+        val now = msx2?.keys ?: return
+        townsMenu("Which part of the pad?", MsxHomeView.PARTS.mapIndexed { i, p -> "$p: ${MsxHomeView.nameOf(now.codes[i])}" to {
+            townsMenu("$p presses", MsxHomeView.NAMES.map { (n, code) -> n to { setMsxKeys(MsxHomeView.Keys("My own", now.codes.copyOf().also { it[i] = code })); oneMsxKey() } })
+        } } + ("Done" to {}))
+    }
+    private fun swapMsx(f: java.io.File) {
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 1, f.absolutePath) }
+        if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show() else { msxDisk = f; msx2?.label = f.nameWithoutExtension }
+    }
+    private fun showMsxGames(find: String = "") {
+        val games = msxGames.list(); val items = ArrayList<Pair<String, () -> Unit>>()
+        if (find.isEmpty()) {
+            items += "Add games (.rom .dsk .cas .zip)..." to { pickMsx() }
+            msxGame?.let { g -> if (g.files.size > 1 && C64Games.ext(g.files[0].name) == "dsk") for (f in g.files) items += (if (f == msxDisk) "● " else "Put in ") + f.nameWithoutExtension to { swapMsx(f) } }
+        }
+        if (games.size > 20) items += "Find a game..." to {
+            paused = true
+            val e = android.widget.EditText(this).apply { setSingleLine(); setText(find) }
+            AlertDialog.Builder(this).setTitle("Find").setView(e).setPositiveButton("Find") { _, _ -> paused = false; showMsxGames(e.text.toString().trim()) }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        }
+        for (g in games) if (g.title.contains(find, true)) items += "Play ${g.title}" to { playMsx(g) }
+        if (find.isEmpty()) {
+            if (msxGame != null) items += "Take everything out (back to BASIC)" to { playMsx(null) }
+            if (games.isNotEmpty()) items += "Delete a game from the app..." to {
+                townsMenu("Delete which?", games.map { g -> g.title to {
+                    paused = true
+                    AlertDialog.Builder(this).setTitle("Delete ${g.title}?").setMessage("Its copy in PocketPlug goes. The file you added it from stays.")
+                        .setPositiveButton("Delete") { _, _ -> if (msxGame?.files == g.files) playMsx(null); g.files.forEach { it.delete() }; paused = false }
+                        .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+                } })
+            }
+        }
+        townsMenu(if (find.isEmpty()) "Cartridges, disks and tapes" else "\"$find\"", items)
+    }
+    private fun pickMsx() {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }, PICK_MSX)
+    }
+    private fun addMsx(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        Thread {
+            val res = runCatching { uris.flatMap { u -> contentResolver.openInputStream(u)?.use { msxGames.add(nameOfUri(u), it) } ?: emptyList() }.distinct() }
+            val files = res.getOrNull()?.toSet()
+            val games = files?.let { f -> msxGames.list().filter { g -> g.files.any { it in f } } } ?: emptyList()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                if (files == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "No MSX games in there. Cartridges: .rom, disks: .dsk, tapes: .cas", Toast.LENGTH_LONG).show()
+                else if (games.size == 1) playMsx(games[0])
+                else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showMsxGames() }
             }
         }.start()
     }
@@ -3641,6 +3760,11 @@ class EmulatorActivity : Activity() {
             if (resultCode == RESULT_OK && u.isNotEmpty()) addCpm(u) else paused = false
             return
         }
+        if (requestCode == PICK_MSX) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addMsx(u) else paused = false
+            return
+        }
         if (requestCode == PICK_PALM) {
             val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
             if (resultCode == RESULT_OK && u.isNotEmpty()) addPalm(u) else paused = false
@@ -3878,6 +4002,7 @@ class EmulatorActivity : Activity() {
         }
     }
 
+    private var picBits = 0; private var picTurn = 0
     private fun emuLoop() {
         val pixels = IntArray(width * height)
         val audio = ShortArray(8192)
@@ -3901,7 +4026,7 @@ class EmulatorActivity : Activity() {
         var next = SystemClock.elapsedRealtimeNanos()
         var appliedVolume = -1f
         while (running) {
-            if (c64 != null) frameNs = (1_000_000_000.0 / refresh).toLong()   // PAL and NTSC can change on the way
+            if (c64 != null || msx2 != null) frameNs = (1_000_000_000.0 / refresh).toLong()   // PAL and NTSC can change on the way
             if (track != null && volume != appliedVolume) { appliedVolume = volume; track.setVolume(volume) }
             if (paused) {
                 if (raOn) { synchronized(coreLock) { Native.raFrame(false) }; raPump() }
@@ -3963,7 +4088,7 @@ class EmulatorActivity : Activity() {
                     while (true) { val a = beosActs.poll() ?: break; Native.setAnalog(handle, a[0].toInt(), a[1], a[2]) }
                     if (townsStickX != 0f || townsStickY != 0f) Native.setAnalog(handle, 9, townsStickX * 6f, townsStickY * 6f)
                 }
-                val r = Native.runFrame(handle, touchInputs or keyInputs, pixels, audio)
+                val r = Native.runFrame(handle, if (msx2 != null) touchInputs else touchInputs or keyInputs, pixels, audio)
                 if (ds != null) dsAfterFrame(Native.mediaActivity(handle))
                 if (plato != null) platoState = Native.mediaActivity(handle)
                 if (achDefs.isNotEmpty()) Native.achCheck(handle)?.let { hits -> runOnUiThread { for (i in hits) achUnlocked(i) } }
@@ -3978,6 +4103,9 @@ class EmulatorActivity : Activity() {
                 towns?.indicators = Native.mediaActivity(handle)
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
+                if (classic != null || msx2 != null) picBits = Native.mediaActivity(handle)
+                // MSX games change between 50 and 60 pictures a second
+                if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
                 beos?.let { v ->
                     val a = Native.mediaActivity(handle)
                     v.indicators = a and 7
@@ -4001,6 +4129,8 @@ class EmulatorActivity : Activity() {
             else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (gear != null) gear?.updateFrame(pixels)
             else if (palm != null) palm?.updateFrame(pixels)
+            else if (classic != null) classic?.let { it.aiming = picBits and (1 shl 29) != 0; it.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) }
+            else if (msx2 != null) msx2?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
             else if (elk != null) elk?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
@@ -4621,7 +4751,7 @@ class EmulatorActivity : Activity() {
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // a C64 or CP/M state belongs to the game that is in
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine).let { f ->
-            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: elkGame?.let { g -> java.io.File(f.parentFile, "electron_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
+            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: elkGame?.let { g -> java.io.File(f.parentFile, "electron_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: palmGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.title.hashCode())}.state") } ?: msxGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
         }
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
@@ -4849,6 +4979,29 @@ class EmulatorActivity : Activity() {
                 prefs.edit().putInt("gg_japan", 1 - jp).apply()
                 synchronized(coreLock) { Native.setOption(handle, 0, 1 - jp); Native.reset(handle) }
             }
+        }
+        if (classic != null) {
+            val names = arrayOf<CharSequence>("As the game says", "American", if (machine.skin == Skin.NES) "European" else "Japanese", if (machine.skin == Skin.NES) "Famicom (Japan)" else "European")
+            val now = prefs.getInt("region_${machine.id}", 0)
+            items += "Console: ${names[now]}... (restarts)" to { townsMenu("Console", names.mapIndexed { i, n -> (if (i == now) "● " else "") + n to { prefs.edit().putInt("region_${machine.id}", i).apply(); recreate() } }) }
+            if (machine.skin == Skin.GENESIS) {
+                val three = prefs.getInt("gen_three", 0)
+                items += (if (three == 1) "Pads: three buttons (tap for six)" else "Pads: six buttons (tap for three, which a few old games want)") to {
+                    prefs.edit().putInt("gen_three", 1 - three).apply(); classic?.six = three == 1; synchronized(coreLock) { Native.setOption(handle, 1, 1 - three); Native.reset(handle) }
+                }
+            } else {
+                val ports = listOf("as the game says", "a second pad", "the light gun", "the paddle"); val port = prefs.getInt(nesPortKey(), 0)
+                items += "Second port: ${ports[port]}..." to { townsMenu("Second port (gun and paddle: touch the picture)", ports.mapIndexed { i, n -> (if (i == port) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt(nesPortKey(), i).apply(); synchronized(coreLock) { Native.setOption(handle, 1, i) } } }) }
+                val sp = prefs.getInt("nes_sprites", 0)
+                items += (if (sp == 1) "Sprites: no flicker (tap for the real console's)" else "Sprites: flicker as on the console (tap to stop it)") to { prefs.edit().putInt("nes_sprites", 1 - sp).apply(); synchronized(coreLock) { Native.setOption(handle, 2, 1 - sp) } }
+            }
+        }
+        if (msx2 != null) {
+            items += "Cartridges, disks and tapes..." to { showMsxGames() }
+            msxGame?.let { g -> items += "Start ${g.title} again" to { playMsx(g) } }
+            items += "What the pad presses..." to { chooseMsxKeys() }
+            val hz = prefs.getInt("msx_hz", 0); val hzs = listOf("as the game sets it", "always 50 Hz", "always 60 Hz")
+            items += "Speed: ${hzs[hz]}... (restarts)" to { townsMenu("Pictures a second", hzs.mapIndexed { i, n -> n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt("msx_hz", i).apply(); synchronized(coreLock) { Native.setOption(handle, 1, i) }; playMsx(msxGame) } }) }
         }
         if (palm != null) {
             items += "Games..." to { showPalmGames() }
@@ -5363,6 +5516,25 @@ class EmulatorActivity : Activity() {
                 // one key for each push of the stick
                 val m = if (y < -0.5f) 1 else if (y > 0.5f) 2 else if (x < -0.5f) 3 else if (x > 0.5f) 4 else 0
                 if (m != stickMask) { stickMask = m; if (m > 0) keyQueue.add(CpmView.WAYS[v.ways].keys[m - 1] or 0x100) }
+                return true
+            }
+        }
+        if (classic != null && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            val sh = c64Player(event.deviceId) * 2
+            val m = ((if (y < -0.5f) 1 else 0) or (if (y > 0.5f) 2 else 0) or (if (x < -0.5f) 4 else 0) or (if (x > 0.5f) 8 else 0)) shl sh
+            val now = stickMask and (0xffff shl sh).inv() or m
+            if (now != stickMask) { stickMask = now; setTouch(3, now); classic?.externalMask = (keyInputs or now) and 0xffff }
+            return true
+        }
+        msx2?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+                val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+                val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                val m = (if (y < -0.5f) 1 else 0) or (if (y > 0.5f) 2 else 0) or (if (x < -0.5f) 4 else 0) or (if (x > 0.5f) 8 else 0)
+                // a second gamepad is the second joystick
+                if (c64Player(event.deviceId) != 0) { msxPad2 = msxPad2 and 0x30 or m; setTouch(2, msxPad2 shl 16) } else { stickMask = m; v.externalMask = keyInputs or stickMask }
                 return true
             }
         }
@@ -6017,6 +6189,7 @@ class EmulatorActivity : Activity() {
         return TownsBits.padBit(code, towns?.sixButtons == true)
     }
 
+    private var msxPad2 = 0
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         // a gamepad's right trigger fast-forwards while held
         if (keyCode == KeyEvent.KEYCODE_BUTTON_R2) { ffHeld = true; runOnUiThread { updateFfButton() }; return true }
@@ -6037,6 +6210,18 @@ class EmulatorActivity : Activity() {
             return true
         }
         msx?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
+        if (classic != null) {
+            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode)
+            if (b != 0) { keyInputs = keyInputs or (b shl c64Player(event.deviceId) * 2); classic?.externalMask = (keyInputs or stickMask) and 0xffff; return true }
+        }
+        msx2?.let { v ->
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { if (c64Player(event.deviceId) != 0) { msxPad2 = msxPad2 or (1 shl p); setTouch(2, msxPad2 shl 16) } else { keyInputs = keyInputs or (1 shl p); v.externalMask = keyInputs or stickMask }; return true }
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
@@ -6239,6 +6424,18 @@ class EmulatorActivity : Activity() {
             return true
         }
         msx?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        if (classic != null) {
+            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode)
+            if (b != 0) { keyInputs = keyInputs and (b shl c64Player(event.deviceId) * 2).inv(); classic?.externalMask = (keyInputs or stickMask) and 0xffff; return true }
+        }
+        msx2?.let { v ->
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { if (c64Player(event.deviceId) != 0) { msxPad2 = msxPad2 and (1 shl p).inv(); setTouch(2, msxPad2 shl 16) } else { keyInputs = keyInputs and (1 shl p).inv(); v.externalMask = keyInputs or stickMask }; return true }
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)

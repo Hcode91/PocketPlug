@@ -1,6 +1,6 @@
-**New in 1.49.0** (everything since 1.16.0)
+**New in 1.50.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -34,7 +34,24 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - They run on CloudpilotEmu with the ROMs of MAME's palmm515, palmiiic, palmvx and palmiii sets.
 - Add a game's .prc and .pdb files, a .zip, or a CD's .bin or .iso, and tap it: it gets a Palm of its own, already set up, and goes on where you left it.
 - Touch screen as with the stylus, the writing area and its icons, typing with a keyboard, and a pad with the buttons you choose for each game. Upright, sideways and on two screens.
-- Tested on a PC with Serious Sam in colour and in grey, and with Pilot Mines. Games for Palm OS 5 aren't covered; those need the Tapwave Zodiac. No RetroAchievements.
+- Tested on a PC with Serious Sam and Mini Golf in colour and in grey, and with Pilot Mines. Games for Palm OS 5 aren't covered; those need the Tapwave Zodiac. No RetroAchievements.
+
+**Sega Genesis / Mega Drive** (1988) **and Nintendo Entertainment System** (1985)
+
+- Only your cartridge dumps are needed. The Genesis runs on BlastEm, the NES on Nestopia UE.
+- RetroAchievements in casual (softcore) mode for both: sign in from the menu.
+- Two players with two gamepads, six- and three-button Genesis pads, NES light gun and paddle by touching the picture.
+- American, European and Japanese consoles, battery saves, save states.
+- Both consoles are drawn after photos with their pads, upright, sideways and on two screens.
+- Tested on a PC with 3 Ninjas Kick Back and with a home-made NES game. The light gun, the paddle and RetroAchievements unlocks haven't been tested yet. No 32X, Sega CD or Famicom Disk System.
+
+**MSX home computers: Sony HB-75P** (MSX, 1984)**, Sony HB-F700P** (MSX2, 1986) **and Sony HB-F1XV** (MSX2+, 1989)
+
+- They run on blueMSX with the ROMs of MAME's hb75p, hbf700p and hbf1xv sets.
+- Cartridges, disks, tapes, or a .zip of them, start by themselves, and tapes load in a moment.
+- RetroAchievements in casual (softcore) mode, disk swapping, saves kept beside your disk files, save states.
+- A pad whose keys you choose for each game, and the full keyboard. Upright, sideways and on two screens.
+- Tested on a PC with Actman, and with a tape and a disk of our own. RetroAchievements unlocks haven't been tested yet.
 
 **Commodore 64** (1982)
 
@@ -255,6 +272,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.49.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.50.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.
