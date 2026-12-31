@@ -101,6 +101,7 @@ object SkinPreview {
         Skin.APPLE2 -> Apple2View(ctx)
         Skin.C64 -> C64View(ctx)
         Skin.NES -> ClassicConsoleView(ctx, false, 256, 240)
+        Skin.MASTER_SYSTEM -> ClassicConsoleView(ctx, false, 256, 224, true)
         Skin.GENESIS -> ClassicConsoleView(ctx, true, 640, 576)
         Skin.MSX_HOME -> MsxHomeView(ctx, 640, 480, m.id == "hbf1xv")
         Skin.PALM -> PalmView(ctx, m.id)

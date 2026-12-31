@@ -3,7 +3,9 @@
 
 #include "definitions.h"
 #include "log.h"
-/* PocketPlug: without the FM chip (its emulation has a non-commercial licence, and no Game Gear has one) */
+/* PocketPlug: the FM chip is ymfm's (Aaron Giles, BSD-3-Clause): emu2413, which Gearsystem uses, has a non-commercial licence.
+   The chip is there only in a Master System; a Game Gear keeps the states it had before. */
+#include "../ymfm/ymfm_opll.h"
 
 class YM2413
 {
@@ -14,6 +16,7 @@ public:
 
     void Init(int clockRate);
     void Reset(int clockRate);
+    void Present(bool bPresent) { m_bPresent = bPresent; }
     void Write(u8 port, u8 value);
     u8 Read();
     u8 GetSelectedRegister() const;
@@ -40,6 +43,9 @@ private:
     u8 m_RegisterF2;
     s16 m_CurrentSample;
     bool m_bEnabled;
+    bool m_bPresent;
+    ymfm::ymfm_interface m_Interface;
+    ymfm::ym2413 m_Chip;
 };
 
 const int kYM2413SampleAccuracy = 16;

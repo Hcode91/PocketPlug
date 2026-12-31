@@ -203,7 +203,7 @@ class EmulatorActivity : Activity() {
         // cores that keep temporary files (AppleWin's save states) put them in the cache folder
         runCatching { android.system.Os.setenv("TMPDIR", cacheDir.absolutePath, true) }
         // which country's console it is has to be known when it starts
-        if (handle != 0L && (machine.skin == Skin.NES || machine.skin == Skin.GENESIS)) Native.setOption(handle, 0, getSharedPreferences("settings", MODE_PRIVATE).getInt("region_${machine.id}", 0))
+        if (handle != 0L && (machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM)) Native.setOption(handle, 0, getSharedPreferences("settings", MODE_PRIVATE).getInt("region_${machine.id}", 0))
         val err = if (handle != 0L) Native.load(handle, names, paths) else "This machine isn't supported by the core"
         if (err != null) {
             Toast.makeText(this, err, Toast.LENGTH_LONG).show()
@@ -441,9 +441,9 @@ class EmulatorActivity : Activity() {
                 Native.setOption(handle, 1, CPM_CLOCK[prefs.getInt("cpm_speed", 0)])
                 (intent.getStringExtra("title")?.let { cpmGames.find(it) } ?: prefs.getString("cpm_game", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } })?.let { playCpm(it) }
             }
-            Skin.NES, Skin.GENESIS -> {
+            Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                val v = ClassicConsoleView(this, machine.skin == Skin.GENESIS, width, height).apply {
+                val v = ClassicConsoleView(this, machine.skin == Skin.GENESIS, width, height, machine.skin == Skin.MASTER_SYSTEM).apply {
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
                     onReset = { synchronized(coreLock) { if (handle != 0L) Native.reset(handle) } }
@@ -454,6 +454,7 @@ class EmulatorActivity : Activity() {
                 classic = v
                 setContentView(v)
                 if (machine.skin == Skin.GENESIS) Native.setOption(handle, 1, prefs.getInt("gen_three", 0))
+                else if (machine.skin == Skin.MASTER_SYSTEM) { Native.setOption(handle, 2, prefs.getInt("sms_fm", 0)); Native.setOption(handle, 1, prefs.getInt(nesPortKey(), 0)); Native.setOption(handle, 3, prefs.getInt("sms_glasses", 0)) }
                 else { Native.setOption(handle, 1, prefs.getInt(nesPortKey(), 0)); Native.setOption(handle, 2, prefs.getInt("nes_sprites", 0)) }
                 if (cartFile != null) raGameFile(java.io.File(paths.last()))
             }
@@ -1569,9 +1570,9 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
         machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
-        ((machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS) && cartFile != null)
+        ((machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
     private fun saveChipFile() =
-        if (machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        if (machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -4981,7 +4982,7 @@ class EmulatorActivity : Activity() {
             }
         }
         if (classic != null) {
-            val names = arrayOf<CharSequence>("As the game says", "American", if (machine.skin == Skin.NES) "European" else "Japanese", if (machine.skin == Skin.NES) "Famicom (Japan)" else "European")
+            val names = arrayOf<CharSequence>("As the game says", "American", if (machine.skin != Skin.GENESIS) "European" else "Japanese", if (machine.skin == Skin.NES) "Famicom (Japan)" else if (machine.skin == Skin.MASTER_SYSTEM) "Japanese" else "European")
             val now = prefs.getInt("region_${machine.id}", 0)
             items += "Console: ${names[now]}... (restarts)" to { townsMenu("Console", names.mapIndexed { i, n -> (if (i == now) "● " else "") + n to { prefs.edit().putInt("region_${machine.id}", i).apply(); recreate() } }) }
             if (machine.skin == Skin.GENESIS) {
@@ -4989,6 +4990,14 @@ class EmulatorActivity : Activity() {
                 items += (if (three == 1) "Pads: three buttons (tap for six)" else "Pads: six buttons (tap for three, which a few old games want)") to {
                     prefs.edit().putInt("gen_three", 1 - three).apply(); classic?.six = three == 1; synchronized(coreLock) { Native.setOption(handle, 1, 1 - three); Native.reset(handle) }
                 }
+            } else if (machine.skin == Skin.MASTER_SYSTEM) {
+                fun pick(title: String, key: String, option: Int, all: List<String>, note: String = "") {
+                    val v = prefs.getInt(key, 0)
+                    items += "$title: ${all[v]}...$note" to { townsMenu(title, all.mapIndexed { i, n -> (if (i == v) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt(key, i).apply(); synchronized(coreLock) { Native.setOption(handle, option, i) } } }) }
+                }
+                pick("First port", nesPortKey(), 1, listOf("as the game wants", "a pad", "the light gun (touch the picture)", "the paddle (touch the picture)"))
+                pick("FM sound", "sms_fm", 2, listOf("in a Japanese console", "always", "never"), " (restarts)")
+                pick("3-D glasses", "sms_glasses", 3, listOf("one eye's picture", "red and cyan glasses", "both pictures, flickering"))
             } else {
                 val ports = listOf("as the game says", "a second pad", "the light gun", "the paddle"); val port = prefs.getInt(nesPortKey(), 0)
                 items += "Second port: ${ports[port]}..." to { townsMenu("Second port (gun and paddle: touch the picture)", ports.mapIndexed { i, n -> (if (i == port) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt(nesPortKey(), i).apply(); synchronized(coreLock) { Native.setOption(handle, 1, i) } } }) }
@@ -6216,7 +6225,7 @@ class EmulatorActivity : Activity() {
             return true
         }
         if (classic != null) {
-            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode)
+            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode, machine.skin == Skin.MASTER_SYSTEM)
             if (b != 0) { keyInputs = keyInputs or (b shl c64Player(event.deviceId) * 2); classic?.externalMask = (keyInputs or stickMask) and 0xffff; return true }
         }
         msx2?.let { v ->
@@ -6430,7 +6439,7 @@ class EmulatorActivity : Activity() {
             return true
         }
         if (classic != null) {
-            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode)
+            val b = ClassicConsoleView.keyBit(machine.skin == Skin.GENESIS, keyCode, machine.skin == Skin.MASTER_SYSTEM)
             if (b != 0) { keyInputs = keyInputs and (b shl c64Player(event.deviceId) * 2).inv(); classic?.externalMask = (keyInputs or stickMask) and 0xffff; return true }
         }
         msx2?.let { v ->

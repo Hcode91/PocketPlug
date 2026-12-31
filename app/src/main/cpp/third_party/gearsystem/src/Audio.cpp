@@ -155,6 +155,7 @@ void Audio::Reset(bool bPAL)
     m_bPAL = bPAL;
     m_bYM2413Enabled = false;
     m_pYM2413->Enable(false);
+    m_pYM2413->Present(!m_pCartridge->IsGameGear());
     m_bPSGEnabled = true;
     m_pApu->reset(m_pCartridge->IsSG1000() && !m_pCartridge->IsSG1000II());
     m_pApu->volume(1.0);

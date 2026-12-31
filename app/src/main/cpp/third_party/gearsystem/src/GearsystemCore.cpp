@@ -1689,7 +1689,8 @@ void GearsystemCore::RenderFrameBuffer(u8* finalFrameBuffer)
         m_pVideo->DrawPhaserCrosshair(m_pVideo->GetFrameBuffer(), phaser->x, phaser->y);
     }
 
-    if (m_GlassesConfig != GearsystemCore::GlassesBothEyes)
+    // PocketPlug: one eye only while a game works the glasses; the others never touch their register
+    if ((m_GlassesConfig != GearsystemCore::GlassesBothEyes) && (m_iGlassesActiveFrames > 0))
     {
         bool left = IsSetBit(m_pInput->GetGlassesRegistry(), 0) != m_bGlassesSwapEyes;
 

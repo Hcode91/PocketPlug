@@ -293,6 +293,7 @@ object RomStore {
             // text files and pictures that come in a game's archive aren't cartridges
             fun starts(s: String) = data.size >= s.length && s.indices.all { data[it].toInt() == s[it].code }
             if (m.skin == Skin.NES && !starts("NES\u001a") && !starts("UNIF")) { rejected++; return }
+            if (m.skin == Skin.MASTER_SYSTEM && (data.size < 0x2000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "gg", "nes", "md", "gen", "32x"))) { rejected++; return }
             if (m.skin == Skin.GENESIS && (data.size < 0x4000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sms", "gg", "nes", "32x"))) { rejected++; return }
             val crc = CRC32().apply { update(data) }.value
             if (crc in have) { dup++; return }

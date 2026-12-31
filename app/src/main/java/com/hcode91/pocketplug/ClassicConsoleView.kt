@@ -11,15 +11,16 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * The two consoles of 1985 and 1988 after the user's photos, without names or logos: [genesis] the black one with its round lid
+ * Three consoles without names or logos: [master] the flat black one of 1986 with the red lines, whose PAUSE is on the console, and the two of
+ * 1985 and 1988 after the user's photos: [genesis] the black one with its round lid
  * and the six-button pad, otherwise the grey one with the flap, its red light and the square pad with two red buttons. Upright a television stands over the console, whose slot tells
  * the game (tap: menu) and whose RESET works, with the pad under it; sideways the picture is between the halves of the pad.
  *
- * Bits: the grey one's up, down, left, right, B, A, SELECT, START; the black one's up, down, left, right, A, B, C, X, Y, Z, START, MODE
- * (cores/nes/nes.h, cores/genesis/genesis.h).
+ * Bits: the grey one's up, down, left, right, B, A, SELECT, START; the black one's up, down, left, right, A, B, C, X, Y, Z, START, MODE;
+ * the flat one's up, down, left, right, 1, 2, PAUSE, RESET (cores/nes/nes.h, cores/genesis/genesis.h, cores/gamegear/gamegear.h).
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
+class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val fw: Int, private val fh: Int, private val master: Boolean = false) : View(ctx), SkinPicture {
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onReset: (() -> Unit)? = null
@@ -37,7 +38,13 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
     companion object {
         const val UP = 1; const val DOWN = 2; const val LEFT = 4; const val RIGHT = 8
         /** a gamepad's button as a bit */
-        fun keyBit(genesis: Boolean, code: Int): Int = when (code) {
+        fun keyBit(genesis: Boolean, code: Int, master: Boolean = false): Int = if (master) when (code) {
+            KeyEvent.KEYCODE_DPAD_UP -> UP; KeyEvent.KEYCODE_DPAD_DOWN -> DOWN; KeyEvent.KEYCODE_DPAD_LEFT -> LEFT; KeyEvent.KEYCODE_DPAD_RIGHT -> RIGHT
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_SELECT -> 0x40
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_Z -> 0x10
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_X -> 0x20
+            else -> 0
+        } else when (code) {
             KeyEvent.KEYCODE_DPAD_UP -> UP; KeyEvent.KEYCODE_DPAD_DOWN -> DOWN; KeyEvent.KEYCODE_DPAD_LEFT -> LEFT; KeyEvent.KEYCODE_DPAD_RIGHT -> RIGHT
             KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> if (genesis) 0x400 else 0x80
             KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> if (genesis) 0x800 else 0x40
@@ -54,6 +61,7 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
 
     private class B(val name: String, val bit: Int, val pill: Boolean = false) { var x = 0f; var y = 0f; var r = 0f }
     private val buttons = if (genesis) listOf(B("A", 0x10), B("B", 0x20), B("C", 0x40), B("X", 0x80), B("Y", 0x100), B("Z", 0x200), B("START", 0x400, true), B("MODE", 0x800, true))
+        else if (master) listOf(B("1", 0x10), B("2", 0x20), B("PAUSE", 0x40, true))
         else listOf(B("B", 0x10), B("A", 0x20), B("SELECT", 0x40, true), B("START", 0x80, true))
 
     private fun c(v: Long) = v.toInt()
@@ -62,7 +70,7 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG); private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
-    private val tv = RectF(); private val screen = RectF(); private val box = RectF(); private val reset = RectF(); private val pad = RectF()
+    private val tv = RectF(); private val screen = RectF(); private val box = RectF(); private val reset = RectF(); private val pause = RectF(); private val pad = RectF()
     private var dx = 0f; private var dy = 0f; private var dr = 0f; private var tall = true
     private val held = HashMap<Int, Int>(); private var mask = 0; private var gun = -1
 
@@ -100,10 +108,16 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
             } else {
                 val r = minOf(s * 0.2f, h * 0.15f)
                 put(0, x(0.27f), h * 0.6f, r); put(1, x(0.74f), h * 0.6f, r)
-                put(2, s * 0.5f, h * 0.9f, minOf(s * 0.19f, h * 0.055f)); put(3, x(0.5f), h * 0.9f, minOf(s * 0.19f, h * 0.055f))
+                if (master) put(2, x(0.5f), h * 0.9f, minOf(s * 0.19f, h * 0.055f))
+                else { put(2, s * 0.5f, h * 0.9f, minOf(s * 0.19f, h * 0.055f)) }
+                if (!master) put(3, x(0.5f), h * 0.9f, minOf(s * 0.19f, h * 0.055f))
             }
         }
         if (genesis) reset.set(box.right - box.width() * 0.25f, box.top + box.height() * 0.66f, box.right - box.width() * 0.07f, box.top + box.height() * 0.84f)
+        else if (master) {
+            reset.set(box.right - box.width() * 0.19f, box.top + box.height() * 0.6f, box.right - box.width() * 0.05f, box.top + box.height() * 0.84f)
+            pause.set(reset.left - box.width() * 0.17f, reset.top, reset.left - box.width() * 0.03f, reset.bottom)
+        }
         else reset.set(box.left + box.width() * 0.2f, box.top + box.height() * 0.64f, box.left + box.width() * 0.33f, box.top + box.height() * 0.84f)
     }
 
@@ -114,6 +128,10 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
             put(0, l + w * 0.64f, t + h * 0.66f, r); put(1, l + w * 0.775f, t + h * 0.575f, r); put(2, l + w * 0.91f, t + h * 0.49f, r)
             if (six) { put(3, l + w * 0.6f, t + h * 0.38f, r * 0.78f); put(4, l + w * 0.725f, t + h * 0.29f, r * 0.78f); put(5, l + w * 0.85f, t + h * 0.2f, r * 0.78f); put(7, l + w * 0.47f, t + h * 0.24f, r * 0.78f) }
             put(6, l + w * 0.47f, t + h * 0.46f, r * 0.85f)
+        } else if (master) {
+            dr = minOf(w * 0.165f, h * 0.34f); dx = l + w * 0.215f; dy = t + h * 0.52f
+            val r = minOf(w * 0.085f, h * 0.17f)
+            put(0, l + w * 0.66f, t + h * 0.6f, r); put(1, l + w * 0.87f, t + h * 0.6f, r)
         } else {
             dr = minOf(w * 0.17f, h * 0.36f); dx = l + w * 0.2f; dy = t + h * 0.56f
             val r = minOf(w * 0.075f, h * 0.15f)
@@ -135,14 +153,14 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
 
     override fun onDraw(cv: Canvas) {
         if (width == 0) return
-        backdrop(cv, if (genesis) c(0xFF2A2D33) else c(0xFF55504A))
+        backdrop(cv, if (genesis || master) c(0xFF2A2D33) else c(0xFF55504A))
         val m = minOf(width, height).toFloat()
         slab(cv, tv, m * 0.025f, c(0xFF2B2D30), c(0xFF17181A))
         paint.color = Color.BLACK; cv.drawRoundRect(screen, m * 0.008f, m * 0.008f, paint)
         frame.setPixels(px, 0, fw, 0, 0, pw, ph)
         cv.drawBitmap(frame, Rect(0, 0, pw, ph), screen, smooth)
-        if (genesis) blackBox(cv) else greyBox(cv)
-        if (!pad.isEmpty) if (genesis) blackPad(cv) else greyPad(cv)
+        if (genesis) blackBox(cv) else if (master) flatBox(cv) else greyBox(cv)
+        if (!pad.isEmpty) if (genesis) blackPad(cv) else if (master) flatPad(cv) else greyPad(cv)
         cross(cv)
         val on = mask or externalMask
         for (b in buttons) if (b.r > 0) button(cv, b, on and b.bit != 0)
@@ -191,6 +209,47 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
         text.color = c(0xFFD5D7DA); fit(cv, "≡ MENU", box.centerX() + w * 0.02f, reset.centerY(), w * 0.22f, h * 0.16f)
     }
 
+    /** a tapered black case, red lines around its right half, the cartridge standing in the middle of the top */
+    private fun flatBox(cv: Canvas) {
+        val w = box.width(); val h = box.height(); val on = mask or externalMask; val low = box.top + h * 0.52f
+        paint.color = Color.BLACK; paint.shader = LinearGradient(0f, box.top, 0f, box.bottom, c(0xFF3A3B3E), c(0xFF121314), Shader.TileMode.CLAMP)
+        cv.drawPath(Path().apply { moveTo(box.left + w * 0.035f, box.top); lineTo(box.right - w * 0.035f, box.top); lineTo(box.right, low); lineTo(box.right - w * 0.01f, box.bottom); lineTo(box.left + w * 0.01f, box.bottom); lineTo(box.left, low); close() }, paint); paint.shader = null
+        // the panel with the buttons and its red lines
+        paint.color = c(0xFF0D0E0F); cv.drawRect(box.left + w * 0.006f, low, box.right - w * 0.006f, box.bottom - h * 0.08f, paint)
+        line.color = c(0xFFD3262C); line.strokeWidth = maxOf(1.5f, h * 0.016f)
+        for (i in 0..3) { val y = low + h * (0.03f + 0.022f * i); cv.drawLine(box.left + w * (0.27f + 0.012f * i), y, box.right - w * 0.02f, y, line) }
+        cv.drawLine(box.left + w * 0.27f, low + h * 0.03f, box.left + w * 0.22f, box.bottom - h * 0.1f, line); cv.drawLine(box.left + w * 0.02f, box.bottom - h * 0.1f, box.right - w * 0.02f, box.bottom - h * 0.1f, line)
+        // the cartridge
+        val l = RectF(box.left + w * 0.2f, box.top + h * 0.09f, box.right - w * 0.2f, box.top + h * 0.42f)
+        paint.color = c(0xFF050506); cv.drawRoundRect(RectF(l).apply { inset(-h * 0.04f, -h * 0.04f) }, h * 0.03f, h * 0.03f, paint)
+        paint.color = c(0xFFF2F2F0); cv.drawRect(l, paint)
+        line.color = c(0x33D3262C); line.strokeWidth = maxOf(1f, h * 0.008f)
+        val g = l.height() / 4; var x = l.left + g; while (x < l.right) { cv.drawLine(x, l.top, x, l.bottom, line); x += g }; for (i in 1..3) cv.drawLine(l.left, l.top + g * i, l.right, l.top + g * i, line)
+        text.color = c(0xFF1A1A1C); fit(cv, label ?: "", l.centerX(), l.centerY(), l.width() * 0.94f, h * 0.18f)
+        for ((r, s, b) in listOf(Triple(pause, "PAUSE", 0x40), Triple(reset, "RESET", 0x80))) {
+            paint.color = Color.BLACK; cv.drawRoundRect(RectF(r).apply { inset(-h * 0.02f, -h * 0.02f) }, h * 0.03f, h * 0.03f, paint)
+            slab(cv, r, h * 0.02f, if (on and b != 0) c(0xFFE0A33A) else c(0xFF55585D), if (on and b != 0) c(0xFFB57F22) else c(0xFF34363A))
+            text.color = Color.WHITE; fit(cv, s, r.centerX(), r.centerY(), r.width() * 0.86f, r.height() * 0.5f)
+        }
+        paint.color = c(0xFFFF3324); cv.drawRect(box.left + w * 0.05f, reset.centerY() - h * 0.02f, box.left + w * 0.09f, reset.centerY() + h * 0.02f, paint)
+        text.color = c(0xFFD5D7DA); fit(cv, "≡ MENU", box.left + w * 0.45f, reset.centerY(), w * 0.2f, h * 0.17f)
+    }
+
+    private fun flatPad(cv: Canvas) {
+        val w = pad.width(); val h = pad.height(); val l = pad.left; val t = pad.top
+        paint.color = c(0x66000000); cv.drawRoundRect(RectF(pad).apply { offset(0f, h * 0.02f) }, h * 0.07f, h * 0.07f, paint)
+        slab(cv, pad, h * 0.07f, c(0xFF3A3B3E), c(0xFF161718))
+        val f = RectF(l + w * 0.02f, t + h * 0.05f, pad.right - w * 0.02f, pad.bottom - h * 0.05f)
+        paint.color = c(0xFF101112); cv.drawRoundRect(f, h * 0.05f, h * 0.05f, paint)
+        line.color = c(0xFF5C5F64); line.strokeWidth = maxOf(1f, h * 0.007f)
+        for (i in 0..2) { val y = f.top + h * (0.04f + 0.025f * i); cv.drawLine(l + w * 0.44f, y, f.right - w * 0.02f, y, line) }
+        line.color = c(0xFFD3262C); line.strokeWidth = maxOf(1.5f, h * 0.012f)
+        val a = buttons[0]; val b = buttons[1]; val e = a.r * 1.35f
+        cv.drawRoundRect(RectF(a.x - e, a.y - e, b.x + e, b.y + e), e * 0.15f, e * 0.15f, line)
+        text.color = c(0xFFE8E8EA); text.textSize = h * 0.062f
+        cv.drawText("1   START", a.x, a.y - e - h * 0.03f, text); cv.drawText("2", b.x, b.y - e - h * 0.03f, text)
+    }
+
     private fun greyPad(cv: Canvas) {
         val w = pad.width(); val h = pad.height()
         paint.color = c(0x66000000); cv.drawRoundRect(RectF(pad).apply { offset(0f, h * 0.02f) }, h * 0.03f, h * 0.03f, paint)
@@ -225,6 +284,11 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
 
     private fun cross(cv: Canvas) {
         val on = mask or externalMask; val a = dr * 0.32f
+        if (master) {
+            // a square plate that rocks, with a raised cross
+            paint.color = c(0xFF050506); cv.drawRoundRect(RectF(dx - dr * 1.07f, dy - dr * 1.07f, dx + dr * 1.07f, dy + dr * 1.07f), dr * 0.16f, dr * 0.16f, paint)
+            slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr * 0.13f, c(0xFF44474B), c(0xFF26282A))
+        } else
         if (pad.isEmpty || genesis) { paint.color = if (genesis) c(0xFF202225) else c(0xFF8E8B8C); cv.drawCircle(dx, dy, dr, paint) }
         else { paint.color = c(0xFF8E8B8C); val e = a * 1.14f; val k = dr * 1.03f; cv.drawRoundRect(RectF(dx - e, dy - k, dx + e, dy + k), a * 0.2f, a * 0.2f, paint); cv.drawRoundRect(RectF(dx - k, dy - e, dx + k, dy + e), a * 0.2f, a * 0.2f, paint) }
         val l = dr * (if (genesis) 0.86f else 0.96f); val rr = a * (if (genesis) 0.4f else 0.15f)
@@ -249,9 +313,9 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
         }
         paint.color = c(0xFF050506); cv.drawCircle(b.x, b.y, b.r * 1.08f, paint)
         val small = genesis && b.bit in 0x80..0x200
-        val a = if (genesis) (if (small) c(0xFF8C8F94) else c(0xFF45484C)) else c(0xFFE8392E); val z = if (genesis) (if (small) c(0xFF5C5F64) else c(0xFF202225)) else c(0xFFB01D17)
+        val a = if (genesis) (if (small) c(0xFF8C8F94) else c(0xFF45484C)) else if (master) c(0xFF5D6065) else c(0xFFE8392E); val z = if (genesis) (if (small) c(0xFF5C5F64) else c(0xFF202225)) else if (master) c(0xFF2C2E31) else c(0xFFB01D17)
         paint.color = Color.BLACK; paint.shader = LinearGradient(b.x, b.y - b.r, b.x, b.y + b.r, if (down) z else a, if (down) a else z, Shader.TileMode.CLAMP); cv.drawCircle(b.x, b.y, b.r, paint); paint.shader = null
-        if (genesis || pad.isEmpty) { text.color = if (down) c(0xFFFFC860) else Color.WHITE; fit(cv, b.name, b.x, b.y, b.r * 1.4f, b.r * 0.95f) }
+        if (genesis || master || pad.isEmpty) { text.color = if (down) c(0xFFFFC860) else Color.WHITE; fit(cv, b.name, b.x, b.y, b.r * 1.4f, b.r * 0.95f) }
     }
 
     // ---- touch ----
@@ -280,13 +344,15 @@ class ClassicConsoleView(ctx: Context, private val genesis: Boolean, private val
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = e.actionIndex; val x = e.getX(i); val y = e.getY(i); val p = e.getPointerId(i)
+                if (master && pause.around(x, y, box.height() * 0.05f)) { held[p] = 0x40; update(); return true }
+                if (master && reset.around(x, y, box.height() * 0.05f)) { held[p] = 0x80; update(); return true }
                 if (reset.around(x, y, box.height() * 0.05f)) { performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); onReset?.invoke(); return true }
                 if (box.contains(x, y)) { onMenu?.invoke(); return true }
                 val b = hit(x, y)
                 if (b == 0 && aiming && screen.contains(x, y)) { gun = p; aim(x, y); return true }
                 held[p] = b; update()
             }
-            MotionEvent.ACTION_MOVE -> { for (i in 0 until e.pointerCount) { val p = e.getPointerId(i); if (p == gun) aim(e.getX(i), e.getY(i)) else if (p in held) held[p] = hit(e.getX(i), e.getY(i)) }; update() }
+            MotionEvent.ACTION_MOVE -> { for (i in 0 until e.pointerCount) { val p = e.getPointerId(i); if (p == gun) aim(e.getX(i), e.getY(i)) else if (p in held && !(held[p] in listOf(0x40, 0x80) && master)) held[p] = hit(e.getX(i), e.getY(i)) }; update() }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { val p = e.getPointerId(e.actionIndex); if (p == gun) { gun = -1; onAim?.invoke(4f, 4f) }; held.remove(p); update() }
             MotionEvent.ACTION_CANCEL -> { if (gun >= 0) { gun = -1; onAim?.invoke(4f, 4f) }; held.clear(); update() }
         }

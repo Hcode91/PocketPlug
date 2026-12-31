@@ -269,6 +269,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
             "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
+            "sms" -> if (size in 0x2000..(8L shl 20)) "cart_sms" else null
             "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null
