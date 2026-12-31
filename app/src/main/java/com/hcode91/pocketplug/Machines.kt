@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -84,7 +84,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -1708,6 +1708,25 @@ object Machines {
                 "Add a cartridge dump (MAME's sega_beena_cart software list zips, or a .bin): without one the console only shows its logo.",
                 "Turn pages with the tabs next to the book (\"Shut\" closes it): most games start when the book is opened at page 1.",
                 "Touch the tablet to point the pen at the TV picture, or touch the open page to point at the book; the red buttons and coloured keys are the two pads.",
+            ),
+        ),
+        MachineDef(
+            id = "gamegear",
+            title = "Sega Game Gear",
+            subtitle = "1990 colour handheld, with RetroAchievements. Add your cartridge dumps (.gg, also inside a .zip or .7z); nothing else "
+                + "is needed. Stereo sound, cartridge saves, save states, held sideways or upright. Runs on Gearsystem (MAME set: gamegear)",
+            chip = "Zilog Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, 8 KB",
+            region = "Worldwide",
+            year = "1990",
+            roms = listOf(RomSpec("majbios.rom", 0x400L, 0x0ebea9d4L, optional = true)),
+            skin = Skin.GAME_GEAR,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+            knownCarts = gameGearTitles,
+            setup = listOf(
+                "Add your Game Gear dumps (.gg). START is over the buttons sideways and under them upright; the strip under the screen opens the menu.",
+                "In most games 2 is the button that accepts, 1 goes back. On a gamepad A is 2, B and X are 1.",
+                "Menu: RetroAchievements sign-in, save states, and a Japanese console, which gives some games their Japanese name and words.",
             ),
         ),
         MachineDef(

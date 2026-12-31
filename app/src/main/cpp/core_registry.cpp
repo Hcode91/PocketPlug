@@ -88,6 +88,7 @@
 #include "cores/plato/plato.h"
 #include "cores/coleco/coleco.h"
 #include "cores/cpm/cpm.h"
+#include "cores/gamegear/gamegear.h"
 #include "cores/bk/bk.h"
 #include "cores/blit/blit.h"
 #include "cores/bitgraph/bitgraph.h"
@@ -1236,6 +1237,7 @@ Core* createCore(const std::string& id)
     if (id == "apple2ee") return new Apple2Core();
     if (id == "c64dtv") return new C64DtvCore();
     if (id == "c64") return new C64Core();
+    if (id == "gamegear") return new GameGearCore();                    // Gearsystem
     if (id == "cpm") return new CpmCore();                              // a CP/M computer, no ROMs
     if (id == "c128") return new C128Core();
     if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);

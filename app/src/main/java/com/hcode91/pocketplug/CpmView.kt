@@ -11,8 +11,8 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * A portable CP/M computer of about 1982 (nobody's in particular, no names or logos): a steel case with a green screen,
- * two disk drives, and its keyboard. Under or beside it a pad for the games that are steered with keys: what its four ways
+ * The white and blue portable CP/M computer of 1982 (from a photo; no maker's name): the screen in its deep black surround,
+ * two upright disk drives beside it with the blue pinstripes between, and the keyboard with black keys and a blue edge. Under or beside it a pad for the games that are steered with keys: what its four ways
  * send is chosen with the key that shows them, as every game had its own.
  *
  * Upright: screen, drives, keyboard and pad when there's room, else the keyboard or the pad (KEYS / PAD). Sideways: the
@@ -77,21 +77,27 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
     private class K(val label: String, val code: Int, val units: Float = 1f, val shifted: Int = code, val top: String = "") { val rect = RectF(); var down = false }
     private fun two(a: Char, b: Char) = K(a.toString(), a.code, 1f, b.code, b.toString())
     private fun abc(s: String) = s.map { K(it.toString(), it.lowercaseChar().code, 1f, it.code) }
+    /** the four arrows stand in a short row of their own over the right end of the keyboard */
+    private val arrows = listOf(K("↑", WAY), K("↓", WAY + 1), K("←", WAY + 2), K("→", WAY + 3))
     private val rows: List<List<K>> = listOf(
-        listOf(K("ESC", 27, 1.2f)) + "1!2@3#4$5%6^7&8*9(0)-_=+".chunked(2).map { two(it[0], it[1]) } + K("BACK SPACE", 8, 1.3f),
-        listOf(K("TAB", 9, 1.5f)) + abc("QWERTYUIOP") + listOf(two('[', '{'), two(']', '}'), K("DEL", 127)),
-        listOf(K("CTRL", CTRL, 1.75f)) + abc("ASDFGHJKL") + listOf(two(';', ':'), two('\'', '"'), K("RETURN", 13, 1.75f)),
-        listOf(K("SHIFT", SHIFT, 2.2f)) + abc("ZXCVBNM") + listOf(two(',', '<'), two('.', '>'), two('/', '?'), K("SHIFT", SHIFT, 2.3f)),
-        listOf(K("CAPS LOCK", CAPS, 1.5f), two('\\', '|'), two('`', '~'), K("", 32, 5.8f), K("^C", 3, 1.2f), K("←", WAY + 2), K("↓", WAY + 1), K("↑", WAY), K("→", WAY + 3)),
+        listOf(K("ESC", 27)) + "1!2@3#4$5%6^7&8*9(0)-_=+`~".chunked(2).map { two(it[0], it[1]) } + K("BACK SPACE", 8),
+        listOf(K("TAB", 9, 1.5f)) + abc("QWERTYUIOP") + listOf(two('[', '{'), two(']', '}'), K("DEL", 127, 1.5f)),
+        listOf(K("CTRL", CTRL), K("CAPS LOCK", CAPS)) + abc("ASDFGHJKL") + listOf(two(';', ':'), two('\'', '"'), K("RETURN", 13, 2f)),
+        listOf(K("SHIFT", SHIFT, 1.75f)) + abc("ZXCVBNM") + listOf(two(',', '<'), two('.', '>'), two('/', '?'), K("SHIFT", SHIFT, 1.25f), two('\\', '|'), K("LINE FEED", 10)),
+        listOf(K("", 32, 9f)),
     )
-    private val all = rows.flatten()
+    /** the number pad, where the keyboard is wide enough for it */
+    private val pad = listOf(listOf(K("7", '7'.code), K("8", '8'.code), K("9", '9'.code), K("-", '-'.code)), listOf(K("4", '4'.code), K("5", '5'.code), K("6", '6'.code), K(",", ','.code)),
+        listOf(K("1", '1'.code), K("2", '2'.code), K("3", '3'.code), K("ENTER", 13)), listOf(K("0", '0'.code, 2f), K(".", '.'.code)))
+    private val all = rows.flatten() + arrows + pad.flatten()
     private var shift = false; private var ctrl = false; private var caps = false
     private val used = HashSet<K>()
 
     private fun c(v: Long) = v.toInt()
-    private val steelA = c(0xFF9AA5B1); private val steelB = c(0xFF76818E); private val dark = c(0xFF23272D); private val desk = c(0xFF2A2521)
+    private val caseA = c(0xFFF0F1F3); private val caseB = c(0xFFD2D5DA); private val blue = c(0xFF59ADEB); private val dark = c(0xFF2B2D30); private val desk = c(0xFF2A2521)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
+    private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val mono = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG).apply { typeface = Typeface.MONOSPACE }
 
     private val cells = IntArray(80 * 25)
@@ -133,17 +139,18 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
             if (both) { val kh = minOf(room * 0.52f, w * 0.52f); placeBoard(RectF(g, top, w - g, top + kh)); placePad(RectF(g, top + kh + g, w - g, h - g)) }
             else if (boardOn) placeBoard(RectF(g, top, w - g, top + minOf(room, w * 0.62f))) else placePad(RectF(g, top, w - g, h - g))
         } else if (keysShown) {
+            // as it stands on a desk: screen on the left, the drives upright on the right, the keyboard before it
             boardOn = true; padOn = false
-            val sh = h * 0.55f; val sw = minOf(sh / 0.6f, w * 0.68f); val side = w * 0.15f
-            screen.set(w / 2 - sw / 2, g * 1.4f, w / 2 + sw / 2, sh)
-            body.set(screen.left - g, g * 0.4f, screen.right + g, sh + g)
+            val bh = h * 0.56f; val sh = bh - g * 4.4f; val sw = minOf(sh / 0.62f, w * 0.5f); val dw = minOf(w * 0.075f, bh * 0.3f); val mid = dw * 1.5f
+            val bw = sw + g * 7 + mid + dw * 2
+            body.set(w / 2 - bw / 2, g * 0.4f, w / 2 + bw / 2, g * 0.4f + bh)
+            screen.set(body.left + g * 2.4f, body.centerY() - sh / 2, body.left + g * 2.4f + sw, body.centerY() + sh / 2)
             bar.setEmpty()
-            // the drives on the right of the screen, the two keys on its left
-            val x = body.right + g
-            menuKey.set(body.left - g - side * 0.8f, h * 0.04f, body.left - g, h * 0.04f + h * 0.12f)
-            swapKey.set(menuKey.left, menuKey.bottom + g * 2, menuKey.right, menuKey.bottom + g * 2 + h * 0.12f)
-            for (i in 0..1) slots[i].set(x, h * (0.04f + 0.24f * i), minOf(w - g, x + side), h * (0.24f + 0.24f * i))
-            placeBoard(RectF(w * 0.09f, body.bottom + g, w * 0.91f, h - g * 0.6f))
+            for (i in 0..1) slots[i].set(body.right - g * 1.6f - dw * (2 - i) + (if (i == 1) g * 0.2f else 0f), body.top + bh * 0.16f, body.right - g * 1.6f - dw * (1 - i), body.bottom - bh * 0.07f)
+            val kw = minOf(body.left - g * 2, w * 0.13f)
+            menuKey.set(body.left - g - kw, h * 0.03f, body.left - g, h * 0.03f + h * 0.13f)
+            swapKey.set(menuKey.left, menuKey.bottom + g * 2, menuKey.right, menuKey.bottom + g * 2 + h * 0.13f)
+            placeBoard(RectF(w * 0.07f, body.bottom + g, w * 0.93f, h - g * 0.4f))
             return
         } else {
             boardOn = false; padOn = true
@@ -167,12 +174,25 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
 
     private fun placeBoard(r: RectF) {
         board.set(r)
-        u = r.width() * 0.97f / 14.5f
-        val kh = r.height() * 0.94f / 5; var y = r.top + r.height() * 0.03f
-        for (row in rows) {
-            var x = r.left + r.width() * 0.015f
+        val num = wide
+        u = r.width() * 0.95f / (15f + (if (num) 4.6f else 0f))
+        val x0 = r.left + r.width() * 0.025f
+        // from the top: the arrows, five rows, and the blue edge
+        val kh = r.height() * 0.88f / 5.85f; var y = r.top + r.height() * 0.025f
+        for ((i, k) in arrows.withIndex()) k.rect.set(x0 + u * (11 + i + 0.04f), y, x0 + u * (12 + i - 0.04f), y + kh * 0.81f)
+        y += kh * 0.85f
+        val top = y
+        for ((n, row) in rows.withIndex()) {
+            var x = if (n == 4) x0 + u * 2.75f else x0
             for (k in row) { k.rect.set(x + u * 0.04f, y + kh * 0.04f, x + k.units * u - u * 0.04f, y + kh * 0.96f); x += k.units * u }
             y += kh
+        }
+        for ((n, row) in pad.withIndex()) {
+            var x = x0 + u * 15.6f
+            for (k in row) {
+                if (num) k.rect.set(x + u * 0.04f, top + kh * (n + 0.04f), x + k.units * u - u * 0.04f, top + kh * (n + (if (k.label == "ENTER") 1.96f else 0.96f))) else k.rect.setEmpty()
+                x += k.units * u
+            }
         }
     }
 
@@ -193,14 +213,36 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
         backdrop(canvas, desk)
         synchronized(cells) { System.arraycopy(cells, 0, shown, 0, shown.size) }
         val m = minOf(width, height).toFloat()
-        shade(body, steelA, steelB); canvas.drawRoundRect(body, m * 0.018f, m * 0.018f, paint); paint.shader = null
-        paint.color = c(0xFF14171B); canvas.drawRoundRect(RectF(screen).apply { inset(-m * 0.011f, -m * 0.011f) }, m * 0.02f, m * 0.02f, paint)
+        shade(body, caseA, caseB); canvas.drawRoundRect(body, m * 0.012f, m * 0.012f, paint); paint.shader = null
+        drawStripes(canvas)
+        // the deep surround: its four faces catch the light differently
+        val e = m * 0.016f; val o = RectF(screen).apply { inset(-e, -e) }
+        paint.color = c(0xFF1B1C1E); canvas.drawRoundRect(o, e * 0.6f, e * 0.6f, paint)
+        paint.color = c(0xFF333538); canvas.drawPath(Path().apply { moveTo(o.left + e * 0.3f, o.bottom - e * 0.3f); lineTo(o.right - e * 0.3f, o.bottom - e * 0.3f); lineTo(screen.right, screen.bottom); lineTo(screen.left, screen.bottom); close() }, paint)
+        paint.color = c(0xFF262729); canvas.drawPath(Path().apply { moveTo(o.right - e * 0.3f, o.top + e * 0.3f); lineTo(o.right - e * 0.3f, o.bottom - e * 0.3f); lineTo(screen.right, screen.bottom); lineTo(screen.right, screen.top); close() }, paint)
         drawScreen(canvas)
         plate(canvas, menuKey, "MENU")
         plate(canvas, swapKey, if (wide) (if (boardOn) "PAD" else "KEYS") else if (boardOn && padOn) "GAMES" else if (boardOn) "PAD" else "KEYS")
         for (i in 0..1) drawDrive(canvas, i)
         if (boardOn) drawBoard(canvas)
         if (padOn) drawPad(canvas)
+    }
+
+    /** the blue pinstripes and the power light between the screen and the drives, where that is to be seen */
+    private fun drawStripes(canvas: Canvas) {
+        if (!(wide && boardOn)) return
+        val l = screen.right + (slots[0].left - screen.right) * 0.24f; val r = slots[0].left - (slots[0].left - screen.right) * 0.1f
+        val t = body.top + body.height() * 0.05f; val b = body.bottom - body.height() * 0.06f; val w = (r - l) * 0.2f
+        pen.color = blue; pen.strokeWidth = maxOf(1f, body.height() * 0.0035f); pen.alpha = 170
+        var y = t
+        while (y < b - w) { canvas.drawLine(l, y, l + w, y, pen); y += body.height() * 0.0125f }
+        while (y < b) { canvas.drawLine(l + w * 0.15f, y, r, y, pen); y += body.height() * 0.0125f }
+        pen.alpha = 255
+        val cx = (l + w + r) / 2
+        paint.color = c(0xFF7A1A14); canvas.drawCircle(cx, body.top + body.height() * 0.13f, body.height() * 0.02f, paint)
+        paint.color = c(0xFFFF4B39); canvas.drawCircle(cx, body.top + body.height() * 0.13f, body.height() * 0.013f, paint)
+        text.color = blue; text.textSize = minOf(body.height() * 0.045f, (r - l - w) * 0.24f); canvas.drawText("POWER", cx, body.top + body.height() * 0.2f, text)
+        for (i in 0..1) { text.textSize = body.height() * 0.06f; canvas.drawText(if (i == 0) "A" else "B", slots[i].centerX(), slots[i].top - body.height() * 0.03f, text) }
     }
 
     private fun drawScreen(canvas: Canvas) {
@@ -246,14 +288,16 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
 
     private fun plate(canvas: Canvas, r: RectF, s: String) {
         if (r.isEmpty) return
-        paint.color = c(0xFF3B444E); canvas.drawRoundRect(RectF(r).apply { offset(0f, r.height() * 0.05f) }, r.height() * 0.14f, r.height() * 0.14f, paint)
-        paint.color = c(0xFF4E5965); canvas.drawRoundRect(r, r.height() * 0.14f, r.height() * 0.14f, paint)
+        paint.color = c(0xFF2A7DBB); canvas.drawRoundRect(RectF(r).apply { offset(0f, r.height() * 0.05f) }, r.height() * 0.14f, r.height() * 0.14f, paint)
+        paint.color = c(0xFF3F98DA); canvas.drawRoundRect(r, r.height() * 0.14f, r.height() * 0.14f, paint)
         text.color = Color.WHITE; fit(canvas, s, r, minOf(r.height() * 0.38f, r.width() * 0.25f))
     }
 
     private fun drawDrive(canvas: Canvas, i: Int) {
         val r = slots[i]; if (r.isEmpty) return
-        val h = r.height(); val s = if (i == 0) label else labelB
+        val s = if (i == 0) label else labelB
+        if (r.height() > r.width()) { drawUpright(canvas, r, s, shown[24 * 80 + 3 + i] != 0); return }
+        val h = r.height()
         paint.color = dark; canvas.drawRoundRect(r, h * 0.08f, h * 0.08f, paint)
         val y = r.top + h * 0.74f
         paint.color = c(0xFF0A0B0D); canvas.drawRoundRect(RectF(r.left + r.width() * 0.13f, y - h * 0.07f, r.right - r.width() * 0.05f, y + h * 0.07f), h * 0.04f, h * 0.04f, paint)
@@ -269,20 +313,51 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
         fit(canvas, t, l, l.height() * 0.62f)
     }
 
+    private fun drawUpright(canvas: Canvas, r: RectF, s: String?, on: Boolean) {
+        val w = r.width(); val h = r.height()
+        paint.color = c(0xFF17181A); canvas.drawRect(r, paint)
+        paint.color = c(0xFF3A3C40); canvas.drawRect(RectF(r).apply { inset(w * 0.05f, w * 0.04f) }, paint)
+        // the slot, the hollow for the thumb and the latch
+        paint.color = c(0xFF242629); canvas.drawRoundRect(RectF(r.left + w * 0.12f, r.centerY() - h * 0.08f, r.right - w * 0.1f, r.centerY() + h * 0.08f), w * 0.06f, w * 0.06f, paint)
+        paint.color = c(0xFF08090A); canvas.drawRect(RectF(r.centerX() - w * 0.08f, r.top + h * 0.05f, r.centerX() + w * 0.08f, r.bottom - h * 0.05f), paint)
+        paint.color = c(0xFF4A4D52); canvas.drawRoundRect(RectF(r.left + w * 0.12f, r.centerY() + h * 0.1f, r.left + w * 0.38f, r.centerY() + h * 0.27f), w * 0.05f, w * 0.05f, paint)
+        paint.color = if (on) c(0xFFFF4A33) else c(0xFF561B15); canvas.drawCircle(r.left + w * 0.24f, r.top + h * 0.2f, w * 0.07f, paint)
+        if (s == null) return
+        // the disk's label shows along the slot
+        val l = RectF(r.centerX() + w * 0.12f, r.top + h * 0.06f, r.right - w * 0.1f, r.bottom - h * 0.06f)
+        paint.color = c(0xFFEDE8DA); canvas.drawRect(l, paint)
+        text.color = c(0xFF22262B); text.textSize = l.width() * 0.78f
+        var t: String = s
+        while (t.length > 4 && text.measureText(t) > l.height() * 0.94f) t = t.dropLast(2) + "…"
+        canvas.save(); canvas.rotate(90f, l.centerX(), l.centerY()); canvas.drawText(t, l.centerX(), l.centerY() + text.textSize * 0.36f, text); canvas.restore()
+    }
+
     private fun drawBoard(canvas: Canvas) {
-        val rad = board.width() * 0.012f
-        shade(board, steelA, steelB); canvas.drawRoundRect(board, rad, rad, paint); paint.shader = null
-        paint.color = c(0xFF1C2025); canvas.drawRoundRect(RectF(board).apply { inset(board.width() * 0.008f, board.height() * 0.015f) }, rad, rad, paint)
+        val rad = board.width() * 0.01f; val edge = board.height() * 0.055f
+        // the front edge is blue
+        paint.color = blue; canvas.drawRoundRect(board, rad, rad, paint)
+        val top = RectF(board.left, board.top, board.right, board.bottom - edge)
+        shade(top, caseA, c(0xFFE0E2E6)); canvas.drawRoundRect(top, rad, rad, paint); paint.shader = null
+        // a blue line round the keys, and one between them and the number pad
+        pen.color = blue; pen.strokeWidth = maxOf(1.5f, board.height() * 0.007f)
+        val f0 = RectF(top).apply { inset(board.width() * 0.008f, board.height() * 0.014f) }
+        canvas.drawRoundRect(f0, rad * 1.6f, rad * 1.6f, pen)
+        if (!pad[0][0].rect.isEmpty) { val x = pad[0][0].rect.left - u * 0.33f; canvas.drawLine(x, f0.top, x, f0.bottom, pen) }
+        paint.color = c(0xFF17181A); val e = u * 0.05f
+        fun pit(a: RectF, b: RectF) = canvas.drawRoundRect(RectF(a.left - e, a.top - e, b.right + e, b.bottom + e), e * 2, e * 2, paint)
+        pit(arrows[0].rect, arrows[3].rect.let { RectF(it.left, it.top, it.right, it.bottom + e * 2) }); pit(rows[0][0].rect, rows[3].last().rect); pit(rows[4][0].rect, rows[4][0].rect)
+        if (!pad[0][0].rect.isEmpty) pit(pad[0][0].rect, RectF(pad[0][3].rect.left, 0f, pad[0][3].rect.right, pad[3][0].rect.bottom))
         for (k in all) {
+            val r = k.rect; if (r.isEmpty) continue
             val held = k.down || k.code == SHIFT && shift || k.code == CTRL && ctrl || k.code == CAPS && caps
-            val r = k.rect; val blue = k.label.length > 1 || k.code >= WAY
-            paint.color = if (blue) c(0xFF2C3E55) else c(0xFF2F333A); canvas.drawRoundRect(r, u * 0.1f, u * 0.1f, paint)
+            paint.color = c(0xFF0E0F10); canvas.drawRoundRect(r, u * 0.1f, u * 0.1f, paint)
             val d = r.height() * 0.09f
-            val f = RectF(r.left + u * 0.06f, r.top + (if (held) d else r.height() * 0.02f), r.right - u * 0.06f, r.bottom - (if (held) r.height() * 0.04f else d))
-            shade(f, if (blue) c(0xFF5B7597) else c(0xFF5C626C), if (blue) c(0xFF48607F) else c(0xFF484D56)); canvas.drawRoundRect(f, u * 0.1f, u * 0.1f, paint); paint.shader = null
+            val f = RectF(r.left + u * 0.08f, r.top + (if (held) d else r.height() * 0.02f), r.right - u * 0.08f, r.bottom - (if (held) r.height() * 0.04f else d))
+            shade(f, c(0xFF515458), c(0xFF303235)); canvas.drawRoundRect(f, u * 0.12f, u * 0.12f, paint); paint.shader = null
             if (k.label.isEmpty()) continue
-            text.color = if (held) c(0xFFFFD98A) else Color.WHITE
+            text.color = if (held) c(0xFF8FD0FF) else Color.WHITE
             val s = minOf(u, f.height())
+            if (k.label == "ENTER") { fit(canvas, k.label, f, s * 0.34f); continue }
             if (k.top.isNotEmpty()) { fit(canvas, k.top, f, s * 0.4f, f.top + f.height() * 0.28f); fit(canvas, k.label, f, s * 0.44f, f.top + f.height() * 0.7f) }
             else if (' ' in k.label) { fit(canvas, k.label.substringBefore(' '), f, s * 0.3f, f.top + f.height() * 0.3f); fit(canvas, k.label.substringAfter(' '), f, s * 0.3f, f.top + f.height() * 0.68f) }
             else fit(canvas, k.label, f, if (k.label.length == 1) s * 0.54f else s * 0.36f)
@@ -290,7 +365,8 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
     }
 
     private fun drawPad(canvas: Canvas) {
-        if (!padBase.isEmpty) { shade(padBase, steelB, c(0xFF5B6570)); canvas.drawRoundRect(padBase, padBase.height() * 0.08f, padBase.height() * 0.08f, paint); paint.shader = null }
+        if (!padBase.isEmpty) { shade(padBase, caseA, caseB); canvas.drawRoundRect(padBase, padBase.height() * 0.05f, padBase.height() * 0.05f, paint); paint.shader = null
+            pen.color = blue; pen.strokeWidth = maxOf(1.5f, padBase.height() * 0.007f); canvas.drawRoundRect(RectF(padBase).apply { inset(padBase.width() * 0.01f, padBase.width() * 0.01f) }, padBase.height() * 0.05f, padBase.height() * 0.05f, pen) }
         val now = padAt.values.lastOrNull { it >= 0 } ?: -1
         paint.color = c(0xFF1C2025); canvas.drawCircle(px, py, pr, paint)
         val a = pr * 0.3f
@@ -305,13 +381,13 @@ class CpmView(ctx: Context) : View(ctx), SkinPicture {
         }
         val on = big >= 0
         paint.color = c(0xFF14171B); canvas.drawCircle(bx, by, br * 1.1f, paint)
-        paint.color = if (on) c(0xFFE0A33A) else c(0xFF48607F); canvas.drawCircle(bx, by, br, paint)
+        paint.color = if (on) c(0xFFE0A33A) else c(0xFF3585C2); canvas.drawCircle(bx, by, br, paint)
         text.color = Color.WHITE; fit(canvas, "SPACE", RectF(bx - br * 0.85f, by - br, bx + br * 0.85f, by + br), br * 0.42f)
         val s = arrayOf("ESC", "Y", "N", "RETURN", WAYS[ways].name)
         for (i in 0..4) {
             val r = small[i]; val h = r.height()
             paint.color = c(0xFF14171B); canvas.drawRoundRect(r, h * 0.24f, h * 0.24f, paint)
-            paint.color = if (smallAt.containsValue(i)) c(0xFFE0A33A) else if (i == 4) c(0xFF6B5A33) else c(0xFF48607F); canvas.drawRoundRect(RectF(r).apply { inset(h * 0.07f, h * 0.07f) }, h * 0.2f, h * 0.2f, paint)
+            paint.color = if (smallAt.containsValue(i)) c(0xFFE0A33A) else if (i == 4) c(0xFF6B5A33) else c(0xFF3585C2); canvas.drawRoundRect(RectF(r).apply { inset(h * 0.07f, h * 0.07f) }, h * 0.2f, h * 0.2f, paint)
             text.color = Color.WHITE; fit(canvas, s[i], r, minOf(h * 0.42f, r.width() * 0.24f))
         }
     }

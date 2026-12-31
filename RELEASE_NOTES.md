@@ -1,6 +1,6 @@
-**New in 1.46.0** (everything since 1.16.0)
+**New in 1.47.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, the Game Gear, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -45,9 +45,17 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The whole keyboard with the number pad, two joysticks, disk swapping, JiffyDOS, PAL and NTSC, save states.
 - Tested on a PC with a set of 182 disks, tapes and programs: most start, several of the rest are marked as bad dumps. Trinity, Kikstart 2, The Last V8 and Invaders 128 were looked at closer. Not yet on a phone. CP/M disks haven't been tested.
 
+**Sega Game Gear** (1990)
+
+- Runs on Gearsystem and needs nothing but your cartridge dumps (.gg, also zipped).
+- RetroAchievements in casual (softcore) mode: sign in from the menu.
+- The console drawn from a photo, sideways as it was held or upright for a tall screen. Resizable screen, gamepad controls, cartridge saves, save states, and a Japanese console in the menu.
+- Tested on a PC with Baku Baku Animal, from the title into a round. RetroAchievements unlocks haven't been tested with a real account yet. Two-player link isn't supported.
+
 **CP/M computer** (around 1982)
 
 - For the games of the CP/M years: add a .COM file with its data files, or a .zip or .lbr, tap it and play. No ROMs or system disks needed.
+- Drawn after a luggable of the time, with its green screen beside two upright drives.
 - Every game has a disk of its own for its saved games. 80 x 24 screen in green, amber or white, a keyboard, and a pad whose keys you choose for each game.
 - 4 MHz as in 1982 or faster, two drives, the usual commands at the A> prompt, save states.
 - Tested on a PC with Zork I, The Hitchhiker's Guide, Lighthouse of Doom, Gorilla, Ladder, Microsoft BASIC, Turbo Pascal and WordStar; not yet on a phone.
@@ -231,6 +239,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.46.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.47.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

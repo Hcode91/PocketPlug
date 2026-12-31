@@ -19,6 +19,7 @@ object RetroAch {
         Skin.APPLE2 -> 38
         Skin.DS -> 18
         Skin.COLECO -> 44
+        Skin.GAME_GEAR -> 15
         else -> 0
     }
 
