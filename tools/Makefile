@@ -76,12 +76,15 @@ PBSRC = $(shell find $(CPP)/third_party/pcbox -type f)
 # melonDS (the DS / DSi core) likewise
 MDLIB = obj/melonds/libmelonds.so
 MDSRC = $(shell find $(CPP)/third_party/melonds -type f)
+# CloudpilotEmu (the Palms) likewise
+PALIB = obj/cloudpilot/libcloudpilot.so
+PASRC = $(shell find $(CPP)/third_party/cloudpilot -type f)
 
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -112,6 +115,10 @@ $(TSLIB): $(TSSRC) tsugaru/CMakeLists.txt
 $(PBLIB): $(PBSRC) pcbox/CMakeLists.txt
 	cmake -S pcbox -B obj/pcbox -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/pcbox -j8
+
+$(PALIB): $(PASRC) cloudpilot/CMakeLists.txt
+	cmake -S cloudpilot -B obj/cloudpilot -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/cloudpilot -j8
 
 $(MDLIB): $(MDSRC) melonds/CMakeLists.txt
 	cmake -S melonds -B obj/melonds -DCMAKE_BUILD_TYPE=Release > /dev/null

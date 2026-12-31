@@ -1,6 +1,6 @@
-**New in 1.48.0** (everything since 1.16.0)
+**New in 1.49.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -28,6 +28,13 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Command buttons upright, a compass beside the text sideways, a full keyboard on the second screen of dual-screen handhelds, and gamepad controls.
 - Needs a connection, and an account for most games. Telnet isn't encrypted, so use a password you use nowhere else.
 - Tested on a PC against a text-game server of our own. The listed games' servers couldn't be reached from there, so those haven't been tested yet.
+
+**Palm OS handhelds: Palm m515** (2002)**, Palm IIIc** (2000)**, Palm Vx** (1999) **and Palm III** (1998)
+
+- They run on CloudpilotEmu with the ROMs of MAME's palmm515, palmiiic, palmvx and palmiii sets.
+- Add a game's .prc and .pdb files, a .zip, or a CD's .bin or .iso, and tap it: it gets a Palm of its own, already set up, and goes on where you left it.
+- Touch screen as with the stylus, the writing area and its icons, typing with a keyboard, and a pad with the buttons you choose for each game. Upright, sideways and on two screens.
+- Tested on a PC with Serious Sam in colour and in grey, and with Pilot Mines. Games for Palm OS 5 aren't covered; those need the Tapwave Zodiac. No RetroAchievements.
 
 **Commodore 64** (1982)
 
@@ -248,6 +255,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.48.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.49.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

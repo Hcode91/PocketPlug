@@ -100,6 +100,7 @@ object SkinPreview {
         Skin.BUSICOM -> BusicomView(ctx, 680, 524)
         Skin.APPLE2 -> Apple2View(ctx)
         Skin.C64 -> C64View(ctx)
+        Skin.PALM -> PalmView(ctx, m.id)
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.CPM_PORTABLE -> CpmView(ctx)
         Skin.ACORN_ELECTRON -> AcornElectronView(ctx, 640, 256)

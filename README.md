@@ -186,6 +186,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
+| Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
 | Commodore 128 (1985) | `c128`, `c1571` | VICE (its libretro edition, built as x128): 8502, Z80, VIC-IIe, 8563 VDC, SID (reSID) and 1571 drive | Both screens, 40 and 80 columns, with the picture following the program; C64 mode, disks (also `.d71` and `.d81`), tapes and programs that start by themselves, disk swapping, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states (the 80-column chip's added, which VICE leaves out). Tested on a PC with a set of 182 disks, tapes and programs, most of which start (several are marked as bad dumps); looked at closer: Trinity, Kikstart 2, The Last V8, Hearts and Invaders 128. CP/M disks not tested |
 | Commodore 64 Direct-to-TV (Mammoth Toys / DC Studios, 2005) | `c64dtv` | VICE (its libretro edition, built as x64dtv): the DTV ASIC's 6510, VIC-II and SID with the DTV extensions, 2 MB flash | All 30 games from the menu (tested: Championship Wrestling, Cybernoid, Uridium, Zynaps); stick and fire, save states. Achievements for Zynaps, Uridium and Cybernoid |
@@ -789,6 +790,10 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Acorn Electron | `electron` | Plus 3 (optional, for DFS discs): `acp_dfs1770_210.rom` (electron_plus3.zip) | 16 KB | `b0661992` |
 | Acorn Electron | `electron` | Plus 1 (optional, for its joystick): `plus1.rom` (electron_plus1.zip) | 4 KB | `ac30b0ed` |
 | Sega Game Gear | `gamegear` | `majbios.rom` (optional: the boot ROM of late consoles) | 1 KB | `0ebea9d4` |
+| Palm m515 | `palmm515` | `palmos41-en-m515.rom` | 4 MB | `6e143436` |
+| Palm IIIc | `palmiiic` | `palmiiic40-en.rom` | 2 MB | `6b2a5ad2` |
+| Palm Vx | `palmvx` | `palmvx41-en.rom` (`palmvx40-en.rom`, `palmvx33-en.rom` optional: other versions of Palm OS) | 2 MB each | `e59f4dff` (`488e4638`, `3fc0cc6d`) |
+| Palm III | `palmiii` | `palmos33-en-iii.rom` (`palmos30-en.rom` optional) | 2 MB each | `1eae0253` (`6f461f3d`) |
 | ColecoVision | `coleco` | BIOS: `313_10031-4005_73108a.u2` (the Adam's `os7.u2` is the same file) | 8 KB | `3aa93ef3` |
 | ColecoVision (PAL) | `colecop` | BIOS: `r72114a_8317.u2` | 8 KB | `d393c0cc` |
 | MP1000 | `apfm1000` | BIOS: `apf_4000.rom`; cartridges optional | 2 KB | `cc6ac840` |
@@ -1337,6 +1342,17 @@ real one). The sound switch mutes; tap the top band for the menu.
 - The menu has the RetroAchievements sign-in, save states and a Japanese console (some games change their name and words with it).
 - Cartridge saves are kept for each game. The link cable and the TV tuner aren't emulated.
 - The FM sound chip some Master System cartridges use is silent: Gearsystem's code for it isn't under a free licence, so it was left out. No Game Gear has that chip.
+
+### Palm OS handhelds
+
+- **Adding games:** tap GAMES. Choose the `.prc` file together with the `.pdb` files it came with, a `.zip`, or a CD's `.bin` or `.iso`. A disc or zip with a colour and a grey version gives two games.
+- **Playing:** each game gets a Palm of its own. The first-time setup is done for you, the game's files are put on it and it starts. Leaving keeps the whole Palm as it is, so the game goes on where you left it. The four models share the games but not their saves.
+- **Which Palm:** colour games on the m515 or IIIc, black-and-white and grey ones on the Vx or III. Many later games need Palm OS 3.5 or newer: use the m515, IIIc or Vx (4.1).
+- **Buttons:** Palm games use the four application buttons and the two scroll keys, each its own way. PAD KEYS chooses what the pad and a gamepad's D-pad, A and B press, for each game. On a gamepad X taps the writing area, Y is Find, START is Menu and SELECT is Applications.
+- **Writing:** letters can be drawn in the area under the screen. Menu, "Type text" and a real keyboard are quicker.
+- Sideways the screen fills the height; the menu can show the writing area there too.
+- Not covered: Palm OS 5 games (the Tapwave Zodiac runs those), memory cards, HotSync and infrared.
+- `palmm515/Serious Sam` as the game ID starts that game.
 
 ### CP/M computer
 

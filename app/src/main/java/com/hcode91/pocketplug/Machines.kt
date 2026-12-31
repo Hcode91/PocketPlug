@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, PALM, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -55,6 +55,13 @@ data class MachineDef(
     val incomplete: String? = null,
 )
 
+private val PALM_SETUP = listOf(
+    "Tap GAMES and add a .prc file together with the .pdb files that came with it, a .zip, or a disc's .bin or .iso. Each game gets a Palm of its own and goes on where you left it.",
+    "Touch the screen as with the stylus. Under it are Applications, Menu, Calculator and Find, and the area to write letters in (Menu, \"Type text\" is quicker).",
+    "Games use the four buttons and the two scroll keys, each its own way: PAD KEYS chooses what the pad and a gamepad press.",
+    "These Palms run Palm OS 3 and 4. Games for Palm OS 5 need the Tapwave Zodiac.",
+)
+
 private val COLECO_SETUP = listOf(
     "Most games ask for a skill level first: press 1 to 8 on the keypad. * plays again and # goes back to the choice.",
     "With a gamepad: X, Y, L1 and R1 are keys 1 to 4, Start is * and Select is #.",
@@ -84,7 +91,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -1735,6 +1742,61 @@ object Machines {
                 "In most games 2 is the button that accepts, 1 goes back. On a gamepad A is 2, B and X are 1.",
                 "Menu: RetroAchievements sign-in, save states, and a Japanese console, which gives some games their Japanese name and words.",
             ),
+        ),
+        MachineDef(
+            id = "palmm515",
+            title = "Palm m515",
+            subtitle = "2002: the last colour Palm for the classic Palm OS games. Add a .prc with its .pdb files, or a .zip. Every game gets a Palm of its own that goes on where you left it. Touch screen, writing area, a pad with the buttons you choose, save states. Runs on CloudpilotEmu (MAME set: palmm515)",
+            chip = "Motorola DragonBall VZ @ 33 MHz, 16 MB, Palm OS 4.1, 160 x 160 in 65,536 colours",
+            region = "Worldwide",
+            year = "2002",
+            roms = listOf(
+                RomSpec("palmos41-en-m515.rom", 0x400000L, 0x6e143436L),
+            ),
+            skin = Skin.PALM,
+            setup = PALM_SETUP,
+        ),
+        MachineDef(
+            id = "palmiiic",
+            title = "Palm IIIc",
+            subtitle = "2000: the first Palm with a colour screen. Every game gets a Palm of its own that goes on where you left it. Touch screen, writing area, a pad with the buttons you choose, save states. Runs on CloudpilotEmu (MAME set: palmiiic)",
+            chip = "Motorola DragonBall EZ @ 20 MHz, 8 MB, Palm OS 4.0, 160 x 160 in 256 colours",
+            region = "Worldwide",
+            year = "2000",
+            roms = listOf(
+                RomSpec("palmiiic40-en.rom", 0x200000L, 0x6b2a5ad2L),
+            ),
+            skin = Skin.PALM,
+            setup = PALM_SETUP,
+        ),
+        MachineDef(
+            id = "palmvx",
+            title = "Palm Vx",
+            subtitle = "1999: the thin metal one, for the games in black and white and in 16 greys. Every game gets a Palm of its own that goes on where you left it. Touch screen, writing area, a pad with the buttons you choose, save states. Runs on CloudpilotEmu (MAME set: palmvx)",
+            chip = "Motorola DragonBall EZ @ 20 MHz, 8 MB, Palm OS 4.1, 4.0 or 3.3, 160 x 160 in 16 greys",
+            region = "Worldwide",
+            year = "1999",
+            roms = listOf(
+                RomSpec("palmvx41-en.rom", 0x200000L, 0xe59f4dffL),
+                RomSpec("palmvx40-en.rom", 0x200000L, 0x488e4638L, optional = true),
+                RomSpec("palmvx33-en.rom", 0x200000L, 0x3fc0cc6dL, optional = true),
+            ),
+            skin = Skin.PALM,
+            setup = PALM_SETUP,
+        ),
+        MachineDef(
+            id = "palmiii",
+            title = "Palm III",
+            subtitle = "1998: Palm OS 3 for the oldest games. Every game gets a Palm of its own that goes on where you left it. Touch screen, writing area, a pad with the buttons you choose, save states. Runs on CloudpilotEmu (MAME set: palmiii)",
+            chip = "Motorola DragonBall @ 16 MHz, 2 MB, Palm OS 3.3 or 3.0, 160 x 160 in greys",
+            region = "Worldwide",
+            year = "1998",
+            roms = listOf(
+                RomSpec("palmos33-en-iii.rom", 0x200000L, 0x1eae0253L),
+                RomSpec("palmos30-en.rom", 0x200000L, 0x6f461f3dL, optional = true),
+            ),
+            skin = Skin.PALM,
+            setup = PALM_SETUP,
         ),
         MachineDef(
             id = "coleco",

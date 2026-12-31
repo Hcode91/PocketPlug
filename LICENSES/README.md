@@ -136,6 +136,8 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/common/i8080.*` | BSD-3-Clause | PocketPlug (written for this project; passes TST8080, 8080PRE, CPUTEST and 8080EXM) |
 | `app/src/main/cpp/third_party/gearsystem/*` | GPL-3.0-or-later | [Gearsystem](https://github.com/drhelius/Gearsystem) 5df4bb3 by Ignacio Sanchez. Left out: `emu2413` (non-commercial licence; `YM2413.cpp` here is a silent stand-in) and miniz. Inside it, Blargg's `Blip_Buffer` and `Sms_Apu` are LGPL-2.1-or-later and `Stereo_Buffer` GPL-2.0-or-later |
 | `app/src/main/cpp/cores/gamegear/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
+| `app/src/main/cpp/third_party/cloudpilot/*` | GPL-3.0-or-later | [CloudpilotEmu](https://github.com/cloudpilot-emu/cloudpilot-emu) cfb4206 by Christian Speckner, from the Palm OS Emulator (Palm, Inc., GPL-2.0-or-later) and UAE's 68000 (GPL-2.0-or-later); inside it, nanopb (zlib licence). Left out: the Palm OS 5 half, the web app, skins and ZIP export; `EmSession` lost its session-image calls. `pp/` is PocketPlug's |
+| `app/src/main/cpp/cores/palm/*` | GPL-3.0-or-later | PocketPlug's wrapper around it |
 | `app/src/main/cpp/cores/cpm/*` | GPL-2.0-or-later | PocketPlug: CP/M 2.2's calls answered by code of its own, with no Digital Research software in it. The Z80 is `common/z80` |
 | `app/src/main/cpp/cores/altair/*` | GPL-2.0-or-later | PocketPlug, after MAME's mits/altair.cpp (Miodrag Milanovic, Robbbert, BSD-3) and the 88-DCDD behaviour documented by SIMH's altair_dsk.c |
 | `app/src/main/cpp/common/via6522.h` | BSD-3-Clause | Port of MAME's 6522via.cpp (Peter Trauner, Mathis Rosenhauer) |

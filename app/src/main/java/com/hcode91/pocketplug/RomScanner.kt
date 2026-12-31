@@ -305,7 +305,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         val ready = Machines.all.filter { m -> RomStore.isReady(ctx, m) || found[m.id]?.let { f -> m.roms.filter { !it.optional }.all { it.name in f } } == true }
         val readyIds = ready.map { it.id }.toSet()
         fun libMachines(lib: String) = ready.filter { GameLibrary.libraryOf(it) == lib }
-        val zodiacs = ready.filter { it.skin == Skin.ZODIAC }
+        val zodiacs = ready.filter { it.skin == Skin.ZODIAC } + listOfNotNull(ready.firstOrNull { it.skin == Skin.PALM })   // the Palms share their games
         val out = ArrayList<GameHit>()
         val seen = HashSet<String>()
 
@@ -386,7 +386,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
                     }
                     GameKind.DISK -> copyTo(g.loc, File(GameLibrary.diskDir(ctx, g.library), g.fileName))
                     GameKind.PALM -> for (m in g.machines) {
-                        copyTo(g.loc, File(GameLibrary.zodiacPending(ctx, m), g.fileName))
+                        copyTo(g.loc, File(if (m.skin == Skin.PALM) File(GameLibrary.diskDir(ctx, "palm"), ".found").apply { mkdirs() } else GameLibrary.zodiacPending(ctx, m), g.fileName))
                     }
                 }
                 added++

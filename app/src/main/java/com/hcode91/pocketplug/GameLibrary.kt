@@ -25,6 +25,7 @@ object GameLibrary {
         m.skin == Skin.C64 -> "c64"
         m.skin == Skin.C128 -> "c128"
         m.skin == Skin.ACORN_ELECTRON -> "electron"
+        m.skin == Skin.PALM -> "palm"
         m.skin == Skin.ZODIAC -> "zodiac_${m.id}"
         m.media == MediaKind.CARTRIDGE -> "cart_${m.id}"
         else -> null

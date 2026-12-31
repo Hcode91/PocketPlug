@@ -106,6 +106,7 @@ class EmulatorActivity : Activity() {
     private var c64: C64View? = null
     private var cpmPc: CpmView? = null
     private var gear: GameGearView? = null
+    private var palm: PalmView? = null
     private var elk: AcornElectronView? = null
     private var beos: BeosView? = null
     private var plato: PlatoView? = null
@@ -435,6 +436,26 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 Native.setOption(handle, 1, CPM_CLOCK[prefs.getInt("cpm_speed", 0)])
                 (intent.getStringExtra("title")?.let { cpmGames.find(it) } ?: prefs.getString("cpm_game", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } })?.let { playCpm(it) }
+            }
+            Skin.PALM -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = PalmView(this, machine.id).apply {
+                    onInput = { setTouch(0, it) }
+                    onPen = { x, y -> synchronized(coreLock) { if (handle != 0L) Native.setAnalog(handle, 0, x, y) } }
+                    onMenu = { showMenu() }
+                    onGames = { showPalmGames() }
+                    onKeys = { choosePalmKeys() }
+                    area = prefs.getBoolean("palm_area", false)
+                }
+                palm = v
+                setContentView(v)
+                Native.setOption(handle, 0, prefs.getInt("palm_os_${machine.id}", 0))
+                Native.setOption(handle, 2, prefs.getInt("palm_white", 0))
+                // games found by a folder scan
+                val found = java.io.File(palmGames.dir, ".found").listFiles()?.filter { it.isFile }.orEmpty()
+                if (found.isNotEmpty()) { val open = found.map { it.name to it.inputStream() }; runCatching { palmGames.add(open) }; open.forEach { it.second.close() }; found.forEach { it.delete() } }
+                val g = intent.getStringExtra("title")?.let { palmGames.find(it) } ?: prefs.getString("palm_game_${machine.id}", null)?.let { t -> palmGames.list().firstOrNull { it.title == t } }
+                playPalm(g)
             }
             Skin.ACORN_ELECTRON -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
@@ -1536,6 +1557,7 @@ class EmulatorActivity : Activity() {
             return
         }
         if (elk != null && handle != 0L) { keepElk(); return }
+        if (palm != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, "") }; return }
         if (beos != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 2, "") }; return }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
@@ -2234,6 +2256,111 @@ class EmulatorActivity : Activity() {
                 else if (games.isEmpty()) Toast.makeText(this, "No CP/M program in there. It needs a .COM file; disk images go into the Altair, Big Board or Xerox 820.", Toast.LENGTH_LONG).show()
                 else if (games.size == 1) playCpm(games[0])
                 else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showCpmGames() }
+            }
+        }.start()
+    }
+
+    // ---- the Palms: every game has a Palm of its own, which goes on where it was left ----
+    private val PICK_PALM = 91
+    private val palmGames by lazy { PalmGames(GameLibrary.diskDir(this, "palm")) }
+    private var palmGame: PalmGames.Game? = null
+    /** the memory of this model's Palm in a game's folder (the core's file) */
+    private fun palmMemory(folder: java.io.File) = java.io.File(folder, when (machine.id) { "palmm515" -> ".PalmM515"; "palmiiic" -> ".PalmIIIc"; "palmvx" -> ".PalmVx"; else -> ".PalmIII" })
+    private fun palmStart(g: PalmGames.Game) = prefs.getString("palm_start_${g.title}", null)?.takeIf { s -> g.programs.any { it.name == s } } ?: PalmGames.start(g)
+
+    /** null: the Palm with nothing on it */
+    private fun playPalm(g: PalmGames.Game?) {
+        val folder = g?.folder ?: palmGames.bare
+        val fresh = !palmMemory(folder).exists()
+        val err = synchronized(coreLock) {
+            if (palmLoaded) Native.mediaSave(handle, 0, "")
+            Native.mediaInsert(handle, 0, folder.absolutePath)
+        }
+        palmLoaded = true; palmGame = g
+        prefs.edit().putString("palm_game_${machine.id}", g?.title).apply()
+        palm?.label = g?.title
+        palm?.keys = PalmView.parse(g?.let { prefs.getString("palm_pad_${it.title}", null) }) ?: PalmView.SETS[0]
+        if (err != null) Toast.makeText(this, "$err. Games for a newer Palm OS (5) or with big data files may not suit this Palm.", Toast.LENGTH_LONG).show()
+        else if (fresh && g != null) startPalm(g)
+    }
+    private var palmLoaded = false
+    private fun startPalm(g: PalmGames.Game) {
+        val n = palmStart(g) ?: return
+        synchronized(coreLock) { Native.mediaInsert(handle, 9, n) }?.let { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+    }
+
+    private fun setPalmKeys(k: PalmView.Keys) {
+        palm?.keys = k
+        palmGame?.let { prefs.edit().putString("palm_pad_${it.title}", PalmView.store(k)).apply() }
+    }
+    private fun choosePalmKeys() {
+        val now = palm?.keys ?: return
+        townsMenu("What the pad presses", PalmView.SETS.map { k -> (if (k === now) "● " else "") + k.name + "\nA: ${PalmView.nameOf(k.bits[4])}, B: ${PalmView.nameOf(k.bits[5])}" to { setPalmKeys(k) } } +
+            ("Choose each one..." to { onePalmKey() }))
+    }
+    private fun onePalmKey() {
+        val now = palm?.keys ?: return
+        townsMenu("Which part of the pad?", PalmView.PARTS.mapIndexed { i, p -> "$p: ${PalmView.nameOf(now.bits[i])}" to {
+            townsMenu("$p presses", PalmView.NAMES.map { (n, b) -> n to { setPalmKeys(PalmView.Keys("My own", now.bits.copyOf().also { it[i] = b })); onePalmKey() } })
+        } } + ("Done" to {}))
+    }
+
+    private fun showPalmGames() {
+        val games = palmGames.list()
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Add games (.prc with its .pdb files, .zip, a disc's .bin or .iso)..." to { pickPalm() }
+        for (g in games) items += (if (g.title == palmGame?.title) "● ${g.title}" else "Play ${g.title}") to { if (g.title != palmGame?.title) playPalm(g) else startPalm(g) }
+        items += (if (palmGame == null) "● The Palm on its own" else "The Palm on its own (no game)") to { if (palmGame != null) playPalm(null) }
+        if (games.isNotEmpty()) items += "Delete a game from the app..." to {
+            townsMenu("Delete which?", games.map { g -> g.title to {
+                paused = true
+                AlertDialog.Builder(this).setTitle("Delete ${g.title}?").setMessage("Its copy in PocketPlug goes, with its saved games and scores on all four Palms. The file you added it from stays.")
+                    .setPositiveButton("Delete") { _, _ -> if (palmGame?.title == g.title) playPalm(null); g.folder.deleteRecursively(); paused = false }
+                    .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+            } })
+        }
+        townsMenu("Games", items)
+    }
+
+    /** keys typed into the Palm, for those who'd rather not write in its area */
+    private fun typePalm() {
+        paused = true
+        val e = android.widget.EditText(this).apply { setSingleLine() }
+        AlertDialog.Builder(this).setTitle("Type into the Palm").setView(e)
+            .setPositiveButton("Type") { _, _ -> paused = false; for (ch in e.text) if (ch.code in 32..255) keyQueue.add(ch.code or 0x100) }
+            .setNeutralButton("Return key") { _, _ -> paused = false; keyQueue.add(10 or 0x100) }
+            .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+    }
+
+    private fun pickPalm() {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }, PICK_PALM)
+    }
+    private fun addPalm(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        val before = palmGame; val had = before?.files?.map { it.name }.orEmpty()
+        Thread {
+            val res = runCatching {
+                val open = uris.mapNotNull { u -> contentResolver.openInputStream(u)?.let { nameOfUri(u) to it } }
+                try { palmGames.add(open, before) } finally { open.forEach { runCatching { it.second.close() } } }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                val games = res.getOrNull()
+                if (games == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "No Palm program in there. It needs a .prc file" + (if (before == null) "" else ", or a .pdb for the game that's running"), Toast.LENGTH_LONG).show()
+                else if (games.size == 1 && games[0].title == before?.title) {
+                    // more files for the Palm that's running
+                    var bad: String? = null
+                    for (f in games[0].files) if (f.name !in had) synchronized(coreLock) { Native.mediaInsert(handle, 1, f.absolutePath) }?.let { bad = it }
+                    Toast.makeText(this, bad ?: "Added to ${games[0].title}", Toast.LENGTH_LONG).show()
+                }
+                else if (games.size == 1) playPalm(games[0])
+                else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showPalmGames() }
             }
         }.start()
     }
@@ -3514,6 +3641,11 @@ class EmulatorActivity : Activity() {
             if (resultCode == RESULT_OK && u.isNotEmpty()) addCpm(u) else paused = false
             return
         }
+        if (requestCode == PICK_PALM) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addPalm(u) else paused = false
+            return
+        }
         if (requestCode == PICK_ELK) {
             val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
             if (resultCode == RESULT_OK && u.isNotEmpty()) addElk(u) else paused = false
@@ -3868,6 +4000,7 @@ class EmulatorActivity : Activity() {
             else if (c64 != null) c64?.updateFrame(pixels)
             else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (gear != null) gear?.updateFrame(pixels)
+            else if (palm != null) palm?.updateFrame(pixels)
             else if (elk != null) elk?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
@@ -4717,6 +4850,35 @@ class EmulatorActivity : Activity() {
                 synchronized(coreLock) { Native.setOption(handle, 0, 1 - jp); Native.reset(handle) }
             }
         }
+        if (palm != null) {
+            items += "Games..." to { showPalmGames() }
+            palmGame?.let { g ->
+                items += "Start ${g.title} again" to { startPalm(g) }
+                val p = g.programs
+                if (p.size > 1) items += "What starts it: ${palmStart(g)}..." to { townsMenu("What starts ${g.title}?", p.map { d -> d.name to { prefs.edit().putString("palm_start_${g.title}", d.name).apply(); startPalm(g) } }) }
+            }
+            items += "Type text..." to { typePalm() }
+            items += "What the pad presses..." to { choosePalmKeys() }
+            items += (if (palm?.area == true) "Sideways: writing area shown (tap for a bigger screen)" else "Sideways: big screen (tap to show the writing area)") to {
+                palm?.let { v -> v.area = !v.area; prefs.edit().putBoolean("palm_area", v.area).apply() }
+            }
+            if (machine.id == "palmvx" || machine.id == "palmiii") {
+                val w = prefs.getInt("palm_white", 0)
+                items += (if (w == 1) "Screen: black on white (tap for the real green)" else "Screen: the real green (tap for black on white)") to { prefs.edit().putInt("palm_white", 1 - w).apply(); synchronized(coreLock) { Native.setOption(handle, 2, 1 - w) } }
+            }
+            val os = RomStore.present(this, machine)
+            if (os.size > 1) {
+                fun nm(s: RomSpec) = Regex("(\\d)(\\d)").find(s.name)?.let { "Palm OS ${it.groupValues[1]}.${it.groupValues[2]}" } ?: s.name
+                val now = prefs.getInt("palm_os_${machine.id}", 0).coerceIn(0, os.size - 1)
+                items += "New games get: ${nm(os[now])}..." to { townsMenu("Palm OS for games started from now on", os.mapIndexed { i, s -> nm(s) to { prefs.edit().putInt("palm_os_${machine.id}", i).apply(); synchronized(coreLock) { Native.setOption(handle, 0, i) } } }) }
+            }
+            items += "Erase this Palm (start over)..." to {
+                paused = true
+                AlertDialog.Builder(this).setTitle("Erase this Palm?").setMessage("${palmGame?.title ?: "The Palm on its own"} starts on a new one: what it saved on this model is gone.")
+                    .setPositiveButton("Erase") { _, _ -> val g = palmGame; palmLoaded = false; palmMemory(g?.folder ?: palmGames.bare).delete(); playPalm(g); paused = false }
+                    .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+            }
+        }
         if (cpmPc != null) {
             items += "Games..." to { showCpmGames() }
             cpmGame?.let { g ->
@@ -5041,6 +5203,7 @@ class EmulatorActivity : Activity() {
         Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
         Skin.APF -> ApfBits.keyBit(code)
         Skin.GAME_GEAR -> GgBits.keyBit(code)
+        Skin.PALM -> palm?.keyBit(code) ?: 0
         Skin.COLECO -> ColecoBits.keyBit(code, coleco?.kind ?: 0)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
         Skin.MINI_ARCADE -> MiniArcadeView.keyBit(code)
@@ -5339,6 +5502,13 @@ class EmulatorActivity : Activity() {
             if (x > 0.5f) m = m or LpBits.RIGHT
             if (m != stickMask) { stickMask = m; setTouch(3, m); lpPad?.externalMask = keyInputs or m }
             return true
+        }
+        palm?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+                val m = v.stick(event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X), event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y))
+                if (m != stickMask) { stickMask = m; setTouch(3, m); v.externalMask = keyInputs or m }
+                return true
+            }
         }
         if (machine.skin == Skin.GAME_GEAR && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
@@ -5911,6 +6081,10 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        if (palm != null && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC && !event.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)) {
+            val k = when (keyCode) { KeyEvent.KEYCODE_ENTER -> 10; KeyEvent.KEYCODE_DEL -> 8; KeyEvent.KEYCODE_TAB -> 9; else -> event.unicodeChar }
+            if (k in 1..255) { keyQueue.add(k or 0x100); return true }
+        }
         cpmPc?.let { v ->
             val k = CpmView.code(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -6016,6 +6190,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask
         beijue?.externalMask = keyInputs or stickMask
@@ -6194,6 +6369,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask
         beijue?.externalMask = keyInputs or stickMask
