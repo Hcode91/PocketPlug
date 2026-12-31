@@ -178,6 +178,11 @@ class MainActivity : Activity() {
             return false
         }
         if (m.id == "telnet") { startActivity(Intent(this, TelnetActivity::class.java).putExtra("title", cartTitle)); return true }
+        if (m.id == "cpm" && cartTitle.isNotEmpty()) {
+            val g = CpmGames(GameLibrary.diskDir(this, "cpm")).find(cartTitle)
+            if (g == null) Toast.makeText(this, "No game called \"$cartTitle\" yet: add it from the disk drive", Toast.LENGTH_LONG).show()
+            return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", g?.title), m, null, finishAfter = true)
+        }
         if ((m.skin == Skin.C64 || m.skin == Skin.C128) && cartTitle.isNotEmpty()) {
             val g = C64Games(GameLibrary.diskDir(this, m.id)).find(cartTitle)
             if (g == null) Toast.makeText(this, "No game called \"$cartTitle\" yet: add it from the disk drive", Toast.LENGTH_LONG).show()

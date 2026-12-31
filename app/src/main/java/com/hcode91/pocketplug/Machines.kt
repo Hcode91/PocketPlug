@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -175,6 +175,13 @@ private val C64_SETUP = listOf(
     "Most games want joystick port 2, some port 1: if the stick does nothing, tap PORT. AUTO is rapid fire. F1, SPACE or fire start most games.",
     "A game with several disks shows SWAP on the drive: tap it when the game asks for the next disk or side. With a tape in, the drive becomes the cassette deck with its keys.",
     "SHIFT, CTRL and C= stay down for the next key when tapped on their own. Menu: PAL or NTSC, JiffyDOS, sound chip, border size, save states.",
+)
+
+private val CPM_SETUP = listOf(
+    "Tap a disk drive to add a game: its .COM file together with the files that came with it (select them all at once), or a .zip or .lbr of them. Each game gets a disk of its own and starts when you choose it.",
+    "Nothing else is needed: no ROMs, no CP/M system disk. When a program ends, A> takes the usual commands: DIR, TYPE, ERA, REN, SAVE, the name of a program, NAME.SUB.",
+    "The pad is for games steered with keys. The brown key changes what it sends (8 2 4 6, K J H L, W S A D ...); it's remembered for each game. Games that ask for a terminal: choose ADM-3A, Kaypro or VT100.",
+    "Menu: speed (4 MHz as in 1982, or faster), screen colour, another game's disk in drive B, save states.",
 )
 
 private val C128_SETUP = listOf(
@@ -5472,6 +5479,19 @@ object Machines {
             ),
             skin = Skin.C64,
             setup = C64_SETUP,
+        ),
+        MachineDef(
+            id = "cpm",
+            title = "CP/M computer",
+            subtitle = "The operating system of the computers of 1975 to 1985, and its games: Zork and the other Infocom adventures, Ladder, Colossal Cave, "
+                + "Rogue-likes. Add a .COM file with its data files, or a .zip, tap it and play. No ROMs or system disks needed: the system is part "
+                + "of PocketPlug. 80 x 24 terminal, two drives, save states",
+            chip = "Zilog Z80 @ 4 MHz, 64 KB, CP/M 2.2 calls",
+            region = "Worldwide",
+            year = "1982",
+            roms = emptyList(),
+            skin = Skin.CPM_PORTABLE,
+            setup = CPM_SETUP,
         ),
         MachineDef(
             id = "c128",

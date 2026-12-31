@@ -100,6 +100,7 @@ object SkinPreview {
         Skin.BUSICOM -> BusicomView(ctx, 680, 524)
         Skin.APPLE2 -> Apple2View(ctx)
         Skin.C64 -> C64View(ctx)
+        Skin.CPM_PORTABLE -> CpmView(ctx)
         Skin.C128 -> C64View(ctx, c128 = true)
         Skin.PC98 -> Pc98View(ctx, m.badge)
         Skin.FM_TOWNS -> TownsView(ctx)

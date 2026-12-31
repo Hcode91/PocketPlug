@@ -104,6 +104,7 @@ class EmulatorActivity : Activity() {
     private var pc98: Pc98View? = null
     private var towns: TownsView? = null
     private var c64: C64View? = null
+    private var cpmPc: CpmView? = null
     private var beos: BeosView? = null
     private var plato: PlatoView? = null
     /** touches for the BeOS PC, in order: what (the core's stick), x, y */
@@ -416,6 +417,22 @@ class EmulatorActivity : Activity() {
                     v.padLabels = arrayOf("←", "→", "↑", "↓")
                 }
                 startDisk()?.let { loadBbc(it, true, 0) }
+            }
+            Skin.CPM_PORTABLE -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = CpmView(this).apply {
+                    onKey = { keyQueue.add(it or 0x100) }
+                    onMenu = { showMenu() }
+                    onGames = { showCpmGames() }
+                    onWays = { w -> cpmGame?.let { prefs.edit().putInt("cpm_ways_${it.title}", w).apply() } }
+                    onKeysShown = { on -> prefs.edit().putBoolean("cpm_keys", on).apply() }
+                    keysShown = prefs.getBoolean("cpm_keys", true)
+                    tint = prefs.getInt("cpm_tint", 0)
+                }
+                cpmPc = v
+                setContentView(v)
+                Native.setOption(handle, 1, CPM_CLOCK[prefs.getInt("cpm_speed", 0)])
+                (intent.getStringExtra("title")?.let { cpmGames.find(it) } ?: prefs.getString("cpm_game", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } })?.let { playCpm(it) }
             }
             Skin.C64, Skin.C128 -> {
                 // the skin lays itself out for whichever way the phone is held
@@ -2107,6 +2124,89 @@ class EmulatorActivity : Activity() {
             .show()
     }
 
+    // ---- the CP/M computer: every game is a folder, which is its drive A ----
+    private val PICK_CPM = 89
+    private val CPM_SPEEDS = arrayOf<CharSequence>("4 MHz (as it was)", "10 MHz", "40 MHz", "as fast as it goes")
+    private val CPM_CLOCK = intArrayOf(40, 100, 400, 1500)
+    private val cpmGames by lazy { CpmGames(GameLibrary.diskDir(this, "cpm")) }
+    private var cpmGame: CpmGames.Game? = null
+
+    private fun playCpm(g: CpmGames.Game) {
+        val start = prefs.getString("cpm_start_${g.title}", null) ?: CpmGames.start(g)
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 0, g.folder.absolutePath) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        cpmGame = g
+        prefs.edit().putString("cpm_game", g.title).apply()
+        val b = prefs.getString("cpm_b_${g.title}", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } }
+        synchronized(coreLock) { if (b != null) Native.mediaInsert(handle, 1, b.folder.absolutePath) else Native.mediaEject(handle, 1) }
+        cpmPc?.label = g.title; cpmPc?.labelB = b?.title
+        cpmPc?.ways = prefs.getInt("cpm_ways_${g.title}", if (g.title.contains("rogue", true)) 1 else 0).coerceIn(0, CpmView.WAYS.size - 1)
+        if (start != null) runCpm(start) else if (g.programs.isNotEmpty()) chooseCpm(g) else runCpm("DIR")
+    }
+    private fun runCpm(line: String) { synchronized(coreLock) { Native.mediaInsert(handle, 9, line) } }
+
+    /** which of its programs starts a game, or any command line */
+    private fun chooseCpm(g: CpmGames.Game) {
+        fun keep(line: String) { prefs.edit().putString("cpm_start_${g.title}", line).apply(); runCpm(line) }
+        townsMenu("What starts ${g.title}?", g.programs.map { p -> p to { keep(p) } } + ("Something else..." to {
+            paused = true
+            val e = android.widget.EditText(this).apply { setSingleLine(); setText(prefs.getString("cpm_start_${g.title}", "")); hint = "as typed after A>" }
+            AlertDialog.Builder(this).setTitle("Command").setView(e)
+                .setPositiveButton("Start") { _, _ -> paused = false; if (e.text.isNotBlank()) keep(e.text.toString().trim()) }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        }))
+    }
+
+    private fun showCpmGames() {
+        val games = cpmGames.list()
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        items += "Add a game (.com with its files, .zip, .lbr)..." to { pickCpm() }
+        for (g in games) items += "Play ${g.title}" to { playCpm(g) }
+        cpmGame?.let { g ->
+            items += "Drive B: ${cpmPc?.labelB ?: "empty"}..." to {
+                townsMenu("In drive B", listOf("Nothing" to { prefs.edit().remove("cpm_b_${g.title}").apply(); synchronized(coreLock) { Native.mediaEject(handle, 1) }; cpmPc?.labelB = null }) +
+                    games.filter { it.title != g.title }.map { o -> o.title to { prefs.edit().putString("cpm_b_${g.title}", o.title).apply(); synchronized(coreLock) { Native.mediaInsert(handle, 1, o.folder.absolutePath) }; cpmPc?.labelB = o.title } })
+            }
+        }
+        if (games.isNotEmpty()) items += "Delete a game from the app..." to {
+            townsMenu("Delete which?", games.map { g -> g.title to {
+                paused = true
+                AlertDialog.Builder(this).setTitle("Delete ${g.title}?")
+                    .setMessage("Its copy in PocketPlug goes, with any games saved on its disk. The file you added it from stays.")
+                    .setPositiveButton("Delete") { _, _ -> if (cpmGame?.title == g.title) { cpmGame = null; cpmPc?.label = null; prefs.edit().remove("cpm_game").apply(); synchronized(coreLock) { Native.mediaEject(handle, 0); Native.reset(handle) } }; g.folder.deleteRecursively(); paused = false }
+                    .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+            } })
+        }
+        townsMenu("Games", items)
+    }
+
+    private fun pickCpm() {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }, PICK_CPM)
+    }
+
+    private fun addCpm(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        Thread {
+            val res = runCatching {
+                val open = uris.mapNotNull { u -> contentResolver.openInputStream(u)?.let { nameOfUri(u) to it } }
+                try { cpmGames.add(open, cpmGame) } finally { open.forEach { runCatching { it.second.close() } } }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                val games = res.getOrNull()
+                if (games == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "No CP/M program in there. It needs a .COM file; disk images go into the Altair, Big Board or Xerox 820.", Toast.LENGTH_LONG).show()
+                else if (games.size == 1) playCpm(games[0])
+                else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showCpmGames() }
+            }
+        }.start()
+    }
+
     // ---- Commodore 64 ----
     private val PICK_C64 = 88
     private val C64_BORDERS = arrayOf<CharSequence>("all of it", "a little", "none")
@@ -3266,6 +3366,11 @@ class EmulatorActivity : Activity() {
             when (requestCode) { PICK_BEOS_CD -> addBeosCd(uris); PICK_BEOS_FILES -> addBeosFiles(uris); else -> putBeosDisc(uris[0]) }
             return
         }
+        if (requestCode == PICK_CPM) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addCpm(u) else paused = false
+            return
+        }
         if (requestCode == PICK_C64) {
             val u = ArrayList<android.net.Uri>()
             data?.clipData?.let { c -> for (i in 0 until c.itemCount) u += c.getItemAt(i).uri } ?: data?.data?.let { u += it }
@@ -3612,6 +3717,7 @@ class EmulatorActivity : Activity() {
             else if (pc98 != null) pc98?.updateFrame(pixels)
             else if (towns != null) towns?.updateFrame(pixels)
             else if (c64 != null) c64?.updateFrame(pixels)
+            else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
             else if (laptop != null) laptop?.updateFrame(pixels)
@@ -4229,9 +4335,9 @@ class EmulatorActivity : Activity() {
     private fun showMenu() {
         paused = true
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
-        // a C64 state belongs to the game that is in
+        // a C64 or CP/M state belongs to the game that is in
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine).let { f ->
-            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: f
+            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
         }
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
@@ -4452,6 +4558,20 @@ class EmulatorActivity : Activity() {
                     .setOnCancelListener { paused = false }
                     .show()
             }
+        }
+        if (cpmPc != null) {
+            items += "Games..." to { showCpmGames() }
+            cpmGame?.let { g ->
+                items += "Start ${g.title} again" to { playCpm(g) }
+                items += "What starts it: ${prefs.getString("cpm_start_${g.title}", null) ?: CpmGames.start(g) ?: "not chosen"}..." to { chooseCpm(g) }
+            }
+            fun pick(title: String, names: Array<CharSequence>, key: String, then: (Int) -> Unit) {
+                paused = true
+                AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(names, prefs.getInt(key, 0)) { d, w -> prefs.edit().putInt(key, w).apply(); then(w); d.dismiss(); paused = false }
+                    .setOnCancelListener { paused = false }.show()
+            }
+            items += "Speed: ${CPM_SPEEDS[prefs.getInt("cpm_speed", 0)]}..." to { pick("Speed", CPM_SPEEDS, "cpm_speed") { w -> synchronized(coreLock) { Native.setOption(handle, 1, CPM_CLOCK[w]) } } }
+            items += "Screen: ${CpmView.TINTS[prefs.getInt("cpm_tint", 0)]}..." to { pick("Screen", CpmView.TINTS, "cpm_tint") { w -> cpmPc?.tint = w } }
         }
         if (c64 != null) {
             items += "Games, disks and tapes..." to { showC64Games() }
@@ -4893,6 +5013,16 @@ class EmulatorActivity : Activity() {
             for ((i, k) in intArrayOf(0xc8, 0xd0, 0xcb, 0xcd).withIndex()) if ((hat xor beosHat) and (1 shl i) != 0) keyQueue.add(k or (if (hat and (1 shl i) != 0) 0x100 else 0))
             beosHat = hat
             return true
+        }
+        cpmPc?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+                val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+                val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                // one key for each push of the stick
+                val m = if (y < -0.5f) 1 else if (y > 0.5f) 2 else if (x < -0.5f) 3 else if (x > 0.5f) 4 else 0
+                if (m != stickMask) { stickMask = m; if (m > 0) keyQueue.add(CpmView.WAYS[v.ways].keys[m - 1] or 0x100) }
+                return true
+            }
         }
         c64?.let { v ->
             if (event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -5577,6 +5707,12 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        cpmPc?.let { v ->
+            val k = CpmView.code(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            keyQueue.add(v.sends(k) or 0x100)
+            return true
+        }
         c64?.let { v ->
             // arrow keys of a keyboard are the C64's cursor keys; a gamepad's are the joystick
             val typed = keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC
@@ -5755,6 +5891,7 @@ class EmulatorActivity : Activity() {
             keyQueue.add(k)
             return true
         }
+        if (cpmPc != null && CpmView.code(keyCode, event) >= 0) return true
         c64?.let { v ->
             // arrow keys of a keyboard are the C64's cursor keys; a gamepad's are the joystick
             val typed = keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC
