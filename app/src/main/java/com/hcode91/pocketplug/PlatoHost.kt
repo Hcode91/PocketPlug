@@ -177,7 +177,16 @@ object PlatoHost {
             say PLATO didn't let us in. Try again in a moment.
             goto end
         """)
-        if (file != null) s.append(choose("pick", file, if (file == "0empire") "empire" else "end"))
+        if (file != null) s.append(choose("pick", file, if (file == "0empire") "empire" else "opened"))
+        // some old lessons don't compile cleanly on this release; PLATO asks, and they run all the same
+        if (file != null && file != "0empire") s.append("""
+            :opened
+            wait 40 CONDENSE errors
+            if 0 end
+            quiet 40
+            key 12
+            goto end
+        """)
         // Empire wants its files matched to the system's name once: its own page for the administrator does it
         if (file == "0empire") {
             s.append("""

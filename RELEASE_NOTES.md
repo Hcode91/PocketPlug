@@ -1,4 +1,4 @@
-**New in 1.42.1** (everything since 1.16.0)
+**New in 1.42.2** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -13,7 +13,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 
 **PLATO terminal** (1972)
 
-- The computer network with the orange touch screens, and the games that began on it: Empire, Avatar, Moria, Labyrinth, Airfight, Dogfight, Moonwar, Freecell, Mah-Jongg, over 70 games in all, and more than 300 lessons.
+- The computer network with the orange touch screens, and the games that began on it: Empire, Avatar, Moria, Labyrinth, Airfight, Dogfight, Moonwar, Freecell, Mah-Jongg, Golf, Panzerkrieg, Deer Hunt, 88 games in all, and more than 400 lessons.
 - Everything runs on the phone: a Control Data Cyber 865 mainframe (DtCyber) with its own operating system. No connection needed. 64-bit phones only.
 - Needs nos287rtr-full-865.zip (650 MB), the ready-to-run system of DtCyber's NOS 2.8.7 installer. It takes about 730 MB on the phone.
 - The mainframe takes a few minutes to start; the terminal then signs on by itself. GAMES lists what there is.
@@ -200,6 +200,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.42.1.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.42.2.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -3,7 +3,10 @@
 2avatar|Avatar|Game
 0moria|Moria|Game
 labyrinth|Labyrinth|Game
+odungeon|The Labyrinth (old version)|Game
 wilderness|The Wilderness|Game
+2tkm|The King's Mission Game|Game
+0pzk|Panzerkrieg|Game
 0airfight|Airfight|Game
 0dogfight|Dogfight|Game
 0moonwar|Moonwar|Game
@@ -11,10 +14,12 @@ wilderness|The Wilderness|Game
 0battleshi|Sea Battle|Game
 0battles|Sea Battle (0battles)|Game
 0ccbattle|Battleship|Game
+golf|Golf (PLATO Flats Country Club)|Game
 0racetrack|Racetrack|Game
 0edl|Horse Race|Game
 0racing|Racing Games|Game
 0mazewar|Mazewar|Game
+0hunt|Deer Hunt|Game
 0freecell|Freecell|Game
 0solitaire|Solitaire|Game
 mahjongg|Mah-Jongg|Game
@@ -72,91 +77,158 @@ west|How the West Was Won|Game
 0syng|The Great Synthesis Race|Game
 0syng2|The Great Synthesis Race (two terminals)|Game
 0zgas|Service Station Simulation|Game
+0tokens|Token Solitaire|Game
+0port|Space Port|Game
+0vegas|Keno, Las Vegas|Game
+2dice|Dice|Game
+0monkey|High Wire|Game
+0pizza1|Pizza: Fractions|Game
+0pizza2|Pizza: Cutter Stuck|Game
+0ants|Ant Hill|Game
+0dates|Number Names for Today|Game
+0creditg|Credit Review Game: The Quest for Financial Security|Game
+2absvalue|Absolute Value|Maths
 0pad2|Add and Subtract Mixed Numbers|Maths
 0hs3|Addition by Using an Easier Problem: Part 3|Maths
 0addhex|Addition of Hexadecimal Numbers|Maths
 0addoctal|Addition of Octal Numbers|Maths
+2algfracs|Algebraic Fractions|Maths
 0anova|Analysis of Variance|Maths
 0elstat6|Binomial Distribution|Maths
 0blogic|Boolean Algebra|Maths
 0boolex|Boolean Expressions|Maths
 0elstat11a|Chi-Square for Association|Maths
+2circles1|Circles|Maths
+2complx1|Complex Numbers|Maths
+2funcs|Composite and Inverse Functions|Maths
 0change|Counting Money|Maths
 0con|Decimal Names for Fractions & Fraction Names for Decimal Numbers|Maths
 0dectable|Decision Tables: An Introduction|Maths
 0dtrev|Decision Theory|Maths
+2distance|Distance and Midpoint Formulas|Maths
+2eqsolve|Equations Solvable by Quadratic Methods|Maths
 0eqsimp|Equations: Combining and Collecting Like Terms|Maths
 0egen|Equivalent Fractions Generalized|Maths
 0decision|Expected Monetary Value and the Decision Tree Diagram|Maths
+2expfuncs|Exponential Functions|Maths
+2exponent|Exponents|Maths
+2factors|Factoring Polynomials|Maths
+2funcgraf|Functions and Their Graphs|Maths
+2syseqs2|Gaussian Elimination|Maths
+2ngraphs1|Graphing in Cartesian Coordinates|Maths
+2linegraf|Graphs of Straight Lines|Maths
 0group|Group Theory I|Maths
+2algexprs|Introduction to Algebraic Expressions|Maths
 0eqintro|Introduction to Equations|Maths
 0ccprob|Introduction to Probability|Maths
 0ratios|Introduction to Ratios|Maths
+2lineqs|Linear Equations in One Variable|Maths
+2linineqs|Linear Inequalities|Maths
+2logfuncs|Logarithmic Functions|Maths
 0manip|Manipulating Logical Expressions|Maths
+2matrices|Matrices|Maths
+2angles|Measurement of Angles|Maths
+2jmhmetrc|Metric Conversion|Maths
 0wmg08|Mixed Drill|Maths
 0elstat7|Moments About the Mean|Maths
+2parabola|Parabolas, Ellipses, and Hyperbolas|Maths
 0elstat10|Pearson-Product-Moment Correlation & Linear Regression|Maths
 0elstat8|Permutations and Combinations|Maths
+2polynoms|Polynomials|Maths
+2polygraf|Polynomials: Graphs and Inequalities|Maths
 0elstat2|Probability|Maths
+2radicals|Radicals|Maths
+2ratiovar|Ratio, Proportion and Variation|Maths
 0elstat4|Reliability and Validity|Maths
 0elstat3|Sampling Distributions|Maths
 0divide|Signed Numbers: Division|Maths
+2arbtrngl|Solving Arbitrary Triangles|Maths
+2quadeqs1|Solving Quadratic Equations|Maths
 0quad3|Solving Quadratic Equations by Factoring|Maths
 0trig5|Solving Right Triangles|Maths
 0rods|Sticks and String|Maths
+0wmg07|Subtraction with Borrowing|Maths
+2syseqs1|Systems of Linear Equations|Maths
 0simtest|Test on Systems of Equations|Maths
 0elstat11|The Chi-Square Distribution and Goodness-of-Fit Test|Maths
 0crprob|The Law of Large Numbers|Maths
+2realnums|The Real Number System|Maths
+0zthinkof|Think of a Number: Mathematical Shorthand|Maths
 0elstat9|Transformations, Z-Scores and the Normal Curve|Maths
+2trigfunc|Trigonometric Functions|Maths
+2arbangls|Trigonometric Functions of Any Angle|Maths
 0bsigns|What's the Operation?|Maths
 0wordp|Word Problems with Signed Numbers|Maths
 0dtutil|Your Utility Curve|Maths
+2aflight|A and P Mechanics: Airframe Written Examination Study Guide|Physics and engineering
 0zeiss|A Model Planetarium|Physics and engineering
 2acmocon|AC Motor Control Circuits|Physics and engineering
 0atflight|Airline Transport Pilot: Airplane Written Examination Study Guide|Physics and engineering
+2basel|Basic Electronics Problems and Math|Physics and engineering
+2stexec|Boiler Feedwater and Condensate Return Systems|Physics and engineering
 2license|Boiler License|Physics and engineering
 0cflight|Commercial Pilot: Airplane Written Examination Study Guide|Physics and engineering
 0cdcstar|Constellation Study|Physics and engineering
 0dimanal|Conversion Factors and Dimensional Analysis|Physics and engineering
 0crsplt2|Crossplot Analysis|Physics and engineering
 0endc|DC Power|Physics and engineering
+2eldef|Definitions of Electrical Terms|Physics and engineering
 0dynintro|Dynamics of a Pressurized Water Reactor|Physics and engineering
 0eshuse|Earth-Sheltered Housing|Physics and engineering
 2elprob|Electrical Operating Quiz|Physics and engineering
 0bioinst2|Equilibrium and Nonequilibrium Potentials|Physics and engineering
 0collide|Exercise on Conservation of Linear Momentum in Collisions|Physics and engineering
+2feflight|Flight Engineer: Basic Written Examination Study Guide|Physics and engineering
 0fflight|Flight Instructor: Airplane Written Examination Study Guide|Physics and engineering
+2exciter|Generator Excitation System|Physics and engineering
+2holding|Holding Patterns|Physics and engineering
 0civeng1|Internal Force|Physics and engineering
+2gould2|Introduction to Programmable Controller Ladder Logic|Physics and engineering
 0abe12|Keys and Keyways|Physics and engineering
+0abe3|Lathe Speeds, Feeds, and Depths of Cut|Physics and engineering
+2lbexcit|Low Board Exciter|Physics and engineering
+0abe46|Machinist Proficiency Test|Physics and engineering
+2moment1|Moment of Force: Basic Concepts|Physics and engineering
+2moment2|Moment of Force: Space Problems|Physics and engineering
 0conserve|Momentum|Physics and engineering
 0cb7|Motion of a Wheel: Sliding and Rolling|Physics and engineering
+2mgsets|Motor Generator Sets|Physics and engineering
 0decay|Nuclear Decay Process|Physics and engineering
 0cb6|Nuclear Reactions|Physics and engineering
 0enohm|Ohm's Law|Physics and engineering
 0orbits|Orbit Simulator|Physics and engineering
 0enpar|Parallel Circuits|Physics and engineering
 0perunit|Per Unit System|Physics and engineering
+2ohmeter|Practice Reading an Ohmmeter|Physics and engineering
 2peexam|Professional Engineers Exam|Physics and engineering
 0calorie|Properties of Matter: Specific Heat|Physics and engineering
 lil1|Protection of Distribution Feeders from Faults|Physics and engineering
+0abe4|Reading the Micrometer Caliper|Physics and engineering
+2sdsres|Respiratory Devices for Underground Miners|Physics and engineering
 0enser|Series Circuits|Physics and engineering
 0ensrp|Series Parallel Circuits|Physics and engineering
 0starmove|Sky Motions|Physics and engineering
 0cb10|Some Types of Forces and What They Do|Physics and engineering
 0abe17|Spur Gear Calculations and Nomenclature|Physics and engineering
+2sdrght|Statutory Rights of Miners|Physics and engineering
 0wind|Wind Triangles|Physics and engineering
 0dz|Work and Kinetic Energy: For Constant Forces|Physics and engineering
 0bcycles|Business Cycles|Business and money
 0cdcons|Community Development Consultant|Business and money
+0creditz|Credit and the Consumer|Business and money
 0crverify|Credit Verification|Business and money
+0creditv|Credit Vocabulary Exercise|Business and money
 0bkeven|Determining the Break-Even Point for a Business|Business and money
 0budget|Developing Operational Plans|Business and money
+0jobchoic|Exploring Careers|Business and money
 0stocks|How to Read the Stock Tables|Business and money
 0contrlsys|Implementing, Controlling and Evaluating Plans|Business and money
 0consume|Income Determination Without Government|Business and money
+0fimcomp|Micro-Economie II: Concurrence Imparfaite|Business and money
 0fpcomp|Micro-Economie III: Concurrence Parfaite|Business and money
 0fmunit2|Planning and Budget Control|Business and money
 0costacct1|Process Cost Accounting: Lesson 1|Business and money
+0ewr|Recognizing Federal Guidelines and Court Interpretations|Business and money
 0eco103|Review for End of Course: International Trade|Business and money
 0eco100|Review for First Hour Exam: Introductory Material|Business and money
 0eco101|Review for Second Hour Exam: Micro-Economic Material|Business and money
@@ -167,20 +239,29 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0buylea|The Lease-or-Buy Decision: A Net Present Cost Approach|Business and money
 0bos|Welcome to the Six Faces of You|Business and money
 0crwoman|Women and Credit|Business and money
+0hp25sim|HP-25 Simulator|Computing
 0computer|An Introduction to Computers|Computing
 0cti1a|An Introduction to the IST|Computing
+0cti1|An Overview of Terminals|Computing
 0basim|BASIC Simulator|Computing
 0btype|Beginning Typing|Computing
+0binsearch|Binary Search|Computing
 0stackalot|Bottom-Up Analysis of Expressions|Computing
 0charing|Build Your Own Characters|Computing
+0itne1|CDC Computer Systems|Computing
 0coboledit|COBOL Editing Pictures|Computing
 0colorjl2|Color: A Lesson on the Use of Color|Computing
+2cr3r|Computer Hardware Fundamentals|Computing
+2cr2r|Computer Math and Logical Functions|Computing
 0numbers|Computer Numbers|Computing
 0pltitle|Copyrights and Credits|Computing
 0editing2|Editing Time Savers 1: More Editing Directives|Computing
 0editing3|Editing Time Savers 2: Using the Search Directive|Computing
 0formatsim|FORTRAN Format Simulator|Computing
 0abe23|Indexing|Computing
+2cr1a|Introduction to Computers I|Computing
+0che3|Introduction to PLATO|Computing
+2intelr|Introduction to Telecommunications|Computing
 0multchar|Multchar (design large characters)|Computing
 0muchoq|Multiple Choice Quiz Construction|Computing
 0csmini|Plotting Recursively Defined Curves|Computing
@@ -190,6 +271,7 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0schedule|Terminal Scheduler|Computing
 0analog|The Analog Computer|Computing
 0editing1|The Elements of PLATO Text Editing|Computing
+0itnd2|User Access Methods|Computing
 0basicbasi|Welcome to Basic BASIC|Computing
 0emus|A Lesson in Music Fundamentals|Music
 0emus2|Hand Signals|Music
@@ -207,6 +289,8 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0ellipses|Ellipses|English
 0eng92f|Irregular Verbs|English
 0eng92g|More Terrific Things About Verbs|English
+0nbl3a1|Plurals|English
+0nbl3c8|Possessives|English
 0pronouns|Pronouns|English
 0eng92j|Tiny Test on Grammar and Usage|English
 0eng92i|Using Words Correctly|English
@@ -218,11 +302,13 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0eng92o|Welcome to Verbs|English
 0eng92b|Welcome to: Introduction to Verbs|English
 0eng92a|Welcome to: Singulars, Plurals, and Possessives|English
+0voc5a|Word Power: Analogy Exercises No. 5|English
 0abprob|Acid-Base Reactions: Practice Problems|Chemistry
 0vucurve|Acid-Base Titrations|Chemistry
 0alkchem|Alkane Nomenclature|Chemistry
 0alkenet|Alkene Chemistry|Chemistry
 0alkynes|Alkyne Chemistry|Chemistry
+0dalton|Atoms and Atomic Masses|Chemistry
 0tbal|Balancing Chemical Equations|Chemistry
 0balredox|Balancing Oxidation-Reduction Equations|Chemistry
 0equil|Chemical Equilibrium: Problems Involving Keq - Part 1|Chemistry
@@ -233,6 +319,7 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0conform|Conformational Representation of Organic Compounds|Chemistry
 0covalent|Covalent Bonding|Chemistry
 0crystals|Crystals: Basic Concepts|Chemistry
+0mathskill|Diagnostic Quiz on Math Skills for Chemistry|Chemistry
 0atom3|Electronic Structure of Atoms: Part I|Chemistry
 0atom4|Electronic Structure of Atoms: Part II|Chemistry
 0arene|Electrophilic Aromatic Substitution|Chemistry
@@ -259,6 +346,24 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0cyclo|Structure and Conformation of Cycloalkanes|Chemistry
 0atom1|Structure of Atoms Part 1: Atomic Number and Atomic Mass|Chemistry
 0atom2|Valence Electrons|Chemistry
+0che15|An Introduction to Units, Symbols, and Reaction Stoichiometry|Chemical engineering
+0che10|Change-of-Phase Problems|Chemical engineering
+0che13|Data Analysis|Chemical engineering
+0che4|Enthalpy Effects|Chemical engineering
+0che9|First Law of Thermodynamics: Closed Systems - Part 1|Chemical engineering
+0che12|First Law of Thermodynamics: Closed Systems - Part 2|Chemical engineering
+0che11|Ideal Gases and Real Fluids: Part 1|Chemical engineering
+0che17|Ideal Gases and Real Fluids: Part 2|Chemical engineering
+0che14|Introduction to Equilibrium Stages|Chemical engineering
+0che6|Material Balances with Chemical Reaction: Advanced|Chemical engineering
+0che2|Material Balances with Chemical Reaction: Basic|Chemical engineering
+0che7|Material Balances Without Chemical Reaction: Advanced|Chemical engineering
+0che1|Material Balances Without Chemical Reaction: Basic|Chemical engineering
+0che8|Thermodynamics Diagrams: Basic|Chemical engineering
+0che16|Total Energy Balance: Steady State - Part 1|Chemical engineering
+0che5|Total Energy Balance: Steady State - Part 2|Chemical engineering
+0che22|Unsteady State Energy Balances|Chemical engineering
+0che18|Unsteady State Material Balances|Chemical engineering
 0blackwell|A Simulated Clinical Case Regarding the Intrauterine Device|Biology and medicine
 0adrenal|Adrenal Gland Steroid Biosythesis|Biology and medicine
 0micc|An Introduction to Medical Library Cataloguing|Biology and medicine
@@ -270,6 +375,7 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0curtiss19|And You Are There: The Big City Neurologist and Mrs. Cribblecrobbles|Biology and medicine
 0anxious|Anxiety|Biology and medicine
 0curtiss4|Basic Brain Anatomy|Biology and medicine
+0biogeo|Biogeochemical Cycles|Biology and medicine
 0bcoag3|Blood Coagulation I|Biology and medicine
 0bcoag2|Blood Coagulation II|Biology and medicine
 0bcoag1|Blood Coagulation Quizzes|Biology and medicine
@@ -295,6 +401,7 @@ lil1|Protection of Distribution Feeders from Faults|Physics and engineering
 0enzyme|Enzyme|Biology and medicine
 0ph2|Enzyme Experiments|Biology and medicine
 0uiccbio4|Enzyme Kinetics|Biology and medicine
+0botony|Enzyme-Hormone Interactions|Biology and medicine
 0epidemt|Epidemiology Terminology|Biology and medicine
 0ecos|Experimental Technique|Biology and medicine
 0eyeq|EyeQ|Biology and medicine
@@ -335,6 +442,7 @@ fly|Fruit Fly Genetics|Biology and medicine
 0femur|Tender, Painful Extremities: Management and Prognosis|Biology and medicine
 0anxpt|The Anxious Patient: A Simulated Patient Care Problem|Biology and medicine
 0depend|The Concept of Dependence|Biology and medicine
+0dpt1|The Depressed Patient|Biology and medicine
 0digestion|The Human Digestive System|Biology and medicine
 0curtiss20|The Unanswerable Word: Language Dysfunction|Biology and medicine
 0equine2|You, Too, Can Understand Horse Talk|Biology and medicine
@@ -392,5 +500,7 @@ fly|Fruit Fly Genetics|Biology and medicine
 0espo10|Esperanto: Pronunciation Rules and Introduction to Numbers|Languages
 0factory2|The Verb Factory|Languages
 0factory1|The Verb Factory 1|Languages
+2apindex|GED Practice Items|Other
+0lifestyl|History: Changing Lifestyles|Other
 0cocos|The Coconut Story|Other
 0africa|Welcome to Africa|Other
