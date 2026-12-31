@@ -111,6 +111,11 @@ class EmulatorActivity : Activity() {
     private var classic: ClassicConsoleView? = null
     private var msx2: MsxHomeView? = null
     private var elk: AcornElectronView? = null
+    private var home: HomeComputerView? = null
+    private val arcadiaPads = arrayOfNulls<ArcadiaControllerView>(2)
+    /** the two controllers of the Arcadia 2001 changed over, remembered for each game */
+    private val arcadiaKey get() = "arcadia_swap_${cartFile?.name}"
+    private val arcadiaSwap get() = getSharedPreferences("settings", MODE_PRIVATE).getInt(arcadiaKey, 0)
     private var beos: BeosView? = null
     private var plato: PlatoView? = null
     /** touches for the BeOS PC, in order: what (the core's stick), x, y */
@@ -512,6 +517,23 @@ class EmulatorActivity : Activity() {
                 Native.setOption(handle, 3, prefs.getInt("elk_fast", 1))
                 Native.setOption(handle, 1, prefs.getInt("elk_plus1", 0))
                 (startDisk()?.let { elkGames.find(it) } ?: prefs.getString("elk_game", null)?.let { elkGames.find(java.io.File(elkGames.dir, it)) })?.let { playElk(it) }
+            }
+            Skin.HOME_COMPUTER -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = HomeComputerView(this, width, height, HomeLook.of(machine.id)).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onJoy = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    onGames = { showHomeGames() }
+                    onKeys = { chooseHomeKeys() }
+                    onKeysShown = { on -> prefs.edit().putBoolean("${homeLib}_keys", on).apply() }
+                    keysShown = prefs.getBoolean("${homeLib}_keys", true)
+                }
+                home = v
+                setContentView(v)
+                homeOptions()
+                homeSystem()
+                (startDisk()?.let { homeGames.find(it) } ?: prefs.getString("${homeLib}_game", null)?.let { homeGames.find(java.io.File(homeGames.dir, it)) })?.let { playHome(it) }
             }
             Skin.C64, Skin.C128 -> {
                 // the skin lays itself out for whichever way the phone is held
@@ -1284,6 +1306,33 @@ class EmulatorActivity : Activity() {
                 })
                 if (cartFile != null) raGameFile(java.io.File(paths.last()))
             }
+            Skin.ARCADIA -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val console = ArcadiaConsoleView(this, if (cartFile != null) title.toString() else "").apply {
+                    onInput = { setTouch(0, it) }
+                    onPower = { powerCycle() }
+                }
+                val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+                val middle = View(this)
+                for (pl in 0..1) {
+                    if (pl == 1) row.addView(middle, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.MATCH_PARENT))
+                    val v = ArcadiaControllerView(this, pl).apply {
+                        onInput = { setTouch(1 + pl, it) }
+                        onAnalog = { x, y -> Native.setAnalog(handle, pl, x, y) }
+                    }
+                    arcadiaPads[pl] = v
+                    row.addView(v, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+                }
+                Native.setOption(handle, 0, arcadiaSwap)
+                setContentView(StackLayout(this).apply {
+                    setBackgroundColor(0xFF0B0814.toInt())
+                    add(tv, 0.75f)
+                    add(console, 0.32f)
+                    add(row, 0.92f)
+                    sides = middle
+                })
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+            }
             Skin.APF -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 val console = ApfConsoleView(this, if (cartFile != null) title.toString() else "").apply {
@@ -1400,6 +1449,7 @@ class EmulatorActivity : Activity() {
                     add(console, 0.34f)
                     add(row, 0.92f)
                 })
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
             }
         }
         attachSetupBubble()
@@ -1606,6 +1656,7 @@ class EmulatorActivity : Activity() {
             return
         }
         if (elk != null && handle != 0L) { keepElk(); return }
+        if (home != null && handle != 0L) { keepHome(); return }
         if (palm != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, "") }; return }
         if (beos != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 2, "") }; return }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
@@ -2604,6 +2655,193 @@ class EmulatorActivity : Activity() {
                 else if (games.isEmpty()) Toast.makeText(this, "No Electron games in there. Tapes: .uef, discs: .ssd .dsd .adf .adl", Toast.LENGTH_LONG).show()
                 else if (games.size == 1) playElk(games[0])
                 else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showElkGames() }
+            }
+        }.start()
+    }
+
+    // ---- Alice, Apple I, ABC 80, Amstrad PCW ----
+    private val PICK_HOME = 94
+    private val homeLib by lazy { HomeLook.of(machine.id).library }
+    private val homeGames by lazy { C64Games.home(homeLib, GameLibrary.diskDir(this, homeLib)) }
+    private var homeGame: C64Games.Game? = null
+    private var homeFile: java.io.File? = null
+    /** the disk in the second drive */
+    private var homeSecond: java.io.File? = null
+    private var homeSaves = false
+    private val homeDrive2 get() = if (homeLib == "pcw") 3 else 4
+    private val homeFast get() = if (homeLib == "alice") 4 else 5
+    private val PCW_SCREEN = arrayOf<CharSequence>("the machine's own", "green", "white")
+
+    private fun homeTape(f: java.io.File?) = java.io.File(homeGames.dir, ".${f?.name ?: "BASIC"}.saves")
+    private fun homeOption(id: Int, v: Int) = synchronized(coreLock) { Native.setOption(handle, id, v) }
+
+    private fun homeOptions() {
+        if (homeLib != "pcw") homeOption(homeFast, prefs.getInt("${homeLib}_fast", 1))
+        when (homeLib) {
+            "alice" -> homeOption(5, prefs.getInt("alice_small", 0))
+            "apple1" -> homeOption(4, prefs.getInt("apple1_quick", 0))
+            "abc80" -> homeOption(7, prefs.getInt("abc80_ram", 0))
+            "pcw" -> homeOption(8, prefs.getInt("pcw_screen_${machine.id}", 0))
+        }
+    }
+
+    /** what games need besides themselves: a CP/M Plus disk for the PCW, BASIC for the Apple I. Both are found among the games. */
+    private fun homeSystem(): Boolean {
+        val drive = when (homeLib) { "pcw" -> 4; "apple1" -> 3; else -> return true }
+        for (f in C64Games.systemFiles(homeLib, homeGames.dir)) {
+            if (synchronized(coreLock) { Native.mediaInsert(handle, drive, f.absolutePath) } == null) return true
+        }
+        return false
+    }
+
+    /** what was saved goes into the app's files */
+    private fun keepHome() {
+        synchronized(coreLock) {
+            if (homeLib != "pcw") Native.mediaSave(handle, 1, homeTape(homeFile?.takeIf { homeGame?.isDisk == false }).absolutePath)
+            if (homeGame?.isDisk == true) homeFile?.let { Native.mediaSave(handle, 0, it.absolutePath) }
+            homeSecond?.let { Native.mediaSave(handle, homeDrive2, it.absolutePath) }
+        }
+    }
+
+    private fun playHome(g: C64Games.Game) {
+        keepHome()
+        if (homeGame?.files != g.files) homeSystem()
+        val f = g.files[0]
+        val err = synchronized(coreLock) {
+            if (homeLib != "pcw") Native.mediaInsert(handle, 1, homeTape(f.takeIf { !g.isDisk }).let { if (it.exists()) it.absolutePath else "" })
+            Native.setOption(handle, 2, 0)
+            Native.mediaInsert(handle, 0, f.absolutePath)
+        }
+        if (err != null) {
+            homeGame = null; homeFile = null; home?.label = null
+            paused = true
+            AlertDialog.Builder(this).setTitle(g.title).setMessage(err).setPositiveButton("OK", null).setOnDismissListener { paused = false }.show()
+            return
+        }
+        homeGame = g; homeFile = f; homeSaves = false
+        prefs.edit().putString("${homeLib}_game", f.name).apply()
+        home?.let { v -> v.isDisc = g.isDisk; v.label = g.title; v.keys = v.look.parse(prefs.getString("${homeLib}_pad_${f.name}", null)) ?: v.look.sets[0] }
+    }
+    private fun swapHome(f: java.io.File) {
+        keepHome()
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 2, f.absolutePath) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        if (homeGame?.files?.contains(f) != true) homeGame = homeGames.find(f)
+        homeFile = f; homeSaves = false; home?.label = f.nameWithoutExtension
+    }
+    private fun secondHome(f: java.io.File?) {
+        keepHome()
+        if (f == null) { synchronized(coreLock) { Native.mediaEject(handle, homeDrive2) }; homeSecond = null; return }
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, homeDrive2, f.absolutePath) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        homeSecond = f
+        Toast.makeText(this, "${f.nameWithoutExtension} is in the second drive", Toast.LENGTH_SHORT).show()
+    }
+    /** a new disk of its own for saving; its file appears when something is saved on it */
+    private fun newHomeDisk(second: Boolean) {
+        var n = 1; while (java.io.File(homeGames.dir, "Save disk $n.dsk").exists()) n++
+        val f = java.io.File(homeGames.dir, "Save disk $n.dsk")
+        keepHome()
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, if (second) homeDrive2 else 2, "") }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        if (second) homeSecond = f else { homeFile = f; homeGame = C64Games.Game(f.nameWithoutExtension, listOf(f)); home?.label = f.nameWithoutExtension; home?.isDisc = true }
+        Toast.makeText(this, "A new disk is in. It's kept once something is saved on it.", Toast.LENGTH_LONG).show()
+    }
+
+    private fun setHomeKeys(k: HomeLook.Keys) {
+        val v = home ?: return
+        v.keys = k
+        homeGame?.let { prefs.edit().putString("${homeLib}_pad_${it.files[0].name}", v.look.store(k)).apply() }
+        val s = k.codes.map { v.look.nameOf(it) }
+        Toast.makeText(this, "Up ${s[0]}, down ${s[1]}, left ${s[2]}, right ${s[3]}, buttons ${s[4]} and ${s[5]}", Toast.LENGTH_LONG).show()
+    }
+    private fun chooseHomeKeys() {
+        val v = home ?: return; val now = v.keys
+        townsMenu("What the pad presses", v.look.sets.map { k -> (if (k === now) "● " else "") + k.name + "  (" + k.codes.drop(4).joinToString(", ") { v.look.nameOf(it) } + ")" to { setHomeKeys(k) } } +
+            ("Choose each key..." to { oneHomeKey() }))
+    }
+    private fun oneHomeKey() {
+        val v = home ?: return; val now = v.keys
+        val more = if (v.look.drives) (0..4).map { "Joystick " + v.look.nameOf(HomeLook.JOY + it) to HomeLook.JOY + it } else emptyList()
+        townsMenu("Which part of the pad?", HomeLook.PARTS.mapIndexed { i, p -> "$p: ${v.look.nameOf(now.codes[i])}" to {
+            townsMenu("$p presses", (v.look.names + more).map { (n, code) -> n to { setHomeKeys(HomeLook.Keys("My own", now.codes.copyOf().also { it[i] = code })); oneHomeKey() } })
+        } } + ("Done" to {}))
+    }
+
+    private fun showHomeGames(find: String = "") {
+        val games = homeGames.list()
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        val disks = homeLib == "pcw" || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
+        if (find.isEmpty()) {
+            items += "Add ${if (homeLib == "apple1") "programs" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
+            if (homeLib == "pcw" && C64Games.systemFiles("pcw", homeGames.dir).isEmpty()) items += "Many games need a CP/M Plus disk: add one here" to { pickHome() }
+            if (homeLib == "apple1" && Native.mediaActivity(handle) and 16 == 0) items += "Most programs need Apple I BASIC: add its tape here" to { pickHome() }
+            homeGame?.let { g -> if (g.files.size > 1) for (f in g.files) items += "Put in ${f.nameWithoutExtension}" to { swapHome(f) } }
+            if (disks) items += "Disks..." to { showHomeDisks(games) }
+        }
+        if (games.size > 20) items += "Find a game..." to {
+            paused = true
+            val e = android.widget.EditText(this).apply { setSingleLine(); setText(find) }
+            AlertDialog.Builder(this).setTitle("Find").setView(e).setPositiveButton("Find") { _, _ -> paused = false; showHomeGames(e.text.toString().trim()) }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        }
+        for (g in games) if (g.title.contains(find, true)) items += ("Play ${g.title}" + if (g.files.size > 1) "  (${g.files.size} ${if (g.isDisk) "disks" else "tapes"})" else "") to { playHome(g) }
+        if (find.isEmpty()) {
+            if (homeGame != null) items += "Take everything out" to {
+                keepHome(); synchronized(coreLock) { Native.mediaEject(handle, 0); if (homeLib != "pcw") Native.mediaEject(handle, 1); Native.reset(handle) }
+                homeGame = null; homeFile = null; home?.label = null; prefs.edit().remove("${homeLib}_game").apply()
+            }
+            if (games.isNotEmpty()) items += "Delete a game from the app..." to {
+                townsMenu("Delete which?", games.map { g -> g.title to {
+                    paused = true
+                    AlertDialog.Builder(this).setTitle("Delete ${g.title}?").setMessage("Its copy in PocketPlug goes, with anything you saved in it. The file you added it from stays.")
+                        .setPositiveButton("Delete") { _, _ ->
+                            if (homeGame?.files == g.files) { homeGame = null; homeFile = null; home?.label = null; prefs.edit().remove("${homeLib}_game").apply() }
+                            if (homeSecond in g.files) homeSecond = null
+                            g.files.forEach { if (!g.isDisk) homeTape(it).delete(); it.delete() }; paused = false
+                        }
+                        .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+                } })
+            }
+        }
+        townsMenu(if (find.isNotEmpty()) "\"$find\"" else if (homeLib == "apple1") "Programs and tapes" else "Games and ${if (homeLib == "alice") "tapes" else "disks"}", items)
+    }
+    private fun showHomeDisks(games: List<C64Games.Game>) {
+        val all = games.filter { it.isDisk }.flatMap { it.files }
+        val b = if (homeLib == "pcw") "B" else "1"; val a = if (homeLib == "pcw") "A" else "0"
+        townsMenu("Disks", listOf<Pair<String, () -> Unit>>(
+            "Change the disk in drive $a..." to { townsMenu("Drive $a", all.map { f -> f.nameWithoutExtension to { swapHome(f) } }) },
+            "New disk in drive $a" to { newHomeDisk(false) },
+            "Drive $b: ${homeSecond?.nameWithoutExtension ?: "empty"}..." to { townsMenu("Drive $b", listOf("Take the disk out" to { secondHome(null) }) + all.map { f -> f.nameWithoutExtension to { secondHome(f) } }) },
+            "New disk in drive $b" to { newHomeDisk(true) },
+        ))
+    }
+
+    private fun pickHome() {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }, PICK_HOME)
+    }
+    private fun addHome(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        Thread {
+            val res = runCatching { uris.flatMap { u -> contentResolver.openInputStream(u)?.use { homeGames.add(nameOfUri(u), it) } ?: emptyList() }.distinct() }
+            val files = res.getOrNull()?.toSet()
+            val games = files?.let { f -> homeGames.list().filter { g -> g.files.any { it in f } } } ?: emptyList()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                val system = C64Games.systemFiles(homeLib, homeGames.dir).any { files?.contains(it) == true }
+                if (system) homeSystem()
+                if (files == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "Nothing for this computer in there: it takes ${C64Games.homeText(homeLib)}", Toast.LENGTH_LONG).show()
+                else if (games.size == 1 && !system) playHome(games[0])
+                else {
+                    Toast.makeText(this, if (!system) "${games.size} added" else if (homeLib == "pcw") "CP/M Plus is there now for the games that need it" else "BASIC is there now for the programs that need it", Toast.LENGTH_LONG).show()
+                    showHomeGames()
+                }
             }
         }.start()
     }
@@ -3782,6 +4020,11 @@ class EmulatorActivity : Activity() {
             if (resultCode == RESULT_OK && u.isNotEmpty()) addPalm(u) else paused = false
             return
         }
+        if (requestCode == PICK_HOME) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addHome(u) else paused = false
+            return
+        }
         if (requestCode == PICK_ELK) {
             val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
             if (resultCode == RESULT_OK && u.isNotEmpty()) addElk(u) else paused = false
@@ -4115,6 +4358,7 @@ class EmulatorActivity : Activity() {
                 towns?.indicators = Native.mediaActivity(handle)
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
+                home?.activity = Native.mediaActivity(handle)
                 if (classic != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
                 // MSX games change between 50 and 60 pictures a second
                 if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
@@ -4145,6 +4389,7 @@ class EmulatorActivity : Activity() {
             else if (classic != null) classic?.let { it.aiming = picBits and (1 shl 29) != 0; it.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) }
             else if (msx2 != null) msx2?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
             else if (elk != null) elk?.updateFrame(pixels)
+            else if (home != null) home?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
             else if (laptop != null) laptop?.updateFrame(pixels)
@@ -4764,7 +5009,7 @@ class EmulatorActivity : Activity() {
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // a C64 or CP/M state belongs to the game that is in
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine).let { f ->
-            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: elkGame?.let { g -> java.io.File(f.parentFile, "electron_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: palmGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.title.hashCode())}.state") } ?: msxGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
+            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: elkGame?.let { g -> java.io.File(f.parentFile, "electron_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: homeGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: palmGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.title.hashCode())}.state") } ?: msxGame?.let { g -> java.io.File(f.parentFile, "${machine.id}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
         }
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
@@ -5087,6 +5332,40 @@ class EmulatorActivity : Activity() {
                 items += "Plus 1 with its joystick: ${if (p == 1) "on" else "off"} (restarts)" to { prefs.edit().putInt("elk_plus1", 1 - p).apply(); synchronized(coreLock) { Native.setOption(handle, 1, 1 - p) }; elkGame?.let { playElk(it) } }
             }
         }
+        if (machine.skin == Skin.ARCADIA && cartFile != null) items += (if (arcadiaSwap == 1) "Controllers: changed over (put them back)" else "Change the two controllers over") to {
+            prefs.edit().putInt(arcadiaKey, 1 - arcadiaSwap).apply(); synchronized(coreLock) { Native.setOption(handle, 0, arcadiaSwap) }
+        }
+        home?.let { v ->
+            items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib == "alice") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
+            homeGame?.let { g -> items += "Start ${g.title} again" to { homeOption(1, 1) } }
+            if (homeLib != "pcw") {
+                items += (if (homeSaves) "Tape in the recorder: your saves (tap for the game's)" else "Tape in the recorder: the game's (tap for your saves tape)") to {
+                    homeSaves = !homeSaves; homeOption(2, if (homeSaves) 1 else 0)
+                    v.isDisc = false; v.label = if (homeSaves) "Your saves" else homeGame?.title
+                    if (!homeSaves) v.isDisc = homeGame?.isDisk == true
+                }
+                items += "Rewind the tape" to { homeOption(3, 1) }
+                val fast = prefs.getInt("${homeLib}_fast", 1)
+                items += (if (fast == 1) "Tapes: high speed (tap for the real speed)" else "Tapes: real speed (tap for high speed)") to { prefs.edit().putInt("${homeLib}_fast", 1 - fast).apply(); homeOption(homeFast, 1 - fast) }
+            }
+            if (v.look.hasPad) items += "What the pad presses..." to { chooseHomeKeys() }
+            fun flip(key: String, id: Int, on: String, off: String) {
+                val n = prefs.getInt(key, 0)
+                items += (if (n == 1) on else off) to { prefs.edit().putInt(key, 1 - n).apply(); homeOption(id, 1 - n) }
+            }
+            when (machine.id) {
+                "alice32" -> flip("alice_small", 5, "16 KB module: out (put it in, restarts)", "16 KB module: in (take it out, restarts)")
+                "apple1" -> {
+                    if (Native.mediaActivity(handle) and 16 != 0) items += "Start BASIC" to { homeOption(8, 1) }
+                    flip("apple1_quick", 4, "Terminal: fast (tap for the real 60 characters a second)", "Terminal: 60 characters a second, as it was (tap for fast)")
+                }
+                "abc80" -> flip("abc80_ram", 7, "Memory: 32 KB (tap for 16 KB, restarts)", "Memory: 16 KB (tap for 32 KB, restarts)")
+                "pcw8256", "pcw9512" -> {
+                    val k = "pcw_screen_${machine.id}"; val n = prefs.getInt(k, 0)
+                    items += "Screen: ${PCW_SCREEN[n]} (change)" to { prefs.edit().putInt(k, (n + 1) % 3).apply(); homeOption(8, (n + 1) % 3) }
+                }
+            }
+        }
         if (c64 != null) {
             items += "Games, disks and tapes..." to { showC64Games() }
             if (c128) {
@@ -5317,6 +5596,12 @@ class EmulatorActivity : Activity() {
     // ---- gamepad / keyboard ----
     private fun keyBit(code: Int): Int = when (machine.skin) {
         Skin.APVS_1292 -> apvsKeyBit(code)
+        Skin.ARCADIA -> when (code) {
+            KeyEvent.KEYCODE_BUTTON_SELECT -> ArcadiaBits.SELECT
+            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_O -> ArcadiaBits.OPTION
+            KeyEvent.KEYCODE_BUTTON_R1 -> ApvsBits.key(0, ApvsBits.K5)
+            else -> apvsKeyBit(code)
+        }
         Skin.EGG_PET -> petKeyBit(code)
         Skin.PHONE_CASE, Skin.ARCADE_CABINET, Skin.BASIC_FUN -> caseKeyBit(code)
         Skin.HANDHELD, Skin.KARAOKE -> handheldKeyBit(code)
@@ -5534,6 +5819,15 @@ class EmulatorActivity : Activity() {
             }
         }
         elk?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+                val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+                val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                stickMask = (if (y < -0.5f) 1 else 0) or (if (y > 0.5f) 2 else 0) or (if (x < -0.5f) 4 else 0) or (if (x > 0.5f) 8 else 0)
+                v.externalMask = keyInputs or stickMask
+                return true
+            }
+        }
+        home?.let { v ->
             if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
                 val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
                 val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
@@ -5836,9 +6130,10 @@ class EmulatorActivity : Activity() {
             if (m != stickMask) { stickMask = m; setTouch(3, m); ablPad?.externalMask = keyInputs or m; padTv?.externalMask = keyInputs or m; hh?.externalMask = keyInputs or m }
             return true
         }
-        if (machine.skin == Skin.APVS_1292 && event.action == android.view.MotionEvent.ACTION_MOVE &&
+        if ((machine.skin == Skin.APVS_1292 || machine.skin == Skin.ARCADIA) && event.action == android.view.MotionEvent.ACTION_MOVE &&
             (event.source and android.view.InputDevice.SOURCE_JOYSTICK) == android.view.InputDevice.SOURCE_JOYSTICK) {
-            Native.setAnalog(handle, 0, event.getAxisValue(android.view.MotionEvent.AXIS_X), event.getAxisValue(android.view.MotionEvent.AXIS_Y))
+            fun both(a: Int, hat: Int) = (event.getAxisValue(a) + event.getAxisValue(hat)).coerceIn(-1f, 1f)
+            Native.setAnalog(handle, 0, both(android.view.MotionEvent.AXIS_X, android.view.MotionEvent.AXIS_HAT_X), both(android.view.MotionEvent.AXIS_Y, android.view.MotionEvent.AXIS_HAT_Y))
             Native.setAnalog(handle, 1, event.getAxisValue(android.view.MotionEvent.AXIS_Z), event.getAxisValue(android.view.MotionEvent.AXIS_RZ))
             return true
         }
@@ -6231,6 +6526,15 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        home?.let { v ->
+            // the arrow keys of a keyboard are the computer's own; a gamepad's are the pad
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else if (!v.look.hasPad) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { keyInputs = keyInputs or (1 shl p); v.externalMask = keyInputs or stickMask; return true }
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         electron?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -6346,7 +6650,7 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
-        if (machine.skin == Skin.APVS_1292 && dpadBit(keyCode) != 0) { dpad = dpad or dpadBit(keyCode); applyDpad(); return true }
+        if ((machine.skin == Skin.APVS_1292 || machine.skin == Skin.ARCADIA) && dpadBit(keyCode) != 0) { dpad = dpad or dpadBit(keyCode); applyDpad(); return true }
         val b = keyBit(keyCode)
         if (b == 0) return super.onKeyDown(keyCode, event)
         if (machine.skin == Skin.APVS_1292 && event.repeatCount == 0 && (b and (ApvsBits.START or ApvsBits.SELECT)) != 0)
@@ -6391,6 +6695,7 @@ class EmulatorActivity : Activity() {
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }
         apfPads.forEach { it?.externalMask = keyInputs }
+        arcadiaPads.forEach { it?.externalMask = keyInputs }
         coleco?.externalMask = keyInputs or stickMask
         astroPad?.externalMask = keyInputs
         astroConsole?.externalMask = keyInputs
@@ -6439,6 +6744,14 @@ class EmulatorActivity : Activity() {
         }
         elk?.let { v ->
             val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { keyInputs = keyInputs and (1 shl p).inv(); v.externalMask = keyInputs or stickMask; return true }
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        home?.let { v ->
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else if (!v.look.hasPad) -1 else AcornElectronView.padPart(keyCode)
             if (p >= 0) { keyInputs = keyInputs and (1 shl p).inv(); v.externalMask = keyInputs or stickMask; return true }
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
@@ -6542,7 +6855,7 @@ class EmulatorActivity : Activity() {
             keyQueue.add(k)
             return true
         }
-        if (machine.skin == Skin.APVS_1292 && dpadBit(keyCode) != 0) { dpad = dpad and dpadBit(keyCode).inv(); applyDpad(); return true }
+        if ((machine.skin == Skin.APVS_1292 || machine.skin == Skin.ARCADIA) && dpadBit(keyCode) != 0) { dpad = dpad and dpadBit(keyCode).inv(); applyDpad(); return true }
         val b = keyBit(keyCode)
         if (b == 0) return super.onKeyUp(keyCode, event)
         if (sheetKeys && b and CODE_BITS != 0) { if (keyInputs and CODE_BITS == b) keyInputs = keyInputs and CODE_BITS.inv() } else keyInputs = keyInputs and b.inv()
@@ -6583,6 +6896,7 @@ class EmulatorActivity : Activity() {
         backgammon?.externalMask = keyInputs
         pads.forEach { it?.externalMask = keyInputs }
         apfPads.forEach { it?.externalMask = keyInputs }
+        arcadiaPads.forEach { it?.externalMask = keyInputs }
         coleco?.externalMask = keyInputs or stickMask
         astroPad?.externalMask = keyInputs
         astroConsole?.externalMask = keyInputs

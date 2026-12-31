@@ -40,6 +40,8 @@ public:
     void setAnalog(int stick, float x, float y) override;
     bool tapInputs(uint32_t mask) override;
 
+    // laid out as RetroAchievements expects it: cartridge RAM, an I/O page left empty, the 2636's page
+    void memory(std::vector<MemRegion>& out) override { out.push_back({ "cartridge ram", m_cartRam, 0x400 }); out.push_back({ "io", m_none, 0x100 }); out.push_back({ "ram", m_reg, 0x100 }); }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 
@@ -68,6 +70,7 @@ private:
     CartType m_type = CART_STD;
 
     uint8_t m_reg[0x100];
+    uint8_t m_none[0x100] = {};
     Sprite m_sprites[4];
     int m_line = 0;
     uint8_t m_sprite_collision_flags = 0, m_background_collision_flags = 0;

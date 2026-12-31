@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -100,12 +100,111 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
 
 val CATEGORIES = listOf("TV games", "Handhelds", "Pets", "Consoles", "Computers", "Chess & clocks")
+
+/** Buttons of the Arcadia 2001's console; the controllers' keys are as in [ApvsBits] */
+object ArcadiaBits { const val START = 1 shl 24; const val OPTION = 1 shl 25; const val SELECT = 1 shl 26; const val RESET = 1 shl 27 }
+
+/** Arcadia 2001 family software list (MAME hash/arcadia.xml), keyed by CRC32. */
+private val arcadiaTitles: Map<Long, String> = mapOf(
+    0xf3c08e19L to "3D Bowling",
+    0x1b5be22aL to "3D Soccer (alt)",
+    0x4da68df8L to "3D Soccer",
+    0x1f65b21eL to "Alien Invaders",
+    0xb10a08b5L to "American Football",
+    0xddcf5b2cL to "Astro Invaders",
+    0x99ac48caL to "Auto Race",
+    0x1cf08155L to "Baseball",
+    0x6818c8bdL to "Video-Panzerspiel",
+    0x0930ce04L to "Blackjack & Poker",
+    0x9240891bL to "Boxing",
+    0xca58b3f8L to "Brain Quiz",
+    0x33c348c1L to "Breakaway",
+    0xe93938f6L to "Basketball",
+    0xaeb803e4L to "Capture",
+    0xfd2cf496L to "Cat Trax",
+    0x086ebc8cL to "Circus",
+    0xa6bffa9eL to "Combat",
+    0x76e773faL to "Crazy Climber",
+    0xe84df2efL to "Crazy Gobbler",
+    0x62c45881L to "Doraemon",
+    0x927c375aL to "Dr. Slump: Arale-chan",
+    0xfc7eba76L to "Escape",
+    0x77c19320L to "Funky Fish",
+    0xa23c7a01L to "Golf",
+    0x5e033f9cL to "Grand Prix de Monaco",
+    0x8bf2dfa9L to "Grand Slam Tennis",
+    0x1cec4b21L to "Hobo",
+    0x560daa7fL to "Horse Racing",
+    0x97060a54L to "Jump Bug",
+    0xdc0264b8L to "Jump Bug (alt)",
+    0xdfb5dd55L to "Jungler",
+    0x4c885af2L to "Choujikuu Yousai Macross",
+    0x1241f128L to "Kidou Senshi Gundam",
+    0xa615f068L to "Missile War",
+    0x7832f7adL to "Nibblemen",
+    0x08d8b186L to "Nibblemen (alt)",
+    0x449e80cbL to "Ocean Battle",
+    0x4f538848L to "Parashooter",
+    0x4f19fd9bL to "Pleiades",
+    0xa0626e23L to "R2D Tank",
+    0xa06f284bL to "Red Clash",
+    0x4671b7f7L to "Robot Killer",
+    0x8169864eL to "Route 16",
+    0xb0b98a92L to "Soccer",
+    0xc91828cbL to "Space War (prototype)",
+    0x669632ecL to "Space Attack (alt)",
+    0xe3794a2cL to "Space Attack",
+    0x3ff224e5L to "Space Mission",
+    0x88defacfL to "Space Raiders",
+    0xcaa5f449L to "Space Squadron",
+    0x7666a712L to "Space Vultures",
+    0xbb88daeaL to "Spiders",
+    0x83e6e40bL to "Star Chess",
+    0x15436f39L to "Super Bug (alt)",
+    0xfef2aae9L to "Super Bug",
+    0xe66f362dL to "The End",
+    0x0076422eL to "Tanks a Lot",
+    0x306e39c1L to "Turtles Turpin",
+    0x6289f607L to "Video-Lexikon: English to German (fixed)",
+    0x0739504dL to "Video-Lexikon: German to English (fixed)",
+)
+
+private val ARCADIA_SETUP = listOf(
+    "Add games (.bin or .zip): one file for each cartridge. START begins most games; OPTION and SELECT choose the game and the number of players.",
+    "The fire buttons on the sides are the same as key 2. In many games other keys do something too: 1 and 3, 4 to 6 ...",
+    "If your controller does nothing, the game wants the other one: the menu can change them over.",
+)
+
+private val ALICE_SETUP = listOf(
+    "Tap the recorder and add tapes (.k7 .cas .c10 .wav or .zip). They're loaded and started by themselves.",
+    "The games are in French. Many ask questions: O is yes (oui), N is no (non). PAD / KEYS changes between the pad and the keyboard.",
+    "PAD KEYS (the fourth small key) chooses what the pad presses, kept for each game. The most used are on it already.",
+    "In BASIC, CSAVE\"NAME\" saves to a tape of your own (menu: your saves tape).",
+)
+private val APPLE1_SETUP = listOf(
+    "Tap the recorder and add programs: tapes (.wav), listings for the monitor (.txt .mon .hex) or .zip.",
+    "Most programs are written in Apple I BASIC: add its tape too (basic.zip of MAME's apple1 list). It's found by itself.",
+    "The Apple I has only capital letters, no sound and no way to delete a line: _ takes back a character. RESET and CLEAR are the two buttons it needs at the start; PocketPlug presses them for you.",
+    "In BASIC, end a line with RETURN; Ctrl+D stops a program that asks for something.",
+)
+private val ABC80_SETUP = listOf(
+    "Tap the recorder and add tapes (.wav), programs (.bac .bas) or disks (.dsk .img .imd). They start by themselves. Disks need abc_fd2.zip as well.",
+    "The computer is Swedish: Ä Ö Å Ü É stand where [ \\ ] ^ @ are elsewhere, and LOCK changes between capitals and small letters.",
+    "The fourth small key by the pad chooses what the pad presses, kept for each game.",
+    "Programs for the ABC 800 don't run on it.",
+)
+private val PCW_SETUP = listOf(
+    "Tap the drive and add disks (.dsk or .zip). Games with a start of their own begin by themselves.",
+    "The others need CP/M Plus: add its disk once, like a game. PocketPlug finds it, starts with it, changes the disks over and types the game's name.",
+    "The pad presses Q A O P, SPACE and RETURN; the fourth small key by it chooses other keys or the joystick, kept for each game.",
+    "What a game saves on its disk is kept in PocketPlug's copy. Disks... in the list has a second drive and new disks.",
+)
 
 /** Input bits for the dance mat (match UIO port A on the VT1682, 1 = pressed). */
 object DanceMatBits {
@@ -5724,6 +5823,99 @@ object Machines {
             ),
             skin = Skin.MSX_HOME,
             setup = MSX_SETUP,
+        ),
+        MachineDef(
+            id = "arcadia",
+            title = "Emerson Arcadia 2001",
+            subtitle = "1982: a console sold under some thirty names around the world, with two controllers with keypads and joysticks. "
+                + "61 of its 62 known cartridges start, two players, save states, with RetroAchievements. It has no ROM of its own: just add games (.bin, .zip) (MAME set: arcadia)",
+            chip = "Signetics 2650A @ 895 kHz, Signetics 2637 UVI",
+            region = "Worldwide",
+            year = "1982",
+            roms = emptyList(),
+            skin = Skin.ARCADIA,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x5000,
+            knownCarts = arcadiaTitles,
+            setup = ARCADIA_SETUP,
+        ),
+        MachineDef(
+            id = "alice32",
+            title = "Matra & Hachette Alice 32",
+            subtitle = "1984: the red French home computer, with the games on its tapes. They load and start by themselves; French keyboard, a pad with the keys you choose, "
+                + "saving to tape, save states. Import alice32.zip (MAME set: alice32)",
+            chip = "Motorola 6803 @ 895 kHz, EF9345, 8 KB + 16 KB module",
+            region = "France",
+            year = "1984",
+            roms = listOf(RomSpec("alice32.rom", 0x4000L, 0xc3854ddfL), RomSpec("charset.rom", 0x2000L, 0xb2f49eb3L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = ALICE_SETUP,
+        ),
+        MachineDef(
+            id = "alice90",
+            title = "Matra & Hachette Alice 90",
+            subtitle = "1985: the big Alice, with a full keyboard and 32 KB. It shares its tapes with the Alice 32. Import alice90.zip (MAME set: alice90)",
+            chip = "Motorola 6803 @ 895 kHz, EF9345, 32 KB",
+            region = "France",
+            year = "1985",
+            roms = listOf(RomSpec("alice32.rom", 0x4000L, 0xc3854ddfL), RomSpec("charset.rom", 0x2000L, 0xb2f49eb3L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = ALICE_SETUP,
+        ),
+        MachineDef(
+            id = "apple1",
+            title = "Apple I",
+            subtitle = "1976: Apple's first computer, a bare board built by hand, here with its cassette card and BASIC in RAM. Tapes and listings load by themselves, "
+                + "saving to tape, save states. Import apple1.zip; a1cass.zip is for LOAD and SAVE by hand (MAME set: apple1)",
+            chip = "MOS 6502 @ 1 MHz, Signetics 2513, 48 KB + 4 KB",
+            region = "United States",
+            year = "1976",
+            roms = listOf(
+                RomSpec("apple-a2.a2", 0x100L, 0x254bfb95L), RomSpec("apple-a1.a1", 0x100L, 0x434f8ce6L), RomSpec("s2513.d2", 0x200L, 0xa7e567fcL),
+                RomSpec("apple-a3.3", 0x100L, 0x6eae8f52L, optional = true), RomSpec("apple-a4.4", 0x100L, 0x94efa977L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = APPLE1_SETUP,
+        ),
+        MachineDef(
+            id = "abc80",
+            title = "Luxor ABC 80",
+            subtitle = "1978: the Swedish home and school computer, with a fast BASIC and a sound chip. Tapes, programs and disks that start by themselves, Swedish keyboard, "
+                + "a pad with the keys you choose, two drives, saving, save states. Import abc80.zip; abc_fd2.zip is for disks (MAME set: abc80)",
+            chip = "Zilog Z80 @ 3 MHz, SN76477, 16 KB",
+            region = "Sweden",
+            year = "1978",
+            roms = listOf(
+                RomSpec("za3508_9913.a4", 0x1000L, 0x1502ba5bL), RomSpec("za3507_9913.a3", 0x1000L, 0xd224412aL), RomSpec("za3509_9913.a2", 0x1000L, 0xbc8860b7L), RomSpec("za3506_9913.a5", 0x1000L, 0xe2afbf48L),
+                RomSpec("abc80_11.k5", 0x100L, 0xe4f7e018L), RomSpec("abc80_12.j3", 0x100L, 0x6c46811cL), RomSpec("abc80_21.k2", 0x200L, 0x445a45b9L), RomSpec("abc80_22.k1", 0x200L, 0x74de7a0bL),
+                RomSpec("abcdos.3d", 0x1000L, 0x2cb2192fL, optional = true), RomSpec("sn74s263", 0xa00L, 0x9e064e91L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = ABC80_SETUP,
+        ),
+        MachineDef(
+            id = "pcw8256",
+            title = "Amstrad PCW 8256",
+            subtitle = "1985: the green-screen word processor that half of Britain wrote on, and its games: Head over Heels, Bounder, Last Ninja 2, Tomahawk. LocoScript and CP/M Plus too. "
+                + "Disks start by themselves, two drives, joystick, save states. Import pcw8256.zip, then add disks (MAME set: pcw8256)",
+            chip = "Zilog Z80A @ 4 MHz, 256 KB, uPD765 with 3-inch drives",
+            region = "United Kingdom",
+            year = "1985",
+            roms = listOf(RomSpec("40026.ic701", 0x400L, 0xee8890aeL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = PCW_SETUP,
+        ),
+        MachineDef(
+            id = "pcw9512",
+            title = "Amstrad PCW 9512",
+            subtitle = "1987: the PCW with 512 KB and a white screen. It shares its disks with the PCW 8256, and starts that one's disks too, which the real one refused. "
+                + "Import pcw9512.zip, then add disks (MAME set: pcw9512)",
+            chip = "Zilog Z80A @ 4 MHz, 512 KB, uPD765 with 3-inch drives",
+            region = "United Kingdom",
+            year = "1987",
+            roms = listOf(RomSpec("40103.ic109", 0x2000L, 0xa64d450aL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = PCW_SETUP,
         ),
         MachineDef(
             id = "electron",

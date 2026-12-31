@@ -12,6 +12,7 @@ import java.util.zip.ZipInputStream
 class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS) {
     class Game(val title: String, val files: List<File>) {
         val isTape get() = ext(files[0].name).let { it in TAPES || it == "uef" }
+        val isDisk get() = ext(files[0].name) in setOf("dsk", "img", "imd")
         val isCart get() = ext(files[0].name) == "crt"
     }
 
@@ -23,6 +24,32 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         fun electron(dir: File) = C64Games(dir, ELK_DISKS, ELK_TAPES, ELK_DISKS + ELK_TAPES)
         val MSX_EXTS = setOf("rom", "mx1", "mx2", "ri", "dsk", "di1", "di2", "cas")
         fun msx(dir: File) = C64Games(dir, setOf("dsk"), setOf("cas"), MSX_EXTS - setOf("di1", "di2"))
+
+        /** the computers of [HomeLook] */
+        fun homeExts(lib: String) = when (lib) {
+            "alice" -> setOf("k7", "cas", "c10", "wav")
+            "apple1" -> setOf("wav", "txt", "mon", "hex", "snp")
+            "abc80" -> setOf("dsk", "img", "imd", "wav", "bac", "bas")
+            else -> setOf("dsk")
+        }
+        fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
+        fun home(lib: String, dir: File) = C64Games(dir, setOf("dsk", "img", "imd"), setOf("k7", "cas", "wav"), homeExts(lib))
+        /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
+        fun systemFiles(lib: String, dir: File): List<File> {
+            val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
+            return when (lib) {
+                "apple1" -> all.filter { f -> f.name.lowercase().let { ("basic" in it || "1bas" in it) && "applesoft" !in it && it.endsWith(".wav") } }.sortedBy { if ("1bas" in it.name.lowercase()) 0 else 1 }
+                "pcw" -> all.filter { it.length() < 1L shl 20 && isCpmPlus(it.inputStream().use { i -> val b = ByteArray(0x6000); var n = 0; while (n < b.size) { val r = i.read(b, n, b.size - n); if (r <= 0) break; n += r }; b }) }.sortedBy { if (Regex("(1[.]4e|english|_en)", RegexOption.IGNORE_CASE).containsMatchIn(it.name)) 0 else if (Regex("cp.?m", RegexOption.IGNORE_CASE).containsMatchIn(it.name)) 1 else 2 }
+                else -> emptyList()
+            }
+        }
+        private fun isCpmPlus(d: ByteArray): Boolean {
+            // names in the directory: the top bits are marks. J14CPM3 .EMS, J14GCPM3.EMS ...
+            val dir = CharArray(d.size) { (d[it].toInt() and 0x7f).toChar() }.concatToString()
+            // (a game with CP/M on its disk has a start of its own as well)
+            val ems = Regex("[A-Z0-9][A-Z0-9 ]{7}EMS").findAll(dir).map { it.value }.toSet()
+            return ems.size == 1 && Regex("J[0-9]{2}[A-Z]?CPM3 ?EMS").matches(ems.first()) && "PIP     COM" in dir && "PROFILE SUB" !in dir
+        }
         val EXTS = DISKS + TAPES + setOf("crt", "prg", "p00")
 
         fun ext(name: String) = name.substringAfterLast('.', "").lowercase()

@@ -89,6 +89,11 @@
 #include "cores/coleco/coleco.h"
 #include "cores/cpm/cpm.h"
 #include "cores/arduboy/arduboy.h"
+#include "cores/arcadia/arcadia.h"
+#include "cores/alice/alice.h"
+#include "cores/apple1/apple1.h"
+#include "cores/abc80/abc80.h"
+#include "cores/pcw/pcw.h"
 #include "cores/gamegear/gamegear.h"
 #include "cores/palm/palm.h"
 #include "cores/genesis/genesis.h"
@@ -1244,6 +1249,11 @@ Core* createCore(const std::string& id)
     if (id == "c64") return new C64Core();
     if (id == "gamegear") return new GameGearCore();                    // Gearsystem
     if (id == "arduboy" || id == "arduboyfx") return new ArduboyCore(id == "arduboyfx");    // Arduboy, Ardens
+    if (id == "arcadia") return new ArcadiaCore();                      // Emerson Arcadia 2001
+    if (id == "alice32" || id == "alice90") return new AliceCore(id == "alice90");
+    if (id == "apple1") return new Apple1Core();
+    if (id == "abc80") return new Abc80Core();
+    if (id == "pcw8256" || id == "pcw9512") return new PcwCore(id == "pcw9512");
     if (id == "sms") return new GameGearCore(true);                     // the same, as a Master System
     if (id == "genesis") return new GenesisCore();                      // BlastEm
     if (id == "nes") return new NesCore();                              // Nestopia UE

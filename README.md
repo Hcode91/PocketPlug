@@ -184,12 +184,17 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
 | Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
-| Arduboy (2016) and Arduboy FX (2021) | `arduboy`, `arduboyfx` | Ardens: ATmega32U4 @ 16 MHz, SSD1306 OLED, speaker, RGB light; the FX's 16 MB flash chip | 56 open-source games started and most of them were taken into the game; an FX game plays from its flash chip; save states, saves for each game, RetroAchievements (casual) |
+| Arduboy (2016) and Arduboy FX (2021) | `arduboy`, `arduboyfx` | Ardens: ATmega32U4 @ 16 MHz, SSD1306 OLED, speaker, RGB light; the FX's 16 MB flash chip | 55 open-source games started and most of them were taken into the game; an FX game plays from its flash chip; save states, saves for each game, RetroAchievements (casual) |
 | Sega Master System (1986) | `sms` | Gearsystem: Z80A @ 3.58 MHz, 315-5124 VDP, SN76489, cartridge mappers with battery RAM; the YM2413 is ymfm's | Seven games play from the title into the game, with sound, FM sound and save states; two players, light gun, paddle and 3-D glasses (not tested with a game for them), American, European and Japanese console, RetroAchievements (casual) |
 | Sega Genesis / Mega Drive (1988) | `genesis` | BlastEm: 68000 @ 7.67 MHz, Z80, 315-5313 VDP, YM2612, SN76489, cartridge boards with battery RAM and EEPROM | 3 Ninjas Kick Back plays from the title into the first level, with sound and save states; six- and three-button pads, two players, American, Japanese and European console, RetroAchievements (casual). No 32X or Sega CD |
 | Nintendo Entertainment System / Famicom (1985) | `nes` | Nestopia UE: 2A03 @ 1.79 MHz, 2C02 PPU, its cartridge boards and their extra sound chips | A home-made game plays into its first stage, with sound and save states; two players, light gun and paddle by touch (not tested), NTSC, PAL and Famicom, RetroAchievements (casual). No Famicom Disk System |
 | MSX home computers: Sony HB-75P (MSX, 1984), Sony HB-F700P (MSX2, 1986), Sony HB-F1XV (MSX2+, 1989) | `hb75p`, `hbf700p`, `hbf1xv` | blueMSX: Z80A @ 3.58 MHz, TMS9929A / V9938 / V9958, AY-3-8910, SCC, MSX-MUSIC, 720 KB disk drive | Actman plays on all three; test tapes and test disks of our own start by themselves and save; joystick, keyboard, disk swapping, save states, RetroAchievements (casual) |
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
+| Emerson Arcadia 2001 and its many relatives (1982) | `arcadia` | Signetics 2650 at 895 kHz, 2637 UVI (picture and sound); no ROM of its own | 61 of the 62 cartridges of MAME's list start with picture and sound (the other is a translator with modules); two controllers, save states, RetroAchievements (casual) |
+| Matra & Hachette Alice 32 (1984) and Alice 90 (1985) | `alice32`, `alice90` | MC6803, EF9345, one-bit sound, tapes | Nearly all of some 80 tapes load and start by themselves (GEOFRA stops with an error); Crocky and Galaxion were played. Saving to tape, save states |
+| Apple I (1976) | `apple1` | 6502, 6820, the 40 x 24 terminal, cassette card, BASIC in RAM | All 37 programs of MAME's list start; real tape loading, saving and reading back work; save states. No sound, as on the real one |
+| Luxor ABC 80 (1978) | `abc80` | Z80A at 3 MHz, SN76477, Z80 PIO, ABC-DOS drive | Tapes, BASIC programs and disks start by themselves; ABCStacker was played; saving and save states. Not covered: `.td0` disks and programs for the ABC 800 |
+| Amstrad PCW 8256 (1985) and PCW 9512 (1987) | `pcw8256`, `pcw9512` | Z80A at 4 MHz, 256 / 512 KB, roller RAM picture, beeper, uPD765, Kempston joystick | About 130 disks tried: games that start by themselves run, the others are started through CP/M Plus; LocoScript and CP/M work. The 9512 takes the 8256's disks, which the real one refuses. The printer prints nothing |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
@@ -790,6 +795,15 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
+| Emerson Arcadia 2001 | `arcadia` | No BIOS: games only (`.bin`) | up to 20 KB | - |
+| Matra & Hachette Alice 32 / Alice 90 | `alice32`, `alice90` | `alice32.rom`, `charset.rom` (alice32.zip or alice90.zip) | 16 KB, 8 KB | `c3854ddf`, `b2f49eb3` |
+| Apple I | `apple1` | `apple-a2.a2`, `apple-a1.a1`, `s2513.d2` (apple1.zip) | 256, 256, 512 bytes | `254bfb95`, `434f8ce6`, `a7e567fc` |
+| Apple I | `apple1` | Cassette card (optional): `apple-a3.3`, `apple-a4.4` (a1cass.zip) | 256 bytes each | `6eae8f52`, `94efa977` |
+| Luxor ABC 80 | `abc80` | `za3508_9913.a4`, `za3507_9913.a3`, `za3509_9913.a2`, `za3506_9913.a5` (abc80.zip) | 4 KB each | `1502ba5b`, `d224412a`, `bc8860b7`, `e2afbf48` |
+| Luxor ABC 80 | `abc80` | `abc80_11.k5`, `abc80_12.j3`, `abc80_21.k2`, `abc80_22.k1` (abc80.zip) | 256, 256, 512, 512 bytes | `e4f7e018`, `6c46811c`, `445a45b9`, `74de7a0b` |
+| Luxor ABC 80 | `abc80` | Disks (optional): `abcdos.3d` (abc_fd2.zip) | 4 KB | `2cb2192f` |
+| Amstrad PCW 8256 | `pcw8256` | `40026.ic701` (pcw8256.zip) | 1 KB | `ee8890ae` |
+| Amstrad PCW 9512 | `pcw9512` | `40103.ic109` (pcw9512.zip) | 8 KB | `a64d450a` |
 | Acorn Electron | `electron` | BASIC and OS: `os_basic.ic2` (MAME's electron.zip) | 32 KB | `b997f9cb` |
 | Acorn Electron | `electron` | Plus 3 (optional, for ADFS discs): `adfs.rom` (electron_plus3.zip) | 16 KB | `3289bdc6` |
 | Acorn Electron | `electron` | Plus 3 (optional, for DFS discs): `acp_dfs1770_210.rom` (electron_plus3.zip) | 16 KB | `b0661992` |
@@ -941,7 +955,7 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 
 One sign-in serves every machine: the 🏆 button at the top of the main screen, or any of these machines' menus. It's kept until you sign out. Without a connection it's tried again while you play.
 
-The Arduboy and Arduboy FX, Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+The Arcadia 2001, the VC 4000 family, the Arduboy and Arduboy FX, Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 
@@ -1339,6 +1353,23 @@ real one). The sound switch mutes; tap the top band for the menu.
   F10 the 40/80 key, F12 NO SCROLL, Page Down RUN/STOP and Page Up RESTORE.
 - `.d81` disks play without the 1581's ROM too.
 - `c128/Trinity` as the game ID starts that game.
+
+### Emerson Arcadia 2001
+
+- Add cartridge dumps (`.bin`), also inside a `.zip`. There is nothing else to import.
+- START begins most games; OPTION and SELECT choose the game and the players. The fire buttons are the same as key 2.
+- On a gamepad: A and B fire, Start, Select, L1 is OPTION, X is CLEAR, Y is ENTER. A game that listens to the other controller can have the two changed over in the menu.
+- Sideways the controllers stand left and right of the picture. RetroAchievements sign-in is in the menu.
+
+### Alice 32 and Alice 90, Apple I, ABC 80, Amstrad PCW
+
+- They share one kind of screen: the machine's own keyboard, its recorder or disk drive (tap it to add games), and a pad whose keys you choose for each game (not on the Apple I). Drawn without photos.
+- **Alice:** tapes (`.k7 .cas .c10 .wav`) load and start by themselves; the two machines share them. The games are in French: O is yes, N is no.
+- **Apple I:** programs as `.wav` tapes, monitor listings (`.txt .mon .hex`) or `.snp`. Most are in BASIC: add its tape as well (basic.zip of MAME's apple1 list) and it's found by itself.
+- **ABC 80:** tapes (`.wav`), programs (`.bac .bas`) and disks (`.dsk .img .imd`, 80 and 160 KB). 16 KB more memory is in the menu.
+- **Amstrad PCW:** disks (`.dsk`). A disk that can't start the computer needs CP/M Plus: add a CP/M Plus disk once and PocketPlug starts with it, changes the disks over and types the game's name. *Disks...* has a second drive and new disks; saved games are kept in PocketPlug's copy.
+- Tapes run at high speed; the menu has the real speed. What you save to tape goes to a tape of your own kept with the game.
+- `alice32/Galixian`, `apple1/Hamurabi`, `abc80/ABCStacker` or `pcw8256/Bounder` as the game ID starts that game.
 
 ### Acorn Electron
 

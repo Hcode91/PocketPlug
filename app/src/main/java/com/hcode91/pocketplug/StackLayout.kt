@@ -30,6 +30,7 @@ class StackLayout(ctx: Context, private val keepShape: Boolean = false) : ViewGr
     fun clear() {
         for (i in 0 until childCount) { getChildAt(i).alpha = 1f; (getChildAt(i) as? TvView)?.custom = null }
         overlaid = false
+        gap(0)
         removeAllViews()
         ratios.clear()
     }
@@ -37,6 +38,19 @@ class StackLayout(ctx: Context, private val keepShape: Boolean = false) : ViewGr
     /** the TV's picture has a place of the player's: the controllers lie over it, without their backdrops */
     var overlaid = false
         private set
+
+    /**
+     * The last child as a row of two controllers with an empty view between them: with the phone on its side they stand
+     * left and right of the picture, and the console under it.
+     */
+    var sides: android.view.View? = null
+    private fun beside(w: Int, h: Int) = sides != null && childCount == 3 && w > h * 1.1f
+    private fun besidePlaces(w: Int, h: Int): List<android.graphics.Rect> {
+        val ch = minOf(h * 0.2f, w * 0.18f); val tw = minOf((h - ch) / ratios[0], w * 0.6f); val th = tw * ratios[0]
+        val x = (w - tw) / 2; val y = (h - th - ch) / 2
+        return listOf(android.graphics.Rect(x.toInt(), y.toInt(), (x + tw).toInt(), (y + th).toInt()), android.graphics.Rect(x.toInt(), (y + th).toInt(), (x + tw).toInt(), (y + th + ch).toInt()), android.graphics.Rect(0, 0, w, h))
+    }
+    private fun gap(px: Int) { sides?.layoutParams?.let { if (it.width != px) { it.width = px; sides?.layoutParams = it } } }
 
     private fun scale(w: Int, h: Int): Float {
         val want = ratios.sum() * w
@@ -57,11 +71,13 @@ class StackLayout(ctx: Context, private val keepShape: Boolean = false) : ViewGr
         val cw = childWidth(w, h)
         val was = overlaid
         overlaid = false
+        val side = if (beside(w, h)) besidePlaces(w, h) else null
+        gap(side?.get(0)?.width() ?: 0)
         for (i in 0 until childCount) {
             val v = getChildAt(i)
             if (v is TvView) { v.custom = v.placeOf?.invoke(w > h); overlaid = v.custom != null }
             val whole = v is TvView && v.custom != null
-            v.measure(MeasureSpec.makeMeasureSpec(if (whole) w else cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(if (whole) h else hs[i], MeasureSpec.EXACTLY))
+            v.measure(MeasureSpec.makeMeasureSpec(if (whole) w else side?.get(i)?.width() ?: cw, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(if (whole) h else side?.get(i)?.height() ?: hs[i], MeasureSpec.EXACTLY))
         }
         if (was != overlaid) for (i in 0 until childCount) redraw(getChildAt(i))
         setMeasuredDimension(w, h)
@@ -71,6 +87,7 @@ class StackLayout(ctx: Context, private val keepShape: Boolean = false) : ViewGr
         val w = r - l
         val hs = heights(w, b - t)
         val cw = childWidth(w, b - t)
+        val side = if (beside(w, b - t)) besidePlaces(w, b - t) else null
         val x = (w - cw) / 2
         var y = ((b - t) - hs.sum()) / 2
         val tv = (0 until childCount).map { getChildAt(it) }.filterIsInstance<TvView>().firstOrNull { it.custom != null }
@@ -79,6 +96,7 @@ class StackLayout(ctx: Context, private val keepShape: Boolean = false) : ViewGr
         for (i in 0 until childCount) {
             val v = getChildAt(i)
             if (v === tv) v.layout(0, 0, w, b - t)
+            else if (side != null) side[i].let { q -> v.layout(q.left, q.top, q.right, q.bottom); v.alpha = if (pic != null) 0.8f else 1f }
             else {
                 v.layout(x, y, x + cw, y + hs[i])
                 if (pic != null) cover = minOf(cover, y)

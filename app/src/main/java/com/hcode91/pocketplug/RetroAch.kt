@@ -43,6 +43,8 @@ object RetroAch {
         Skin.GENESIS -> 1
         Skin.NES -> 7
         Skin.MSX_HOME -> 29
+        Skin.ARCADIA -> 73
+        Skin.APVS_1292 -> 74
         else -> 0
     }
 

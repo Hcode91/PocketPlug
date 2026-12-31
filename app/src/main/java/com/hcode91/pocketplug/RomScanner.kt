@@ -249,7 +249,11 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "woz" -> if (magic("WOZ")) "apple2" else null
             "2mg" -> if (magic("2IMG")) "apple2" else null
             "nib" -> if (size == 232960L) "apple2" else null
-            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "dsk" && (size == 737280L || size == 368640L)) "msx" else null
+            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
+                // a .dsk with Amstrad's header: the PCW numbers its sectors from 1, the CPC from 41 or C1
+                else if (ext == "dsk" && head != null && (magic("MV - CPC") || magic("EXTENDED CPC DSK"))) { if (head.invoke().let { it.size > 0x11a && it[0x11a].toInt() in 1..9 }) "pcw" else null }
+                else if (ext == "dsk" && head == null && "pcw" in name.lowercase()) "pcw"
+                else if (ext == "dsk" && (size == 737280L || size == 368640L)) "msx" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null
             "atx" -> if (magic("AT8X")) "atari8" else null
@@ -268,6 +272,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             // a BASIC-startable program; the PET's and VIC-20's load elsewhere
             "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
+            "k7" -> if (size in 100..200_000L) "alice" else null
+            "bac" -> if (size in 100..100_000L) "abc80" else null
             "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
             "arduboy" -> if (size in 200..(20L shl 20)) "cart_arduboy" else null
             // other programs come as .hex as well: an Arduboy's is 2 to 90 KB of text lines that each start with a colon
@@ -280,7 +286,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
     }
     private fun diskLibrary(d: Doc): String? {
         var h: ByteArray? = null
-        return libraryFor(d.name, d.size) { h ?: head(d, 78).also { h = it } }
+        return libraryFor(d.name, d.size) { h ?: head(d, 0x120).also { h = it } }
     }
 
     /** Disks and Palm apps inside an archive; cartridges are matched by checksum later. */
@@ -296,7 +302,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         for (it in items) {
             val n = it.inner ?: it.entry ?: continue
             if (macJunk(n)) continue
-            val lib = libraryFor(n.substringAfterLast('/'), it.size, null)?.let { l -> if (l == "bbcmicro" && "electron" in (d.name + n).lowercase()) "electron" else l } ?: continue
+            val lib = libraryFor(n.substringAfterLast('/').let { b -> if ("pcw" in (d.name + n).lowercase() && b.endsWith(".dsk", true)) "pcw $b" else b }, it.size, null)?.let { l -> if (l == "bbcmicro" && "electron" in (d.name + n).lowercase()) "electron" else l } ?: continue
             if (lib != "palm") archived += Location(d.id, d.name, d.size, it.entry, it.inner) to lib
         }
         for (it in items) if (cartsByCrc.containsKey(it.crc) && byCrc[key(it.crc, it.size)] == null)

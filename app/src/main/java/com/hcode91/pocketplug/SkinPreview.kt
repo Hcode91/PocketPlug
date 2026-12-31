@@ -108,6 +108,14 @@ object SkinPreview {
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)
+        Skin.HOME_COMPUTER -> HomeLook.of(m.id).let { HomeComputerView(ctx, 320, 240, it) }
+        Skin.ARCADIA -> {
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                for (pl in 0..1) addView(ArcadiaControllerView(ctx, pl), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            }
+            stack(ctx, tv(ctx) to 0.75f, ArcadiaConsoleView(ctx, "") to 0.32f, row to 0.92f)
+        }
         Skin.ACORN_ELECTRON -> AcornElectronView(ctx, 640, 256)
         Skin.C128 -> C64View(ctx, c128 = true)
         Skin.PC98 -> Pc98View(ctx, m.badge)
