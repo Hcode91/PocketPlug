@@ -1,6 +1,6 @@
-**New in 1.42.2** (everything since 1.16.0)
+**New in 1.43.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -20,6 +20,14 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The case is drawn after the PLATO V. The menu switches between colour and its orange plasma screen.
 - Characters and scores are kept when you leave with the back button.
 - Tested on a PC, not on a phone yet. The Cyber1 connection (online, with your own account there) hasn't been tested.
+
+**Telnet terminal (online text games)**
+
+- For text games on their own servers: 8BitMUSH, Avalon, Discworld MUD, Materia Magica, MUD1 (British Legends), MUD2 and The Two Towers are in the list, and you can add others.
+- Colours, scroll-back, hidden passwords, compression, and an 80-column mode for games that draw with letters. Pinch to size the letters.
+- Command buttons upright, a compass beside the text sideways, a full keyboard on the second screen of dual-screen handhelds, and gamepad controls.
+- Needs a connection, and an account for most games. Telnet isn't encrypted, so use a password you use nowhere else.
+- Tested on a PC against a text-game server of our own. The listed games' servers couldn't be reached from there, so those haven't been tested yet.
 
 **ColecoVision** (1982), American and European
 
@@ -200,6 +208,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.42.2.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.43.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

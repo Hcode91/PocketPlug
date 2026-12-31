@@ -465,6 +465,7 @@ class EmulatorActivity : Activity() {
                     if (img != null && Native.mediaInsert(handle, d, img.absolutePath) == null && d == 3) v.discLabel = townsDisks.label(f)
                 }
             }
+            Skin.TELNET -> finish() // played in TelnetActivity
             Skin.PLATO -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 val v = PlatoView(this).apply {

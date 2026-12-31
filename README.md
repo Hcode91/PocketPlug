@@ -140,6 +140,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech V.Smile Baby | `vsmileb` | as the V.Smile, on V.Dream's vdcore | BIOS (with its built-in game, Learn & Discover Home) + Baby cartridges. Big-key pad with the cloud, ball, EXIT and the three-way mode switch |
 | ColecoVision, ColecoVision (PAL) | `coleco`, `colecop` | Z80 (a wait on every opcode fetch) + TMS9928A / TMS9929A + SN76489A; Super Game Module (32 KB, AY-3-8910); MegaCart, 31/63-in-1, SGC and Activision (EEPROM) boards; hand, Super Action, steering-wheel and roller controllers | Open-source CVBasic games and demos (plain, 128 KB MegaCart and Super Game Module), and own tests of the other boards, EEPROM and save states; not yet run with the real BIOS or a commercial game |
 | PLATO terminal (CDC Cyber mainframe) | `plato` | PLATO ASCII terminal (512 x 512, 8 character sets, touch panel) + the CDC Cyber 865 of DtCyber in its own process, 64-bit | NOS 2.8.7 with CYBIS starts by itself; Empire, Avatar, Moria, Airfight, Dogfight, Moonwar, Fishwar, Freecell, Solitaire, Checkers, Hangman, Go, Mazewar, Tic Tac Toe and the lessons in the list start |
+| Telnet terminal (online text games) | `telnet` | Telnet client (options, window size, compression, ANSI colours, PC letters), no ROM; needs the internet | Lists 8BitMUSH, Avalon, Discworld MUD, Materia Magica, MUD1 (British Legends), MUD2 and The Two Towers, and any game you add |
 | APF M-1000 / MP1000 | `apfm1000` | Motorola MC6800 (the MC6801 core in 6800 mode) + MC6847 VDG and MC6821 PIA (own ports) | Rocket Patrol from the BIOS; the menu and play frames match MAME pixel for pixel with the same presses |
 | Atari Flashback (mini 7800) | `afbm7800` | NES-compatible clone with an MMC3-style mapper (VT02/03 PPU + 2A03 APU, PAL timing as in MAME) | Menu and games match MAME's frames; RESET on the console returns to the menu |
 | 4 Player System 10-in-1 (Advance Bright) | `abl4play` | 65C816 TV game SoC ("trkfldch": tile layers, sprites, YUV palette, DMA) | Menu and all games start and play, up to four players; matches MAME's frames. No sound (unknown, as in MAME) |
@@ -1266,6 +1267,18 @@ real one). The sound switch mutes; tap the top band for the menu.
 - The menu can also connect the terminal to Cyber1, the PLATO community's online system, which
   needs your own account there.
 - The mainframe only listens on the phone itself (127.0.0.1).
+
+### Telnet terminal (online text games)
+
+- Plays text games that people run on their own servers. Nothing to download; you need a connection
+  and, for most of them, an account you make inside the game or on its website. A tap on a game in
+  the list connects. "Add a game" takes any other game's address and port.
+- Pinch the text to make the letters bigger or smaller. The menu has the same, the colours (as sent,
+  green, amber, paper) and an 80-column mode for games that draw pictures with letters.
+- Upright: the text, a row of common commands and the typing line. Sideways: a compass and commands
+  beside the text. Dual-screen handhelds get the compass and a full keyboard on the second screen.
+- Telnet isn't encrypted. Use a password you don't use anywhere else.
+- `telnet/Discworld MUD` as the game ID opens that game directly.
 
 ### ColecoVision
 

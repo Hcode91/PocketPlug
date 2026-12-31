@@ -29,6 +29,11 @@
             android:name=".EmulatorActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity
+            android:name=".TelnetActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <!-- the mainframe behind the PLATO terminal, while it is open -->
         <service android:name=".PlatoHostService" android:exported="false" android:process=":plato" />
         <!-- achievements, read-only, for game tracker apps -->

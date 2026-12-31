@@ -177,6 +177,7 @@ class MainActivity : Activity() {
             Toast.makeText(this, "Import ${m.title}'s files first", Toast.LENGTH_LONG).show()
             return false
         }
+        if (m.id == "telnet") { startActivity(Intent(this, TelnetActivity::class.java).putExtra("title", cartTitle)); return true }
         if (m.media != MediaKind.CARTRIDGE)
             return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id), m, null, finishAfter = true)
         val carts = RomStore.listCarts(this, m)
@@ -803,6 +804,7 @@ class MainActivity : Activity() {
 
     /** Starts a machine, first fetching what it keeps in the cloud. false: it starts later (or not). */
     private fun launchEmu(i: Intent, m: MachineDef, cart: java.io.File?, finishAfter: Boolean = false): Boolean {
+        if (m.id == "telnet") { startActivity(Intent(this, TelnetActivity::class.java)); return true } // no machine to emulate: it has a screen of its own
         if (!CloudSession.needs(this, m, cart)) { startActivity(i); return true }
         val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Connecting…" }
         val dlg = AlertDialog.Builder(this).setTitle("Fetching from the cloud").setView(status).setCancelable(false).show()
