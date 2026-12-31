@@ -10,7 +10,7 @@ foreach(d Arch Bios Board BuildInfo Common Debugger Emulator IoDevice Language M
     target_include_directories(bluemsx PRIVATE ${BMX}/Src/${d})
 endforeach()
 target_compile_definitions(bluemsx PRIVATE __LIBRETRO__ SINGLE_THREADED VIDEO_COLOR_TYPE_RGB565 Z80_CUSTOM_CONFIGURATION NDEBUG HAVE_NO_LANGEXTRA)
-target_compile_options(bluemsx PRIVATE -O2 -w -fsigned-char $<$<AND:$<C_COMPILER_ID:Clang>,$<COMPILE_LANGUAGE:C>>:-Wno-error=incompatible-function-pointer-types> -fvisibility=hidden -fno-strict-aliasing $<$<COMPILE_LANGUAGE:C>:-std=gnu99>)
+target_compile_options(bluemsx PRIVATE -O2 -w -fsigned-char $<$<AND:$<C_COMPILER_ID:Clang>,$<COMPILE_LANGUAGE:C>>:-Wno-error=incompatible-function-pointer-types> $<$<COMPILE_LANGUAGE:C>:-Wno-error=incompatible-pointer-types> $<$<COMPILE_LANGUAGE:C>:-Wno-error=int-conversion> -fvisibility=hidden -fno-strict-aliasing $<$<COMPILE_LANGUAGE:C>:-std=gnu99>)
 set_source_files_properties(${BMX}/pp/bluemsx_api.c PROPERTIES COMPILE_DEFINITIONS "BMX_XML=\"${BMX}/db/msxromdb.xml\"" OBJECT_DEPENDS ${BMX}/db/msxromdb.xml)
 target_link_libraries(bluemsx PRIVATE z m)
 target_link_options(bluemsx PRIVATE -Wl,-Bsymbolic -Wl,--gc-sections -Wl,--version-script=${BMX}/../libretro_api/only_api.map)
