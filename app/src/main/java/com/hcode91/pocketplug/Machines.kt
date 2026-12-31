@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -98,7 +98,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.PALM -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -1729,6 +1729,44 @@ object Machines {
                 "Add a cartridge dump (MAME's sega_beena_cart software list zips, or a .bin): without one the console only shows its logo.",
                 "Turn pages with the tabs next to the book (\"Shut\" closes it): most games start when the book is opened at page 1.",
                 "Touch the tablet to point the pen at the TV picture, or touch the open page to point at the book; the red buttons and coloured keys are the two pads.",
+            ),
+        ),
+        MachineDef(
+            id = "arduboy",
+            title = "Arduboy",
+            subtitle = "The credit card sized open-source handheld of 2016, with RetroAchievements. Add your games (.hex or .arduboy, also inside a .zip or .7z); nothing else is needed. Runs on Ardens",
+            chip = "Microchip ATmega32U4 @ 16 MHz, 2.5 KB, 128 x 64 OLED",
+            region = "USA",
+            year = "2016",
+            roms = emptyList(),
+            skin = Skin.ARDUBOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x1400000,
+            cartLibrary = "arduboy",
+            setup = listOf(
+                "Add your games (.hex or .arduboy). Most are free and open source: their makers give them away.",
+                "Games that need the FX's data chip are on the Arduboy FX.",
+                "Tap MENU under the screen for RetroAchievements, save states and the rest. On a gamepad A is A and B is B.",
+                "What a game saves is kept for each game.",
+            ),
+        ),
+        MachineDef(
+            id = "arduboyfx",
+            title = "Arduboy FX",
+            subtitle = "The 2021 Arduboy with a 16 MB data chip for bigger games, with RetroAchievements. Plays the first Arduboy's games too, and shares them with it. Add .arduboy or .hex files, or a .zip with a game's .hex and .bin; nothing else is needed. Runs on Ardens",
+            chip = "Microchip ATmega32U4 @ 16 MHz, 2.5 KB, 16 MB flash, 128 x 64 OLED",
+            region = "USA",
+            year = "2021",
+            roms = emptyList(),
+            skin = Skin.ARDUBOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x1400000,
+            cartLibrary = "arduboy",
+            setup = listOf(
+                "Add your games: an .arduboy file has everything in it. A game that comes as a .hex and a .bin goes in as one .zip of the two.",
+                "The Arduboy's games are here as well. Saves are shared between the two.",
+                "Tap MENU under the screen for RetroAchievements, save states and the rest. On a gamepad A is A and B is B.",
+                "What a game saves is kept for each game.",
             ),
         ),
         MachineDef(

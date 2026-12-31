@@ -1,10 +1,10 @@
-**New in 1.52.1** (everything since 1.16.0)
+**New in 1.53.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -40,6 +40,14 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Add a game's .prc and .pdb files, a .zip, or a CD's .bin or .iso, and tap it: it gets a Palm of its own, already set up, and goes on where you left it.
 - Touch screen as with the stylus, the writing area and its icons, typing with a keyboard, and a pad with the buttons you choose for each game. Upright, sideways and on two screens.
 - Tested on a PC with Serious Sam and Mini Golf in colour and in grey, and with Pilot Mines. Games for Palm OS 5 aren't covered; those need the Tapwave Zodiac. No RetroAchievements.
+
+**Arduboy** (2016) **and Arduboy FX** (2021)
+
+- The credit card sized open-source handhelds. No BIOS: add .hex or .arduboy games, most of which are free.
+- The FX has its 16 MB data chip for bigger games, and plays the first Arduboy's as well.
+- RetroAchievements in casual (softcore) mode, saves for each game, save states, the game's coloured light.
+- Runs on Ardens. Upright, sideways and on two screens.
+- Tested on a PC with 56 open-source games and one FX game. RetroAchievements unlocks haven't been tested yet.
 
 **Sega Master System** (1986)
 
@@ -285,6 +293,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.52.1.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.53.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

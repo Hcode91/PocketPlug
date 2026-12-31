@@ -197,7 +197,7 @@ object RomStore {
     }
 
     fun listCarts(ctx: Context, m: MachineDef): List<Cart> =
-        (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile }.map { f ->
+        (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile && (m.id != "arduboy" || !arduboyNeedsFx(it)) }.map { f ->
             // whole-game zips are big: tell them apart by size instead of reading them through
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
@@ -206,6 +206,23 @@ object RomStore {
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }
+
+    // ---- Arduboy: a .hex, or an .arduboy archive that may hold an FX game's data ----
+    private val fxGames = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    fun arduboyNeedsFx(f: File): Boolean = f.extension == "arduboy" && fxGames.getOrPut("${f.path}:${f.length()}") {
+        runCatching { java.util.zip.ZipFile(f).use { z -> z.entries().asSequence().any { it.name.lowercase().endsWith(".bin") } } }.getOrDefault(false)
+    }
+
+    /** A .hex and its .bin as they come from some FX games' pages, made into the one file others come as. */
+    fun arduboyPack(title: String, hex: ByteArray, bin: ByteArray, save: ByteArray? = null): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        java.util.zip.ZipOutputStream(out).use { z ->
+            val json = org.json.JSONObject().put("schemaVersion", 3).put("title", title).put("binaries", org.json.JSONArray().put(
+                org.json.JSONObject().put("title", title).put("filename", "game.hex").put("flashdata", "game.bin").put("device", "ArduboyFX").apply { if (save != null) put("flashsave", "save.bin") }))
+            for ((n, d) in listOf("info.json" to json.toString().toByteArray(), "game.hex" to hex, "game.bin" to bin) + listOfNotNull(save?.let { "save.bin" to it })) { z.putNextEntry(java.util.zip.ZipEntry(n).apply { time = 1_000_000_000_000L }); z.write(d); z.closeEntry() }
+        }
+        return out.toByteArray()
+    }
 
     // ---- Nintendo DS games: big files, told apart by their header and size ----
     const val DS_HEADER = 0x1000
@@ -288,6 +305,8 @@ object RomStore {
         var dup = 0
         var rejected = 0
 
+        fun isZip(b: ByteArray) = b.size > 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()
+
         fun addCart(name: String, data: ByteArray) {
             if (data.isEmpty() || data.size > m.cartMaxSize) { rejected++; return }
             // text files and pictures that come in a game's archive aren't cartridges
@@ -295,22 +314,36 @@ object RomStore {
             if (m.skin == Skin.NES && !starts("NES\u001a") && !starts("UNIF")) { rejected++; return }
             if (m.skin == Skin.MASTER_SYSTEM && (data.size < 0x2000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "gg", "nes", "md", "gen", "32x"))) { rejected++; return }
             if (m.skin == Skin.GENESIS && (data.size < 0x4000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sms", "gg", "nes", "32x"))) { rejected++; return }
+            val ardu = m.skin == Skin.ARDUBOY
+            if (ardu && !(data.size > 200 && (isZip(data) || data.take(64).firstOrNull { it > 32 } == ':'.code.toByte()))) { rejected++; return }
             val crc = CRC32().apply { update(data) }.value
             if (crc in have) { dup++; return }
             var base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { "cart" }
             base = base.replace(Regex("[^A-Za-z0-9 _().-]"), "_")
-            var f = File(dir, "$base.bin")
+            val ext = if (!ardu) "bin" else if (isZip(data)) "arduboy" else "hex"
+            var f = File(dir, "$base.$ext")
             var n = 2
-            while (f.exists()) { f = File(dir, "$base ($n).bin"); n++ }
+            while (f.exists()) { f = File(dir, "$base ($n).$ext"); n++ }
             f.writeBytes(data)
             have += crc
             added += m.knownCarts[crc] ?: base
             progress("Added ${added.size}…")
         }
 
-        fun isZip(b: ByteArray) = b.size > 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()
-
         // A zip inside the archive is one software-list entry: name it after the zip.
+        // an Arduboy game in an archive: files that belong to it but aren't it (its pictures, texts, source) are passed over
+        fun handleArduboy(title: String, files: List<Pair<String, ByteArray>>) {
+            fun of(e: String) = files.filter { !it.first.substringAfterLast('/').startsWith(".") && it.first.lowercase().endsWith(e) }
+            val hex = of(".hex"); val bin = of(".bin"); val whole = of(".arduboy")
+            whole.forEach { addCart(it.first, it.second) }
+            // (the chip's data, and what the game keeps there when that is a file of its own)
+            val (save, flash) = if (bin.size > 1) bin.partition { "save" in it.first.substringAfterLast('/').lowercase() } else emptyList<Pair<String, ByteArray>>() to bin
+            if (hex.size == 1 && flash.size == 1) addCart(hex[0].first, arduboyPack(hex[0].first.substringAfterLast('/').substringBeforeLast('.'), hex[0].second, flash[0].second, save.firstOrNull()?.second))
+            else hex.forEach { addCart(it.first, it.second) }
+            for (z in of(".zip")) handleArduboy(z.first, unzip(z.second))
+            if (whole.isEmpty() && hex.isEmpty() && of(".zip").isEmpty()) rejected++
+        }
+
         fun handleEntry(name: String, data: ByteArray) {
             if (isZip(data)) {
                 val inner = mutableListOf<Pair<String, ByteArray>>()
@@ -335,6 +368,14 @@ object RomStore {
             tmp.inputStream().use { it.read(magic) }
             if (m.cartDs) return importDs(ctx, m, tmp, queryName(ctx, uri) ?: "game.nds", magic, progress)
             when {
+                m.skin == Skin.ARDUBOY -> {
+                    val name = queryName(ctx, uri) ?: "game.hex"
+                    val seven = magic.contentEquals(byteArrayOf(0x37, 0x7a, 0xbc.toByte(), 0xaf.toByte(), 0x27, 0x1c))
+                    val files = if (seven) SevenZFile.builder().setFile(tmp).get().use { z -> generateSequence { z.nextEntry }.filter { !it.isDirectory }.map { it.name to z.getInputStream(it).readBytes() }.toList() }
+                        else if (isZip(magic)) unzip(tmp.readBytes()) else null
+                    // (an .arduboy is a zip as well: it's told by its info.json, whatever the file is called)
+                    if (files == null || (isZip(magic) && files.any { it.first.lowercase() == "info.json" })) addCart(name, tmp.readBytes()) else handleArduboy(name, files)
+                }
                 m.id == "cassvisn" -> {
                     val found = if (tmp.length() > 64L shl 20) emptyList() else CassetteVision.extract(queryName(ctx, uri) ?: "cassette.zip", tmp.readBytes())
                     if (found.isEmpty()) rejected++
@@ -398,6 +439,10 @@ object RomStore {
             tmp.delete()
         }
         return CartImportResult(added, dup, rejected)
+    }
+
+    private fun unzip(data: ByteArray): List<Pair<String, ByteArray>> = ZipInputStream(data.inputStream()).use { z ->
+        generateSequence { z.nextEntry }.filter { !it.isDirectory }.map { it.name to z.readBytes() }.toList()
     }
 
     private fun queryName(ctx: Context, uri: Uri): String? =

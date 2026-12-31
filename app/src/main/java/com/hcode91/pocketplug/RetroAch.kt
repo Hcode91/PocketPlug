@@ -39,6 +39,7 @@ object RetroAch {
         Skin.COLECO -> 44
         Skin.GAME_GEAR -> 15
         Skin.MASTER_SYSTEM -> 11
+        Skin.ARDUBOY -> 71
         Skin.GENESIS -> 1
         Skin.NES -> 7
         Skin.MSX_HOME -> 29

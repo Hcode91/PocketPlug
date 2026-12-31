@@ -106,6 +106,7 @@ object SkinPreview {
         Skin.MSX_HOME -> MsxHomeView(ctx, 640, 480, m.id == "hbf1xv")
         Skin.PALM -> PalmView(ctx, m.id)
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
+        Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)
         Skin.ACORN_ELECTRON -> AcornElectronView(ctx, 640, 256)
         Skin.C128 -> C64View(ctx, c128 = true)

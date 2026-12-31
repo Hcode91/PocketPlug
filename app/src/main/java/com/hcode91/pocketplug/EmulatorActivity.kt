@@ -106,6 +106,7 @@ class EmulatorActivity : Activity() {
     private var c64: C64View? = null
     private var cpmPc: CpmView? = null
     private var gear: GameGearView? = null
+    private var ardu: ArduboyView? = null
     private var palm: PalmView? = null
     private var classic: ClassicConsoleView? = null
     private var msx2: MsxHomeView? = null
@@ -1243,6 +1244,16 @@ class EmulatorActivity : Activity() {
                     add(v, 0.75f)
                 })
             }
+            Skin.ARDUBOY -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = ArduboyView(this, width, height, machine.id == "arduboyfx").apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                }
+                ardu = v
+                setContentView(v)
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+            }
             Skin.GAME_GEAR -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 if (prefs.getInt("gg_japan", 0) == 1) Native.setOption(handle, 0, 1)
@@ -1570,9 +1581,9 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
         machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
-        ((machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
+        ((machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
     private fun saveChipFile() =
-        if (machine.skin == Skin.COLECO || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        if (machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -4104,7 +4115,7 @@ class EmulatorActivity : Activity() {
                 towns?.indicators = Native.mediaActivity(handle)
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
-                if (classic != null || msx2 != null) picBits = Native.mediaActivity(handle)
+                if (classic != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
                 // MSX games change between 50 and 60 pictures a second
                 if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
                 beos?.let { v ->
@@ -4129,6 +4140,7 @@ class EmulatorActivity : Activity() {
             else if (c64 != null) c64?.updateFrame(pixels)
             else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (gear != null) gear?.updateFrame(pixels)
+            else if (ardu != null) ardu?.updateFrame(pixels, picBits)
             else if (palm != null) palm?.updateFrame(pixels)
             else if (classic != null) classic?.let { it.aiming = picBits and (1 shl 29) != 0; it.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) }
             else if (msx2 != null) msx2?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
@@ -5338,6 +5350,7 @@ class EmulatorActivity : Activity() {
         Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
         Skin.APF -> ApfBits.keyBit(code)
         Skin.GAME_GEAR -> GgBits.keyBit(code)
+        Skin.ARDUBOY -> ArduBits.keyBit(code)
         Skin.PALM -> palm?.keyBit(code) ?: 0
         Skin.COLECO -> ColecoBits.keyBit(code, coleco?.kind ?: 0)
         Skin.ASTROCADE -> AstroBits.keyBit(code)
@@ -5664,11 +5677,11 @@ class EmulatorActivity : Activity() {
                 return true
             }
         }
-        if (machine.skin == Skin.GAME_GEAR && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+        if ((machine.skin == Skin.GAME_GEAR || machine.skin == Skin.ARDUBOY) && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
             val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
             val m = (if (y < -0.5f) GgBits.UP else 0) or (if (y > 0.5f) GgBits.DOWN else 0) or (if (x < -0.5f) GgBits.LEFT else 0) or (if (x > 0.5f) GgBits.RIGHT else 0)
-            if (m != stickMask) { stickMask = m; setTouch(3, m); gear?.externalMask = keyInputs or m }
+            if (m != stickMask) { stickMask = m; setTouch(3, m); gear?.externalMask = keyInputs or m; ardu?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.PLAYDIA && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -6357,6 +6370,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        ardu?.externalMask = keyInputs or stickMask
         palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask
@@ -6548,6 +6562,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        ardu?.externalMask = keyInputs or stickMask
         palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
         bit90?.externalMask = keyInputs or stickMask

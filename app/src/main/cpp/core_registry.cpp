@@ -88,6 +88,7 @@
 #include "cores/plato/plato.h"
 #include "cores/coleco/coleco.h"
 #include "cores/cpm/cpm.h"
+#include "cores/arduboy/arduboy.h"
 #include "cores/gamegear/gamegear.h"
 #include "cores/palm/palm.h"
 #include "cores/genesis/genesis.h"
@@ -1242,6 +1243,7 @@ Core* createCore(const std::string& id)
     if (id == "c64dtv") return new C64DtvCore();
     if (id == "c64") return new C64Core();
     if (id == "gamegear") return new GameGearCore();                    // Gearsystem
+    if (id == "arduboy" || id == "arduboyfx") return new ArduboyCore(id == "arduboyfx");    // Arduboy, Ardens
     if (id == "sms") return new GameGearCore(true);                     // the same, as a Master System
     if (id == "genesis") return new GenesisCore();                      // BlastEm
     if (id == "nes") return new NesCore();                              // Nestopia UE

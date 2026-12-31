@@ -184,6 +184,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
 | Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
+| Arduboy (2016) and Arduboy FX (2021) | `arduboy`, `arduboyfx` | Ardens: ATmega32U4 @ 16 MHz, SSD1306 OLED, speaker, RGB light; the FX's 16 MB flash chip | 56 open-source games started and most of them were taken into the game; an FX game plays from its flash chip; save states, saves for each game, RetroAchievements (casual) |
 | Sega Master System (1986) | `sms` | Gearsystem: Z80A @ 3.58 MHz, 315-5124 VDP, SN76489, cartridge mappers with battery RAM; the YM2413 is ymfm's | Seven games play from the title into the game, with sound, FM sound and save states; two players, light gun, paddle and 3-D glasses (not tested with a game for them), American, European and Japanese console, RetroAchievements (casual) |
 | Sega Genesis / Mega Drive (1988) | `genesis` | BlastEm: 68000 @ 7.67 MHz, Z80, 315-5313 VDP, YM2612, SN76489, cartridge boards with battery RAM and EEPROM | 3 Ninjas Kick Back plays from the title into the first level, with sound and save states; six- and three-button pads, two players, American, Japanese and European console, RetroAchievements (casual). No 32X or Sega CD |
 | Nintendo Entertainment System / Famicom (1985) | `nes` | Nestopia UE: 2A03 @ 1.79 MHz, 2C02 PPU, its cartridge boards and their extra sound chips | A home-made game plays into its first stage, with sound and save states; two players, light gun and paddle by touch (not tested), NTSC, PAL and Famicom, RetroAchievements (casual). No Famicom Disk System |
@@ -794,6 +795,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Acorn Electron | `electron` | Plus 3 (optional, for DFS discs): `acp_dfs1770_210.rom` (electron_plus3.zip) | 16 KB | `b0661992` |
 | Acorn Electron | `electron` | Plus 1 (optional, for its joystick): `plus1.rom` (electron_plus1.zip) | 4 KB | `ac30b0ed` |
 | Sega Game Gear | `gamegear` | `majbios.rom` (optional: the boot ROM of late consoles) | 1 KB | `0ebea9d4` |
+| Arduboy | `arduboy` | No BIOS: games only (`.hex`, `.arduboy`) | - | - |
+| Arduboy FX | `arduboyfx` | No BIOS: games only (`.arduboy`, `.hex`, or a `.zip` of a `.hex` and its `.bin`) | up to 20 MB | - |
 | Sega Master System | `sms` | No BIOS: cartridges only (`.sms`) | up to 8 MB | - |
 | Sega Genesis | `genesis` | No BIOS: cartridges only (`.md`, `.gen`, `.bin`, `.smd`) | up to 16 MB | - |
 | Nintendo Entertainment System | `nes` | No BIOS: cartridges only (`.nes`) | up to 8 MB | - |
@@ -938,7 +941,7 @@ To test rules on a PC, `ACH=rules.txt ./tools/headless <id> <rom dir> <frames> <
 
 One sign-in serves every machine: the 🏆 button at the top of the main screen, or any of these machines' menus. It's kept until you sign out. Without a connection it's tried again while you play.
 
-The Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
+The Arduboy and Arduboy FX, Master System, Genesis, Game Gear, NES, Nintendo DS and DSi, ColecoVision, the three Sony MSX computers and the Apple //e work with [RetroAchievements](https://retroachievements.org), through the rcheevos library, in softcore mode only (save states and everything else stay available; unlocks count towards your softcore score). Sign in from the machine's menu with your retroachievements.org account; only the sign-in token RetroAchievements returns is kept on the phone, not the password. When a disk is booted, its contents are hashed to identify the game, and its achievements are checked every frame against the machine's main and auxiliary RAM. Unlocks show the same banner as PocketPlug's own achievements, and ones earned offline are sent when the connection comes back.
 
 To test on a PC, `RA="<user>:<token>:<console id>:<game file>" ./tools/headless ...` signs in, identifies the game and prints the requests rcheevos would send.
 
@@ -1353,6 +1356,14 @@ real one). The sound switch mutes; tap the top band for the menu.
 - START is at the window's corner sideways and at the bottom upright. The strip under the screen opens the menu.
 - The menu has the RetroAchievements sign-in, save states and a Japanese console (some games change their name and words with it).
 - Cartridge saves are kept for each game. The link cable and the TV tuner aren't emulated.
+
+### Arduboy and Arduboy FX
+
+- No system files. Add games as `.hex` or `.arduboy`, also inside a `.zip` or `.7z`. Most are free and open source.
+- **Arduboy FX:** has a 16 MB data chip for bigger games, and plays the first Arduboy's games too. The two share their games and saves; the first one lists only those that run on it.
+- An FX game that comes as a `.hex` and a `.bin` goes in as one `.zip` of the two (three, if its save data is a file of its own).
+- On a gamepad A is A and B is B. The light beside the screen is the game's.
+- Not covered: whole flash chip images with hundreds of games in one `.bin`, and two linked units. A game's "back to the menu" stops it, as no bootloader is built in: use RESET.
 
 ### Sega Master System
 

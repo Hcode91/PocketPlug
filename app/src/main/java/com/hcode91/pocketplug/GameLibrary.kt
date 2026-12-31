@@ -28,6 +28,7 @@ object GameLibrary {
         m.skin == Skin.PALM -> "palm"
         m.skin == Skin.MSX_HOME -> "msx"
         m.skin == Skin.ZODIAC -> "zodiac_${m.id}"
+        m.skin == Skin.ARDUBOY -> "cart_arduboy"
         m.media == MediaKind.CARTRIDGE -> "cart_${m.id}"
         else -> null
     }

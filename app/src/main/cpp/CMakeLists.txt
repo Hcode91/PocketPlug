@@ -76,11 +76,11 @@ set_source_files_properties(${GWAVE_MPEG2_SOURCES} PROPERTIES
 # GeneralPlus GPL32600: DidjDroid's ARM926 interpreter reports memory aborts with C++ exceptions
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/gpl32/arm926.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -frtti")
 
-# RetroAchievements: rcheevos (MIT), C, softcore only (no RAIntegration, no disc / zip / encrypted hashing)
+# RetroAchievements: rcheevos (MIT), C, softcore only (no RAIntegration, no disc / encrypted hashing)
 set(RCHEEVOS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rcheevos)
 file(GLOB RCHEEVOS_SOURCES CONFIGURE_DEPENDS ${RCHEEVOS}/src/*/*.c)
 set_source_files_properties(${RCHEEVOS_SOURCES} PROPERTIES
-    COMPILE_FLAGS "-std=gnu99 -O2 -w -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP -I${RCHEEVOS}/include")
+    COMPILE_FLAGS "-std=gnu99 -O2 -w -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -I${RCHEEVOS}/include")
 
 # Apple II family: AppleWin (GPL-2+) as a static library, driven through its libretro frontend
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/applewin/CMakeLists.txt)
@@ -143,6 +143,9 @@ add_library(pocketplug SHARED
     ${CHD}/lzma/LzmaDec.c)
 
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+# Arduboy: Ardens (MIT), all of it included by one file
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/arduboy/ardens.cpp PROPERTIES INCLUDE_DIRECTORIES
+    "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/miniz;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/bitsery")
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
 target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot blastem nestopia bluemsx log z)
 if (TARGET tsugaru)

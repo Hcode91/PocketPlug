@@ -51,7 +51,7 @@ CHDOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(CHDSRC))
 RC = $(CPP)/third_party/rcheevos
 RCSRC = $(wildcard $(RC)/src/*/*.c)
 RCOBJ = $(patsubst $(CPP)/%.c,obj/%.o,$(RCSRC))
-RCDEFS = -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED -DRC_HASH_NO_ZIP
+RCDEFS = -DRC_CLIENT_SUPPORTS_HASH -DRC_HASH_NO_DISC -DRC_HASH_NO_ENCRYPTED
 
 # AppleWin (the Apple II core) is a static library built with its own CMake file
 AWLIB = obj/applewin/libapplewin.a
@@ -95,6 +95,8 @@ headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(DEFS) -MMD -MP -c $< -o $@
+
+obj/cores/arduboy/ardens.cpp.o: DEFS += -I$(CPP)/third_party/ardens -I$(CPP)/third_party/ardens/miniz -I$(CPP)/third_party/ardens/bitsery
 
 obj/%.cpp.o: $(CPP)/%.cpp
 	@mkdir -p $(dir $@)

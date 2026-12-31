@@ -269,6 +269,9 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
             "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
+            "arduboy" -> if (size in 200..(20L shl 20)) "cart_arduboy" else null
+            // other programs come as .hex as well: an Arduboy's is 2 to 90 KB of text lines that each start with a colon
+            "hex" -> if (size in 2000..90_000L && head != null && starts(0x3a, 0x31, 0x30, 0x30, 0x30, 0x30)) "cart_arduboy" else null
             "sms" -> if (size in 0x2000..(8L shl 20)) "cart_sms" else null
             "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
@@ -402,7 +405,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
 
     /** where a found file goes: a computer's library, or a console's cartridges */
     private fun diskPlace(lib: String, name: String): File =
-        if (lib.startsWith("cart_")) File(RomStore.cartDir(ctx, Machines.byId(lib.removePrefix("cart_"))!!), name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_") + ".bin")
+        if (lib.startsWith("cart_")) File(RomStore.cartDir(ctx, Machines.byId(lib.removePrefix("cart_"))!!), name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_") + (if (lib == "cart_arduboy") "." + name.substringAfterLast('.').lowercase() else ".bin"))
         else File(GameLibrary.diskDir(ctx, lib), name)
 
     private fun uniq(f: File): File {
