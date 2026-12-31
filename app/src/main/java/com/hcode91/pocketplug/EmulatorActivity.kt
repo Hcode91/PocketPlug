@@ -417,10 +417,10 @@ class EmulatorActivity : Activity() {
                 }
                 startDisk()?.let { loadBbc(it, true, 0) }
             }
-            Skin.C64 -> {
+            Skin.C64, Skin.C128 -> {
                 // the skin lays itself out for whichever way the phone is held
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                val v = C64View(this).apply {
+                val v = C64View(this, c128).apply {
                     onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
@@ -428,7 +428,7 @@ class EmulatorActivity : Activity() {
                     onSwapDisk = { swapC64Next() }
                     onTape = { t -> synchronized(coreLock) { Native.setOption(handle, 6, t) } }
                     onPort = { swapC64Port() }
-                    onKeysShown = { on -> prefs.edit().putBoolean("c64_keys", on).apply() }
+                    onKeysShown = { on -> prefs.edit().putBoolean("${c64Lib}_keys", on).apply() }
                 }
                 c64 = v
                 setContentView(v)
@@ -2115,7 +2115,11 @@ class EmulatorActivity : Activity() {
     private val C64_DOS = arrayOf<CharSequence>("original", "JiffyDOS (faster loading)")
     private val C64_LOAD = arrayOf<CharSequence>("original speed", "fast (hurries while the disk or tape turns)")
     private val C64_REU = arrayOf<CharSequence>("none", "512 KB")
-    private val c64Games by lazy { C64Games(GameLibrary.diskDir(this, "c64")) }
+    private val C128_START = arrayOf<CharSequence>("40 columns (the TV)", "80 columns (the monitor)", "C64 mode")
+    /** the C128 shares all of this, with games and settings of its own */
+    private val c128 get() = machine.skin == Skin.C128
+    private val c64Lib get() = if (c128) "c128" else "c64"
+    private val c64Games by lazy { C64Games(GameLibrary.diskDir(this, c64Lib)) }
     private var c64Game: C64Games.Game? = null
     private var c64Disk = 0
     /** the first gamepad to be used is player 1, another one player 2 (their bits are 8 higher) */
@@ -2125,26 +2129,46 @@ class EmulatorActivity : Activity() {
         if (i < 0) { c64Pads += device; i = c64Pads.size - 1 }
         return if (i == 0) 0 else 8
     }
-    private fun c64HasJiffy() = RomStore.present(this, machine).let { p -> p.any { it.name == "jiffydos c64.u4" } && p.any { it.name == "jiffydos 1541.uab5" } }
+    private fun c64HasJiffy() = RomStore.present(this, machine).let { p -> 
+        if (c128) p.any { it.name == "jiffydos c128.u35" } && p.any { it.name == "jiffydos 1571.u2" }
+        else p.any { it.name == "jiffydos c64.u4" } && p.any { it.name == "jiffydos 1541.uab5" }
+    }
+
+    /** how a C128 game wants the computer to be switched on: 0 40 columns, 1 80 columns, 2 as a C64 */
+    private fun c128Start(g: C64Games.Game) = prefs.getInt("c128_start_${g.files[0].name}", if (C64Games.wants80(g.title)) 1 else 0)
+    private fun c128Choice() {
+        val g = c64Game ?: return
+        paused = true
+        AlertDialog.Builder(this)
+            .setTitle("Start ${g.title} in")
+            .setSingleChoiceItems(C128_START, c128Start(g)) { d, w ->
+                prefs.edit().putInt("c128_start_${g.files[0].name}", w).apply()
+                d.dismiss(); paused = false
+                playC64(g)
+            }
+            .setOnCancelListener { paused = false }
+            .show()
+    }
 
     private fun startC64(v: C64View) {
-        for ((id, k, d) in listOf(Triple(0, "c64_port", 2), Triple(1, "c64_tv", 0), Triple(3, "c64_quick", 1), Triple(4, "c64_sid", 0), Triple(5, "c64_drivesound", 1), Triple(8, "c64_reu", 0)))
+        for ((id, k, d) in listOf(Triple(0, "${c64Lib}_port", 2), Triple(1, "${c64Lib}_tv", 0), Triple(3, "${c64Lib}_quick", 1), Triple(4, "${c64Lib}_sid", 0), Triple(5, "${c64Lib}_drivesound", 1), Triple(8, "${c64Lib}_reu", 0)))
             Native.setOption(handle, id, prefs.getInt(k, d))
         refresh = Native.videoInfo(handle)[2] / 1000.0
-        if (c64HasJiffy()) Native.setOption(handle, 2, prefs.getInt("c64_jiffy", 0))
-        v.port = prefs.getInt("c64_port", 2)
-        v.border = prefs.getInt("c64_border", 1)
-        v.keysShown = prefs.getBoolean("c64_keys", false)
+        if (c64HasJiffy()) Native.setOption(handle, 2, prefs.getInt("${c64Lib}_jiffy", 0))
+        v.port = prefs.getInt("${c64Lib}_port", 2)
+        v.border = prefs.getInt("${c64Lib}_border", 1)
+        v.keysShown = prefs.getBoolean("${c64Lib}_keys", false)
         // the game asked for, or the one that was in last time
-        val g = startDisk()?.let { c64Games.find(it) } ?: prefs.getString("c64_game", null)?.let { c64Games.find(java.io.File(c64Games.dir, it)) }
+        val g = startDisk()?.let { c64Games.find(it) } ?: prefs.getString("${c64Lib}_game", null)?.let { c64Games.find(java.io.File(c64Games.dir, it)) }
         if (g != null) playC64(g)
     }
 
     private fun playC64(g: C64Games.Game) {
+        if (c128) c128Start(g).let { w -> synchronized(coreLock) { Native.setOption(handle, 11, if (w == 2) 1 else 0); Native.setOption(handle, 10, if (w == 1) 1 else 0) } }
         val err = synchronized(coreLock) { Native.mediaInsert(handle, 0, c64Games.startFile(g).absolutePath) }
         if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
         c64Game = g; c64Disk = 0
-        prefs.edit().putString("c64_game", g.files[0].name).apply()
+        prefs.edit().putString("${c64Lib}_game", g.files[0].name).apply()
         c64?.mediaLabel = g.title
         c64?.disks = if (g.isTape || g.isCart) 1 else g.files.size
     }
@@ -2164,8 +2188,8 @@ class EmulatorActivity : Activity() {
     }
 
     private fun swapC64Port() {
-        val p = 3 - prefs.getInt("c64_port", 2)
-        prefs.edit().putInt("c64_port", p).apply()
+        val p = 3 - prefs.getInt("${c64Lib}_port", 2)
+        prefs.edit().putInt("${c64Lib}_port", p).apply()
         synchronized(coreLock) { Native.setOption(handle, 0, p) }
         c64?.port = p
         Toast.makeText(this, "Joystick in port $p", Toast.LENGTH_SHORT).show()
@@ -2202,7 +2226,7 @@ class EmulatorActivity : Activity() {
         if (c64Game != null) items += "Take everything out (back to BASIC)" to {
             synchronized(coreLock) { Native.mediaEject(handle, 0) }
             c64Game = null; c64?.mediaLabel = null; c64?.disks = 1
-            prefs.edit().remove("c64_game").apply()
+            prefs.edit().remove("${c64Lib}_game").apply()
         }
         if (games.isNotEmpty()) items += "Delete a game from the app..." to {
             townsMenu("Delete which?", games.map { g -> g.title to {
@@ -2238,7 +2262,7 @@ class EmulatorActivity : Activity() {
                 val got = res.getOrNull()
                 val games = got?.mapNotNull { c64Games.find(it) }?.distinctBy { it.title } ?: emptyList()
                 if (got == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
-                else if (games.isEmpty()) Toast.makeText(this, "No Commodore 64 games in there. Disks: .d64 .g64 .d71 .d81, tapes: .tap .t64, cartridges: .crt, programs: .prg", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "No Commodore ${if (c128) "128" else "64"} games in there. Disks: .d64 .g64 .d71 .d81, tapes: .tap .t64, cartridges: .crt, programs: .prg", Toast.LENGTH_LONG).show()
                 else if (games.size == 1) playC64(games[0])
                 else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showC64Games() }
             }
@@ -4207,7 +4231,7 @@ class EmulatorActivity : Activity() {
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // a C64 state belongs to the game that is in
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine).let { f ->
-            c64Game?.let { g -> java.io.File(f.parentFile, "c64_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: f
+            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: f
         }
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
@@ -4431,18 +4455,23 @@ class EmulatorActivity : Activity() {
         }
         if (c64 != null) {
             items += "Games, disks and tapes..." to { showC64Games() }
-            fun cur(k: String, d: Int) = prefs.getInt(k, d)
-            items += "Joystick port: ${cur("c64_port", 2)} (change to ${3 - cur("c64_port", 2)})" to { swapC64Port() }
-            items += "Border: ${C64_BORDERS[cur("c64_border", 1)]}..." to { c64Choice("Border", C64_BORDERS, "c64_border", 1, -1) }
-            items += "TV system: ${C64_TV[cur("c64_tv", 0)]}... (restarts)" to { c64Choice("TV system", C64_TV, "c64_tv", 0, 1) }
-            items += "Sound chip: ${C64_SID[cur("c64_sid", 0)]}..." to { c64Choice("Sound chip", C64_SID, "c64_sid", 0, 4) }
-            if (c64HasJiffy()) items += "Drive ROM: ${C64_DOS[cur("c64_jiffy", 0)]}... (restarts)" to { c64Choice("Drive ROM", C64_DOS, "c64_jiffy", 0, 2) }
-            items += "Loading: ${C64_LOAD[cur("c64_quick", 1)]}..." to { c64Choice("Loading", C64_LOAD, "c64_quick", 1, 3) }
-            items += "Drive sounds: ${if (cur("c64_drivesound", 1) == 1) "on (turn off)" else "off (turn on)"}" to {
-                val n = 1 - prefs.getInt("c64_drivesound", 1)
-                prefs.edit().putInt("c64_drivesound", n).apply(); synchronized(coreLock) { Native.setOption(handle, 5, n) }
+            if (c128) {
+                val on80 = Native.mediaActivity(handle) and 0x40000 != 0
+                items += "Show the ${if (on80) "40" else "80"}-column screen (the 40/80 DISPLAY key)" to { keyQueue.add(C64View.DISPLAY or 0x100); keyQueue.add(C64View.DISPLAY) }
+                c64Game?.let { g -> items += "This game starts in: ${C128_START[c128Start(g)]}... (restarts)" to { c128Choice() } }
             }
-            items += "Memory expansion: ${C64_REU[cur("c64_reu", 0)]}... (restarts)" to { c64Choice("Memory expansion", C64_REU, "c64_reu", 0, 8) }
+            fun cur(k: String, d: Int) = prefs.getInt(k, d)
+            items += "Joystick port: ${cur("${c64Lib}_port", 2)} (change to ${3 - cur("${c64Lib}_port", 2)})" to { swapC64Port() }
+            items += "Border: ${C64_BORDERS[cur("${c64Lib}_border", 1)]}..." to { c64Choice("Border", C64_BORDERS, "${c64Lib}_border", 1, -1) }
+            items += "TV system: ${C64_TV[cur("${c64Lib}_tv", 0)]}... (restarts)" to { c64Choice("TV system", C64_TV, "${c64Lib}_tv", 0, 1) }
+            items += "Sound chip: ${C64_SID[cur("${c64Lib}_sid", 0)]}..." to { c64Choice("Sound chip", C64_SID, "${c64Lib}_sid", 0, 4) }
+            if (c64HasJiffy()) items += "Drive ROM: ${C64_DOS[cur("${c64Lib}_jiffy", 0)]}... (restarts)" to { c64Choice("Drive ROM", C64_DOS, "${c64Lib}_jiffy", 0, 2) }
+            items += "Loading: ${C64_LOAD[cur("${c64Lib}_quick", 1)]}..." to { c64Choice("Loading", C64_LOAD, "${c64Lib}_quick", 1, 3) }
+            items += "Drive sounds: ${if (cur("${c64Lib}_drivesound", 1) == 1) "on (turn off)" else "off (turn on)"}" to {
+                val n = 1 - prefs.getInt("${c64Lib}_drivesound", 1)
+                prefs.edit().putInt("${c64Lib}_drivesound", n).apply(); synchronized(coreLock) { Native.setOption(handle, 5, n) }
+            }
+            items += "Memory expansion: ${C64_REU[cur("${c64Lib}_reu", 0)]}... (restarts)" to { c64Choice("Memory expansion", C64_REU, "${c64Lib}_reu", 0, 8) }
         }
         if (towns != null) {
             items += "Disks..." to { showTownsDisks() }
@@ -5553,7 +5582,7 @@ class EmulatorActivity : Activity() {
             val typed = keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC
             val p = if (typed) 0 else C64Bits.padBit(keyCode) shl c64PlayerOf(keyCode, event)
             if (p != 0) { keyInputs = keyInputs or p; v.externalMask = (keyInputs or stickMask) and 0xff; return true }
-            val k = C64Bits.padKey(keyCode).let { if (it >= 0) intArrayOf(it) else C64View.physicalCodes(keyCode) }
+            val k = C64Bits.padKey(keyCode).let { if (it >= 0) intArrayOf(it) else v.codes(keyCode) }
             if (k.isEmpty()) return super.onKeyDown(keyCode, event)
             if (event.repeatCount == 0) for (c in k) keyQueue.add(c or 0x100)
             return true
@@ -5731,7 +5760,7 @@ class EmulatorActivity : Activity() {
             val typed = keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC
             val p = if (typed) 0 else C64Bits.padBit(keyCode) shl c64PlayerOf(keyCode, event)
             if (p != 0) { keyInputs = keyInputs and p.inv(); v.externalMask = (keyInputs or stickMask) and 0xff; return true }
-            val k = C64Bits.padKey(keyCode).let { if (it >= 0) intArrayOf(it) else C64View.physicalCodes(keyCode) }
+            val k = C64Bits.padKey(keyCode).let { if (it >= 0) intArrayOf(it) else v.codes(keyCode) }
             if (k.isEmpty()) return super.onKeyUp(keyCode, event)
             for (c in k.reversed()) keyQueue.add(c)
             return true

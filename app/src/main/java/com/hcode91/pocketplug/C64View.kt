@@ -44,11 +44,14 @@ object C64Bits {
  * else the computer or the joystick with the KEYS / STICK key. Sideways: the picture in the middle, the stick on its left,
  * fire on its right, and the keyboard under it when it's asked for.
  *
+ * [c128]: the 1985 Commodore 128 instead, with its flat cream case, grey-topped extra keys and number pad. Its core's frame
+ * holds both of its pictures: 40 columns at twice the size in the middle, 80 columns over all of it.
+ *
  * Keys send the C64's own matrix (row * 8 + column). SHIFT, CTRL and C= stay down for the next key when tapped on their
  * own; SHIFT LOCK locks, as on the real one.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class C64View(ctx: Context) : View(ctx), SkinPicture {
+class C64View(ctx: Context, private val c128: Boolean = false) : View(ctx), SkinPicture {
 
     var onKey: ((Int, Boolean) -> Unit)? = null
     /** the joystick ([C64Bits]) */
@@ -62,7 +65,7 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
     var onPort: (() -> Unit)? = null
     var onKeysShown: ((Boolean) -> Unit)? = null
 
-    /** the core's mediaActivity: bit 0 drive, 1 tape turning, 2 loading at full speed, 3 tape in, 4-6 its key, 8-17 the counter */
+    /** the core's mediaActivity: bit 0 drive, 1 tape turning, 2 loading at full speed, 3 tape in, 4-6 its key, 8-17 the counter, 18 80 columns, 19 the C128 being a C64 */
     var indicators = 0
         set(v) { if (v != field) { val deck = field xor v and 8 != 0; field = v; if (deck) post { place(width, height) }; postInvalidate() } }
     var externalMask = 0
@@ -84,13 +87,17 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         set(v) { field = v; postInvalidate() }
 
     companion object {
-        const val W = 384
-        const val H = 272
-        const val RETURN = 1; const val F1 = 4; const val SPACE = 60; const val RUN_STOP = 63; const val RESTORE = 64
+        const val W = 384; const val H = 272
+        const val W128 = 856; const val H128 = 576
+        const val RETURN = 1; const val F1 = 4; const val SPACE = 60; const val RUN_STOP = 63; const val RESTORE = 96
         const val LSHIFT = 15; const val RSHIFT = 52; const val CTRL = 58; const val CBM = 61
         const val CRSR_DOWN = 7; const val CRSR_RIGHT = 2
         /** SHIFT LOCK holds the left SHIFT; the core never sees this code */
         const val LOCK = 100
+        /** the C128's own keys */
+        const val HELP = 64; const val TAB = 67; const val ESC = 72; const val LINE_FEED = 75; const val ENTER = 76; const val ALT = 80
+        const val UP = 83; const val DOWN = 84; const val LEFT = 85; const val RIGHT = 86; const val NO_SCROLL = 87
+        const val DISPLAY = 97; const val CAPS = 98
 
         /** A real keyboard: Android key -> the C64 keys it presses, by position */
         fun physicalCodes(code: Int): IntArray = when (code) {
@@ -101,6 +108,19 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
             KeyEvent.KEYCODE_F6 -> intArrayOf(RSHIFT, 6); KeyEvent.KEYCODE_F8 -> intArrayOf(RSHIFT, 3)
             else -> single(code).let { if (it < 0) IntArray(0) else intArrayOf(it) }
         }
+
+        /** The C128's extra keys, which are dead while it's a C64 */
+        fun physicalCodes128(code: Int): IntArray = when (code) {
+            KeyEvent.KEYCODE_ESCAPE -> ESC; KeyEvent.KEYCODE_TAB -> TAB; KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> ALT
+            KeyEvent.KEYCODE_CTRL_LEFT -> CTRL; KeyEvent.KEYCODE_PAGE_DOWN, KeyEvent.KEYCODE_BREAK -> RUN_STOP
+            KeyEvent.KEYCODE_DPAD_UP -> UP; KeyEvent.KEYCODE_DPAD_DOWN -> DOWN; KeyEvent.KEYCODE_DPAD_LEFT -> LEFT; KeyEvent.KEYCODE_DPAD_RIGHT -> RIGHT
+            KeyEvent.KEYCODE_F9 -> HELP; KeyEvent.KEYCODE_F10 -> DISPLAY; KeyEvent.KEYCODE_F12, KeyEvent.KEYCODE_SCROLL_LOCK -> NO_SCROLL
+            KeyEvent.KEYCODE_NUMPAD_0 -> 81; KeyEvent.KEYCODE_NUMPAD_1 -> 71; KeyEvent.KEYCODE_NUMPAD_2 -> 68; KeyEvent.KEYCODE_NUMPAD_3 -> 79
+            KeyEvent.KEYCODE_NUMPAD_4 -> 69; KeyEvent.KEYCODE_NUMPAD_5 -> 66; KeyEvent.KEYCODE_NUMPAD_6 -> 77; KeyEvent.KEYCODE_NUMPAD_7 -> 70
+            KeyEvent.KEYCODE_NUMPAD_8 -> 65; KeyEvent.KEYCODE_NUMPAD_9 -> 78; KeyEvent.KEYCODE_NUMPAD_DOT -> 82
+            KeyEvent.KEYCODE_NUMPAD_ADD -> 73; KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> 74; KeyEvent.KEYCODE_NUMPAD_ENTER -> ENTER
+            else -> -1
+        }.let { if (it < 0) physicalCodes(code) else intArrayOf(it) }
 
         private fun single(code: Int): Int = when (code) {
             KeyEvent.KEYCODE_A -> 10; KeyEvent.KEYCODE_B -> 28; KeyEvent.KEYCODE_C -> 20; KeyEvent.KEYCODE_D -> 18; KeyEvent.KEYCODE_E -> 14
@@ -128,6 +148,9 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         }
     }
 
+    /** what a key of a real keyboard presses on this computer as it is now */
+    fun codes(code: Int): IntArray = if (c128 && indicators and 0x80000 == 0) physicalCodes128(code) else physicalCodes(code)
+
     private class K(val label: String, val code: Int, val units: Float = 1f, val top: String = "", val grey: Boolean = false) {
         val rect = RectF(); var down = false
     }
@@ -144,8 +167,17 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
             K(",", 47, top = "<"), K(".", 44, top = ">"), K("/", 55, top = "?"), K("SHIFT", RSHIFT, 1.5f), K("⇅", CRSR_DOWN, top = "CRSR"), K("⇄", CRSR_RIGHT, top = "CRSR")),
         listOf(K("", SPACE, 9f)),
     )
-    private val fkeys = listOf(K("f1", F1, top = "f2", grey = true), K("f3", 5, top = "f4", grey = true), K("f5", 6, top = "f6", grey = true), K("f7", 3, top = "f8", grey = true))
-    private val all = rows.flatten() + fkeys
+    private val fkeys = if (c128) emptyList() else listOf(K("f1", F1, top = "f2", grey = true), K("f3", 5, top = "f4", grey = true), K("f5", 6, top = "f6", grey = true), K("f7", 3, top = "f8", grey = true))
+    /** the C128's row of grey keys along the top, in groups of four, the last over the number pad */
+    private val topRow = if (!c128) emptyList() else listOf(K("ESC", ESC, grey = true), K("TAB", TAB, grey = true), K("ALT", ALT, grey = true), K("LOCK", CAPS, top = "CAPS", grey = true),
+        K("HELP", HELP, grey = true), K("FEED", LINE_FEED, top = "LINE", grey = true), K("DISPLAY", DISPLAY, top = "40/80", grey = true), K("SCROLL", NO_SCROLL, top = "NO", grey = true),
+        K("↑", UP, grey = true), K("↓", DOWN, grey = true), K("←", LEFT, grey = true), K("→", RIGHT, grey = true),
+        K("F1", F1, grey = true), K("F3", 5, grey = true), K("F5", 6, grey = true), K("F7", 3, grey = true))
+    private val pad = if (!c128) emptyList() else listOf(
+        listOf(K("7", 70), K("8", 65), K("9", 78), K("+", 73)), listOf(K("4", 69), K("5", 66), K("6", 77), K("-", 74)),
+        listOf(K("1", 71), K("2", 68), K("3", 79), K("ENTER", ENTER)), listOf(K("0", 81, 2f), K(".", 82)))
+    private val all = rows.flatten() + fkeys + topRow + pad.flatten()
+    private var caps = false
     private val latched = HashSet<Int>()
     private val usedWhileHeld = HashSet<K>()
     private var locked = false
@@ -156,8 +188,10 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
     private val greyFace = c(0xFF8B8375); private val greySide = c(0xFF5F584C)
     private val cream = c(0xFFE6E1CF); private val desk = c(0xFF2B2623); private val red = c(0xFFC8281E)
 
-    private val frame = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
-    private val framePx = IntArray(W * H)
+    private val fw = if (c128) W128 else W
+    private val fh = if (c128) H128 else H
+    private val frame = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)
+    private val framePx = IntArray(fw * fh)
     private val src = Rect()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -187,8 +221,8 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
     private val deck get() = indicators and 8 != 0
 
     fun updateFrame(px: IntArray) {
-        if (px.size < W * H) return
-        System.arraycopy(px, 0, framePx, 0, W * H)
+        if (px.size < fw * fh) return
+        System.arraycopy(px, 0, framePx, 0, fw * fh)
         postInvalidate()
     }
 
@@ -286,12 +320,28 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
     private fun placeBoard(r: RectF) {
         board.set(r)
         val w = r.width(); val h = r.height()
-        // the four grey function keys stand in a column of their own on the right
-        u = w * 0.965f / (16f + 0.45f + 1.55f)
-        val head = h * 0.13f
-        val kh = (h - head - h * 0.05f) / 5f
+        // on the right the C64 has a column of four grey function keys, the C128 its number pad
+        u = w * 0.965f / (16f + 0.45f + (if (c128) 4f else 1.55f))
+        val head = h * (if (c128) 0.17f else 0.13f)
+        val kh = (h - head - h * 0.05f) / (if (c128) 6.25f else 5f)
         val x0 = r.left + w * 0.0175f
         var y = r.top + head
+        val padX = x0 + u * 16.45f
+        if (c128) {
+            for ((i, k) in topRow.withIndex()) {
+                val x = if (i < 12) x0 + u * (6f * (i / 4) + i % 4) else padX + u * (i - 12)
+                k.rect.set(x + u * 0.03f, y + kh * 0.03f, x + u * 0.97f, y + kh * 0.97f)
+            }
+            y += kh * 1.25f
+            for ((ri, row) in pad.withIndex()) {
+                var x = padX
+                for (k in row) {
+                    // ENTER is two rows high
+                    k.rect.set(x + u * 0.03f, y + kh * (ri + 0.03f), x + k.units * u - u * 0.03f, y + kh * (ri + (if (k.code == ENTER) 1.97f else 0.97f)))
+                    x += k.units * u
+                }
+            }
+        }
         well.set(x0 - u * 0.12f, y - kh * 0.06f, x0 + u * 16.12f, y + kh * 4.04f)
         for ((ri, row) in rows.withIndex()) {
             var x = if (ri == 4) x0 + u * 3f else x0
@@ -301,8 +351,7 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
             }
             y += kh
         }
-        val fx0 = x0 + u * 16.45f
-        for ((i, k) in fkeys.withIndex()) k.rect.set(fx0, r.top + head + kh * i + kh * 0.03f, fx0 + u * 1.5f, r.top + head + kh * (i + 1) - kh * 0.03f)
+        for ((i, k) in fkeys.withIndex()) k.rect.set(padX, r.top + head + kh * i + kh * 0.03f, padX + u * 1.5f, r.top + head + kh * (i + 1) - kh * 0.03f)
     }
 
     private fun placeStick(r: RectF) {
@@ -344,8 +393,14 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         }
         paint.color = c(0xFF141210)
         canvas.drawRoundRect(RectF(screen).apply { inset(-m * 0.014f, -m * 0.014f) }, m * 0.02f, m * 0.02f, paint)
-        frame.setPixels(framePx, 0, W, 0, 0, W, H)
+        frame.setPixels(framePx, 0, fw, 0, 0, fw, fh)
+        if (c128 && indicators and 0x40000 != 0) {
+            when (border) { 0 -> src.set(0, 0, fw, fh); 1 -> src.set(56, 28, 808, 548); else -> src.set(108, 68, 756, 496) }
+            canvas.drawBitmap(frame, src, screen, pixelPaint)
+            return
+        }
         when (border) { 0 -> src.set(0, 0, W, H); 1 -> src.set(16, 12, 368, 259); else -> src.set(32, 35, 352, 235) }
+        if (c128) src.set(44 + src.left * 2, 16 + src.top * 2, 44 + src.right * 2, 16 + src.bottom * 2)
         // without its border the picture is wider than the tube
         val to = if (border < 2) screen else RectF(screen).apply { inset(0f, (height() - width() / 1.5f) / 2) }
         if (border == 2) { paint.color = Color.BLACK; canvas.drawRect(screen, paint) }
@@ -437,6 +492,7 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
     }
 
     private fun drawBoard(canvas: Canvas, m: Float) {
+        if (c128) { drawBoard128(canvas); return }
         val rad = minOf(board.height() * 0.09f, board.width() * 0.03f)
         paint.color = c(0x66000000); canvas.drawRoundRect(RectF(board).apply { offset(0f, board.height() * 0.012f) }, rad, rad, paint)
         shade(board, caseTop, caseBottom)
@@ -464,20 +520,59 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         for (k in all) drawKey(canvas, k)
     }
 
+    /** the C128: a wide flat case, long dark vents along the back, and the keys in shallow pits */
+    private fun drawBoard128(canvas: Canvas) {
+        val h = board.height(); val rad = minOf(h * 0.035f, board.width() * 0.012f)
+        paint.color = c(0x66000000); canvas.drawRoundRect(RectF(board).apply { offset(0f, h * 0.014f) }, rad, rad, paint)
+        shade(board, c(0xFFDDD8CB), c(0xFFC4BEAF))
+        canvas.drawRoundRect(board, rad, rad, paint)
+        paint.shader = null
+        line.color = c(0xFF4A4338); line.strokeWidth = maxOf(1f, h * 0.0055f)
+        for (i in 0..5) { val y = board.top + h * (0.018f + 0.0145f * i); canvas.drawLine(board.left + u * 0.4f, y, board.right - u * 0.4f, y, line) }
+        // the power light on the left, a silver plate on the right
+        val y = board.top + h * 0.13f
+        paint.color = c(0xFFE8463A); canvas.drawRoundRect(RectF(topRow[0].rect.left, y - h * 0.008f, topRow[0].rect.left + u * 0.55f, y + h * 0.008f), h * 0.006f, h * 0.006f, paint)
+        text.color = c(0xFF4A4338); text.textSize = minOf(h * 0.036f, u * 0.42f); text.textAlign = Paint.Align.LEFT
+        canvas.drawText("POWER", topRow[0].rect.left + u * 0.7f, y + text.textSize * 0.36f, text)
+        text.textAlign = Paint.Align.CENTER
+        val plate = RectF(board.right - u * 5.1f, y - h * 0.024f, board.right - u * 0.45f, y + h * 0.024f)
+        shade(plate, c(0xFFC9CACC), c(0xFF97999D)); canvas.drawRect(plate, paint); paint.shader = null
+        text.color = Color.WHITE; text.textSize = minOf(plate.height() * 0.6f, u * 0.4f)
+        canvas.drawText("PERSONAL COMPUTER", plate.centerX(), plate.centerY() + text.textSize * 0.36f, text)
+        // the pits
+        paint.color = c(0xFF6B6558)
+        val e = u * 0.07f
+        fun pit(a: RectF, b: RectF) = canvas.drawRoundRect(RectF(a.left - e, a.top - e, b.right + e, b.bottom + e), e * 1.5f, e * 1.5f, paint)
+        for (i in 0..3) pit(topRow[i * 4].rect, topRow[i * 4 + 3].rect)
+        pit(rows[0][0].rect, rows[3].last().rect)
+        pit(rows[4][0].rect, rows[4][0].rect)
+        pit(pad[0][0].rect, pad[2][3].rect)
+        for (k in all) drawKey(canvas, k)
+    }
+
     private fun drawKey(canvas: Canvas, k: K) {
-        val held = k.down || k.code in latched || k.code == LOCK && locked
+        val held = k.down || k.code in latched || k.code == LOCK && locked || k.code == CAPS && caps || k.code == DISPLAY && indicators and 0x40000 != 0
         val r = k.rect
-        paint.color = if (k.grey) greySide else keySide
+        // on the C128 the letters are cream all over, the others have grey sides
+        val plain = k.label.length == 1 && k.units == 1f && k.top != "CRSR" || k.label.isEmpty() || k.label == "0"
+        paint.color = if (c128) (if (k.grey) c(0xFF5B5852) else if (plain) c(0xFFA39D8E) else c(0xFF7E7A71)) else if (k.grey) greySide else keySide
         canvas.drawRoundRect(r, u * 0.1f, u * 0.1f, paint)
         // the cap: narrower at the top, with a lit upper edge
         val d = r.height() * 0.1f
         val f = RectF(r.left + u * 0.07f, r.top + r.height() * 0.03f + (if (held) d else 0f), r.right - u * 0.07f, r.bottom - r.height() * 0.07f - (if (held) 0f else d))
-        shade(f, if (k.grey) c(0xFFA39A8A) else c(0xFF5C5047), if (k.grey) greyFace else keyFace)
+        if (c128) shade(f, if (k.grey) c(0xFFA5A198) else c(0xFFF3EFE4), if (k.grey) c(0xFF8A867E) else c(0xFFDFDACC))
+        else shade(f, if (k.grey) c(0xFFA39A8A) else c(0xFF5C5047), if (k.grey) greyFace else keyFace)
         canvas.drawRoundRect(f, u * 0.12f, u * 0.12f, paint)
         paint.shader = null
         if (k.label.isEmpty()) return
-        text.color = if (held) c(0xFFFFD98A) else c(0xFFF3EFE6)
+        text.color = if (c128) (if (held) c(0xFFB4261A) else c(0xFF24211C)) else if (held) c(0xFFFFD98A) else c(0xFFF3EFE6)
         val fs = minOf(u, f.height() * 0.95f)
+        if (k.code == ENTER) {
+            // written down the tall key
+            text.textSize = minOf(f.width() * 0.42f, f.height() * 0.17f)
+            for ((i, ch) in k.label.withIndex()) canvas.drawText(ch.toString(), f.centerX(), f.top + f.height() * (0.14f + 0.18f * i) + text.textSize * 0.36f, text)
+            return
+        }
         fun put(s: String, size: Float, y: Float) {
             text.textSize = fs * size
             val tw = text.measureText(s)
@@ -487,7 +582,7 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         if (k.top.isEmpty()) put(k.label, if (k.label.length == 1) 0.56f else 0.36f, f.centerY())
         else {
             val long = k.label.length > 1 || k.top.length > 1
-            if (k.grey) { put(k.label, 0.5f, f.top + f.height() * 0.34f); text.alpha = 170; put(k.top, 0.36f, f.top + f.height() * 0.75f); text.alpha = 255 }
+            if (k.grey && !c128) { put(k.label, 0.5f, f.top + f.height() * 0.34f); text.alpha = 170; put(k.top, 0.36f, f.top + f.height() * 0.75f); text.alpha = 255 }
             else { put(k.top, if (long) 0.32f else 0.42f, f.top + f.height() * 0.27f); put(k.label, if (long && k.label.length > 1) 0.32f else 0.5f, f.top + f.height() * 0.69f) }
         }
     }
@@ -585,11 +680,12 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
         return b
     }
 
-    private fun isLatch(code: Int) = code == LSHIFT || code == RSHIFT || code == CTRL || code == CBM
+    private fun isLatch(code: Int) = code == LSHIFT || code == RSHIFT || code == CTRL || code == CBM || c128 && code == ALT
 
     private fun press(k: K) {
         k.down = true
         if (k.code == LOCK) { locked = !locked; onKey?.invoke(LSHIFT, locked); return }
+        if (k.code == CAPS) { caps = !caps; onKey?.invoke(CAPS, caps); return }
         if (isLatch(k.code)) {
             if (k.code in latched) { latched -= k.code; up(k.code) } else { latched += k.code; onKey?.invoke(k.code, true) }
             usedWhileHeld.clear()
@@ -604,7 +700,7 @@ class C64View(ctx: Context) : View(ctx), SkinPicture {
 
     private fun release(k: K) {
         k.down = false
-        if (k.code == LOCK) return
+        if (k.code == LOCK || k.code == CAPS) return
         if (isLatch(k.code)) {
             if (k in usedWhileHeld) { usedWhileHeld -= k; latched -= k.code; up(k.code) }
             return

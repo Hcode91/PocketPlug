@@ -5,7 +5,7 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * The Commodore 64's games: disk, tape, cartridge and program files in one folder of the app. Disks and tapes that
+ * The Commodore 64's and 128's games: disk, tape, cartridge and program files in one folder of the app. Disks and tapes that
  * belong together by their names ("... (Disk 1)", "... (Side B)") are one game. No Android in here, so it can be tested.
  */
 class C64Games(val dir: File) {
@@ -38,6 +38,11 @@ class C64Games(val dir: File) {
             val t = split("$name.x").first.replace(Regex("[(\\[].*"), "").trim()
             return Regex("^(.*), (the|a|an)$", RegexOption.IGNORE_CASE).replace(t) { "${it.groupValues[2]} ${it.groupValues[1]}" }.lowercase().filter { it.isLetterOrDigit() }
         }
+
+        /** "[80 Column Mode]" and the like: a C128 game for the monitor */
+        fun wants80(name: String) = Regex("80[ _-]?col", RegexOption.IGNORE_CASE).containsMatchIn(name)
+        /** a file that says it's for the C128 */
+        fun is128(name: String) = wants80(name) || Regex("(?<![0-9])c?128(?![0-9])", RegexOption.IGNORE_CASE).containsMatchIn(name.substringBeforeLast('.'))
 
         /** "side 10" after "side 9" */
         private fun natural(s: String) = Regex("[0-9]+").replace(s.lowercase()) { it.value.padStart(4, '0') }

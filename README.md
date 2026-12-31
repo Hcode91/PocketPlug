@@ -184,6 +184,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | BBC Microcomputer family (Acorn): Model A, Model B, US Model B, B+ 64K, B+ 128K, Master 128, Master Turbo, Master 512, Master Econet Terminal, Master Compact | `bbca`, `bbcb`, `bbcb_us`, `bbcbp`, `bbcbp128`, `bbcm`, `bbcmt`, `bbcm512`, `bbcmet`, `bbcmc` | B-em (6502 / 65SC12, 6845 CRTC, video ULA, SAA5050 teletext, SN76489, 8271 / 1770 disc controllers, 65C102 and 80186 second processors) | All start to BASIC; discs (.ssd .dsd, Masters also .adf .adl .img) start with SHIFT+BREAK and tapes (.uef .csw) load with CHAIN""; the Master 512 boots DOS Plus from its boot disc |
 | Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
+| Commodore 128 (1985) | `c128`, `c1571` | VICE (its libretro edition, built as x128): 8502, Z80, VIC-IIe, 8563 VDC, SID (reSID) and 1571 drive | Both screens, 40 and 80 columns, with the picture following the program; C64 mode, disks (also `.d71` and `.d81`), tapes and programs that start by themselves, disk swapping, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states (the 80-column chip's added, which VICE leaves out). Tested on a PC with a set of 182 disks, tapes and programs, most of which start (several are marked as bad dumps); looked at closer: Trinity, Kikstart 2, The Last V8, Hearts and Invaders 128. CP/M disks not tested |
 | Commodore 64 Direct-to-TV (Mammoth Toys / DC Studios, 2005) | `c64dtv` | VICE (its libretro edition, built as x64dtv): the DTV ASIC's 6510, VIC-II and SID with the DTV extensions, 2 MB flash | All 30 games from the menu (tested: Championship Wrestling, Cybernoid, Uridium, Zynaps); stick and fire, save states. Achievements for Zynaps, Uridium and Cybernoid |
 | Classic Max Pocket Mx-10 (Jungle Soft, 2007, vertical) | `cmpmx10` | VT1682, with the unit's tile-data bit swap and second ROM bank | All 12 games from the menu, upright screen; achievements for Space Craft and Zodiac Dreamers |
 | Classic Max Pocket PCMX11 (Jungle Soft, 2007, horizontal) | `cmpmx11` | VT1682, with the unit's tile-data bit swap | All 12 games from the menu; achievements for Bubble Blaster and Jewel Master |
@@ -513,6 +514,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Busicom 141-PF | `busicom` | `busicom.l01`, `.l02`, `.l05`, `.l07`, `.l11` | 256 bytes each | `51ae2513`, `a05411ad`, `6120addf`, `84a90daa`, `4d2b2942` |
 | Apple //e enhanced | `apple2ee` | `342-0304-a.e10` (CD ROM) | 8 KB (8,192 bytes) | `443aa7c4` |
 | Commodore 64 | `c64`, `c1541` | `901226-01.u3`, `901227-03.u4`, `901225-01.u5` (c64), `325302-01.uab4`, `901229-05 ae.uab5` (c1541); optional JiffyDOS: `jiffydos c64.u4`, `jiffydos 1541.uab5` | 4 to 8 KB each | `f833d117`, `dbe3e7c7`, `ec4272ee`, `29ae9752`, `361c9f37`; `2f79984c`, `bc7e4aeb` |
+| Commodore 128 | `c128`, `c1571` | `251913-01.u32`, `318018-04.u33`, `318019-04.u34`, `318020-05.u35`, `390059-01.u18` (c128), `310654-05.u2` (c1571); optional JiffyDOS: `jiffydos c128.u35`, `jiffydos 1571.u2`, `jiffydos c64.u4`; optional 3.5" drive: `318045-02.u2` (c1581) | 8 to 32 KB each | `0010ec31`, `9f9c355b`, `6e2c91a7`, `ba456b8e`, `6aaaafe6`, `5755bae3`; `4b7964de`, `fe6cac6d`, `2f79984c`; `a9011b84` |
 | Commodore 64 Direct-to-TV | `c64dtv` | `flash.u2` | 2 MB (2,097,152 bytes) | `b820375a` |
 | Classic Max Pocket Mx-10 | `cmpmx10` | `classicmaxpocket_vertical.u3` | 8 MB (8,388,608 bytes) | `9d3614f9` |
 | Classic Max Pocket PCMX11 | `cmpmx11` | `cmpmx11.bin` | 8 MB (8,388,608 bytes) | `e1f3590b` |
@@ -1296,6 +1298,19 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Upright: TV, computer, drive and joystick. Sideways: the joystick beside the picture, the keyboard with KEYS. On dual-screen
   handhelds the picture has one screen and the computer the other.
 - `c64/Maniac Mansion` as the game ID starts that game.
+
+### Commodore 128
+
+- Works like the Commodore 64 above, with a games list of its own: tap the disk drive and add disks (`.d64 .g64 .d71 .d81 .nib`),
+  tapes (`.tap .t64`), programs (`.prg`) or a `.zip` of them.
+- **Two screens:** 40 columns for the TV and 80 columns for a monitor. The picture changes over when a program does; the
+  40/80 DISPLAY key (or ≡) changes it by hand. A game marked "[80 Columns Mode]" starts with that key down. If another one stays
+  black or asks for 80 columns, choose ≡ → This game starts in → 80 columns; the app remembers it for that game.
+- **C64 games:** ≡ → This game starts in → C64 mode, or type `GO64`.
+- **Keyboard:** the number pad, the four arrow keys, ESC, TAB, ALT, HELP and the rest are there. On a real keyboard F9 is HELP,
+  F10 the 40/80 key, F12 NO SCROLL, Page Down RUN/STOP and Page Up RESTORE.
+- `.d81` disks play without the 1581's ROM too.
+- `c128/Trinity` as the game ID starts that game.
 
 ### ColecoVision
 

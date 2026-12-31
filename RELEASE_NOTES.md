@@ -1,6 +1,6 @@
-**New in 1.44.0** (everything since 1.16.0)
+**New in 1.45.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -37,6 +37,13 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Joystick with fire, rapid fire and a port switch, the full keyboard, and a cassette deck with working keys when a tape is in. Two players with two gamepads.
 - PAL and NTSC, both SID sound chips, a 512 KB memory expansion, adjustable border, save states.
 - Tested on a PC with a free game on disk, a two-disk set, tapes and a cartridge of our own. No RetroAchievements.
+
+**Commodore 128** (1985)
+
+- Runs on VICE, with the ROMs of MAME's c128 and c1571 sets. Disks, tapes and programs start by themselves.
+- Both of its screens, 40 and 80 columns: the picture follows the program, and each game remembers how it wants to start. C64 mode as well.
+- The whole keyboard with the number pad, two joysticks, disk swapping, JiffyDOS, PAL and NTSC, save states.
+- Tested on a PC with a set of 182 disks, tapes and programs: most start, several of the rest are marked as bad dumps. Trinity, Kikstart 2, The Last V8 and Invaders 128 were looked at closer. Not yet on a phone. CP/M disks haven't been tested.
 
 **ColecoVision** (1982), American and European
 
@@ -217,6 +224,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.44.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.45.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -241,6 +241,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         val ext = name.substringAfterLast('.', "").lowercase()
         fun starts(vararg b: Int) = head?.invoke()?.let { h -> h.size >= b.size && b.indices.all { (h[it].toInt() and 0xff) == b[it] } } ?: true
         fun magic(s: String) = starts(*s.map { it.code }.toIntArray())
+        // a C128 disk says so in its first sector, or in its name
+        val cbm = if (C64Games.is128(name.substringAfterLast('/')) || head != null && ext in setOf("d64", "d71", "d81") && magic("CBM")) "c128" else "c64"
         return when (ext) {
             "woz" -> if (magic("WOZ")) "apple2" else null
             "2mg" -> if (magic("2IMG")) "apple2" else null
@@ -254,15 +256,15 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
             "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) "bbcmicro" else null
             "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) "bbcmicro" else null
-            "d64" -> if (size in setOf(174848L, 175531L, 196608L, 197376L)) "c64" else null
-            "g64" -> if (magic("GCR-1541")) "c64" else null
-            "d71" -> if (size == 349696L || size == 351062L) "c64" else null
-            "d81" -> if (size in 819200L..822400L) "c64" else null
-            "tap" -> if (magic("C64-TAPE-RAW")) "c64" else null
-            "t64" -> if (magic("C64")) "c64" else null
-            "crt" -> if (magic("C64 CARTRIDGE")) "c64" else null
+            "d64" -> if (size in setOf(174848L, 175531L, 196608L, 197376L)) cbm else null
+            "g64" -> if (magic("GCR-1541")) cbm else null
+            "d71" -> if (size == 349696L || size == 351062L) cbm else null
+            "d81" -> if (size in 819200L..822400L) cbm else null
+            "tap" -> if (magic("C64-TAPE-RAW")) cbm else null
+            "t64" -> if (magic("C64")) cbm else null
+            "crt" -> if (magic("C64 CARTRIDGE")) cbm else null
             // a BASIC-startable program; the PET's and VIC-20's load elsewhere
-            "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else null
+            "prg" -> if (head != null && starts(0x01, 0x08)) "c64" else if (head != null && starts(0x01, 0x1c)) "c128" else null
             "prc", "pdb" -> "palm"
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null

@@ -64,6 +64,8 @@ VCLIB = obj/vice_dtv/libvice_dtv.a
 VCSRC = $(shell find $(CPP)/third_party/vice_dtv -name '*.c' -o -name '*.cc' -o -name '*.cpp' -o -name '*.h')
 # the C64 core: the same VICE sources, built as x64sc
 V6LIB = obj/vice_c64/vice_c64/libvice_c64.a
+# the C128 core: built as x128
+V8LIB = obj/vice_c128/vice_c128/libvice_c128.a
 NPSRC = $(shell find $(CPP)/third_party/np2kai -name '*.cpp' -o -name '*.c' -o -name '*.h')
 # Tsugaru (the FM TOWNS core) likewise, as a shared library
 TSLIB = obj/tsugaru/libtsugaru.so
@@ -78,8 +80,8 @@ MDSRC = $(shell find $(CPP)/third_party/melonds -type f)
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(TSLIB) $(PBLIB) $(MDLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(TSLIB) $(PBLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -98,6 +100,10 @@ $(VCLIB): $(VCSRC) vice_dtv/CMakeLists.txt
 $(V6LIB): $(VCSRC) vice_c64/CMakeLists.txt $(CPP)/third_party/vice_c64/CMakeLists.txt $(CPP)/third_party/vice_c64/pp/vc64_rename.h
 	cmake -S vice_c64 -B obj/vice_c64 -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/vice_c64 -j8
+
+$(V8LIB): $(VCSRC) vice_c128/CMakeLists.txt $(CPP)/third_party/vice_c128/CMakeLists.txt $(CPP)/third_party/vice_c128/pp/v128_rename.h
+	cmake -S vice_c128 -B obj/vice_c128 -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/vice_c128 -j8
 
 $(TSLIB): $(TSSRC) tsugaru/CMakeLists.txt
 	cmake -S tsugaru -B obj/tsugaru -DCMAKE_BUILD_TYPE=Release > /dev/null

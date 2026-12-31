@@ -93,6 +93,8 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_dtv/CMakeLists.txt)
 
 # Commodore 64: the same VICE sources built as x64sc, in a directory of its own so the shared files can take other flags
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_c64 vice_c64)
+# Commodore 128: the same again, built as x128
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_c128 vice_c128)
 
 # Fujitsu FM TOWNS: Tsugaru (BSD-3) as a shared library of its own, for 64-bit processors
 if (CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -133,7 +135,7 @@ add_library(pocketplug SHARED
 
 target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 melonds log z)
+target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
 endif()

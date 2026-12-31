@@ -161,19 +161,30 @@ int vic20mem_forced = -1;
 #endif
 
 #if defined(__X128__)
+#include "raster.h"
+#include "vdctypes.h"
+#include "viciitypes.h"
+#include "vdc.h"
+#include "vicii.h"
 int c128_vdc = 0;
+/* PocketPlug: draw the whole of the picture that's shown from now on (a still one wouldn't come up otherwise) */
+static void redraw_shown(void)
+{
+   raster_force_repaint(&vdc.raster);
+   raster_force_repaint(&vicii.raster);
+   crop_id_prev = -1;
+}
 int is_vdc(void)
 {
-   int key;
-   resources_get_int("C128ColumnKey", &key);
-   c128_vdc = !key;
+   /* PocketPlug: the picture shown and the 40/80 key are two things: programs change screens without the key */
    return c128_vdc;
 }
 int set_vdc(int enabled)
 {
    log_resources_set_int("C128ColumnKey", !enabled);
    c128_vdc = enabled;
-   crop_id_prev = -1;
+   redraw_shown();
+   return enabled;
 }
 #endif
 
@@ -1425,7 +1436,12 @@ void autodetect_drivetype(int unit)
       {
          /* G64/G71 exceptions for preventing unwanted drive type sets */
          if (diskimg->type == DISK_IMAGE_TYPE_G64)
+#if defined(__X128__)
+            /* PocketPlug: the C128's own drive reads them too */
+            set_drive_type = DRIVE_TYPE_1571;
+#else
             set_drive_type = DRIVE_TYPE_1541II;
+#endif
          else if (diskimg->type == DISK_IMAGE_TYPE_G71)
             set_drive_type = DRIVE_TYPE_1571;
          /* Force 1541 to 1541-II */
@@ -6125,6 +6141,8 @@ static void update_variables(void)
 
       vice_opt.C128ColumnKey = c128columnkey;
       c128_vdc = !c128columnkey;
+      if (retro_ui_finalized)
+         redraw_shown();
    }
 
    GET_VAR("c128_vdc_ram")
@@ -8346,6 +8364,11 @@ void emu_model_set(int model)
 
 void retro_run(void)
 {
+#if defined(__X128__)
+   /* PocketPlug: by the picture shown, not by the 40/80 key */
+   vdc_set_canvas_refresh(c128_vdc ? 1 : 0);
+   vicii_set_canvas_refresh(c128_vdc ? 0 : 1);
+#endif
    /* Core options */
    bool updated = false;
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated) && updated)

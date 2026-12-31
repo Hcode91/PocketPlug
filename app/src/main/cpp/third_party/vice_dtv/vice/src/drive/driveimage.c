@@ -48,6 +48,10 @@ int drive_image_type_to_drive_type(unsigned int type)
         case DISK_IMAGE_TYPE_G64:
         case DISK_IMAGE_TYPE_P64:
         case DISK_IMAGE_TYPE_D64:
+#ifdef __X128__
+            /* PocketPlug: the C128's own drive reads single-sided disks as well */
+            return DRIVE_TYPE_1571;
+#endif
             return DRIVE_TYPE_1541II;
         case DISK_IMAGE_TYPE_G71:
         case DISK_IMAGE_TYPE_D71:

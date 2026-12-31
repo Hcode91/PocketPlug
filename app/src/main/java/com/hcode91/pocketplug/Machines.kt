@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -175,6 +175,13 @@ private val C64_SETUP = listOf(
     "Most games want joystick port 2, some port 1: if the stick does nothing, tap PORT. AUTO is rapid fire. F1, SPACE or fire start most games.",
     "A game with several disks shows SWAP on the drive: tap it when the game asks for the next disk or side. With a tape in, the drive becomes the cassette deck with its keys.",
     "SHIFT, CTRL and C= stay down for the next key when tapped on their own. Menu: PAL or NTSC, JiffyDOS, sound chip, border size, save states.",
+)
+
+private val C128_SETUP = listOf(
+    "Tap the disk drive for your games: disks (.d64 .g64 .d71 .d81), tapes (.tap .t64) and programs (.prg), or a .zip of them. They start by themselves; loading runs at high speed.",
+    "The C128 has two screens, 40 columns for the TV and 80 columns for a monitor. The picture changes over when a program does; DISPLAY (40/80) changes it by hand. If a game stays black or asks for 80 columns, Menu > This game starts in > 80 columns; the app remembers it.",
+    "C64 games run too: Menu > This game starts in > C64 mode (or type GO64). A game with two sides shows SWAP on the drive.",
+    "Most games want joystick port 2, some port 1: tap PORT. SHIFT, CONTROL, ALT and C= stay down for the next key when tapped on their own. Menu: PAL or NTSC, JiffyDOS, border size, save states.",
 )
 
 private val PC98_SETUP = listOf(
@@ -5465,6 +5472,30 @@ object Machines {
             ),
             skin = Skin.C64,
             setup = C64_SETUP,
+        ),
+        MachineDef(
+            id = "c128",
+            title = "Commodore 128",
+            subtitle = "1985: the C64's big brother, with 128 KB, BASIC 7.0, a number pad and a second screen of 80 columns, and a whole C64 inside. "
+                + "Disks, tapes and programs, both screens, joystick and full keyboard, two players with two gamepads, PAL and NTSC, JiffyDOS, save states. "
+                + "Runs on VICE (MAME sets: c128 and c1571)",
+            chip = "MOS 8502, VIC-IIe, 8563 VDC, SID, Z80, 128 KB, 1571 disk drive (VICE)",
+            region = "Worldwide",
+            year = "1985",
+            roms = listOf(
+                RomSpec("251913-01.u32", 0x4000L, 0x0010ec31L),
+                RomSpec("318018-04.u33", 0x4000L, 0x9f9c355bL),
+                RomSpec("318019-04.u34", 0x4000L, 0x6e2c91a7L),
+                RomSpec("318020-05.u35", 0x4000L, 0xba456b8eL),
+                RomSpec("390059-01.u18", 0x2000L, 0x6aaaafe6L),
+                RomSpec("310654-05.u2", 0x8000L, 0x5755bae3L),
+                RomSpec("318045-02.u2", 0x8000L, 0xa9011b84L, optional = true),
+                RomSpec("jiffydos c128.u35", 0x4000L, 0x4b7964deL, optional = true),
+                RomSpec("jiffydos 1571.u2", 0x8000L, 0xfe6cac6dL, optional = true),
+                RomSpec("jiffydos c64.u4", 0x2000L, 0x2f79984cL, optional = true),
+            ),
+            skin = Skin.C128,
+            setup = C128_SETUP,
         ),
         MachineDef(
             id = "c64dtv",

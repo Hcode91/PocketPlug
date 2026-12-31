@@ -1235,6 +1235,7 @@ Core* createCore(const std::string& id)
     if (id == "apple2ee") return new Apple2Core();
     if (id == "c64dtv") return new C64DtvCore();
     if (id == "c64") return new C64Core();
+    if (id == "c128") return new C128Core();
     if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);
     if (id == "nds" || id == "dsi") return new NdsCore(id == "dsi");   // Nintendo DS / DSi (melonDS)
     if (id == "fmtowns") return new FmTownsCore();

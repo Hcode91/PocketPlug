@@ -584,6 +584,7 @@ void initcmdline_check_attach(void)
                         "Failed to autostart '%s'", autostart_string);
                 if (autostart_string != NULL) {
                     lib_free(autostart_string);
+                    autostart_string = NULL; /* PocketPlug: not freed again by the clean-up */
                 }
                 archdep_vice_exit(1);
             }

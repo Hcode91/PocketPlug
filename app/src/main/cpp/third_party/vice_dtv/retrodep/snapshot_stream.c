@@ -1849,6 +1849,7 @@ int c128_snapshot_write_to_stream(snapshot_stream_t *stream, int save_roms, int 
         || drive_snapshot_write_module(s, save_disks, save_roms) < 0
         || fsdrive_snapshot_write_module(s) < 0
         || vicii_snapshot_write_module(s) < 0
+        || vdc_write_snapshot_module(s) < 0
         || event_snapshot_write_module(s, event_mode) < 0
         || tapeport_snapshot_write_module(s, save_disks) < 0
         || keyboard_snapshot_write_module(s) < 0
@@ -1891,6 +1892,7 @@ int c128_snapshot_read_from_stream(snapshot_stream_t *stream, int event_mode)
         || drive_snapshot_read_module(s) < 0
         || fsdrive_snapshot_read_module(s) < 0
         || vicii_snapshot_read_module(s) < 0
+        || vdc_read_snapshot_module(s) < 0
         || event_snapshot_read_module(s, event_mode) < 0
         || tapeport_snapshot_read_module(s) < 0
         || keyboard_snapshot_read_module(s) < 0
