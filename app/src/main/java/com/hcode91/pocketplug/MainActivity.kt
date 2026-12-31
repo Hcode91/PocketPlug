@@ -183,8 +183,9 @@ class MainActivity : Activity() {
             if (g == null) Toast.makeText(this, "No game called \"$cartTitle\" yet: add it from the disk drive", Toast.LENGTH_LONG).show()
             return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("title", g?.title), m, null, finishAfter = true)
         }
-        if ((m.skin == Skin.C64 || m.skin == Skin.C128) && cartTitle.isNotEmpty()) {
-            val g = C64Games(GameLibrary.diskDir(this, m.id)).find(cartTitle)
+        if ((m.skin == Skin.C64 || m.skin == Skin.C128 || m.skin == Skin.ACORN_ELECTRON) && cartTitle.isNotEmpty()) {
+            val lib = GameLibrary.diskDir(this, m.id)
+            val g = (if (m.skin == Skin.ACORN_ELECTRON) C64Games.electron(lib) else C64Games(lib)).find(cartTitle)
             if (g == null) Toast.makeText(this, "No game called \"$cartTitle\" yet: add it from the disk drive", Toast.LENGTH_LONG).show()
             return launchEmu(Intent(this, EmulatorActivity::class.java).putExtra("machine", m.id).putExtra("disk", g?.files?.get(0)?.absolutePath), m, null, finishAfter = true)
         }
@@ -1064,7 +1065,7 @@ class MainActivity : Activity() {
 
     private fun gameTarget(g: RomScanner.GameHit) = when (g.kind) {
         RomScanner.GameKind.CART -> g.machines.first().title + if (g.machines.size > 1) " (+${g.machines.size - 1})" else ""
-        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; "c64" -> "Commodore 64"; "c128" -> "Commodore 128"; else -> "BBC Micro" }
+        RomScanner.GameKind.DISK -> when (g.library) { "apple2" -> "Apple II"; "atari8" -> "Atari 8-bit"; "c64" -> "Commodore 64"; "c128" -> "Commodore 128"; "electron" -> "Acorn Electron"; else -> "BBC Micro" }
         RomScanner.GameKind.PALM -> g.machines.first().title
     }
 

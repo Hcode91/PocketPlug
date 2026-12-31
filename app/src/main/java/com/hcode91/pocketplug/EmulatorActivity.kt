@@ -106,6 +106,7 @@ class EmulatorActivity : Activity() {
     private var c64: C64View? = null
     private var cpmPc: CpmView? = null
     private var gear: GameGearView? = null
+    private var elk: AcornElectronView? = null
     private var beos: BeosView? = null
     private var plato: PlatoView? = null
     /** touches for the BeOS PC, in order: what (the core's stick), x, y */
@@ -434,6 +435,23 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 Native.setOption(handle, 1, CPM_CLOCK[prefs.getInt("cpm_speed", 0)])
                 (intent.getStringExtra("title")?.let { cpmGames.find(it) } ?: prefs.getString("cpm_game", null)?.let { t -> cpmGames.list().firstOrNull { it.title == t } })?.let { playCpm(it) }
+            }
+            Skin.ACORN_ELECTRON -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = AcornElectronView(this, width, height).apply {
+                    onKey = { code, down -> keyQueue.add(code or (if (down) 0x100 else 0)) }
+                    onJoy = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    onGames = { showElkGames() }
+                    onKeys = { chooseElkKeys() }
+                    onKeysShown = { on -> prefs.edit().putBoolean("elk_keys", on).apply() }
+                    keysShown = prefs.getBoolean("elk_keys", true)
+                }
+                elk = v
+                setContentView(v)
+                Native.setOption(handle, 3, prefs.getInt("elk_fast", 1))
+                Native.setOption(handle, 1, prefs.getInt("elk_plus1", 0))
+                (startDisk()?.let { elkGames.find(it) } ?: prefs.getString("elk_game", null)?.let { elkGames.find(java.io.File(elkGames.dir, it)) })?.let { playElk(it) }
             }
             Skin.C64, Skin.C128 -> {
                 // the skin lays itself out for whichever way the phone is held
@@ -1517,6 +1535,7 @@ class EmulatorActivity : Activity() {
             }
             return
         }
+        if (elk != null && handle != 0L) { keepElk(); return }
         if (beos != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 2, "") }; return }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
@@ -2215,6 +2234,118 @@ class EmulatorActivity : Activity() {
                 else if (games.isEmpty()) Toast.makeText(this, "No CP/M program in there. It needs a .COM file; disk images go into the Altair, Big Board or Xerox 820.", Toast.LENGTH_LONG).show()
                 else if (games.size == 1) playCpm(games[0])
                 else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showCpmGames() }
+            }
+        }.start()
+    }
+
+    // ---- Acorn Electron ----
+    private val PICK_ELK = 90
+    private val elkGames by lazy { C64Games.electron(GameLibrary.diskDir(this, "electron")) }
+    private var elkGame: C64Games.Game? = null
+    private var elkFile: java.io.File? = null
+    private var elkSaves = false
+    /** a tape game's own tape for saving */
+    private fun elkTape(g: C64Games.Game) = java.io.File(elkGames.dir, ".${g.files[0].name}.saves")
+
+    /** what was saved to tape or disc goes into the app's files */
+    private fun keepElk() {
+        val g = elkGame ?: return
+        synchronized(coreLock) {
+            if (g.isTape) Native.mediaSave(handle, 1, elkTape(g).absolutePath) else elkFile?.let { Native.mediaSave(handle, 0, it.absolutePath) }
+        }
+    }
+
+    private fun playElk(g: C64Games.Game) {
+        keepElk()
+        val err = synchronized(coreLock) {
+            Native.mediaInsert(handle, 1, if (g.isTape && elkTape(g).exists()) elkTape(g).absolutePath else "")
+            Native.mediaInsert(handle, 0, g.files[0].absolutePath)
+        }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); elkGame = null; return }
+        elkGame = g; elkFile = g.files[0]; elkSaves = false
+        prefs.edit().putString("elk_game", g.files[0].name).apply()
+        elk?.let { v ->
+            v.isDisc = !g.isTape; v.label = g.title
+            v.keys = AcornElectronView.parse(prefs.getString("elk_pad_${g.files[0].name}", null)) ?: AcornElectronView.SETS[if (C64Games.plain(g.title).startsWith("chuckieegg")) 1 else 0]
+        }
+    }
+    private fun swapElk(f: java.io.File) {
+        keepElk()
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 2, f.absolutePath) }
+        if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
+        elkFile = f; elkSaves = false; elk?.label = f.nameWithoutExtension
+    }
+
+    private fun setElkKeys(k: AcornElectronView.Keys) {
+        elk?.keys = k
+        elkGame?.let { prefs.edit().putString("elk_pad_${it.files[0].name}", AcornElectronView.store(k)).apply() }
+        val s = k.codes.map { AcornElectronView.nameOf(it) }
+        Toast.makeText(this, "Up ${s[0]}, down ${s[1]}, left ${s[2]}, right ${s[3]}, buttons ${s[4]} and ${s[5]}", Toast.LENGTH_LONG).show()
+    }
+    private fun chooseElkKeys() {
+        val now = elk?.keys ?: return
+        townsMenu("What the pad presses", AcornElectronView.SETS.map { k -> (if (k === now) "● " else "") + k.name + "  (" + k.codes.drop(4).joinToString(", ") { AcornElectronView.nameOf(it) } + ")" to { setElkKeys(k) } } +
+            ("Choose each key..." to { oneElkKey() }))
+    }
+    private fun oneElkKey() {
+        val now = elk?.keys ?: return
+        townsMenu("Which part of the pad?", AcornElectronView.PARTS.mapIndexed { i, p -> "$p: ${AcornElectronView.nameOf(now.codes[i])}" to {
+            val sorted = AcornElectronView.NAMES
+            townsMenu("$p presses", sorted.map { (n, code) -> n to { setElkKeys(AcornElectronView.Keys("My own", now.codes.copyOf().also { it[i] = code })); oneElkKey() } })
+        } } + ("Done" to {}))
+    }
+
+    private fun showElkGames(find: String = "") {
+        val games = elkGames.list()
+        val items = ArrayList<Pair<String, () -> Unit>>()
+        if (find.isEmpty()) {
+            items += "Add games (.uef .ssd .dsd .adf .adl .zip)..." to { pickElk() }
+            elkGame?.let { g -> if (g.files.size > 1) for (f in g.files) items += "Put in ${f.nameWithoutExtension}" to { swapElk(f) } }
+        }
+        if (games.size > 20) items += "Find a game..." to {
+            paused = true
+            val e = android.widget.EditText(this).apply { setSingleLine(); setText(find) }
+            AlertDialog.Builder(this).setTitle("Find").setView(e).setPositiveButton("Find") { _, _ -> paused = false; showElkGames(e.text.toString().trim()) }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        }
+        for (g in games) if (g.title.contains(find, true)) items += ("Play ${g.title}" + if (g.files.size > 1) "  (${g.files.size} ${if (g.isTape) "tapes" else "discs"})" else "") to { playElk(g) }
+        if (find.isEmpty()) {
+            if (elkGame != null) items += "Take everything out (back to BASIC)" to {
+                keepElk(); synchronized(coreLock) { Native.mediaEject(handle, 0); Native.mediaEject(handle, 1); Native.reset(handle) }
+                elkGame = null; elkFile = null; elk?.label = null; prefs.edit().remove("elk_game").apply()
+            }
+            if (games.isNotEmpty()) items += "Delete a game from the app..." to {
+                townsMenu("Delete which?", games.map { g -> g.title to {
+                    paused = true
+                    AlertDialog.Builder(this).setTitle("Delete ${g.title}?").setMessage("Its copy in PocketPlug goes, with anything you saved in it. The file you added it from stays.")
+                        .setPositiveButton("Delete") { _, _ -> if (elkGame?.files == g.files) { elkGame = null; elkFile = null; elk?.label = null; prefs.edit().remove("elk_game").apply() }; elkTape(g).delete(); g.files.forEach { it.delete() }; paused = false }
+                        .setNegativeButton("Keep") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+                } })
+            }
+        }
+        townsMenu(if (find.isEmpty()) "Games, tapes and discs" else "\"$find\"", items)
+    }
+
+    private fun pickElk() {
+        paused = true
+        startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }, PICK_ELK)
+    }
+    private fun addElk(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding...").setMessage("Copying").setCancelable(false).show()
+        Thread {
+            val res = runCatching { uris.flatMap { u -> contentResolver.openInputStream(u)?.use { elkGames.add(nameOfUri(u), it) } ?: emptyList() }.distinct() }
+            val files = res.getOrNull()?.toSet()
+            val games = files?.let { f -> elkGames.list().filter { g -> g.files.any { it in f } } } ?: emptyList()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                if (files == null) Toast.makeText(this, "Couldn't add that: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                else if (games.isEmpty()) Toast.makeText(this, "No Electron games in there. Tapes: .uef, discs: .ssd .dsd .adf .adl", Toast.LENGTH_LONG).show()
+                else if (games.size == 1) playElk(games[0])
+                else { Toast.makeText(this, "${games.size} games added", Toast.LENGTH_SHORT).show(); showElkGames() }
             }
         }.start()
     }
@@ -3383,6 +3514,11 @@ class EmulatorActivity : Activity() {
             if (resultCode == RESULT_OK && u.isNotEmpty()) addCpm(u) else paused = false
             return
         }
+        if (requestCode == PICK_ELK) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addElk(u) else paused = false
+            return
+        }
         if (requestCode == PICK_C64) {
             val u = ArrayList<android.net.Uri>()
             data?.clipData?.let { c -> for (i in 0 until c.itemCount) u += c.getItemAt(i).uri } ?: data?.data?.let { u += it }
@@ -3709,6 +3845,7 @@ class EmulatorActivity : Activity() {
                 pc98?.indicators = Native.mediaActivity(handle)
                 towns?.indicators = Native.mediaActivity(handle)
                 c64?.indicators = Native.mediaActivity(handle)
+                elk?.activity = Native.mediaActivity(handle)
                 beos?.let { v ->
                     val a = Native.mediaActivity(handle)
                     v.indicators = a and 7
@@ -3731,6 +3868,7 @@ class EmulatorActivity : Activity() {
             else if (c64 != null) c64?.updateFrame(pixels)
             else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (gear != null) gear?.updateFrame(pixels)
+            else if (elk != null) elk?.updateFrame(pixels)
             else if (beos != null) beos?.updateFrame(pixels, beosW, beosH)
             else if (plato != null) plato?.let { it.updateFrame(pixels); it.state = platoState }
             else if (laptop != null) laptop?.updateFrame(pixels)
@@ -4350,7 +4488,7 @@ class EmulatorActivity : Activity() {
         val prefs = getSharedPreferences("settings", MODE_PRIVATE)
         // a C64 or CP/M state belongs to the game that is in
         val stateFile = cartFile?.let { RomStore.cartStateFile(this, machine, it) } ?: RomStore.stateFile(this, machine).let { f ->
-            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
+            c64Game?.let { g -> java.io.File(f.parentFile, "${c64Lib}_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: elkGame?.let { g -> java.io.File(f.parentFile, "electron_${Integer.toHexString(g.files[0].name.hashCode())}.state") } ?: cpmGame?.let { g -> java.io.File(f.parentFile, "cpm_${Integer.toHexString(g.title.hashCode())}.state") } ?: f
         }
         val items = ArrayList<Pair<String, () -> Unit>>()
         items += "Resume" to {}
@@ -4592,6 +4730,26 @@ class EmulatorActivity : Activity() {
             }
             items += "Speed: ${CPM_SPEEDS[prefs.getInt("cpm_speed", 0)]}..." to { pick("Speed", CPM_SPEEDS, "cpm_speed") { w -> synchronized(coreLock) { Native.setOption(handle, 1, CPM_CLOCK[w]) } } }
             items += "Screen: ${CpmView.TINTS[prefs.getInt("cpm_tint", 0)]}..." to { pick("Screen", CpmView.TINTS, "cpm_tint") { w -> cpmPc?.tint = w } }
+        }
+        if (elk != null) {
+            items += "Games, tapes and discs..." to { showElkGames() }
+            elkGame?.let { g ->
+                items += "Start ${g.title} again" to { playElk(g) }
+                if (g.isTape) {
+                    items += (if (elkSaves) "Tape in the recorder: your saves (tap for the game's)" else "Tape in the recorder: the game's (tap for your saves tape)") to {
+                        elkSaves = !elkSaves; synchronized(coreLock) { Native.setOption(handle, 2, if (elkSaves) 1 else 0) }
+                        elk?.label = if (elkSaves) "Your saves: ${g.title}" else g.title
+                    }
+                    items += "Rewind the tape" to { synchronized(coreLock) { Native.setOption(handle, 5, 1) } }
+                }
+            }
+            val fast = prefs.getInt("elk_fast", 1)
+            items += (if (fast == 1) "Tapes: high speed (tap for the real speed)" else "Tapes: real speed (tap for high speed)") to { prefs.edit().putInt("elk_fast", 1 - fast).apply(); synchronized(coreLock) { Native.setOption(handle, 3, 1 - fast) } }
+            items += "What the pad presses..." to { chooseElkKeys() }
+            if (RomStore.present(this, machine).any { it.name == "plus1.rom" }) {
+                val p = prefs.getInt("elk_plus1", 0)
+                items += "Plus 1 with its joystick: ${if (p == 1) "on" else "off"} (restarts)" to { prefs.edit().putInt("elk_plus1", 1 - p).apply(); synchronized(coreLock) { Native.setOption(handle, 1, 1 - p) }; elkGame?.let { playElk(it) } }
+            }
         }
         if (c64 != null) {
             items += "Games, disks and tapes..." to { showC64Games() }
@@ -5042,6 +5200,15 @@ class EmulatorActivity : Activity() {
                 // one key for each push of the stick
                 val m = if (y < -0.5f) 1 else if (y > 0.5f) 2 else if (x < -0.5f) 3 else if (x > 0.5f) 4 else 0
                 if (m != stickMask) { stickMask = m; if (m > 0) keyQueue.add(CpmView.WAYS[v.ways].keys[m - 1] or 0x100) }
+                return true
+            }
+        }
+        elk?.let { v ->
+            if (event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+                val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+                val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+                stickMask = (if (y < -0.5f) 1 else 0) or (if (y > 0.5f) 2 else 0) or (if (x < -0.5f) 4 else 0) or (if (x > 0.5f) 8 else 0)
+                v.externalMask = keyInputs or stickMask
                 return true
             }
         }
@@ -5705,6 +5872,15 @@ class EmulatorActivity : Activity() {
             if (event.repeatCount == 0) keyQueue.add(k or 0x100)
             return true
         }
+        elk?.let { v ->
+            // the arrow keys of a keyboard are the Electron's own; a gamepad's are the pad
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { keyInputs = keyInputs or (1 shl p); v.externalMask = keyInputs or stickMask; return true }
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyDown(keyCode, event)
+            if (event.repeatCount == 0) keyQueue.add(k or 0x100)
+            return true
+        }
         electron?.let { v ->
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyDown(keyCode, event)
@@ -5888,6 +6064,14 @@ class EmulatorActivity : Activity() {
             return true
         }
         msx?.let { v ->
+            val k = v.physicalCode(keyCode, event)
+            if (k < 0) return super.onKeyUp(keyCode, event)
+            keyQueue.add(k)
+            return true
+        }
+        elk?.let { v ->
+            val p = if (keyCode in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT && event.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC) -1 else AcornElectronView.padPart(keyCode)
+            if (p >= 0) { keyInputs = keyInputs and (1 shl p).inv(); v.externalMask = keyInputs or stickMask; return true }
             val k = v.physicalCode(keyCode, event)
             if (k < 0) return super.onKeyUp(keyCode, event)
             keyQueue.add(k)

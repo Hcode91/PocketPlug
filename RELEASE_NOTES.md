@@ -1,6 +1,6 @@
-**New in 1.47.0** (everything since 1.16.0)
+**New in 1.48.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, the Game Gear, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
 
@@ -44,6 +44,15 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Both of its screens, 40 and 80 columns: the picture follows the program, and each game remembers how it wants to start. C64 mode as well.
 - The whole keyboard with the number pad, two joysticks, disk swapping, JiffyDOS, PAL and NTSC, save states.
 - Tested on a PC with a set of 182 disks, tapes and programs: most start, several of the rest are marked as bad dumps. Trinity, Kikstart 2, The Last V8 and Invaders 128 were looked at closer. Not yet on a phone. CP/M disks haven't been tested.
+
+**Acorn Electron** (1983)
+
+- Tapes (.uef) and discs (.ssd .dsd .adf .adl) start by themselves, and tapes are read at high speed.
+- A pad whose keys you choose for each game, the full keyboard, and the joystick through the Plus 1 or First Byte's interface.
+- Games can save to a tape of their own, and to their discs. Save states.
+- Drawn from a photo with its monitor and data recorder, upright, sideways and for square screens.
+- Needs MAME's electron.zip. For discs also electron_plus3.zip, for the Plus 1 joystick electron_plus1.zip.
+- Tested on a PC: nearly all of 360 tapes started, and Chuckie Egg was played. Discs were tested with small ones of our own. Not on a phone yet. No RetroAchievements.
 
 **Sega Game Gear** (1990)
 
@@ -239,6 +248,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.47.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.48.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

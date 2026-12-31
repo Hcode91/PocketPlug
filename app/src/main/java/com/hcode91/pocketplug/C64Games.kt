@@ -7,16 +7,20 @@ import java.util.zip.ZipInputStream
 /**
  * The Commodore 64's and 128's games: disk, tape, cartridge and program files in one folder of the app. Disks and tapes that
  * belong together by their names ("... (Disk 1)", "... (Side B)") are one game. No Android in here, so it can be tested.
+ * With other file types it keeps the Acorn Electron's.
  */
-class C64Games(val dir: File) {
+class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS) {
     class Game(val title: String, val files: List<File>) {
-        val isTape get() = ext(files[0].name) in TAPES
+        val isTape get() = ext(files[0].name).let { it in TAPES || it == "uef" }
         val isCart get() = ext(files[0].name) == "crt"
     }
 
     companion object {
         val DISKS = setOf("d64", "g64", "d71", "g71", "d81", "x64", "nib")
         val TAPES = setOf("tap", "t64")
+        val ELK_DISKS = setOf("ssd", "dsd", "adf", "adl", "adm", "ads")
+        val ELK_TAPES = setOf("uef")
+        fun electron(dir: File) = C64Games(dir, ELK_DISKS, ELK_TAPES, ELK_DISKS + ELK_TAPES)
         val EXTS = DISKS + TAPES + setOf("crt", "prg", "p00")
 
         fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
@@ -72,10 +76,10 @@ class C64Games(val dir: File) {
     init { dir.mkdirs() }
 
     fun list(): List<Game> {
-        val files = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in EXTS } ?: return emptyList()
+        val files = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in exts } ?: return emptyList()
         return files.groupBy { f -> split(f.name).let { (t, part) -> if (part.isEmpty()) f.name else t.lowercase() + "|" + ext(f.name) } }.values.map { g ->
             val all = g.sortedBy { natural(split(it.name).second) }
-            Game(if (all.size > 1) split(all[0].name).first.ifEmpty { all[0].nameWithoutExtension } else all[0].nameWithoutExtension, all)
+            Game(if (all.size > 1) split(all[0].name).first.replace(Regex("(?<=[^ (\\[)])\\("), " (").ifEmpty { all[0].nameWithoutExtension } else all[0].nameWithoutExtension, all)
         }.let { l ->
             // the same game in several formats
             val twice = l.groupingBy { it.title.lowercase() }.eachCount().filter { it.value > 1 }.keys
@@ -111,7 +115,7 @@ class C64Games(val dir: File) {
      */
     fun add(name: String, ins: InputStream): List<File> = if (ext(name) == "zip") unzip(ins, clean(name).substringBeforeLast('.'), 0) else {
         val n = clean(name)
-        if (ext(n) !in EXTS) emptyList() else listOf(File(dir, n).takeIf { it.exists() } ?: save(ins, n))
+        if (ext(n) !in exts) emptyList() else listOf(File(dir, n).takeIf { it.exists() } ?: save(ins, n))
     }
 
     private fun unzip(ins: InputStream, title: String, depth: Int): List<File> {
@@ -124,13 +128,13 @@ class C64Games(val dir: File) {
             val n = clean(e.name)
             if (n.startsWith(".")) continue
             if (ext(n) == "zip" && depth < 3) got += unzip(object : java.io.FilterInputStream(z) { override fun close() {} }, n.substringBeforeLast('.'), depth + 1)
-            else if (ext(n) in EXTS) {
+            else if (ext(n) in exts) {
                 val old = File(dir, n)
                 if (old.exists()) got += old else fresh += save(z, n)
             }
         }
         // several disks (or tapes) of one zip whose names say nothing but which one they are
-        for (set in listOf(DISKS, TAPES)) {
+        for (set in listOf(disks, tapes)) {
             val some = fresh.filter { ext(it.name) in set }
             if (some.size < 2) continue
             val bases = some.map { it.nameWithoutExtension }

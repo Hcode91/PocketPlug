@@ -102,6 +102,7 @@ object SkinPreview {
         Skin.C64 -> C64View(ctx)
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.CPM_PORTABLE -> CpmView(ctx)
+        Skin.ACORN_ELECTRON -> AcornElectronView(ctx, 640, 256)
         Skin.C128 -> C64View(ctx, c128 = true)
         Skin.PC98 -> Pc98View(ctx, m.badge)
         Skin.FM_TOWNS -> TownsView(ctx)

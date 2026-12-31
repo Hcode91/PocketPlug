@@ -1248,6 +1248,7 @@ Core* createCore(const std::string& id)
     // Busicom 141-PF printing calculator (Intel 4004)
     if (id == "busicom") return new BusicomCore();
     // Acorn Electron with the BT Merlin M2105 expansion
+    if (id == "electron") return new ElectronCore(false);
     if (id == "btm2105") return new ElectronCore(true);
     // Mephisto Blitz- und Problemlösungs-Modul (sets 1-3, the 1985 prototype, the 2025 version)
     if (id == "bup") return new BupCore("bup_1.bin", "bup_2.bin", false, false);

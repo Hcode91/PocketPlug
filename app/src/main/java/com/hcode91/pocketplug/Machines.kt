@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
+enum class Skin { GLOBE, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -182,6 +182,13 @@ private val CPM_SETUP = listOf(
     "Nothing else is needed: no ROMs, no CP/M system disk. When a program ends, A> takes the usual commands: DIR, TYPE, ERA, REN, SAVE, the name of a program, NAME.SUB.",
     "The pad is for games steered with keys. The brown key changes what it sends (8 2 4 6, K J H L, W S A D ...); it's remembered for each game. Games that ask for a terminal: choose ADM-3A, Kaypro or VT100.",
     "Menu: speed (4 MHz as in 1982, or faster), screen colour, another game's disk in drive B, save states.",
+)
+
+private val ELECTRON_SETUP = listOf(
+    "Tap the recorder for your games: tapes (.uef) and discs (.ssd .dsd .adf .adl), or a .zip of them. They start by themselves, and tapes are read at high speed.",
+    "The pad presses the keys a game is steered with. Its dark key chooses them: Z X : / with RETURN and SPACE for most games, A Z , . or your own; it's remembered for each game.",
+    "SHIFT, CTRL and FUNC stay down for the next key when tapped on their own. BREAK resets the computer.",
+    "Games that save to tape save to a second tape of their own. To load from it, choose \"Your saves tape\" in the menu, then start loading in the game.",
 )
 
 private val C128_SETUP = listOf(
@@ -5511,6 +5518,24 @@ object Machines {
             roms = emptyList(),
             skin = Skin.CPM_PORTABLE,
             setup = CPM_SETUP,
+        ),
+        MachineDef(
+            id = "electron",
+            title = "Acorn Electron",
+            subtitle = "1983: the BBC Micro's small brother and its games: Chuckie Egg, Elite, Citadel, Repton. Tapes start by themselves at high speed, "
+                + "discs through the Plus 3 interface, joystick, a pad with the keys you choose, saving to tape, save states. Import electron.zip; "
+                + "electron_plus3.zip for discs and electron_plus1.zip for its joystick are optional (MAME set: electron)",
+            chip = "MOS 6502A @ 2 MHz, Ferranti ULA, 32 KB, Plus 1 and Plus 3 (WD1770)",
+            region = "United Kingdom",
+            year = "1983",
+            roms = listOf(
+                RomSpec("os_basic.ic2", 0x8000L, 0xb997f9cbL),
+                RomSpec("plus1.rom", 0x1000L, 0xac30b0edL, optional = true),
+                RomSpec("adfs.rom", 0x4000L, 0x3289bdc6L, optional = true),
+                RomSpec("acp_dfs1770_210.rom", 0x4000L, 0xb0661992L, optional = true),
+            ),
+            skin = Skin.ACORN_ELECTRON,
+            setup = ELECTRON_SETUP,
         ),
         MachineDef(
             id = "c128",

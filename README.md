@@ -185,6 +185,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Apple //e enhanced (Apple, 1985) | `apple2ee` | AppleWin (65C02, 128 KB, Disk II in slot 6, Mockingboard in slot 4, NTSC video) | Starts to the "waiting for a disk" screen; disks (.dsk .do .po .nib .woz) boot from the drive menu, two drives, CONTROL+RESET drops into BASIC; joystick, save states, monitor colours; RetroAchievements (softcore) |
 | Commodore 64 (1982) | `c64`, `c1541` | VICE (its libretro edition, built as x64sc): cycle-exact 6510, VIC-II, SID (reSID) and 1541 drive | Disks, tapes, cartridges and programs start by themselves; disk swapping, saving to disk, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states. Tested on a PC with The Uni Games, test tapes and test disks |
 | Sega Game Gear (1990) | `gamegear` | Gearsystem: Z80 @ 3.58 MHz, 315-5377 VDP, stereo SN76489, cartridge mappers with battery RAM and EEPROM | Baku Baku Animal (Europe) plays from the title through the menus into a round, with sound and save states; export and Japanese console, RetroAchievements (casual) |
+| Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
 | Commodore 128 (1985) | `c128`, `c1571` | VICE (its libretro edition, built as x128): 8502, Z80, VIC-IIe, 8563 VDC, SID (reSID) and 1571 drive | Both screens, 40 and 80 columns, with the picture following the program; C64 mode, disks (also `.d71` and `.d81`), tapes and programs that start by themselves, disk swapping, two joysticks, PAL and NTSC, JiffyDOS, 512 KB REU, save states (the 80-column chip's added, which VICE leaves out). Tested on a PC with a set of 182 disks, tapes and programs, most of which start (several are marked as bad dumps); looked at closer: Trinity, Kikstart 2, The Last V8, Hearts and Invaders 128. CP/M disks not tested |
 | Commodore 64 Direct-to-TV (Mammoth Toys / DC Studios, 2005) | `c64dtv` | VICE (its libretro edition, built as x64dtv): the DTV ASIC's 6510, VIC-II and SID with the DTV extensions, 2 MB flash | All 30 games from the menu (tested: Championship Wrestling, Cybernoid, Uridium, Zynaps); stick and fire, save states. Achievements for Zynaps, Uridium and Cybernoid |
@@ -783,6 +784,10 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech V.Smile | `vsmile` | BIOS: `vsmile_v103.bin` (`vsmile_v102.bin`, `vsmile_v100.bin` optional) | 2 MB each | `387fbc24` (`0cd0bdf5`, `205c5296`) |
 | VTech V.Smile Motion | `vsmilem` | BIOS: `vsmilemotion.bin` (`vmotionbios.bin` optional) | 2 MB each | `60fa5426` (`427087ea`) |
 | VTech V.Smile Baby | `vsmileb` | BIOS: `vsmilebabybios.bin` | 8 MB | `58d4caa0` |
+| Acorn Electron | `electron` | BASIC and OS: `os_basic.ic2` (MAME's electron.zip) | 32 KB | `b997f9cb` |
+| Acorn Electron | `electron` | Plus 3 (optional, for ADFS discs): `adfs.rom` (electron_plus3.zip) | 16 KB | `3289bdc6` |
+| Acorn Electron | `electron` | Plus 3 (optional, for DFS discs): `acp_dfs1770_210.rom` (electron_plus3.zip) | 16 KB | `b0661992` |
+| Acorn Electron | `electron` | Plus 1 (optional, for its joystick): `plus1.rom` (electron_plus1.zip) | 4 KB | `ac30b0ed` |
 | Sega Game Gear | `gamegear` | `majbios.rom` (optional: the boot ROM of late consoles) | 1 KB | `0ebea9d4` |
 | ColecoVision | `coleco` | BIOS: `313_10031-4005_73108a.u2` (the Adam's `os7.u2` is the same file) | 8 KB | `3aa93ef3` |
 | ColecoVision (PAL) | `colecop` | BIOS: `r72114a_8317.u2` | 8 KB | `d393c0cc` |
@@ -1314,6 +1319,16 @@ real one). The sound switch mutes; tap the top band for the menu.
   F10 the 40/80 key, F12 NO SCROLL, Page Down RUN/STOP and Page Up RESTORE.
 - `.d81` disks play without the 1581's ROM too.
 - `c128/Trinity` as the game ID starts that game.
+
+### Acorn Electron
+
+- Tap the recorder to add games: tapes (`.uef`), discs (`.ssd .dsd .adf .adl`), or a `.zip` of them. They start by themselves: `CHAIN""`, `*RUN` or `*EXEC""`, whichever the first file needs.
+- Tapes run at high speed while they're being read. The menu has the real speed.
+- The pad presses keys. Its dark key chooses which: Z X : / with RETURN and SPACE, A Z , . with SPACE and RETURN, the cursor keys, the joystick, or your own. It's remembered for each game.
+- Saving to tape goes to a second tape kept with the game. To load from it, put "your saves" in the recorder in the menu first.
+- Discs need the Plus 3 ROMs. The joystick works through First Byte's interface, or the Plus 1 when it's switched on in the menu.
+- Not emulated: the Plus 1's cartridge slots and printer, 300 baud tapes, a second disc drive.
+- `electron/Elite` as the game ID starts that game.
 
 ### Sega Game Gear
 

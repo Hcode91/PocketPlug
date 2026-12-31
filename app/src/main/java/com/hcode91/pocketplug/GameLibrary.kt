@@ -15,6 +15,7 @@ object GameLibrary {
     val bbcExts = setOf("ssd", "dsd", "uef")
 
     val c64Exts = C64Games.EXTS
+    val electronExts = C64Games.ELK_DISKS + C64Games.ELK_TAPES
 
     /** Where a machine's games live: one disk library shared by every model of a computer, or the machine's own. */
     fun libraryOf(m: MachineDef): String? = when {
@@ -23,6 +24,7 @@ object GameLibrary {
         m.skin == Skin.BBC -> "bbcmicro"
         m.skin == Skin.C64 -> "c64"
         m.skin == Skin.C128 -> "c128"
+        m.skin == Skin.ACORN_ELECTRON -> "electron"
         m.skin == Skin.ZODIAC -> "zodiac_${m.id}"
         m.media == MediaKind.CARTRIDGE -> "cart_${m.id}"
         else -> null
@@ -31,7 +33,7 @@ object GameLibrary {
     /** The folder of a shared disk library (the same ones the machines' disk menus use). */
     fun diskDir(ctx: Context, lib: String) = File(ctx.filesDir, lib).apply { mkdirs() }
     fun extsOf(lib: String): Set<String> = when (lib) {
-        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; else -> emptySet()
+        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; else -> emptySet()
     }
 
     // ---- Zodiac: Palm apps wait in a folder until the machine next starts, then go onto its card ----

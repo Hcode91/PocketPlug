@@ -243,6 +243,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         fun magic(s: String) = starts(*s.map { it.code }.toIntArray())
         // a C128 disk says so in its first sector, or in its name
         val cbm = if (C64Games.is128(name.substringAfterLast('/')) || head != null && ext in setOf("d64", "d71", "d81") && magic("CBM")) "c128" else "c64"
+        // the Electron's files look like the BBC's: the name has to say it
+        val acorn = if ("electron" in name.lowercase()) "electron" else "bbcmicro"
         return when (ext) {
             "woz" -> if (magic("WOZ")) "apple2" else null
             "2mg" -> if (magic("2IMG")) "apple2" else null
@@ -254,8 +256,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "car" -> if (magic("CART")) "atari8" else null
             "cas" -> if (magic("FUJI")) "atari8" else null
             "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
-            "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) "bbcmicro" else null
-            "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) "bbcmicro" else null
+            "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) acorn else null
+            "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) acorn else null
             "d64" -> if (size in setOf(174848L, 175531L, 196608L, 197376L)) cbm else null
             "g64" -> if (magic("GCR-1541")) cbm else null
             "d71" -> if (size == 349696L || size == 351062L) cbm else null
@@ -288,7 +290,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         for (it in items) {
             val n = it.inner ?: it.entry ?: continue
             if (macJunk(n)) continue
-            val lib = libraryFor(n.substringAfterLast('/'), it.size, null) ?: continue
+            val lib = libraryFor(n.substringAfterLast('/'), it.size, null)?.let { l -> if (l == "bbcmicro" && "electron" in (d.name + n).lowercase()) "electron" else l } ?: continue
             if (lib != "palm") archived += Location(d.id, d.name, d.size, it.entry, it.inner) to lib
         }
         for (it in items) if (cartsByCrc.containsKey(it.crc) && byCrc[key(it.crc, it.size)] == null)
