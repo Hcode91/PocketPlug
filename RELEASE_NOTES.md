@@ -1,6 +1,6 @@
-**New in 1.61.0** (everything since 1.16.0)
+**New in 1.62.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -87,6 +87,40 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The Commodores before and after the C64, with their own keyboards and drives. Cartridges, tapes, disks and programs start by themselves, and you can save to disks of your own. Run on VICE.
 - Need MAME's c16p.zip, plus4p.zip, pet2001n.zip, pet4016.zip and pet8032.zip; for disks c1541.zip or c1551.zip, and c4040.zip and c8050.zip for the PETs.
 - Tested on a PC: 16 cartridges, 4 disks and a tape on the Plus/4, 7 tapes and some 17 disks on the PETs. The PET 4032 is drawn after photos of the other two.
+
+**Mattel Intellivision** (1979)**, Intellivision II** (1982) **and the Entertainment Computer System** (1983)
+
+- The disc of sixteen ways, the three side buttons and the keypad; the Intellivoice's speech; the ECS's keyboard and BASIC. Two controllers. The three share their cartridges.
+- RetroAchievements in casual (softcore) mode. Unlocks haven't been tested yet.
+- Need MAME's intv.zip, intv2.zip or intv_ecs.zip, all of them stic.zip, and intv_voice.zip for speech. Tested on a PC with nearly 200 cartridges; nearly all start (Quest, which MAME cannot run either, does not).
+
+**Epoch Super Cassette Vision** (1984)
+
+- Two controllers and the console's keys; games saved by a battery are kept. RetroAchievements in casual mode, unlocks not tested yet.
+- Needs MAME's scv.zip. Tested on a PC: all 32 cartridges start.
+
+**Fujitsu FM-7** (1982) **and FM77AV** (1985)
+
+- Disks start by themselves, with two drives; tapes; the FM sound card; on the FM77AV 4096 colours. Joystick, number pad and SPACE at once on the pad.
+- Need MAME's fm7.zip, and fm77av.zip for the later one. Tested on a PC with MAME's 142 and 49 sets of disks: most start, a few with copy protection don't. The games stay in Japanese.
+
+**Dragon 32** (1982) **and Dragon 64** (1983)
+
+- Cartridges, tapes and disks start by themselves; two joysticks; saving to tape and disk.
+- Need MAME's dragon32.zip or dragon64.zip, and dragon_fdc.zip for disks. Tested on a PC with 39 cartridges and 36 disks.
+
+**Jupiter Ace** (1982)**, Mattel Aquarius** (1983)**, Exidy Sorcerer** (1978) **and Galaksija** (1983)
+
+- Four small home computers with their keyboards, a pad with the keys you choose, and a tape of your own to save on. Tapes and cartridges start by themselves; the Ace's too, where a program has to be called by its name.
+- Most of the Galaksija's programs are in Serbian: *Translate to English* in the menu changes their words on the screen (made by AI, so it may contain mistakes).
+- Need MAME's jupace.zip, aquarius.zip, sorcerer.zip with basicpac.zip, or galaxy.zip. Tested on a PC with 20, 24, 15 and some 60 programs; most of them start. Saving to tape hasn't been tried on the Sorcerer.
+
+**Epoch Game Pocket Computer** (1984) **and Tiger Game.com** (1997)
+
+- The first handheld with cartridges and a screen of dots, and the first with a touch screen: tap it with a finger. What both have built in works without a cartridge, and the Game.com's memory is kept.
+- Need MAME's gamepock.zip and gamecom.zip. Tested on a PC: all 5 and all 22 cartridges start.
+
+All of these have save states, can be resized, and play upright, sideways and on two screens. Their skins were drawn without photos and will be corrected.
 
 **EACA Colour Genie EG2000** (1982)**, DAI Personal Computer** (1980)**, Compucolor II** (1977) **and Enterprise 64 and 128** (1985)
 
@@ -411,6 +445,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.61.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.62.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -352,7 +352,16 @@ object RomStore {
                     while (e != null) { if (!e.isDirectory) inner += e.name to z.readBytes(); e = z.nextEntry }
                 }
                 val zipName = name.substringAfterLast('/').substringBeforeLast('.')
-                if (inner.size == 1) addCart(zipName, inner[0].second)
+                if (m.cartFolders) {
+                    // a software-list entry: its chips (the Intellivision's are called after their addresses: 50, d0), and other versions in folders of their own
+                    for ((folder, chips) in inner.groupBy { it.first.replace('\\', '/').substringBeforeLast('/', "") }) {
+                        val out = java.io.ByteArrayOutputStream()
+                        fun at(n: String) = n.substringAfterLast('.').toIntOrNull(16)
+                        (if (chips.all { at(it.first) != null }) chips.sortedBy { at(it.first) } else inChipOrder(chips)).forEach { out.write(it.second) }
+                        addCart(folder.ifEmpty { zipName }, out.toByteArray())
+                    }
+                }
+                else if (inner.size == 1) addCart(zipName, inner[0].second)
                 else if (m.cartJoin) {
                     // one cartridge on several chips (a software-list entry): the dumps in their order
                     val out = java.io.ByteArrayOutputStream()
@@ -461,6 +470,9 @@ object RomStore {
                         }
                     }
                 }
+                // one cartridge's own zip: its chips, or versions of it, belong together
+                m.cartFolders && isZip(magic) && java.util.zip.ZipFile(tmp).use { z -> z.entries().asSequence().none { it.name.endsWith(".zip", true) } && z.entries().asSequence().any { e -> e.name.substringAfterLast('/').substringAfterLast('.').let { it.length <= 2 && it.toIntOrNull(16) != null } } } ->
+                    handleEntry(queryName(ctx, uri) ?: "cartridge.zip", tmp.readBytes())
                 isZip(magic) -> ZipInputStream(tmp.inputStream().buffered()).use { zip ->
                     var e = zip.nextEntry
                     while (e != null) {

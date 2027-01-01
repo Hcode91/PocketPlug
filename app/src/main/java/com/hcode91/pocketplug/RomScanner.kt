@@ -268,13 +268,22 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "ccvf" -> if (magic("Compucolor")) "compclr2" else null
             "ch8", "c8" -> if (size in 20L..3232L) "vip" else null
             "img" -> if (size == 737280L && ("enterprise" in low || "exdos" in low)) "ep" else null
+            "gtp" -> if (size in 20..60_000L) "galaxy" else null
+            "caq" -> if (size in 20..60_000L) "aquarius" else null
+            "d77" -> "fm7"
+            "d88" -> if (Regex("fm[-_ ]?7").containsMatchIn(low)) "fm7" else null
+            "t77" -> if (magic("XM7 TAPE")) "fm7" else null
+            "vdk" -> if (starts(0x64, 0x6b)) "dragon" else null
+            "ace" -> if (size in 100..30_000L) "jupace" else null
+            "int", "itv" -> if (size in 0x1000..0x20000L) "cart_intv" else null
+            "tgc" -> if (size in 0x8000..0x200000L) "cart_gamecom" else null
             "chf" -> if (size in 0x400L..0x40000L) "channelf" else null
             "atm" -> if (size in 30L..40_000L) "atom" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null
             "atx" -> if (magic("AT8X")) "atari8" else null
             "car" -> if (magic("CART")) "atari8" else null
-            "cas" -> if (magic("FUJI")) "atari8" else if (head != null && starts(0x1f, 0xa6, 0xde, 0xba)) "msx" else null
+            "cas" -> if (magic("FUJI")) "atari8" else if (head != null && starts(0x1f, 0xa6, 0xde, 0xba)) "msx" else if ("dragon" in low && (head == null || starts(0x55, 0x55))) "dragon" else null
             "xfd" -> if (size % 128 == 0L && size in 1..(1L shl 20)) "atari8" else null
             "ssd", "dsd" -> if (size % 256 == 0L && size in 1..(800L shl 10)) acorn else null
             "uef" -> if (head == null || magic("UEF File!") || starts(0x1f, 0x8b)) acorn else null
@@ -282,7 +291,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "g64" -> if (magic("GCR-1541")) cbm else null
             "d71" -> if (size == 349696L || size == 351062L) cbm else null
             "d81" -> if (size in 819200L..822400L) cbm else null
-            "tap" -> if (magic("C64-TAPE-RAW")) cbm else null
+            "tap" -> if (magic("C64-TAPE-RAW")) cbm else if (Regex("jup(iter)?[ _]?ace").containsMatchIn(low) && size < 60_000L) "jupace" else null
             "t64" -> if (magic("C64")) cbm else null
             "crt" -> if (magic("C64 CARTRIDGE")) cbm else null
             // a BASIC-startable program; the PET's and VIC-20's load elsewhere

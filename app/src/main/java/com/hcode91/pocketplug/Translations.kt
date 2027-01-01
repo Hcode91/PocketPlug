@@ -28,6 +28,7 @@ object Translations {
         "eptvglob" -> GLOBE
         "cgenie" -> SCREEN + "yes is J, for ja."
         "dai" -> SCREEN + "yes is O or OUI, no is N or NON."
+        "galaxy" -> SCREEN + "yes is D, for da, no is N, for ne."
         "digiblast" -> TITLES
         else -> DISCLAIMER
     }

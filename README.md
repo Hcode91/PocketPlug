@@ -217,6 +217,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech CreatiVision (1982) | `crvision` | 6502A @ 2 MHz, TMS9929A, SN76489A | All 22 cartridges start; two players, keyboard, save states. No tape or printer |
 | DAI Personal Computer (1980) | `dai` | 8080A @ 2 MHz, TMS5501, AM9511, stereo sound | Eight tapes load and start; saving to tape, save states |
 | Nikko digiBLAST (2005) | `digiblast` | S3C2410 (ARM920T) @ 200 MHz, NAND cartridges, CS43L43 | Six cartridges run: their language menus, films with sound, Asteroids and Centipede; cartridge memory, save states. Heavy for older phones |
+| Mattel Intellivision (1979), Intellivision II (1982), with the Entertainment Computer System (1983) | `intv`, `intv2`, `intvecs` | CP1610 @ 0.89 MHz, STIC, AY-3-8914, SP0256 (Intellivoice) | Nearly 200 cartridges start, and the ECS's own; speech, two controllers, the ECS's keyboard, RetroAchievements (casual), save states. Quest doesn't run |
+| Epoch Super Cassette Vision (1984) | `scv` | uPD7801G @ 4 MHz, EPOCH TV-1, uPD1771C | All 32 cartridges in MAME's list start; battery saves, RetroAchievements (casual), save states |
+| Epoch Game Pocket Computer (1984) | `gamepock` | uPD78C06 @ 6 MHz, three HD44102 | All 5 cartridges and the built-in programs run; save states |
+| Tiger Game.com (1997) | `gamecom` | SM8521 @ 5.5 MHz, 200 x 160 touch screen | All 22 cartridges start by themselves; battery memory, save states |
+| Dragon 32 (1982) and 64 (1983) | `dragon32`, `dragon64` | 6809E @ 0.89 MHz, MC6847, SAM, DragonDOS (WD2797) | 39 cartridges, 36 disks and tapes were started; saving to tape and disk, two joysticks, save states |
+| Fujitsu FM-7 (1982) and FM77AV (1985) | `fm7`, `fm77av` | 2 x 68B09 @ 2 MHz, AY-3-8913, YM2203, MB8877 | Most of MAME's 190 sets of disks start; two drives, tapes, Kanji, joysticks, save states. Some copy protections don't pass |
+| Exidy Sorcerer (1978) | `sorcerer` | Z80 @ 2.1 MHz, 64 x 30 letters, ROM PACs | 15 tapes load and start; save states. No disk drive |
+| Galaksija (1983) | `galaxy` | Z80A @ 3.072 MHz, which draws the picture itself | Nearly all of some 60 tapes start; saving to tape, English for the Serbian programs, save states |
+| Cantab Jupiter Ace (1982) | `jupace` | Z80A @ 3.25 MHz, FORTH, AY-3-8910 | 20 of 20 tapes tried start; saving to tape, save states |
+| Mattel Aquarius (1983) | `aquarius` | Z80A @ 3.5 MHz, Mini Expander with AY-3-8910 | All 24 cartridges start; tapes, two hand controllers, save states |
 | Enterprise 64 and 128 (1985) | `ep64`, `ep128` | Z80A @ 4 MHz, Nick, Dave, EXDOS (WD1770) | Some 75 disks start their menu or list their files, cartridges run; two joysticks, more memory, save states. No tapes |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
@@ -839,6 +849,20 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech CreatiVision | `crvision` | `crvision.u20` (crvision.zip) | 2 KB | `c3c590c6` |
 | DAI Personal Computer | `dai` | `dai.bin`, `dai00.bin`, `dai01.bin`, `dai02.bin`, `dai03.bin`, `nch.bin` (dai.zip) | 8 KB, 4 KB each | `ca71a7d5`, `fa7d39ac`, `cb5809f2`, `03f72d4a`, `c475c96f`, `a9f5b30b` |
 | Nikko digiBLAST | `digiblast` | No BIOS: games only | - | - |
+| Mattel Intellivision | `intv` | `exec.bin` (intv.zip), `ro-3-9503-003.u21` (stic.zip). Optional: `sp0256-012.bin` (intv_voice.zip, speech) | 8 KB, 2 KB, 2 KB | `cbce86f7`, `683a4158` (`0de7579d`) |
+| Mattel Intellivision II | `intv2` | `ro-3-9506-010.ic6` (intv2.zip), the others as the Intellivision | 8,704 bytes | `dd7e1237` |
+| Intellivision with the Entertainment Computer System | `intvecs` | as the Intellivision, and `ecs_rom.20`, `ecs_rom.70`, `ecs_rom.e0` (intv_ecs.zip) | 8 KB each | `5f9d05e5`, `46bb1f48`, `c2ebcd90` |
+| Epoch Super Cassette Vision | `scv` | `upd7801g.s01`, `epochtv.chr.s02`, `upd1771c-017.s03` (scv.zip) | 4 KB, 1 KB, 1 KB | `7ac06182`, `db521533`, `975bd68d` |
+| Epoch Game Pocket Computer | `gamepock` | `egpcboot.bin` (gamepock.zip) | 4 KB | `ee1ea65d` |
+| Tiger Game.com | `gamecom` | `internal.bin`, `external.bin` (gamecom.zip) | 4 KB, 256 KB | `a0cec361`, `e235a589` |
+| Dragon 32 | `dragon32` | `dragon_data_ltd_1-0.ic18`, `dragon_data_ltd_1-1.ic17` (dragon32.zip). Optional: `ddos10.rom` (dragon_fdc.zip, for disks) | 8 KB each | `e192b3eb`, `0e1d7bf0` (`b44536f6`) |
+| Dragon 64 | `dragon64` | `d64_1.rom`, `d64_2.rom` (dragon64.zip). Optional: `ddos10.rom` | 16 KB each | `60a4634c`, `17893a42` |
+| Fujitsu FM-7 | `fm7` | `fbasic300.rom`, `subsys_c.rom`, and `tl11-11.m152` or both `boot_bas.rom` and `boot_dos_a.rom` (fm7.zip). Optional: `kanji.rom` | 31, 10, 2 KB or 2 x 512 bytes, 128 KB | `87c98494`, `24cec93f`, `3585ea2a` or `c70f0c74` and `bf441864` (`62402ac9`) |
+| Fujitsu FM77AV | `fm77av` | `initiate.rom`, `fbasic30.rom`, `subsys_a.rom`, `subsys_b.rom`, `subsyscg.rom` (fm77av.zip), `subsys_c.rom` and, optional, `kanji.rom` (fm7.zip) | 8, 31, 8, 8, 8, 10, 128 KB | `785cb06c`, `a96d19b6`, `e8014fbb`, `9be69fac`, `e9f16c42`, `24cec93f` |
+| Exidy Sorcerer | `sorcerer` | `exmo1-1.1e`, `exmo1-2.2e`, `exchr-1.20d` (sorcerer.zip). Optional: `exidy standard basic v1.rom` (basicpac.zip, for programs in BASIC) | 2 KB, 2 KB, 1 KB, 8 KB | `ac924f67`, `ead1d0f6`, `4a7e1cdd` (`3468d561`) |
+| Galaksija | `galaxy` | `rom_a_v29.dd8`, `rom_b_v5.dd9`, `chr_mipro.dd3` (galaxy.zip). Optional: `chr_eling.dd3` | 4 KB, 4 KB, 2 KB | `e6853bc1`, `5dc5a100`, `fd77b6d2` (`5c3b5bb5`) |
+| Jupiter Ace | `jupace` | `rom-a.z1`, `rom-b.z2` (jupace.zip) | 4 KB each | `dc8438a5`, `4009f636` |
+| Mattel Aquarius | `aquarius` | `aq_s2.u2`, `aq2.u5` (aquarius.zip) | 8 KB, 2 KB | `5cfa5b42`, `e117f57c` |
 | Enterprise 64 | `ep64` | `9256ds-0038_enter05-23-a.u2` (ep64.zip). Optional: `9128ds-0237_enter08-46-a.u1` (BASIC), `exdos13.rom` (ep64_exdos.zip, for disks) | 32 KB, 16 KB, 32 KB | `d421795f` (`683cf455`, `d1d7e157`) |
 | Enterprise 128 | `ep128` | `9256ds-0019_enter08-45-a.u2` (ep128.zip). Optional: as the Enterprise 64 | 32 KB | `982a3b44` |
 | Philips CD-i | `cdi` | `cdi220b.rom` (cdimono1.zip); or `cdi200.rom`, `cdi220.rom` of the same set | 512 KB each | `279683ca` (`40c4e6b9`) |
@@ -1476,6 +1500,31 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Tap the drive and add disks (`.ccvf`; `.img`). Their menus start by themselves; on a disk without one the Enterprise lists its files, and a name without `.COM` starts a program.
 - *Disks...* has the second drive and empty disks. The Enterprise's are formatted, the Compucolor's want `INI CD0:NAME 04` in its FCS first.
 - The Enterprise's joystick is the built-in one; the menu changes it to one that was plugged in, and adds 384 KB. Cartridges (`.bin`) go in the same way.
+
+### Mattel Intellivision and Epoch Super Cassette Vision
+
+- Add cartridges (`.bin`, `.int`, `.rom`), also as MAME keeps them, one file for each chip in a `.zip`. The three Intellivisions share theirs.
+- Intellivision: most games ask for a speed first (the disc, 1 to 3 or ENTER). The disc goes sixteen ways, TOP, LEFT and RIGHT are the side buttons; the menu changes the two controllers over. On the ECS, KEYBOARD on the console changes to its keyboard.
+- Super Cassette Vision: EN, a number or a button starts most games.
+
+### Epoch Game Pocket Computer and Tiger Game.com
+
+- Both have programs built in and play without a cartridge. The Game.com's screen is touched with a finger; its cartridges start by themselves, and the menu has shades of grey instead of green.
+
+### Dragon 32 and 64
+
+- Tap the recorder and add cartridges (`.rom`), tapes (`.cas`, `.wav`) or disks (`.vdk`, `.dsk`, `.dmk`). If the joystick does nothing, the menu changes to the left one.
+
+### Fujitsu FM-7 and FM77AV
+
+- Tap the drive and add disks (`.d77`, `.d88`) or tapes (`.t77`, `.wav`). A game's second disk waits in the second drive.
+- "How many disk drives?" is disk BASIC: 2 and RETURN, RETURN again, then `FILES` and `RUN"NAME"`. OS-9, CP/M and Wizardry 4 start in DOS mode (menu).
+- The real keyboard doesn't tell when a key is let go, so games stop on 5: the pad presses it for you, and the menu can turn that off.
+
+### Exidy Sorcerer, Galaksija, Jupiter Ace and Mattel Aquarius
+
+- Tap the recorder and add tapes (Sorcerer `.wav`, Galaksija `.gtp` `.wav`, Jupiter Ace `.tap` `.wav`, Aquarius `.caq` `.wav`), memory pictures (`.gal`, `.ace`) or cartridges (Sorcerer and Aquarius `.rom`, `.bin`). They start by themselves. What you save goes on a tape of your own, kept with the game.
+- Most Galaksija programs are Serbian: *Translate to English* in the menu changes their words on the screen (made by AI; the list is `assets/translations/galaxy.txt`). The keys stay the original's: D is yes, N is no.
 
 ### RCA COSMAC VIP and VTech CreatiVision
 

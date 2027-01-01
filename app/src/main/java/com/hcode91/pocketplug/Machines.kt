@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { CDI, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { CDI, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -43,6 +43,8 @@ data class MachineDef(
     val builtInGame: String = "",
     /** Software-list zips holding several chip dumps are one cartridge: join the files in name order. */
     val cartJoin: Boolean = false,
+    /** The same, joined in the order of the addresses they're called after, and with other versions in folders. */
+    val cartFolders: Boolean = false,
     /** A game is a whole .zip (a folder of files): keep the archive as one cartridge, unopened. */
     val cartWholeZip: Boolean = false,
     /** Games are CD images (.zip of .cue/.bin, .bin, .iso): kept as they are, never read whole. */
@@ -98,7 +100,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.CDI, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -252,6 +254,49 @@ private val CRVISION_SETUP = listOf(
     "Tap the recorder and add cartridges (.bin .rom, or .zip with their chips in it).",
     "RESET is pressed for you when a cartridge goes in. Then button 1 picks the game's number, and a key such as R starts it.",
 )
+private val TAPES_KEEP = "What you save goes on a tape of your own, kept with the game: the menu changes between that tape and the game's, rewinds them, and turns high speed off."
+private val DRAGON_SETUP = listOf(
+    "Tap the recorder (\"Tap to add a game\") and choose cartridges (.rom), tapes (.cas .wav), disks (.vdk .dsk .dmk) or a .zip. Each starts by itself. The Dragon 32 and 64 share their games.",
+    "The pad is the joystick, which moves freely with a gamepad's stick. If nothing moves, the menu changes to the left one. PAD / KEYS changes between pad and keyboard.",
+    "Disks need DragonDOS: import dragon_fdc.zip as well (ddos10.rom). The menu has a second drive.",
+    TAPES_KEEP,
+)
+private val SORCERER_SETUP = listOf(
+    "Tap the recorder and choose tapes (.wav), ROM PACs (.rom) or a .zip. A tape loads and starts by itself.",
+    "Programs in BASIC need the Standard BASIC ROM PAC: import basicpac.zip with the machine (it's among the cartridges, MAME list sorcerer_cart).",
+    "The pad presses the number pad, which steers most games; its fourth small key has other keys. PAD / KEYS changes between pad and keyboard.",
+    TAPES_KEEP,
+)
+private val FM7_SETUP = listOf(
+    "Tap the drive and choose disks (.d77 .d88), tapes (.t77 .wav) or a .zip. Most disks start by themselves, and a game's second disk waits in the second drive. The FM-7 and FM77AV share their games.",
+    "\"How many disk drives?\" is disk BASIC: type 2 and RETURN, RETURN again at the next question, then FILES lists the disk and RUN\"NAME\" starts a program.",
+    "A black screen: OS-9, CP/M and Wizardry 4 start in DOS mode (menu). Games whose name says FM77AV need that one; its name for a disk to start from is often \"disk 1\" or \"A\".",
+    "The pad is joystick, number pad, SPACE and RETURN at once. The real keyboard never told when a key was let go, so games stop on 5: the pad presses it for you (the menu can turn that off).",
+)
+private val GALAKSIJA_SETUP = listOf(
+    "Tap the recorder and choose tapes (.gtp .wav), memory pictures (.gal) or a .zip. They load and start by themselves, in a moment.",
+    "The pad presses the arrow keys and SPACE; its fourth small key has other keys. PAD / KEYS changes between pad and keyboard.",
+    "Most programs are in Serbian: D is da (yes), N is ne (no).",
+    TAPES_KEEP,
+)
+private val ACE_SETUP = listOf(
+    "Tap the recorder and choose tapes (.tap .wav), memory pictures (.ace) or a .zip. They load and start by themselves, also where a program has to be called by its name.",
+    "This computer speaks FORTH, not BASIC: 2 3 + . prints 5, VLIST lists its words.",
+    "The pad presses the keys each known game is played with; its fourth small key has others. PAD / KEYS changes between pad and keyboard.",
+    TAPES_KEEP,
+)
+private val AQUARIUS_SETUP = listOf(
+    "Tap the recorder and choose cartridges (.bin .rom), tapes (.caq .wav) or a .zip. They start by themselves.",
+    "The pad is a hand controller of the Mini Expander: its disc, K1 and K2 on the buttons, K3 to K5 on the small keys. Programs without it want the keyboard (PAD / KEYS).",
+    "RST, then any key, brings a cartridge's title back.",
+    TAPES_KEEP,
+)
+private val INTV_SETUP = listOf(
+    "Most games first ask for a speed: press the disc for the fastest, or 1 to 3, or ENTER. Then they wait for the disc or a key.",
+    "The disc goes sixteen ways. TOP, LEFT and RIGHT are the buttons at the controller's sides. Each game came with a sheet to lay over the keypad: its booklet tells what the numbers do.",
+    "With a gamepad A, B and X are the buttons, L1 and R1 keys 1 and 2, Start ENTER and Select CLEAR. A second gamepad is the other controller, and the menu changes the two over.",
+)
+private val INTV_ROMS = listOf(RomSpec("ro-3-9503-003.u21", 0x800L, 0x683a4158L), RomSpec("sp0256-012.bin", 0x800L, 0x0de7579dL, optional = true))
 private val DAI_SETUP = listOf(
     "Tap the recorder and add tapes (.wav or .zip). They load and start by themselves at high speed.",
     "Many programs are French: O is yes, N is no. The menu has Translate to English (made by AI, so it may contain mistakes).",
@@ -6416,6 +6461,219 @@ object Machines {
             ),
             skin = Skin.HOME_COMPUTER,
             setup = DAI_SETUP,
+        ),
+        MachineDef(
+            id = "dragon32",
+            title = "Dragon Data Dragon 32",
+            subtitle = "1982: the home computer from Wales, with a real keyboard and a cousin of the Tandy Color Computer inside. Cartridges, tapes and disks start by themselves: Cuthbert, Donkey King, Berserk; "
+                + "two joysticks, saving to tape and disk, save states. Import dragon32.zip, then add games (MAME set: dragon32)",
+            chip = "Motorola MC6809E @ 0.89 MHz, MC6847, 32 KB",
+            region = "United Kingdom",
+            year = "1982",
+            roms = listOf(RomSpec("dragon_data_ltd_1-0.ic18", 0x2000L, 0xe192b3ebL), RomSpec("dragon_data_ltd_1-1.ic17", 0x2000L, 0x0e1d7bf0L), RomSpec("ddos10.rom", 0x2000L, 0xb44536f6L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = DRAGON_SETUP,
+        ),
+        MachineDef(
+            id = "dragon64",
+            title = "Dragon Data Dragon 64",
+            subtitle = "1983: the grey Dragon with twice the memory and a serial port. It shares its games with the Dragon 32, and some disks want this one. "
+                + "Import dragon64.zip and, for disks, dragon_fdc.zip (MAME set: dragon64)",
+            chip = "Motorola MC6809E @ 0.89 MHz, MC6847, 64 KB, DragonDOS",
+            region = "United Kingdom",
+            year = "1983",
+            roms = listOf(RomSpec("d64_1.rom", 0x4000L, 0x60a4634cL), RomSpec("d64_2.rom", 0x4000L, 0x17893a42L), RomSpec("ddos10.rom", 0x2000L, 0xb44536f6L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = DRAGON_SETUP,
+        ),
+        MachineDef(
+            id = "gamepock",
+            title = "Epoch Game Pocket Computer",
+            subtitle = "1984: the first handheld with cartridges and a screen of dots, five years before the Game Boy. Five games came out. A drawing program and a sliding puzzle are built in; save states. "
+                + "Import gamepock.zip, then add games (.bin .zip) (MAME set: gamepock)",
+            chip = "NEC uPD78C06 @ 6 MHz, 2 KB, 75 x 64 dots",
+            region = "Japan",
+            year = "1984",
+            roms = listOf(RomSpec("egpcboot.bin", 0x1000L, 0xee1ea65dL)),
+            skin = Skin.POCKET_LCD,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x10000,
+            knownCarts = gamepockTitles,
+            builtInGame = "Paint and Puzzle (built in)",
+            setup = listOf(
+                "Without a cartridge it draws and has a sliding puzzle: SELECT changes, START begins.",
+                "The cross moves, buttons 1 to 4 are different in each game, START begins it.",
+                "With a gamepad A, B, X and Y are 1 to 4.",
+            ),
+        ),
+        MachineDef(
+            id = "scv",
+            title = "Epoch Super Cassette Vision",
+            subtitle = "1984: Epoch's answer to the Famicom, with 128 sprites and thirty games: Dragon Ball, Doraemon, Star Speeder, Kung Fu Road, Wheelie Racer. Two controllers and the console's keys; "
+                + "saved games, save states, RetroAchievements. Import scv.zip, then add cartridges (.bin .zip) (MAME set: scv)",
+            chip = "NEC uPD7801G @ 4 MHz, EPOCH TV-1, uPD1771C",
+            region = "Japan",
+            year = "1984",
+            roms = listOf(RomSpec("upd7801g.s01", 0x1000L, 0x7ac06182L), RomSpec("epochtv.chr.s02", 0x400L, 0xdb521533L), RomSpec("upd1771c-017.s03", 0x400L, 0x975bd68dL)),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x20000,
+            knownCarts = scvTitles,
+            cartFolders = true,
+            setup = listOf(
+                "Most games start with EN, a number, or one of the two buttons. The number is often the level.",
+                "With a gamepad A and B are the buttons, Start PAUSE, Select EN, L1 and R1 keys 1 and 2. A second gamepad is player 2.",
+            ),
+        ),
+        MachineDef(
+            id = "sorcerer",
+            title = "Exidy Sorcerer",
+            subtitle = "1978: an arcade maker's home computer, with letters you can redraw and programs in cases of 8-track tapes. Big in the Netherlands. Tapes load and start by themselves: Galaxians, Arrows and Alleys, "
+                + "the Scott Adams adventures; save states. Import sorcerer.zip and basicpac.zip, then add tapes (MAME set: sorcerer)",
+            chip = "Zilog Z80 @ 2.1 MHz, 48 KB, 512 x 240 dots",
+            region = "United States",
+            year = "1978",
+            roms = listOf(RomSpec("exmo1-1.1e", 0x800L, 0xac924f67L), RomSpec("exmo1-2.2e", 0x800L, 0xead1d0f6L), RomSpec("exchr-1.20d", 0x400L, 0x4a7e1cddL), RomSpec("exidy standard basic v1.rom", 0x2000L, 0x3468d561L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = SORCERER_SETUP,
+        ),
+        MachineDef(
+            id = "fm7",
+            title = "Fujitsu FM-7",
+            subtitle = "1982: one of Japan's big three 8-bit computers, with two processors: one for the program, one for the picture. Xevious, Thexder, Ys, Xanadu, Hydlide II. Disks start by themselves; two drives, tapes, "
+                + "the FM sound card, joysticks, save states. Import fm7.zip, then add disks (MAME set: fm7)",
+            chip = "2 x Motorola 68B09 @ 2 MHz, AY-3-8913, YM2203, 64 + 54 KB",
+            region = "Japan",
+            year = "1982",
+            roms = listOf(
+                RomSpec("fbasic300.rom", 0x7c00L, 0x87c98494L), RomSpec("subsys_c.rom", 0x2800L, 0x24cec93fL), RomSpec("kanji.rom", 0x20000L, 0x62402ac9L, optional = true),
+                RomSpec("tl11-11.m152", 0x800L, 0x3585ea2aL, optional = true), RomSpec("boot_bas.rom", 0x200L, 0xc70f0c74L, optional = true), RomSpec("boot_dos_a.rom", 0x200L, 0xbf441864L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = FM7_SETUP,
+        ),
+        MachineDef(
+            id = "fm77av",
+            title = "Fujitsu FM77AV",
+            subtitle = "1985: the FM-7's famous successor, with 4096 colours, a chip that draws lines and FM sound: Silpheed, Space Harrier, Ys II, Laydock, Valis. It plays the FM-7's disks too. "
+                + "Import fm77av.zip and fm7.zip, then add disks (MAME set: fm77av)",
+            chip = "2 x Motorola 68B09E @ 2 MHz, YM2203, 128 + 96 KB",
+            region = "Japan",
+            year = "1985",
+            roms = listOf(
+                RomSpec("initiate.rom", 0x2000L, 0x785cb06cL), RomSpec("fbasic30.rom", 0x7c00L, 0xa96d19b6L), RomSpec("subsys_c.rom", 0x2800L, 0x24cec93fL), RomSpec("subsys_a.rom", 0x2000L, 0xe8014fbbL),
+                RomSpec("subsys_b.rom", 0x2000L, 0x9be69facL), RomSpec("subsyscg.rom", 0x2000L, 0xe9f16c42L), RomSpec("kanji.rom", 0x20000L, 0x62402ac9L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = FM7_SETUP,
+        ),
+        MachineDef(
+            id = "galaxy",
+            title = "Galaksija",
+            subtitle = "1983: the computer thousands of Yugoslavs built themselves after a magazine's plans; its programs were broadcast on the radio. The processor draws the picture while it computes. Tapes load and start by "
+                + "themselves; saving to tape, save states. Import galaxy.zip, then add tapes (MAME set: galaxy)",
+            chip = "Zilog Z80A @ 3.072 MHz, 54 KB",
+            region = "Yugoslavia",
+            year = "1983",
+            roms = listOf(RomSpec("rom_a_v29.dd8", 0x1000L, 0xe6853bc1L), RomSpec("rom_b_v5.dd9", 0x1000L, 0x5dc5a100L), RomSpec("chr_mipro.dd3", 0x800L, 0xfd77b6d2L), RomSpec("chr_eling.dd3", 0x800L, 0x5c3b5bb5L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = GALAKSIJA_SETUP,
+        ),
+        MachineDef(
+            id = "gamecom",
+            title = "Tiger Game.com",
+            subtitle = "1997: a handheld with a touch screen seven years before the Nintendo DS, and a web browser. Sonic Jam, Duke Nukem 3D, Resident Evil 2, Mortal Kombat Trilogy. Solitaire and its organizer are built in; "
+                + "high scores are kept, save states. Import gamecom.zip, then add cartridges (.bin .tgc .zip) (MAME set: gamecom)",
+            chip = "Sharp SM8521 @ 5.5 MHz, 200 x 160 dots in four greys, touch screen",
+            region = "United States",
+            year = "1997",
+            roms = listOf(RomSpec("internal.bin", 0x1000L, 0xa0cec361L), RomSpec("external.bin", 0x40000L, 0xe235a589L)),
+            skin = Skin.POCKET_LCD,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x200000,
+            knownCarts = gamecomTitles,
+            builtInGame = "Solitaire and organizer (built in)",
+            setup = listOf(
+                "The screen is a touch screen: tap it with a finger. A cartridge starts by itself; MENU goes back to the console's own menu.",
+                "A to D are different in each game, PAUSE stops it, SOUND changes the loudness.",
+                "With a gamepad A, B, X and Y are A to D, Start is PAUSE and Select MENU.",
+            ),
+        ),
+        MachineDef(
+            id = "intv",
+            title = "Mattel Intellivision",
+            subtitle = "1979: the Atari 2600's great rival, with a disc of sixteen directions, a keypad and, with the Intellivoice, speech. Astrosmash, Utopia, Night Stalker, B-17 Bomber, Tron Deadly Discs. "
+                + "Two controllers, save states, RetroAchievements. Import intv.zip, stic.zip and, for speech, intv_voice.zip, then add games (.bin .int .rom .zip) (MAME set: intv)",
+            chip = "GI CP1610 @ 0.89 MHz, STIC, AY-3-8914, SP0256 (Intellivoice)",
+            region = "United States",
+            year = "1979",
+            roms = listOf(RomSpec("exec.bin", 0x2000L, 0xcbce86f7L)) + INTV_ROMS,
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x20000,
+            knownCarts = intvTitles,
+            cartLibrary = "intv",
+            cartFolders = true,
+            setup = INTV_SETUP,
+        ),
+        MachineDef(
+            id = "intv2",
+            title = "Mattel Intellivision II",
+            subtitle = "1982: the small white Intellivision. It shares its games with the first one; Coleco's cartridges stay black in it, as they did then. "
+                + "Import intv2.zip and stic.zip (MAME set: intv2)",
+            chip = "GI CP1610 @ 0.89 MHz, STIC, AY-3-8914, SP0256 (Intellivoice)",
+            region = "United States",
+            year = "1982",
+            roms = listOf(RomSpec("ro-3-9506-010.ic6", 0x2200L, 0xdd7e1237L)) + INTV_ROMS,
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x20000,
+            knownCarts = intvTitles,
+            cartLibrary = "intv",
+            cartFolders = true,
+            setup = INTV_SETUP,
+        ),
+        MachineDef(
+            id = "intvecs",
+            title = "Mattel Intellivision with the Entertainment Computer System",
+            subtitle = "1983: the Computer Module makes the Intellivision a computer: BASIC, a keyboard and six voices of sound. World Series Major League Baseball, Mind Strike, Mr. BASIC Meets Bits 'N Bytes. "
+                + "It shares its games with the other two. Import intv_ecs.zip, intv.zip and stic.zip (MAME set: intvecs)",
+            chip = "GI CP1610 @ 0.89 MHz, STIC, 2 x AY-3-8914, SP0256 (Intellivoice)",
+            region = "United States",
+            year = "1983",
+            roms = listOf(RomSpec("exec.bin", 0x2000L, 0xcbce86f7L), RomSpec("ecs_rom.20", 0x2000L, 0x5f9d05e5L), RomSpec("ecs_rom.70", 0x2000L, 0x46bb1f48L), RomSpec("ecs_rom.e0", 0x2000L, 0xc2ebcd90L)) + INTV_ROMS,
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x20000,
+            knownCarts = intvTitles,
+            cartLibrary = "intv",
+            cartFolders = true,
+            builtInGame = "ECS BASIC (built in)",
+            setup = listOf("KEYBOARD on the console changes between the controller and the Computer Module's keyboard. Without a cartridge, 1 on the title starts BASIC.") + INTV_SETUP,
+        ),
+        MachineDef(
+            id = "jupace",
+            title = "Cantab Jupiter Ace",
+            subtitle = "1982: two of the ZX Spectrum's designers made their own computer, which speaks FORTH instead of BASIC. Fewer than ten thousand were sold. Tapes load and start by themselves; "
+                + "saving to tape, save states. Import jupace.zip, then add tapes (MAME set: jupace)",
+            chip = "Zilog Z80A @ 3.25 MHz, 3 KB and a 16 KB RAM pack",
+            region = "United Kingdom",
+            year = "1982",
+            roms = listOf(RomSpec("rom-a.z1", 0x1000L, 0xdc8438a5L), RomSpec("rom-b.z2", 0x1000L, 0x4009f636L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = ACE_SETUP,
+        ),
+        MachineDef(
+            id = "aquarius",
+            title = "Mattel Aquarius",
+            subtitle = "1983: Mattel's home computer with rubber keys, sold for four months. Cartridges and tapes start by themselves: Astrosmash, Utopia, Night Stalker, Tron Deadly Discs; "
+                + "the Mini Expander's sound and two hand controllers, save states. Import aquarius.zip, then add games (MAME set: aquarius)",
+            chip = "Zilog Z80A @ 3.5 MHz, 20 KB, AY-3-8910",
+            region = "Hong Kong",
+            year = "1983",
+            roms = listOf(RomSpec("aq_s2.u2", 0x2000L, 0x5cfa5b42L), RomSpec("aq2.u5", 0x800L, 0xe117f57cL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = AQUARIUS_SETUP,
         ),
         MachineDef(
             id = "ep64",

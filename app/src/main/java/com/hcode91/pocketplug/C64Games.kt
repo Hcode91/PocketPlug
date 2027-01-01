@@ -29,7 +29,7 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         /** all the disks of [home]: the Apple IIGS's kinds, and the others' */
         val IIGS = setOf("2mg", "2img", "po", "do", "dsk", "hdv", "woz", "nib", "sdk", "dc", "image", "img")
         val ST = setOf("st", "msa", "dim", "stx", "ipf")
-        val MORE_DISKS = setOf("d80", "d82", "ccvf")
+        val MORE_DISKS = setOf("d80", "d82", "ccvf", "d77", "d88", "vdk", "dmk")
         /** the computers of [HomeLook] */
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
@@ -49,10 +49,16 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "crvision" -> setOf("bin", "rom")
             "dai" -> setOf("wav")
             "ep" -> setOf("img", "bin", "rom")
+            "dragon" -> setOf("cas", "wav", "rom", "bin", "vdk", "dsk", "dmk")
+            "sorcerer" -> setOf("wav", "rom", "bin")
+            "fm7" -> setOf("d77", "d88", "t77", "wav")
+            "galaxy" -> setOf("gtp", "wav", "gal")
+            "jupace" -> setOf("tap", "wav", "ace")
+            "aquarius" -> setOf("bin", "rom", "caq", "wav")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef"), homeExts(lib), if (lib == "crvision" || lib == "c16") lib else "")
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef", "gtp", "caq", "t77"), homeExts(lib), if (lib == "crvision" || lib == "c16" || lib == "dragon") lib else "")
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -236,7 +242,8 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             val n = clean(e.name)
             if (n.startsWith(".")) continue
             if (ext(n) == "zip" && depth < 3) got += unzip(object : java.io.FilterInputStream(z) { override fun close() {} }, n.substringBeforeLast('.'), depth + 1)
-            else if (chips.isNotEmpty() && ext(n).let { it !in DISKS && it !in TAPES && it != "prg" && it != "p00" && it != "crt" }) {
+            else if (chips == "dragon" && ext(n) in setOf("1", "2")) parts += "${n.substringBeforeLast('.')}_0${ext(n)}.rom" to z.readBytes()   // two chips
+            else if (chips.isNotEmpty() && chips != "dragon" && ext(n).let { it !in DISKS && it !in TAPES && it != "prg" && it != "p00" && it != "crt" }) {
                 val b = z.readBytes()
                 if (b.size in 0x800..0x8000 && b.size % 0x800 == 0) parts += (e.name.replace('\\', '/').substringBeforeLast('/', "").let { if (it.isEmpty()) n else "$it/$n" }) to b
             }

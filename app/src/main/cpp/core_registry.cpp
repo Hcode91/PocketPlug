@@ -106,6 +106,16 @@
 #include "cores/ep128/ep128.h"
 #include "cores/vip/vip.h"
 #include "cores/channelf/channelf.h"
+#include "cores/aquarius/aquarius.h"
+#include "cores/dragon/dragon.h"
+#include "cores/fm7/fm7.h"
+#include "cores/galaksija/galaksija.h"
+#include "cores/gamecom/gamecom.h"
+#include "cores/gamepock/gamepock.h"
+#include "cores/intv/intv.h"
+#include "cores/jupace/jupace.h"
+#include "cores/scv/scv.h"
+#include "cores/sorcerer/sorcerer.h"
 #include "cores/apple2gs/apple2gs.h"
 #include "cores/lynx48/lynx48.h"
 #include "cores/atom/atom.h"
@@ -1276,6 +1286,20 @@ Core* createCore(const std::string& id)
     if (id == "pcw8256" || id == "pcw9512") return new PcwCore(id == "pcw9512");
     if (id == "cpc464" || id == "cpc6128") return new CpcCore(id == "cpc464");   // Caprice32
     if (id == "channelf") return new ChannelFCore();                    // Fairchild Channel F
+    if (id == "dragon32") return new DragonCore(false);                 // Dragon Data Dragon 32
+    if (id == "dragon64") return new DragonCore(true);                  // Dragon Data Dragon 64
+    if (id == "gamepock") return new GamePocketCore();                  // Epoch Game Pocket Computer
+    if (id == "scv") return new SuperCassetteVisionCore();              // Epoch Super Cassette Vision
+    if (id == "sorcerer") return new SorcererCore();                    // Exidy Sorcerer
+    if (id == "fm7") return new Fm7Core(false);                         // Fujitsu FM-7
+    if (id == "fm77av") return new Fm7Core(true);                       // Fujitsu FM77AV
+    if (id == "galaxy") return new GalaksijaCore();                     // Galaksija
+    if (id == "gamecom") return new GameComCore();                      // Tiger Game.com
+    if (id == "intv") return new IntellivisionCore(IntellivisionCore::INTV);// Mattel Intellivision
+    if (id == "intv2") return new IntellivisionCore(IntellivisionCore::INTV2);// Mattel Intellivision II
+    if (id == "intvecs") return new IntellivisionCore(IntellivisionCore::ECS);// Mattel Intellivision with the Computer Module
+    if (id == "jupace") return new JupiterAceCore();                    // Cantab Jupiter Ace
+    if (id == "aquarius") return new AquariusCore();                    // Mattel Aquarius
     if (id == "cdi") return new CdiCore();                              // Philips CD-i
     if (id == "cd32") return new AmigaCore();                           // PUAE
     if (id == "apple2gs" || id == "apple2gsr1") return new Apple2gsCore(id == "apple2gs");   // KEGS

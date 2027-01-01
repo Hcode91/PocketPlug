@@ -1,6 +1,6 @@
 package com.hcode91.pocketplug
 
-/** The names of the cartridges for the Atari 2600, 5200 and 7800, the Casio PV-1000 and the Fairchild Channel F by their checksums, after MAME's lists (CC0). */
+/** The names of the cartridges for the Atari 2600, 5200 and 7800, the Casio PV-1000, the Fairchild Channel F, the Mattel Intellivision, the Epoch Super Cassette Vision and Game Pocket Computer and the Tiger Game.com by their checksums, after MAME's lists (CC0). */
 private fun titles(s: String): Map<Long, String> = s.trim().lines().associate { it.substring(0, 8).toLong(16) to it.substring(9) }
 
 internal val a2600Titles: Map<Long, String> by lazy { titles("""
@@ -1985,4 +1985,271 @@ da351c39 Werbetextcassette
 3fa2d4eb Color Organ (prototype)
 a1ecbd58 Channel F Multi-Cart (final)
 ad4ebe3f Channel F Multi-Cart (older)
+""") }
+internal val intvTitles: Map<Long, String> by lazy { titles("""
+b91488e2 4-Tris (download version)
+a60e25fc ABPA Backgammon
+9d4355aa Advanced Dungeons & Dragons
+b472c719 Advanced Dungeons & Dragons - Tower of Mystery (unreleased)
+16c3b62f Advanced Dungeons & Dragons - Treasure of Tarmin
+11c3bcfa Adventure (prototype)
+5a144835 Adventures of TRON (unreleased)
+2c668249 Air Strike (prototype)
+b45633cf All Star Major League Baseball (prototype)
+6f91fbc1 Armor Battle
+fab2992c AstroSmash
+00be8bba AstroSmash - Meteor (hacked?)
+d0f83698 AstroSmash Competition
+13ff363c Atlantis
+b35c1101 Auto Racing
+8ad19ab3 B-17 Bomber
+eaf650cc Beamrider
+c047d487 Beauty & the Beast
+b03f739b Blockade Runner
+515e1d7e Body Slam Super Pro Wrestling
+32697b72 Bomb Squad
+ab87c16f Boxing
+9f85015b Brickout! (unreleased)
+999cceed Bump 'n' Jump
+43806375 BurgerTime!
+fa492bbd Buzz Bombers
+43870908 Carnival
+d5363b8c Centipede
+4cc46a04 Championship Tennis
+36e1d858 Checkers
+0bf464c6 Chip Shot: Super Pro Golf
+47fdd8a8 Choplifter! (prototype)
+3289c8ba Commando
+4b23a757 Congo Bongo
+e1ee408f Crazy Clones (unfinished)
+6802b191 Deep Pockets: Super Pro Pool and Billiards (unreleased)
+d8f99aa2 Defender
+5e6a8cd8 Demon Attack
+c99e7554 Demonstration Cartridge (blue)
+a3acd160 Demonstration Cartridge (green)
+0487675c Demonstration Cartridge (red)
+159af7f7 Dig Dug
+13ee56f1 Diner
+c30f61c0 Donkey Kong
+ef1bec41 Donkey Kong Arcade
+6df61a9f Donkey Kong Jr
+84bedcc1 Dracula
+af8718a1 Dragonfire
+54a3fc11 Electric Company: Math Fun
+c9eaacab Electric Company: Word Fun
+ea790a06 Entertainment Computer System
+4221ede7 Fathom
+30e2819b Flintstones Keyboard Fun (unreleased)
+37222762 Frog Bog
+d27495e9 Frogger
+ce8fc699 Game Factory (unreleased)
+dbca82c5 Go for the Gold! (prototype)
+291ac826 Grid Shock (prototype)
+20ace89d Happy Holidays: Easter Eggcitement (prototype)
+e221808c Happy Holidays: Santa's Helper (prototype)
+4830f720 Happy Holidays: Trick or Treat (prototype)
+4b8c5932 Happy Trails
+b5c7f25d Horse Racing
+ff83ff80 Hover Force
+b021ed7b Hover Force 3D (unreleased)
+a3147630 Hypnotic Lights (prototype)
+4f3e3f69 Ice Trek
+851f3ccb Illusions (unreleased)
+7217ca7b IMI Test Cartridge
+6a02c7e8 International Demonstration Cartridge
+7899e5ba Istar
+9db7197e King of the Mountain (fixed?)
+4422868e King of the Mountain (unreleased)
+8c9819a2 Kool-Aid Man
+a6840736 Lady Bug
+3825c25b Land Battle (unreleased)
+604611c0 Las Vegas Poker & Blackjack
+48d74d3c Las Vegas Roulette
+b4287b95 League of Light (prototype)
+75ee64f6 League of Light (prototype, alt 2)
+19360442 League of Light (prototype, alt)
+2c5fd5fa Learning Fun I: Math Master Factor Fun
+632f6adf Learning Fun II: Word Wizard Memory Fun
+04977992 Lock 'n' Chase
+5c7e9848 Lock 'n' Chase (later version)
+6b6e80ee Loco-Motion
+f3b0c759 Magic Carousel (prototype)
+dab36628 Major League Baseball
+bab638f2 Masters of the Universe II (prototype)
+573b9b6d Masters of the Universe: The Power of He-Man
+ff68aa22 Melody Blaster
+e806ad91 Microsurgeon
+9d57498f Mind Strike!
+a9f1d874 Minehunter (download version)
+94096229 Minehunter (download version, alt?)
+bd731e3c Minotaur (prototype)
+6746607b Minotaur (prototype, v1.1)
+5a4ce519 Minotaur (prototype, v2)
+11fb9974 Mission X
+5f6e1af6 Motocross
+6b5ea9c4 Mountain Madness Super Pro Skiing
+598662f2 Mouse Trap
+0b50a367 Mr. Basic Meets Bits 'n Bytes
+3b636837 Ms. Pac-Man
+bd8a6569 MTE-201 Test Cartridge
+2a77a2fa Mystic Castle (prototype)
+dbab54ca NASL Soccer
+81e7fb8c NBA Basketball
+4b91cf16 NFL Football
+76564a13 NHL Hockey
+7334cd44 Night Stalker
+5ee2cc2a Nova Blast
+e5d1a8d2 Number Jumble (unreleased)
+a21c31c3 Pac-Man (Atarisoft)
+6e4e8eb4 Pac-Man (INTV)
+869b4372 Party Line: Blow Out (unreleased)
+4728c3bd Party Line: Blow Out (unreleased, alt)
+b6a3d4de Party Line: Hard Hat (unreleased)
+f8ef3e5a Party Line: Space Cadet (unreleased)
+169e3584 PBA Bowling
+ff87faec PGA Golf
+d7c5849c Pinball
+9c75efcc Pitfall!
+bb939881 Pole Position
+c51464e0 Popeye
+d8c9856a Q*bert
+f69cbc9f Quest
+c7bb1b0e Reversi
+8910c37a River Raid
+95466ad3 River Raid (prototype)
+243b0812 Robot Rubble (prototype)
+7473916d Robot Rubble (prototype, v1)
+a5e28783 Robot Rubble (prototype, v2)
+867f1941 Rocky & Bullwinckle (unreleased)
+0458a491 Royal Dealer
+47aa7977 Safecracker
+6e0882e7 SameGame & Robots (download version)
+23dc808d Scarfinger (unfinished)
+e9e3f60d Scooby Doo's Maze Chase
+99ae29a9 Sea Battle
+e0f0d3da Sewer Sam
+2a4c761d Shark! Shark!
+ff7cb79e Sharp Shot
+800b572f Slam Dunk Super Pro Basketball
+ba68ff28 Slap Shot Super Pro Hockey
+8f959a6e Snafu
+e73a1e6a Soccer 2 (prototype)
+e8b8eba5 Space Armada
+f95504e0 Space Battle
+4542d593 Space Cunt
+39d3b895 Space Hawk
+bb175383 Space Patrol Teaser Edition
+e98b9163 Space Shuttle (prototype)
+3784dc52 Space Spartans
+a95021fc Spiker! Super Pro Volleyball
+b745c1ca Stadium Mud Buggies
+2deacd15 Stampede
+72e11fca Star Strike
+d5b0135a Star Wars: The Empire Strikes Back
+66d396c0 Stonix (download version)
+3d9949ea Sub Hunt
+b6589e67 Super Chef BT
+7c32c9b8 Super Cobra
+16bfb8eb Super Pro Decathlon
+32076e9d Super Pro Football
+51b82eb7 Super Soccer (unreleased)
+15e88fce Swords & Serpents
+1ecdd51b Tag Along Todd (unfinished)
+1f584a69 Takeover (unreleased)
+03e9e62e Tennis
+3b99b889 The Dreadnaught Factor
+bf4d0e9b The Dreadnaught Factor (prototype)
+ee5f1be2 The Jetsons - Ways With Words
+f3df94e0 Thin Ice
+d6495910 Thin Ice (prototype)
+c1f1ca74 Thunder Castle
+d1d352a0 Tower of Doom
+1ac989e2 Triple Action
+95f97c59 Triple Challenge
+ca447bbd TRON Deadly Discs
+7a558cf5 TRON Maze-A-Tron
+07fb9435 TRON Solar Sailer
+6f23a741 Tropical Trouble
+734f3260 Truckin'
+275f3512 Turbo
+6fa698b3 Tutankham
+f093e801 U.S. Ski Team Skiing
+752fd927 USCF Chess
+f9e0789e Utopia
+a4a20354 Vectron
+6efa67b2 Venture
+f1ed7d27 White Water!
+15d9d27a World Cup Football
+c2063c08 World Series Major League Baseball
+24b667b9 Worm Whomper
+752b73dd Yogi's Frustration (unreleased)
+15c65dc5 Zaxxon
+01efa214 ZZZZZ! Spina the Bee
+""") }
+internal val scvTitles: Map<Long, String> by lazy { titles("""
+2dbdb166 Astro Wars - Invader from Space
+34781de1 Astro Wars II - Battle in Galaxy
+ca965c2b BASIC Nyuumon
+e045884c Boulder Dash
+ea55faed Comic Circus
+f6395385 Doraemon
+ea251664 Dragon Ball - Dragon Dai Hikyou
+5971940f Dragon Slayer
+72dd6031 Elevator Fight
+16d7eb4a Lupin III
+605829bb Mappy
+b2457990 Milky Princess
+b0ffc6e2 Miner 2049er
+5e6a4caf Nebula
+efb4bdcd Nebula (alt)
+5480f522 Nekketsu Kung Fu Road / Kung Fu Road
+cb69903d Pole Position II
+cc4fb04d Pop & Chips
+5b1fb2a8 Professional Wrestling
+4107f03a Punch Boy
+d3d9106c Real Graphic Mahjongg
+84005c4c Shougi Nyuumon
+f49f2085 Sky Kid
+88d3c080 Star Speeder
+56f1c473 Super Baseball
+0c0581c9 Super Golf
+6e7e01b5 Super Sansuu Puter
+8283907c Super Soccer
+590eeefd Super Soccer (alt)
+7f873bfa Ton Ton Ball
+9d9b29db Wheelie Racer
+3ac28fe0 Y² Monster Land
+""") }
+internal val gamepockTitles: Map<Long, String> by lazy { titles("""
+c008102c 1st Pokekon Demo
+b0fd260f Astro Bomber
+cfb3291b Block Maze
+5c3eed48 Pokekon Mahjongg
+1c461f91 Pokekon Reversi
+5d6f7819 Sokoban: Store Keepers
+""") }
+internal val gamecomTitles: Map<Long, String> by lazy { titles("""
+b336e530 Batman & Robin
+eec4e8e3 Castlevania - Symphony of the Night (prototype)
+1a041ff0 Centipede
+884568d1 Duke Nukem 3D
+061e943f Fighters Megamix
+10e4c5cd Frogger
+7e721a84 Game.com Internet
+75d3c8d8 Henry - Match the Sounds Memory Game
+845ed281 Indy 500
+8c512912 Jeopardy!
+496efa62 Lights Out
+d6a65a07 Monopoly
+bd29c844 Mortal Kombat Trilogy
+0e018f6a Quiz Wiz - Cyber Trivia
+0984c7f5 Resident Evil 2
+4d4ad909 Scrabble
+8b4a63f9 Sonic Jam
+b422c5f8 The Lost World - Jurassic Park
+e7fb8fd9 Tiger Casino
+4c13e65b Tiger Web Link
+048347a0 Wheel of Fortune
+b91e2e32 Wheel of Fortune 2
+f894065d Williams Arcade Classics
 """) }
