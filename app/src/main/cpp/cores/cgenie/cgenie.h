@@ -14,6 +14,7 @@
 //   setAnalog 0 and 1 = the two sticks.
 #pragma once
 #include "../../common/ay8910.h"
+#include "../../common/screentext.h"
 #include "../../common/tapewave.h"
 #include "../../common/z80/z80.h"
 #include "../../core_api.h"
@@ -39,6 +40,7 @@ public:
     void mediaEject(int drive) override;
     int mediaActivity() override;
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); }
+    bool translate(const std::string* text, std::string& error) override { m_english = text && m_text.parse(*text, error); return true; }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 
@@ -68,6 +70,9 @@ private:
     Ay8910 m_ay;
     uint8_t m_rom[0x4000] {}, m_font[2][0x800] {};
     std::vector<uint32_t> m_frame;
+    bool m_english = false;             // the screen in English: its letters, changed
+    ScreenText m_text;
+    std::vector<uint8_t> m_letters;
     TapeWave m_tape[2];
     std::vector<int16_t> m_audio;
     float m_hpIn = 0, m_hpOut = 0;

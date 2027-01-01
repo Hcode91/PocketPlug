@@ -267,12 +267,19 @@ void ColourGenieCore::line(int y)
     int cols = std::min<int>(r[1], W / 8), high = (r[9] & 31) + 1, rows = r[6] & 127, top = (H - rows * high) / 2;
     if (!cols || y < top || y >= top + rows * high) return;
     int n = (y - top) / high, ra = (y - top) % high, ma = ((r[12] & 63) << 8 | r[13]) + n * r[1];
+    bool english = m_english && !(m_s.control & 0x20);
+    if (english && y == std::max(top, 0)) {
+        m_letters.resize(size_t(r[1] * rows));
+        for (size_t i = 0; i < m_letters.size(); i++) m_letters[i] = m_s.ram[(((r[12] & 63) << 8 | r[13]) + int(i)) & 0x3fff];
+        m_text.apply(m_letters.data(), r[1], rows);
+    }
     int cursor = (r[14] & 63) << 8 | r[15], mode = r[10] >> 5 & 3;
     bool on = ra >= (r[10] & 31) && ra <= (r[11] & 31) && (mode == 0 || (mode == 2 && m_s.flash & 8) || (mode == 3 && m_s.flash & 16));
     p += (W - cols * 8) / 2;
     const uint8_t* font = m_font[m_german];
     for (int x = 0; x < cols; x++, p += 8) {
         int at = (ma + x) & 0x3fff; uint8_t c = m_s.ram[at];
+        if (english && size_t(n * r[1] + x) < m_letters.size()) c = m_letters[size_t(n * r[1] + x)];
         if (m_s.control & 0x20) {
             const uint32_t map[4] = { bg, pal[8], pal[6], pal[5] };
             for (int i = 0; i < 8; i++) p[i] = map[c >> (6 - (i & 6)) & 3];

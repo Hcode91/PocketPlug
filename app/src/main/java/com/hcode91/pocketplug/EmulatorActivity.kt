@@ -5152,7 +5152,7 @@ class EmulatorActivity : Activity() {
                     paused = true
                     AlertDialog.Builder(this)
                         .setTitle("Translate to English?")
-                        .setMessage(if (machine.id == "eptvglob") Translations.GLOBE else Translations.DISCLAIMER)
+                        .setMessage(Translations.about(machine.id))
                         .setPositiveButton("Turn on") { _, _ -> if (applyTranslation(true)) Translations.set(this, machine.id, true); paused = false }
                         .setNegativeButton("Cancel") { _, _ -> paused = false }
                         .setOnCancelListener { paused = false }

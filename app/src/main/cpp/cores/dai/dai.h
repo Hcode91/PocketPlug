@@ -14,6 +14,7 @@
 #pragma once
 #include "../../common/i8080.h"
 #include "../../common/i8255.h"
+#include "../../common/screentext.h"
 #include "../../common/tapewave.h"
 #include "../../common/tms5501.h"
 #include "../../core_api.h"
@@ -39,6 +40,7 @@ public:
     void mediaEject(int drive) override;
     int mediaActivity() override;
     void memory(std::vector<MemRegion>& out) override { out.push_back({ "ram", m_s.ram, sizeof(m_s.ram) }); }
+    bool translate(const std::string* text, std::string& error) override { m_english = text && m_text.parse(*text, error); return true; }
     bool saveState(std::vector<uint8_t>& out) override;
     bool loadState(const std::vector<uint8_t>& in) override;
 
@@ -63,6 +65,8 @@ private:
     I8255 m_ppi;                            // the DCE bus, with nothing on it
     uint8_t m_rom[0x6000] {}, m_font[0x1000] {};
     std::vector<uint32_t> m_frame;
+    bool m_english = false;             // the screen in English: its letters, changed
+    ScreenText m_text;
     TapeWave m_tape[2];
     std::vector<int16_t> m_audio;
     float m_hp[4] {};

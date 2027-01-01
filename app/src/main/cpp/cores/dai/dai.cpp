@@ -266,9 +266,12 @@ void DaiCore::draw()
         if (colour & 0x80) m_s.pal[colour >> 4 & 3] = colour & 15;
         static const int cells[4] = { 11, 22, 44, 66 }; static const int wide[4] = { 12, 6, 3, 2 };
         int n = cells[res], w = wide[res];
-        uint8_t a = 0, b = 0;
+        uint8_t a = 0, b = 0, row[66];
+        bool english = m_english && (kind & 1) && each;
+        if (english) { for (int i = 0; i < n; i++) { uint16_t q = uint16_t(at - 2 * i); row[i] = q < 0xc000 ? m_s.ram[q] : 0; } m_text.apply(row, n, 1); }
         for (int i = 0; i < n; i++) {
             if (each || !i) { a = next(); b = next(); }
+            if (english) a = row[i];
             for (int j = 0; j < high && y + j < H; j++) {
                 uint32_t* p = &m_frame[size_t((y + j) * W + i * 8 * w)];
                 uint8_t g = kind & 1 ? m_font[a * 16 + j] : a;

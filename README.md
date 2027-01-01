@@ -1469,7 +1469,7 @@ real one). The sound switch mutes; tap the top band for the menu.
 ### EACA Colour Genie and DAI Personal Computer
 
 - Tap the recorder and add tapes. They load and start by themselves, at high speed unless the menu says otherwise.
-- SAVE in BASIC writes to a tape of your own. Many Colour Genie programs are German, most of the DAI's French.
+- SAVE in BASIC writes to a tape of your own. Many Colour Genie programs are German, most of the DAI's French: *Translate to English* in the menu changes their words on the screen (made by AI; the lists are `assets/translations/cgenie.txt` and `dai.txt`). The keys stay the original's: J or O is yes.
 
 ### Compucolor II and Enterprise
 
@@ -1486,7 +1486,7 @@ real one). The sound switch mutes; tap the top band for the menu.
 
 - Add dumps of the whole cartridge chip with its spare bytes: 16.5, 33 or 66 MB, as `.bin` or in a `.zip`.
 - A cartridge first asks for its language. The four keys under the screen run the films.
-- If the sound stutters, the menu has lighter settings for its processor; it also has the television's picture.
+- If the sound stutters, the menu has lighter settings for its processor; it also has the television's picture, and English for the titles in the cartridges' menus (made by AI).
 
 ### Philips CD-i
 

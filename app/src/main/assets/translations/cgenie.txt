@@ -1,0 +1,543 @@
+# English for the German programs of the EACA Colour Genie (format: cpp/common/screentext.h). Translated by AI.
+# what many of them say
+ und |  and
+Weiter mit <RETURN> | Go on with <RETURN>
+<M> Menue | <M> Menu
+<H> Hilfe | <H> Help
+UEBERSETZT VON | COMPILED BY
+Geschrieben von | Written by
+geschrieben von | written by
+GESCHRIEBEN VON | WRITTEN BY
+von Juergen Buchmueller | by Juergen Buchmueller
+VON JUERGEN BUCHMUELLER | BY JUERGEN BUCHMUELLER
+von: Juergen Buchmueller | by: Juergen Buchmueller
+von J. Buchmueller | by J. Buchmueller
+von J.Buchmueller | by J.Buchmueller
+von Harald Boegeholz | by Harald Boegeholz
+von Klaus Weber | by Klaus Weber
+von Udo Gerber | by Udo Gerber
+von Thomas M.Binzinger | by Thomas M.Binzinger
+von TCS | by TCS
+Autor:Thomas | By    Thomas
+geschrieben 1983 von | written in 1983 by
+Druecken Sie (S) um das Spiel zu starten | Press (S) to start the game
+Druecken Sie (S). | Press (S).
+Druecken Sie <S> um zu beginnen | Press <S> to begin
+oder <R> fuer die Rekord Liste. | or <R> for the high scores.
+oder (R) fuer die Rekordliste. | or (R) for the high scores.
+Dr~cken Sie <S> um das Spiel zu starten,dr~cken Sie <H> f~r die H~chstergebnisse | Press <S> to start the game, press <H> for the high scores
+Dr~cken Sie <S> um das Spiel zu starten | Press <S> to start the game
+dr~cken Sie <H> f~r die H~chstergebnisse | press <H> for the high scores
+H~chstergebnisse | High scores
+Neues H~chstergebniss ! | A new high score !
+H~chstergebniss | High score
+Zum Start bitte <S> druecken ! | Press <S> to start !
+Zum Start bitte <RETURN> druecken!! | Press <RETURN> to start !!
+Zum Start <RETURN> druecken | Press <RETURN> to start
+Zum Start <T> oder <J> druecken! | Press <T> or <J> to start!
+Bitte <RETURN> druecken ! | Press <RETURN> please !
+Bitte <RETURN> druecken | Press <RETURN> please
+Bitte RETURN druecken! | Press RETURN please!
+Druecken Sie RETURN | Press RETURN
+Druecken Sie Return | Press Return
+Druecke RETURN | Press RETURN
+Druecke <S> fuer Start ! | Press <S> to start !
+BITTE <S> DRUECKEN | PRESS <S> TO PLAY
+<S> DRUECKEN. | PRESS <S>.
+Bitte druecken Sie eine Taste ! | Press any key please !
+Bitte druecken Sie S | Please press S
+Bitte druecken Sie <S> | Please press <S>
+Bitte druecken Sie | Please press
+Bitte dr~cken Sie | Please press
+Geben Sie Ihren Namen ein: | Enter your name:
+Geben Sie Ihren Namen ein : | Enter your name :
+Bitte geben Sie Ihren Namen ein! | Please enter your name!
+Bitte geben Sie ihren Namen ein! | Please enter your name!
+Geben Sie Ihren Namen | Enter your name
+ein. (max.18 Zeichen) | (up to 18 letters)
+Gib Deinen Namen ein ! | Enter your name !
+GEBEN SIE NUN IHREN NAMEN EIN | NOW ENTER YOUR NAME
+GEBEN SIE IHREN | ENTER YOUR
+NAMEN EIN. | NAME.
+(max 8 Buchstaben) | (up to 8 letters)
+(max 3 Buchstaben), und | (up to 3 letters), and
+(Maximal 18 Buchstaben!) | (18 letters at most!)
+Sie sind unter den 10 Besten ! | You are in the top ten !
+Sie sind unter den 8 Besten. | You are in the top eight.
+Sie sind unter den ersten 5 ! | You are in the top five !
+Sie sind unter den ersten drei ! | You are in the top three !
+GROSSARTIGES ERGEBNIS! | A SPLENDID RESULT!
+Tolles Ergebnis | Great result
+PUNKTE: | SCORE:
+Punkte: | Score:
+Punkte | Score
+Punkten!! | points!!
+ZEIT: | TIME:
+Zeit: | Time:
+JAEGER: | SHIPS:
+ENERGIE | ENERGY
+REKORDPUNKTZAHL: | HIGH SCORE:
+REKORDPUNKTZAHL | HIGH SCORE
+REKORDLISTE | HIGH SCORES
+REKORDE: | RECORDS:
+REKORDE | RECORDS
+REKORD: | RECORD:
+Rekord: | Record:
+Rekorde | Records
+LETZTER SPIELER: | LAST PLAYER:
+Letzter Spieler: | Last player:
+letzter Spieler: | last player:
+bester Spieler: | best player:
+Spielende | Game over
+Geschwindigkeit= | Speed=
+Schwierigkeit= | Difficulty=
+Programmname ? | Program name ?
+PROGRAMMNAME | PROGRAM NAME
+Programmname | Program name
+Ladefehler ! | Load error !
+Ladefehler! | Load error!
+LADEFEHLER | LOAD ERROR
+# Andromeda
+ANDOCKEN | DOCKING
+LEER | EMPTY
+PLATZ | PLACE
+fuer TCG  | for TCG
+fuer TCS  | for TCS
+# Hektik
+fuer Trommeschlaeger Computer Studio | for Trommeschlaeger Computer Studio
+# Motten
+SCHIFFE | SHIPS
+RUNDE | ROUND
+BONUS-SCHIFF | BONUS SHIP
+GESAMT: | TOTAL:
+SCHUESSE : | SHOTS    :
+TREFFER  : | HITS     :
+QUOTE    : | RATE     :
+# Invasion aus dem Weltraum
+Invasion aus dem Weltraum | Invasion from space
+aus dem Weltraum | from space
+Zerstoeren Sie moeglichst viele der     angreifenden Feinde, bevor sie zu nahe  kommen | Destroy as many of the attacking enemies as you can before they come too close.
+Bewegen Sie Ihr Raumschiff mit den      Tasten | Move your spaceship left and right      with
+nach links und rechts. | .
+Feuern Sie Schuesse ab mit | Fire your shots with
+Freiraumschiff bei 5000 Punkten | Extra ship at 5000 points
+S fuer Spielstart | S to start
+R fuer Rekordliste | R for high scores
+I fuer Instruktionen | I for instructions
+I  fuer Instruktionen | I  for instructions
+# Meteor
+Meteo- | Meteor
+riten: | ites:
+Sterne: | Stars:
+Ufo: | UFO:
+# Eagle, Firebird, Helikopter, Netzo
+Ihr Ergebniss ist unter den | Your result is in the top
+Besten des Tages.Bitte geben | of the day. Please enter
+Sie ihre Initialien ein | your initials
+dr~cken Sie <RETURN>. | press <RETURN>.
+TEMPERATUR: | HEAT:
+Besten des Tages. | of the day.
+Sie haben 60 Sekunden Zeit, um ihren | You have 60 seconds to enter
+Namen einzugeben! | your name!
+Sehr gut ,f~r ein Greenhorn! | Very good, for a greenhorn!
+Super !!! Sie haben es geschafft ! | Super !!! You have made it !
+WER DIESES PROGRAMM KOPIERT UND/ODER AN DRITTE WEITERGIBT MUSS MIT ZIVIL- UND/  ODER STRAFRECHTLICHER VERFOLGUNG UND/   ODER SCHADENSERSATZKLAGE RECHNEN! | WHOEVER COPIES THIS PROGRAM OR PASSES IT ON MUST EXPECT PROSECUTION UNDER CIVIL AND/OR CRIMINAL LAW AND/OR A CLAIM FOR DAMAGES!
+VERTRIEB: FA. HEINZ HUEBBEN, | SOLD BY: HEINZ HUEBBEN,
+ABT. SOFTWARE-VERLAG, | SOFTWARE PUBLISHING,
+pr~sentiert ein | presents a
+Programm! | program!
+Benzin: | Fuel  :
+Weg: | Way:
+um zu spielen | to play
+f~r die H~chstergebnisse! | for the high scores!
+willkommen zu Thomas | welcome to Thomas
+Ich gratuliere ! | Congratulations !
+Ihr Ergebnis ist unter den 16 Besten des Tages ! | Your result is in the top 16 of the day !
+Bitte geben Sie ihren Namen ein. | Please enter your name.
+Sie k~nnen Buchstaben mit der "~" Taste zur~cknehmen,und wenn Sie fertig sind,dr~cken Sie bitte die Taste "RETURN" | You can take letters back with the "<-" key, and when you are done, please press "RETURN"
+Gratuliere! Wie ist ihr Name? | Well done! What's your name?
+# Frog
+Frosch gerettet. | Frog rescued.
+Fr~sche: | Frogs:
+Hervorragend ! | Excellent !
+Sie haben die | You did round
+-te Runde geschafft. | .
+Aber nun wird es schwieriger. | But now it gets harder.
+Sie erhalten einen Bonus-Frosch. | You get a bonus frog.
+Dr~cken Sie <S> f~r Spielstart. | Press <S> to start the game.
+Beenden Sie das Spiel mit <BRK>. | End the game with <BRK>.
+Thomas Schmidt f~r | Thomas Schmidt for
+# Saug
+Das TCS-PROGRAMM SAUG wird nun geladen!! | The TCS PROGRAM SAUG is being loaded!!
+Die besten Sauger des heutigen Tages >>> | Today's best suckers >>>
+(J)oysticks oder (T)astatur | (J)oysticks or keyboard (T)
+SIE HABEN RUNDE | YOU HAVE ROUND
+~BERSTANDEN | BEHIND YOU
+UND BEKOMMEN EINEN SAUGER GRATIS !! | AND GET AN EXTRA SUCKER FREE !!
+# Scuttle
+KONTOLISTE | ACCOUNTS
+DIEBE: | THIEF:
+BEUTE: | LOOT:
+# Spaceman, Pac Boy, Mampfman, Glueckspilz
+---Weiter mit 'RETURN'--- | ---Go on with 'RETURN'---
+Dieses Programm unterstuetzt VIDEO+ | This program supports VIDEO+
+SONDERSPIELE | EXTRA GAMES
+FEHLER | ERROR
+# U-Boot-Jagd
+      mit  |       with
+U-BOOT-JAGD | U-BOAT HUNT
+Sie sind Kommandant eines Zerstoerers | You are the captain of a destroyer
+und Sie haben den Auftrag, moeglichst | and your orders are to sink as many
+viele der U-Boote zu vernichten!! | of the U-boats as you can!!
+Den Highscore haelt | The high score is held by
+SIE HABEN DEN HIGHSCORE GEBROCHEN, | YOU HAVE BEATEN THE HIGH SCORE,
+# Tausendfuss, Kaefer
+ZUM SPIELBEGINN S DRUECKEN | PRESS S TO START THE GAME
+# Colour Schach
+VERSION APRIL 1983          AUF DER GRUNDLAGE VON SARGON II | VERSION APRIL 1983          BASED ON SARGON II
+AUF DER GRUNDLAGE VON SARGON II | BASED ON SARGON II
+BITTE WAEHLEN SIE: | PLEASE CHOOSE:
+EIN NEUES SPIEL BEGINNEN (S), | BEGIN A NEW GAME (S),
+EIN SCHACHPROBLEM LOESEN (P)? | SOLVE A CHESS PROBLEM (P)?
+IHRE FARBE (W,S)? | WHITE/BLACK(W,S)?
+SPIELSTUFE (0-6)? | PLAY LEVEL (0-6)?
+WER ZIEHT (W,S)? | TO MOVE   (W,S)?
+ZUG-NUMMER (NN)? | MOVE NO.   (NN)?
+GEGNER | RIVAL
+SCHACHMATT | CHECKMATE
+PATT | DRAW
+Colour Schach | Colour Chess
+Colour - SCHACH | Colour - CHESS
+(N)eues Spiel, | (N)ew game,
+(D)emonstrationsspiel, | (D)emonstration game,
+(L)aden von Kassette oder | (L)oad from cassette or
+(E)ingabe einer Position? | (E)nter a position?
+Wollen Sie Weiss (W) oder Schwarz (S)? | Do you want White (W) or Black (S)?
+Bitte geben Sie Ihren Namen ein (max. 5  Zeichen) : | Please enter your name (up to 5 letters) :
+Schach-Matt in | Checkmate in
+Alles richtig (J/N)? | All correct (J/N)?
+Schwierigkeitsgrad (0-3) | Difficulty level   (0-3)
+Wer ist am Zug? | Whose move?
+Zugnummer? | Move no.?
+Zug fehlerhaft | Illegal move
+Neue Eingabe | Try again
+Schach | Check
+Patt | Draw
+# Superhirn
+Wieviele Farben (max.8/min.2) | Number of cols. (max.8/min.2)
+Wieviele Spielrunden | How many rounds
+Wieviele Positionen (max. | How many places (max.
+Moegliche Kombinationen: | Possible combinations:
+Taste | Key
+Zug Nr.: | Move no:
+Versuch | Try
+Falsche Anzahl von Positionen | Wrong number of places
+Falsche Farben in versuchtem Code | Wrong colours in the code tried
+Alle Versuche verbraucht ! | No tries left !
+Der Code war: | The code was:
+Sie haben mir fehlerhafte Informationen gegeben ! Neuer Versuch. | You have given me wrong information ! Let's try again.
+Sie haben | You needed
+Versuche gebraucht | tries
+Ihr Code | Your code
+Computer raet: | Computer says:
+Schwarz,Weiss | Black,White
+Ich habe alle Versuche verbraucht. MeineCPU muss ihren schlechten Tag haben ! | I have used up all my tries. My CPU must be having a bad day !
+Ich habe es in | I did it in
+Zuegen geschafft ! | moves !
+Endstand: | Result:
+Mensch   : | Human    :
+Ergebnis: C.: | Result:   C.:
+Farbe   Abk. | Colour  Key
+SCHWARZ | BLACK
+WEISS | WHITE
+ROT | RED
+GRUEN | GREEN
+GELB | YELLOW
+PURPUR | PURPLE
+BRAUN | BROWN
+# Life
+Bei diesem Spiel von John Horton Conway werden Steine nach Regeln veraendert : | In this game by John Horton Conway      pieces change by rules :
+Ein Stein stirbt, wenn | A piece dies if
+weniger als 2 oder mehr als 3 andere aufseinen 8 Nachbarfeldern stehen... | fewer than 2 or more than 3 others are  on the 8 squares around it...
+Ein Stein entsteht, wenn | A piece is born if
+genau 3 Steine ein Leerfeld umgeben... | exactly 3 are around an empty square...
+Ein Stein ueberlebt, wenn | A piece survives if
+ihn 2 oder 3 andere Steine umgeben... | 2 or 3 others are around it...
+Die ~ ~ ~ ~ Tasten bewegen den Cursor | The arrow keys move the cursor
+Leertaste setzt und CLEAR loescht Steine | SPACE sets, CLEAR removes pieces
+SHIFT CLEAR loescht den Bildschirm | SHIFT CLEAR clears the screen
+A...G setzt gegebene Figuren | A...G sets ready-made figures
+RETURN startet und BREAK unterbricht    das Spiel.... | RETURN starts and BREAK stops the game..
+Leertaste | Space bar
+# Software-Schutz
+Software-Schutz fuer Colour-Genie | Copy protection for Colour Genie
+Dieses Programm liest ein Maschinen-    programm von Kassette ein und schreibt  davon beliebig viele Kopien in einem    geschuetzten Format. | This program reads a machine code program from cassette and writes as many copies of it as you like in a protected format.
+Programm wird geladen ... | Loading the program ...
+Speicher zu klein! | Not enough memory!
+(N)eues Band einlesen | (N)ew tape to read
+(K)opie anfertigen | ma(K)e a copy
+Kopie wird geschrieben ... | Writing the copy ...
+wird geladen | is loading
+# System Copy
+Mit diesem Programm koennen BASIC-      Programme im SYSTEM-Format mit ROM-     Autostart kopiert werden. Das zu ko-    pierende BASIC-Programm wird mit dem    CLOAD-Befehl geladen und kann mit | This program copies BASIC programs in the SYSTEM format, so that they start by themselves. Load the BASIC program with CLOAD; then you can
+1.) SAVE  (auf F4) geschrieben, bzw. | 1.) write it with SAVE (on F4) or
+2.) LOAD? (auf F3) auf Checksum- | 2.) test it for checksum errors with
+Error getestet | LOAD? (on F3).
+werden. |
+# Basicode
+EINLESEN EINER BASICODE KASSETTE | READ A BASICODE CASSETTE
+SCHREIBEN EINER BASICODE KASSETTE | WRITE A BASICODE CASSETTE
+ABBRECHEN VON (LOAD) ODER (SAVE) | STOP (LOAD) OR (SAVE)
+BASICODE AKTIV | BASICODE ON
+PROGRAMM ABGEBROCHEN | PROGRAM STOPPED
+ZU WENIG SPEICHERPLATZ VORHANDEN | NOT ENOUGH MEMORY
+NAECHSTE ZEILE UEBERSETZEN | TRANSLATE THE NEXT LINE
+LEERTASTE  : | SPACE BAR  :
+DURCHLAUFEND UEBERSETZEN | TRANSLATE WITHOUT STOPPING
+LINKSPFEIL : | LEFT ARROW :
+ZEILE NICHT UEBERSETZEN | DON'T TRANSLATE THIS LINE
+UEBERZETZUNG ABBRECHEN | STOP THE TRANSLATION
+# Colour BASIC Compiler, Super-BASIC
+(S) UEBERSETZTES PROGRAMM STARTEN | (S) START THE COMPILED PROGRAM
+(B) ZURUECK INS BASIC | (B) BACK TO BASIC
+(A) UEBERSETZTES PROGRAMM AUFZEICHNEN | (A) RECORD THE COMPILED PROGRAM
+DER UEBERSETZ-VORGANG KANN MIT "NAME" | TO START COMPILING, TYPE "NAME"
+GESTARTET WERDEN. |
+(LIEGT AUCH AUF TASTE "F3") | (ALSO ON THE KEY "F3")
+KEIN BASIC-PROGRAMM IM SPEICHER | NO BASIC PROGRAM IN MEMORY
+RECHTSCHREIBE-FEHLER | SYNTAX ERROR
+FEHLERHAFTE FOR/NEXT ANWENDUNG | WRONG USE OF FOR/NEXT
+FALSCHE ZEILENNUMMER | WRONG LINE NUMBER
+IN ZEILE | IN LINE
+FALSCHE VARIABLE | WRONG VARIABLE
+ZU WENIG SPEICHERPLATZ | NOT ENOUGH MEMORY
+UEBERSETZUNGSVORGANG BEENDET | COMPILING FINISHED
+LAENGE DES MASCHINENPROGRAMMS : | LENGTH OF THE MACHINE CODE :
+LAENGE DES BASICPROGRAMMS : | LENGTH OF THE BASIC CODE :
+DURCHGANG NR. 1 (TEXTZUSAMMENFASSUNG) | PASS NO. 1 (COLLECTING THE TEXT)
+DURCHGANG NR. 2 (UEBERSETZUNG) | PASS NO. 2 (TRANSLATION)
+DURCHGANG NR. 3 (SPRUNGANWEISUNGEN) | PASS NO. 3 (JUMPS)
+Das Programm kann mit <NAME> | The program can be compiled
+uebersetzt werden! | with <NAME>!
+(Liegt auch auf F3) | (Also on F3)
+Durchgang Nr. 1 (Variablen) | Pass no. 1 (variables)
+Durchgang Nr. 2 (Compilierung) | Pass no. 2 (compiling)
+Durchgang Nr. 3 (Spruenge) | Pass no. 3 (jumps)
+Kein Basic-programm im Speicher | No BASIC program in memory
+Sprung zu einer nicht-existenten Zeile | Jump to a line that isn't there
+in Zeile | in line
+Rechtschreibfehler | Syntax error
+Zu wenig Speicherplatz | Not enough memory
+Fehlerhafte FOR/NEXT Anwendung | Wrong use of FOR/NEXT
+Falsche Variable | Wrong variable
+Uebersetzung beendet! | Compiling finished!
+Laenge des BPGs | BASIC length
+Laenge des MPGs | Code length
+S - Programm starten | S - Start program
+B - Zum Basic | B - To BASIC
+A - Programm aufzeichnen | A - Record the program
+Kassette Bereit | Cassette ready
+Compiliert durch SUPER-BASIC | Compiled with SUPER-BASIC
+Software Verlag | Software Publisher
+# BASIC Packer
+Zuwenig Speicher | Not enough memory
+1 - Entpacken | 1 - Unpack
+2 - Kuerze (ohne REMs) | 2 - Shorten (no REMs)
+3 - Kuerze (mit REMs) | 3 - Shorten (with REMs)
+4 - Packe (ohne REMs) | 4 - Pack (no REMs)
+5 - Packe (mit REMs) | 5 - Pack (with REMs)
+6 - Renumeriere | 6 - Renumber
+7 - Verschiebe | 7 - Move
+Fehlerhafter Funktionsaufruf | Wrong function call
+Fertig | Done
+Nicht definierte Zeile | Undefined line
+Programmlaenge: | Program length:
+Syntaxfehler | Syntax error
+# BASIC +5
+Der Zeichensatz: | The letters:
+Der Basic-Befehl: | The BASIC command:
+schreibt N$ auf die | writes N$ at the
+PLOT-Position  X,Y. | PLOT place  X,Y.
+Die Farbe wird mit | The colour is set with
+Max. zwanzig Zeichen | Up to twenty letters
+passen in eine Zeile | fit into a line
+Der neue Befehl: | The new command:
+fuellt ein Rechteck | fills a rectangle
+mit den Eckpunkten | with the corners
+der Farbe C aus. | in the colour C.
+SAVE'd den Speicher | SAVEs the memory
+von XX bis YY mit | from XX to YY with
+Einsprung-Adresse ZZ | the entry address ZZ
+als SYSTEM-Kassette. | as a SYSTEM cassette.
+Der Name wird | You are asked for
+gesondert abgefragt. | the name later.
+Start, Ende und die | start, end and the
+Einsprung-Adresse | entry address
+werden angezeigt. | are shown.
+und der 5. Befehl: | and the 5th command:
+wirkt wie ein INPUT | works like an INPUT
+aber zum Speicher | but into memory
+Zeichen ab Adresse | letters from address
+nun viel Erfolg mit | good luck now with
+den neuen Befehlen | the new commands
+Name   von  bis  Entry | Name   from to   Entry
+# Colour demo
+Falsch, richtig ist | Wrong, the answer is
+Richtig!!!! | Correct!!!
+Gegeben sei die quadratische Gleichung | Take the quadratic equation
+Unkosten von Januar bis Dezember/tsd. | Costs, January to December/thou.
+chste Leistung durch modernste Technik | Best performance by modern technology
+- 16K ROM mit erweitertem Microsoftbasic | - 16K ROM with extended Microsoft BASIC
+- schnelle Graphik | - fast graphics
+- 128 frei definierbare Zeichen | - 128 letters of your own
+- 16 leuchtende Farben | - 16 bright colours
+- Maximal 50 Zeichen X 28 Zeilen/Page | - Up to 50 letters X 28 lines/page
+- Monitor oder TV (farbig/SW) | - Monitor or TV (colour/b&w)
+- eingebaute Schnittstelle seriell | - built-in serial port
+- eingebaute Schnittstelle parallel | - built-in parallel port
+# Colrot, Colour Design
+Farbe oben : | Colour top :
+Farbe unten: | Colour low :
+Anzahl: | Number:
+Texteingabe | Enter text
+1. TITEL (10 Zeichen) | 1. TITLE (10 letters)
+2. SUBSCRIPT (10 Zeichen) | 2. SUBSCRIPT (10 letters)
+3. TEXT (max. 492 Zeichen) | 3. TEXT (max. 492 letters)
+akt. Farbe: | colour now:
+das darf ja wohl nicht wahr sein !? | that can't be true, can it !?
+MAXIMALER X-WERT ? | LARGEST X VALUE ?
+MAXIMALER Y-WERT ? | LARGEST Y VALUE ?
+# Grafik-Editor
+Um den Grafik-Inhalt zu laden. bitte ein | To load the picture, please type
+< RUN >  eingeben ! | < RUN > !
+EDITOR fuer hochaufloesende GRAPHIK | EDITOR for high resolution GRAPHICS
+Mit Hilfe dieses Programms kann der | With this program you can freely
+Bildschirm in hochaufloesender Graphik | design the screen in high resolution
+in einfacher Weise frei gestaltet wer- | in a simple way.
+den. Es stehen 159x96 Bildpunkte zur | You have 159x96 points, and these
+Verfuegung, sowie die Farben : | colours :
+mit denen jeder Bildpunkt gesetzt werdenkann . Die Gestaltung des Bildschirms | for every point. Commands help you to design the screen.
+wird durch Subkommandos erleichtert bzw.unterstuetzt. |
+Weitere Erklaerungen folgen. Bitte eine | More to follow. Please press any
+Taste druecken | key.
+Sie koennen den Bildschirmspeicherinhaltin REM-Zeilen schreiben und auch aus | You can write the picture into REM      lines and read it back from
+REM-Zeilen auslesen, um die Graphik zu | REM lines, to change the picture
+einem spaeteren Zeitpunkt noch einmal zuaendern oder zur Betrachtung hervorzu- | later on or to look at it again.
+holen. |
+Geben Sie bitte ein, ob Sie ... | Please say whether you want to ...
+Inhalt aus REM-Zeilen lesen | read it from REM lines
+Inhalt aus Bildspeicher lesen | read it from the screen
+neuen Start | start afresh
+Der Bildschirmspeicher ist jetzt fuer | The screen is ready for
+Sie bereit. | you now.
+Gleich kann's losgehen ! | It's about to begin !
+Befehl richtig | Command correct
+GITTER | GRID
+Gitterkonstanten : | Grid sizes :
+Abstand hor.  (2-80) od. 0 | Step hor.   (2-80) or 0
+Abstand vert. (2-48) od. 0 | Step vert.  (2-48) or 0
+Obere linke Ecke d. Rechtecks liegt an | The rectangle's upper left corner is at
+der Cursor-Position. | the cursor.
+Bitte Seiten angeben: | Please give the sides:
+vert. Laenge (1-96) | height (1-96)
+Ruecksprung in GRAFIK-EDITOR mit | Back to the GRAFIK-EDITOR with
+REM-Zeilen save-bereit. | REM lines ready to save.
+Mit  R U N  starten ! | Start with  R U N !
+# Zeicheneditor Plus
+ZEICHEN EDITOR | LETTER EDITOR
+letzter Plot: | last plot:
+Kreismitte  : | Centre      :
+Drehen | Turn
+Spiegeln | Mirror
+Copy von (0..F,0..7) | Copy from (0..F,0..7)
+Befehlstabelle : | Commands :
+A> Auffuellen | A> Fill
+B> Basic-DATA Zeilen | B> BASIC DATA lines
+D> Drehen | D> Turn
+F> Farbe | F> Colour
+G> Gitter | G> Grid
+I> Invers | I> Invert
+K> Kreis | K> Circle
+M> Mittelpunkt | M> Centre
+N> Plotte nach | N> Plot to
+S> Spiegeln | S> Mirror
+V> Plot von | V> Plot from
+P> Punch SYSTEM-Kasette | P> Write SYSTEM tape
+T> Text mit SCREEN-Editor erstellen | T> Make text with the SCREEN editor
+Erzeugung von DATA Zeilen.... | Making the DATA lines....
+Bitte warten Sie einen Moment. | Please wait a moment.
+SYSTEM-Kassette schreiben. | Write a SYSTEM cassette.
+NAME (6 Zeichen) ? | NAME (6 letters) ?
+KASSETTE FERTIG ??? (RETURN) | CASSETTE READY ??? (RETURN)
+Speichervorgang beendet. | Saving finished.
+(1) Text,Farbe&def. Zeichen abspeichern. | (1) Save text, colours and letters.
+(2) Neues Bild editieren. | (2) Edit a new picture.
+Programmkennung (2 Zeichen):? | Program mark (2 letters):?
+Bufferadresse in HEX eingeben : | Enter buffer address in HEX :
+# Super-Grafik
+Ein Produkt der | A product of
+Wir gratulieren zum Kauf dieses ausser- gewoehnlichen Mathematikprogramms, mit  dem Sie zum einen beliebige Funktionen  zeichnen, zum anderen Wertetabellen, In-tegrale, Ableitungen, Nullstellen und   vieles mehr berechnen koennen. | Congratulations on buying this unusual maths program. It draws any function you like, and works out tables of values, integrals, derivatives, zeros and much more.
+Evtl. Fragen richten Sie bitte an: | If you have questions, write to:
+Super-Grafik-Haupt-Menue | Super-Grafik main menu
+<D> Drucken: | <D> Print:
+<H> Hohe Geschwindigkeit | <H> High speed
+<N> Niedrige Geschwindigkeit | <N> Low speed
+<G> Druck des gesamten Bildes | <G> Print the whole picture
+<F> Druck der eigentlichen Funktion | <F> Print the function alone
+<R> File lesen | <R> Read file
+<S> File schreiben | <S> Write file
+<C> Aktuelle Seite loeschen (mit A auch Fkt) | <C> Clear this page (with A: function too)
+<U> Umblaettern  (Aktuelle Seite: | <U> Turn the page (this page is:
+<K> Koordinatensystem festlegen | <K> Set the coordinate system
+<Z> Funktion zeichnen | <Z> Draw a function
+<B> Funktionswerte berechnen | <B> Work out values
+Bitte waehlen Sie durch Druck einer Taste! | Please choose by pressing a key!
+Das Koordinatensystem wird bewegt durch | The coordinate system is moved by
+gleichzeitiges Druecken der Leer- und der | pressing the space bar together with an
+Pfeiltasten.Die Beschriftung wird durch | arrow key. The labels are moved by
+Druecken der Pfeiltasten bewegt.Durch die | pressing the arrow keys alone. The
+Tasten <1>, <e> oder <P> fuer Pi wird die | keys <1>, <e> or <P> for pi change the
+Beschriftung der X-Achse veraendert. | labels of the X axis.
+Die Linie wird bewegt durch gleichzeitiges | The line is moved by pressing the
+Druecken der Leertaste und den Pfeiltasten. | space bar together with an arrow key.
+nach Loslassen wird der entsprechende | When you let go, the value there is
+Funktionswert berechnet und ausgegeben. | worked out and shown.
+Eingabe der Parameter | Entering the parameters
+Eingabe des Streckungsfaktors: | Enter the stretching factor:
+in X-Richtung zwischen | along X between
+in Y-Richtung zwischen | along Y between
+Einschraenkung des Definitionsbereiches | Limit the range of X
+Eingabe der Schrittweite: | Enter the step:
+Moegliche Werte sind 1,2,4 oder 8.Dies | Possible values are 1,2,4 or 8. This
+bedeutet,dass nur jeder 1.2.4.oder 8.Wert | means only every 1st,2nd,4th or 8th value
+berechnet wird;alle dazwischen liegenden | is worked out; those in between are
+werden linear interpoliert. | filled in on a line.
+Moegliche Werte liegen zwischen 1 und 9; | Possible values are 1 to 9;
+dies bedeutet,dass nur jede 1.bis 9.Bild- | only every 1st to 9th column of the
+schirmspalte bearbeitet wird. | screen is worked on.
+Darstellungarten: | Ways to draw:
+Es werden einzelne Punkte gesetzt | Single points are drawn
+Die Punkte werden zu Linien verbunden | The points are joined by lines
+Lineare Darstellung in beide Richtungen | Linear in both directions
+Logarithmische Darst. in beide Richt. | Logarithmic in both directions
+Log. Darstellung nur in X-Richtung | Logarithmic along X only
+Log. Darstellung nur in Y-Richtung | Logarithmic along Y only
+Irgendwelche Druckeroptionen? (J/N) | Any printer options? (J/N)
+Berechnung einzelner Funktionswerte | Working out single values
+KOPIEREN VON WELCHER SEITE ? | COPY FROM WHICH PAGE ?
+Zu wenig Speicherplatz fuer Zeichenketten! | Not enough memory for strings!
+vorhanden! | there already!
+Weiter:J/N | Go on:J/N
+# RS-232, Uhrcop
+RS-232 Treiberprogramm | RS-232 driver program
+Bitte stellen Sie Ihren Drucker auf | Please set your printer to
+30 Zeichen pro sek. ein. | 30 letters a second.
+Programm & Dokumentation sind | The program and its manual are
+Urheberrechtlich registriert ! | protected by copyright !
+WARNUNG ! | WARNING !
+# Zeichensaetze
+Neue Zeichensaetze fuer das COLOUR-GENIE | New letter sets for the COLOUR GENIE
+Die neuen Zeichensaetze belegen ca. 8 K-Byte RAM. Sie weden mit PRINT CHR$(0)...CHR$(7) eingeschaltet. | The new letter sets take about 8 KB of RAM. PRINT CHR$(0)...CHR$(7) turns them on.
+Sie belegen dann die definierbaen Zeichen von 160 bis 255 | They then use the letters of one's own from 160 to 255;
+d.h. es sind noch 32 andere Zeichen fuereigene Eingaben frei. | 32 others are still free for your own.
+Der CHAR-Mode mussimmer auf 1 bleiben. | The CHAR mode must always stay at 1.

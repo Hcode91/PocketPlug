@@ -1,4 +1,4 @@
-**New in 1.60.0** (everything since 1.16.0)
+**New in 1.61.0** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -90,7 +90,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 
 **EACA Colour Genie EG2000** (1982)**, DAI Personal Computer** (1980)**, Compucolor II** (1977) **and Enterprise 64 and 128** (1985)
 
-- Four home computers with their keyboards and a pad with the keys you choose. Tapes and disks start by themselves; saving to tapes and disks. Many Colour Genie programs are German and most of the DAI's French.
+- Four home computers with their keyboards and a pad with the keys you choose. Tapes and disks start by themselves; saving to tapes and disks. Many Colour Genie programs are German and most of the DAI's French; *Translate to English* in the menu changes their words on the screen (made by AI, so it may contain mistakes).
 - Need MAME's cgenie.zip, dai.zip, compclr2.zip, ep64.zip, ep128.zip, and ep64_exdos.zip for disks.
 - Tested on a PC with MAME's tapes and disks for them; most of them start.
 
@@ -101,7 +101,7 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 
 **Nikko digiBLAST** (2005)
 
-- The silver handheld for cartoons and games. No system files: add cartridge dumps. Films with sound, the Atari games and the cartridges' memory work.
+- The silver handheld for cartoons and games. No system files: add cartridge dumps. Films with sound, the Atari games and the cartridges' memory work. The menu can show the titles in English (made by AI); the films stay in Italian or Spanish.
 - Tested on a PC with six cartridges. It asks a lot of the phone; the menu has lighter settings.
 
 **Commodore CDTV** (1991)
@@ -411,6 +411,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.60.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.61.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

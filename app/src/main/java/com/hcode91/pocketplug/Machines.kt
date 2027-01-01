@@ -229,7 +229,7 @@ private val RX78_SETUP = listOf(
 )
 private val CGENIE_SETUP = listOf(
     "Tap the recorder and add tapes (.cas .wav or .zip). They load and start by themselves at high speed.",
-    "Most games ask something first: many are German, and J is yes. The menu changes what the pad presses; games use the joystick or the arrow keys.",
+    "Most games ask something first: many are German, and J is yes. The menu has Translate to English (made by AI, so it may contain mistakes). The menu changes what the pad presses; games use the joystick or the arrow keys.",
 )
 private val C16_SETUP = listOf(
     "Tap the recorder and add games: .prg .tap .t64 .d64 .g64, and cartridges as .crt, .bin or the .zip of their chips.",
@@ -254,7 +254,7 @@ private val CRVISION_SETUP = listOf(
 )
 private val DAI_SETUP = listOf(
     "Tap the recorder and add tapes (.wav or .zip). They load and start by themselves at high speed.",
-    "Many programs are French: O is yes, N is no.",
+    "Many programs are French: O is yes, N is no. The menu has Translate to English (made by AI, so it may contain mistakes).",
 )
 private val EP_SETUP = listOf(
     "Tap the drive and add disks (.img or .zip; they need exdos13.rom from ep64_exdos.zip) or cartridges (.bin .rom).",
@@ -1985,7 +1985,7 @@ object Machines {
             setup = listOf(
                 "Add cartridge dumps: .bin files of 16.5, 33 or 66 MB with their spare bytes, or a .zip of them. The whole chip, as it was read.",
                 "A cartridge first asks for its language: the cross chooses, A takes it. The keys under the screen run the films.",
-                "It's a fast machine to copy. If sound stutters, the menu has lighter settings.",
+                "The menu has English for the titles (made by AI). It's a fast machine to copy. If sound stutters, the menu has lighter settings.",
             ),
         ),
         MachineDef(

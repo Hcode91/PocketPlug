@@ -1,0 +1,197 @@
+# English for the French programs of the DAI Personal Computer (format: cpp/common/screentext.h). Translated by AI.
+# Biorythme
+*** CALCUL DU BIORYTHME *** | *** BIORHYTHM CALCULATOR ***
+CE PROGRAMME INFORME LE DEMANDEUR | THIS PROGRAM TELLS THE USER
+DES JOURS QUI LUI SONT FAVORABLES | WHICH DAYS ARE FAVOURABLE
+OU DEFAVORABLES | OR UNFAVOURABLE
+SOUS LES ASPECTS SUIVANTS: | IN THE FOLLOWING RESPECTS:
+INTELLECTUEL - (BLEU) | INTELLECTUAL - (BLUE)
+EMOTIONNEL - (ROSE) | EMOTIONAL - (PINK)
+PHYSIQUE - (VERT) | PHYSICAL - (GREEN)
+IL FOURNIT LES COURBES SINUSOIDALES DE VARIATION | IT DRAWS THE SINE CURVES OF THEIR CHANGES
+A PARTIR DE LA DATE INDIQUEE COMME POINT DE DEPART | FROM THE DATE GIVEN AS THE STARTING POINT
+VOTRE NOM S'IL VOUS PLAIT | YOUR NAME PLEASE
+DATE DE NAISSANCE (JJ,MM,AAAA) | DATE OF BIRTH (DD,MM,YYYY)
+DATE DE DEPART BIORYTHME(JJ,MM,AAAA) | BIORHYTHM START DATE (DD,MM,YYYY)
+<N> POUR NOUVEAU DEMANDEUR | <N> FOR ANOTHER PERSON
+<D> POUR NOUVEAU DEPART | <D> FOR A NEW START
+<C> POUR MOIS SUIVANT | <C> FOR THE NEXT MONTH
+JANV. | JAN.
+FEVR. | FEB.
+MARS | MAR.
+AVRIL | APRIL
+MAI | MAY
+JUIN | JUNE
+JUIL. | JULY
+AOUT | AUG.
+OCTOBRE | OCTOBER
+EMOTIONNEL | EMOTIONAL
+INTELLECTUEL | INTELLECTUAL
+PHYSIQUE | PHYSICAL
+=FAVORABLE,<->=DEFAV. | =GOOD DAY, <->=BAD DAY
+VU ? | OK ?
+# Dessin
+MISE EN RES. EN VUE DROITE OU FILL | KEPT FOR A LINE OR A FILL
+JE NE PEUX PAS CLIGNOTER:REVOIR COLORG | I CAN'T BLINK: CHECK COLORG
+PROGRAMME DE DESSIN. | DRAWING PROGRAM.
+DESSIN GUIDE PAR UN CURSEUR. | DRAW BY MOVING A CURSOR.
+DEPLACEMENT DU CURSEUR: | MOVING THE CURSOR:
+FLECHE A GAUCHE POUR DEPLACEMENT A GAUCHE, | LEFT ARROW     TO MOVE LEFT,
+-   - DROITE  -        -      - DROITE, | RIGHT     -         -     RIGHT,
+-   EN HAUT   -        -      VERS LE HAUT, | UP        -         -     UP,
+-   -  BAS    -        -      -    -  BAS. | DOWN      -         -     DOWN.
+POUR TRACER UN POINT: | TO DRAW A POINT:
+TAPER D          ENTRER LE CODE COULEUR. | TYPE D, THEN ENTER THE COLOUR CODE.
+POUR TRACER UNE DROITE: | TO DRAW A STRAIGHT LINE:
+POSITIONNER LE CURSEUR A UNE EXTREMITE, | PUT THE CURSOR AT ONE END,
+TRACER LE POINT DE LA COULEUR DE LA DROITE, | DRAW A POINT IN THE COLOUR OF THE LINE,
+DEPLACER LE CURSEUR A L'AUTRE EXTREMITE, | MOVE THE CURSOR TO THE OTHER END,
+TAPER L. | TYPE L.
+POUR TRACER UN RECTANGLE PLEIN (FILL) : | TO DRAW A FILLED RECTANGLE :
+MEME METHODE QUE CI-DESSUS ,MAIS TAPER F. | THE SAME WAY AS ABOVE, BUT TYPE F.
+POUR UN TRACE CONTINU,AU PAS A PAS, | TO DRAW STEP BY STEP WITHOUT A BREAK,
+VERS LE HAUT OU VERS LE BAS: | UP OR DOWN:
+DEPLACER LE CURSEUR EN APPUYANT SUR SHIFT; | MOVE THE CURSOR WHILE PRESSING SHIFT;
+LE TRACE SERA DE LA COULEUR ENTREE AVEC LE DERNIER DOT. | THE LINE HAS THE COLOUR ENTERED WITH THE LAST DOT.
+ENTRER COLORG:REG.0,REG.1,REG.2,REG.3 | ENTER COLORG:REG.0,REG.1,REG.2,REG.3
+ENTRER LE MODE | ENTER THE MODE
+VOULEZ-VOUS LE TRACE D'UNE GRILLE GUIDE ? | DO YOU WANT A GUIDE GRID ? (O=YES)
+LARGEUR D'UN CARREAU EN DOTS | WIDTH OF A SQUARE IN DOTS
+TROP GRAND | TOO LARGE
+COORDONNEES POINT INFERIEUR GAUCHE DE LA GRILLE (XI,YI) | LOWER LEFT CORNER OF THE GRID (XI,YI)
+COORDONNEES POINT SUPERIEUR DROIT (XS,YS) | UPPER RIGHT CORNER (XS,YS)
+COULEUR = | COLOUR =
+# Demonstration graphique
+DEMONSTRATION GRAPHIQUE DAI | DAI GRAPHICS DEMONSTRATION
+Bon appetit...... | Enjoy your meal..
+Voici le menu.........Service 15% compris | Here is the menu......15% service included
+'2,4,6' Mode graphique ou redepart debut meme programme | '2,4,6' Graphics mode, or the same program again
+'TAB'Pour autre jeu de couleurs | 'TAB' for other colours
+'RETURN' Pour animation | 'RETURN' to animate
+'A'Pour interrupion programme | 'A' to stop the program
+Pour reprendre:'T' pour continuer a tracer-'RETURN' pour animation | To go on: 'T' to keep drawing - 'RETURN' to animate
+Pour reprendre:'T' pour continuer a tracer-'RETURN' pour ani | To go on: 'T' to keep drawing - 'RETURN' to animate
+mation |
+'BARRE D'ESPACE' Pour autre  programme | 'SPACE BAR' for another program
+Pour l'animation,une fois le mouvement commence, | For the animation: once it has begun to move,
+pour accelerer,presser  'RETURN' autant de fois qu'il faut | press 'RETURN' as often as you like to speed it up
+On peut uiliser 'REPT' | You can use 'REPT'
+Est-ce bien vu ? | Have you seen it ?
+Quel programme choisissez-vous ? | Which program do you choose ?
+Nombre de cotes | Number of sides
+NOMBRE DE COTES | NUMBER OF SIDES
+La spirale se realise  en reliant de n en n (Pas) les rayons | The spiral joins, every n (step), the spokes
+d'un polygone imaginaire de N cotes..OK? | of an imaginary polygon of N sides..OK?
+Le point de depart est au milieu de l'ecran et en haut; les | The start is at the top, in the middle of the screen; the
+autres,sur les rayons imaginaires,de n en n, | others on the imaginary spokes, every n,
+se rapprochent progressivement du centre selon la valeur du | come closer to the centre step by step, by the value of the
+'multiplicateur rayon' | 'spoke multiplier'
+La spirale se realise  en reliant de n en n (Pas) les | The spiral joins every n-th (step) of the
+La spirale se realise | The spiral is drawn
+en reliant de n en n (Pas) | by joining, every n (step),
+les rayons d'un polygone imaginaire de N cotes | the spokes of an imaginary polygon of N sides
+Le point de depart est au milieu de l'ecran et en haut | The start is at the top, in the middle of the screen
+les autres,sur les rayons imaginaires,de n en n, | the others on the imaginary spokes, every n,
+se rapprochent progressivement du centre | come closer to the centre step by step
+selon la valeur du 'multiplicateur rayon' | by the value of the 'spoke multiplier'
+Ce multiplicateur est egal,pour chaque rayon, | This multiplier is, for each spoke,
+a sa longueur divisee par celle du precedent | its length divided by that of the one before
+Multiplicateur rayon | Spoke multiplier
+Pas = | Step=
+Angle de decalage en grades | Turning angle in gradians
+Liste des programmes disponibles : | List of the programs :
+'A' Lignes | 'A' Lines
+'K' Rectangles pleins | 'K' Filled rectangles
+'L'        -   vides | 'L' Empty rectangles
+'C' Elliptique 1 | 'C' Elliptic 1
+'D' Elliptique 2 | 'D' Elliptic 2
+'G' Polygone | 'G' Polygon
+'H' Spirale | 'H' Spiral
+'I' Polygones concentriques de rayons decroissants | 'I' Concentric polygons, smaller and smaller,
+decales par rotation autour du centre | each turned a little around the centre
+'J' Parallelepipedes | 'J' Parallelepipeds
+Drucken <O/N> ? | Print <O/N> ?
+Diese linien drucken <O/N> ? | Print these lines <O/N> ?
+Bisheriges Gesamtbild | Whole picture so far
+# Lewis Carroll
+Ce programme tire les conclusions | This program draws the conclusions
+d'un groupe defini de premisses | from a given set of premises
+Entree des donnees | Entering the data
+Classe generale | General class
+Liste des attributs terminee par <STOP> | List of attributes, end with <STOP>
+Construction de la table des relations- | Building the table of relations -
+liste des premisses terminee par <STOP> | list of premises, end with <STOP>
+Types d'entree (X et Y =No des attributs) | Ways to enter (X and Y = numbers of attributes)
+Tout X(ou NON X) est Y(ou NON Y) | Every X(or NOT X) is Y(or NOT Y)
+Aucun X(ou NON X) n'est Y(ou NON Y) | No X(or NOT X) is Y(or NOT Y)
+Quelque X(ou NON X) est Y(ou NON Y) | Some X(or NOT X) is Y(or NOT Y)
+Hypotheses contradictoires | Contradictory premises
+ERREUR | ERROR
+# Morpion
+======= Jeu de MORPION ======== | ======= CONNECT FOUR =========
+Jeu de MORPION | CONNECT FOUR
+Tirage au sort du premier joueur | Drawing lots for the first player
+A vous de jouer , No de colonne S.V.P. | Your turn, column number please
+Un instant , je prepare le jeu | One moment, I'm setting up the game
+Un nombre entre 1 et 7 SVP | A number from 1 to 7 please
+Colonne deja complete ; Rejouez | Column already full ; play again
+Colonne deja complete | Column already full
+Rejouez | Again
+A moi de jouer , un instant,je reflechis | My turn, one moment, I'm thinking
+Je joue en | I play in
+Egalite ; vous vous defendez bien | A draw ; you defend yourself well
+Egalite | A draw
+vous vous defendez bien | you defend yourself well
+OK vous avez gagne | OK, you have won
+Desole,je joue en | Sorry, I play in
+Et JE GAGNE | And I WIN
+OBJECTIF : aligner 4 PIONS | GOAL : 4 PIECES IN A ROW
+VOUS | YOU
+# Chasse sous-marine
+CHASSE SOUS-MARINE | SUBMARINE HUNT
+VOULEZ-VOUS LES REGLES DU JEU | RULES OF THE GAME (OUI=YES)
+DEGRE DE DIFFICULTE (0 A 3) | DIFFICULTY LEVEL   (0 TO 3)
+POINT DE DEPARTX= | STARTING POINT X=
+POINT DE DEPART | STARTING POINT
+SONAR (S), TIR (T), DEPLACEMENT (D) | SONAR (S), FIRE (T), MOVE (D)
+ERREUR... | ERROR...
+DISTANCE SONAR : | SONAR DISTANCE :
+POSITION ACTUELLE X= | PRESENT POSITION X=
+COORDONNEES D'ARRIVEE | WHERE TO GO
+PAS D'ECHO SONAR. DISTANCE SUPERIEURE A 90 MILES | NO SONAR ECHO. IT IS MORE THAN 90 MILES AWAY
+COORDONNEES DE L'OBJECTIF : | COORDINATES OF THE TARGET :
+PORTEE MAXIMALE : 65 MILES. | LONGEST RANGE : 65 MILES.
+SOUS-MARIN COULE. BRAV0!... | SUBMARINE SUNK. BRAVO!...
+UNE AUTRE PARTIE ? | ANOTHER GAME ?
+OBJECTIF MANQUE !!! | TARGET MISSED !!!
+LE SOUS-MARIN RIPOSTE.... | THE SUB FIRES BACK....
+ECHO SONAR D'UNE TORPILLE. | SONAR ECHO OF A TORPEDO.
+JE SUIS DESOLE ... VOUS ETES COULE... | I'M SORRY ... YOU HAVE BEEN SUNK...
+LA TORPILLE VOUS A MANQUE... | THE TORPEDO MISSED YOU...
+LE SOUS-MARIN ATTAQUE .... | THE SUBMARINE ATTACKS ....
+VOUS ETES A BORD D'UN NAVIRE CHASSEUR DE SOUS MARINS. | YOU ARE ON BOARD A SUBMARINE HUNTER.
+LA CHASSE SE DEROULE DANS UNE MER DE 150 MILES SUR 150 | THE HUNT TAKES PLACE IN A SEA OF 150 BY 150 MILES
+ET D'UNE PROFONDEUR QUI EST DE : | WITH A DEPTH OF :
+0 POUR LE NIVEAU DE DIFFICULTE  0 | 0 AT LEVEL OF DIFFICULTY  0
+POUR LE NIVEAU DE DIFFICULTE | AT LEVEL OF DIFFICULTY
+TAPEZ C SI BIEN COMPRIS | TYPE C IF UNDERSTOOD
+ON DISPOSE DE 3 COMMANDES: | YOU HAVE 3 COMMANDS:
+Sonar DONNE LA DISTANCE REELLE DU SOUS MARIN | Sonar GIVES THE TRUE DISTANCE OF THE SUB
+(PORTEE MAXI 90 MILES) | (RANGE 90 MILES)
+Tir PERMET DE LANCER UNE TORPILLE DE PORTEE MAXI 65 MILES | Tir (FIRE) LAUNCHES A TORPEDO, RANGE 65 MILES
+SI ON LUI TIRE DESSUS LE SOUS-MARIN RIPOSTE ET CHANGE DE | IF FIRED AT, THE SUBMARINE FIRES BACK AND CHANGES
+Z INDIQUE LA PROFONDEUR POUR LES NIVEAUX 1,2,3 | Z IS THE DEPTH AT LEVELS 1,2,3
+LE SOUS-MARIN PEUT ATTAQUER SI LE BATEAU EST TROP PRES | THE SUBMARINE MAY ATTACK IF THE SHIP IS TOO CLOSE
+TAPEZ C SI VOUS AVEZ COMPRIS | TYPE C IF YOU UNDERSTAND
+LA GRILLE DE GAUCHE SCHEMATISE LA SURFACE | THE GRID ON THE LEFT SHOWS THE SURFACE
+LE SOUS MARIN SE TROUVE A LA VERTICALE | THE SUBMARINE IS STRAIGHT BELOW
+DU POINT COMMUN AUX DIFFERENTS CERCLES TRACES | THE POINT WHERE THE CIRCLES CROSS
+PAR LE RADAR | DRAWN BY RADAR
+LA GRILLE DE DROITE REPRESENTE UNE COUPE EN PROFONDEUR | THE GRID ON THE RIGHT IS A CUT THROUGH THE DEPTH
+LA LIGNE HORIZONTALE TRACEE PAR LE RADAR EST LA | THE LEVEL LINE DRAWN BY THE RADAR IS THE
+LIGNE DE PROFONDEUR DU SOUS-MARIN (COMPTEE A PARTIR DU HAUT) | DEPTH OF THE SUBMARINE (COUNTED FROM THE TOP)
+SUR LES 2 GRILLES:GRADUATIONS DE 10 EN 10 | BOTH GRIDS: ONE MARK FOR EVERY 10
+COLLISION AVEC LE SOUS-MARIN | COLLISION WITH THE SUBMARINE
+# Premier
+FOND = | BACK =
+TEXTE = | TEXT  =
