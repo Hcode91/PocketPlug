@@ -98,6 +98,8 @@ PYLIB = obj/prosystem/libprosystem.so
 PYSRC = $(shell find $(CPP)/third_party/prosystem $(CPP)/third_party/libretro_api -type f)
 HALIB = obj/hatari/libhatari.so
 MGLIB = obj/mgba/libmgba.so
+GXLIB = obj/glk/libglulxe.so
+GXSRC = $(shell find $(CPP)/third_party/glk -type f)
 MGSRC = $(shell find $(CPP)/third_party/mgba $(CPP)/third_party/libretro_api -type f)
 HASRC = $(shell find $(CPP)/third_party/hatari $(CPP)/third_party/libretro_api -type f)
 UESRC = $(shell find $(CPP)/third_party/uae $(CPP)/third_party/libretro_api -type f)
@@ -156,6 +158,10 @@ $(BELIB): $(BESRC) blastem/CMakeLists.txt
 $(NSLIB): $(NSSRC) nestopia/CMakeLists.txt
 	cmake -S nestopia -B obj/nestopia -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/nestopia -j8
+
+$(GXLIB): $(GXSRC) glk/CMakeLists.txt
+	cmake -S glk -B obj/glk -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/glk -j8
 
 $(MGLIB): $(MGSRC) mgba/CMakeLists.txt
 	cmake -S mgba -B obj/mgba -DCMAKE_BUILD_TYPE=Release > /dev/null

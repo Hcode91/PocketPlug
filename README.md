@@ -217,6 +217,8 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech CreatiVision (1982) | `crvision` | 6502A @ 2 MHz, TMS9929A, SN76489A | All 22 cartridges start; two players, keyboard, save states. No tape or printer |
 | DAI Personal Computer (1980) | `dai` | 8080A @ 2 MHz, TMS5501, AM9511, stereo sound | Eight tapes load and start; saving to tape, save states |
 | Nikko digiBLAST (2005) | `digiblast` | S3C2410 (ARM920T) @ 200 MHz, NAND cartridges, CS43L43 | Six cartridges run: their language menus, films with sound, Asteroids and Centipede; cartridge memory, save states. Heavy for older phones |
+| Glulx, interactive fiction (1999) | `glulx` | Glulxe with RemGlk, in a process of its own; windows, links, pictures, timers | Glulxe's own test programs pass; goes on where you left it. No sound |
+| GamePark GP32 (2001) | `gp32` | Samsung S3C2400 (ARM920T up to 133 MHz), 8 MB, SmartMedia card | All 31 cards tried start; what games write to their card is kept, save states |
 | Nintendo Game Boy (1989) | `gameboy` | mGBA: LR35902 @ 4.19 MHz, cartridge boards with batteries and clocks; also as a Super Game Boy, Game Boy Color or Advance | 1,105 of the 1,110 cartridges in MAME's list start; RetroAchievements (casual), save states. No Game Boy Camera lens, tilt or rumble |
 | Nintendo Game Boy Color (1998) | `gbcolor` | mGBA: SM83 @ 8.39 MHz | Tried with Game Boy cartridges; RetroAchievements (casual), save states |
 | Nintendo Game Boy Advance (2001) | `gba` | mGBA: ARM7TDMI @ 16.78 MHz, its own BIOS if there's none | Tried with test programs; RetroAchievements (casual), save states |
@@ -854,6 +856,8 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech CreatiVision | `crvision` | `crvision.u20` (crvision.zip) | 2 KB | `c3c590c6` |
 | DAI Personal Computer | `dai` | `dai.bin`, `dai00.bin`, `dai01.bin`, `dai02.bin`, `dai03.bin`, `nch.bin` (dai.zip) | 8 KB, 4 KB each | `ca71a7d5`, `fa7d39ac`, `cb5809f2`, `03f72d4a`, `c475c96f`, `a9f5b30b` |
 | Nikko digiBLAST | `digiblast` | No BIOS: games only | - | - |
+| Glulx | `glulx` | none needed | | |
+| GamePark GP32 | `gp32` | `gp32166m.bin` (gp32.zip). Optional: `gp32157e.bin` | 512 KB each | `4548a840` (`b1e35643`) |
 | Nintendo Game Boy | `gameboy` | none needed. Optional: `dmg_boot.bin` (gameboy.zip), `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 256, 1,792 bytes | `59c8598e`, `779ea374`, `f741807d` |
 | Nintendo Game Boy Color | `gbcolor` | none needed. Optional: `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 1,792 bytes | `779ea374`, `f741807d` |
 | Nintendo Game Boy Advance | `gba` | none needed. Optional: `gba.bin` (gba.zip) | 16 KB | `81977335` |
@@ -1510,6 +1514,17 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Tap the drive and add disks (`.ccvf`; `.img`). Their menus start by themselves; on a disk without one the Enterprise lists its files, and a name without `.COM` starts a program.
 - *Disks...* has the second drive and empty disks. The Enterprise's are formatted, the Compucolor's want `INI CD0:NAME 04` in its FCS first.
 - The Enterprise's joystick is the built-in one; the menu changes it to one that was plugged in, and adds 384 KB. Cartridges (`.bin`) go in the same way.
+
+### Glulx (interactive fiction)
+
+- Add story files (`.ulx`, `.gblorb`, `.blb`), also in a `.zip`. Many are free: see the Interactive Fiction Database, `ifdb.org`.
+- Type, or tap a verb and then a word in the story. HELP or ABOUT explains most stories. Hold a paragraph to copy it, pinch to size the letters.
+- Leaving needs no saving. SAVE asks for a name and RESTORE shows the list.
+
+### GamePark GP32
+
+- Add card images (`.smc`), also in a `.zip`. A card starts its game by itself; the menu can show the GP32's own menu instead.
+- If a game stutters, choose a lighter speed in the menu.
 
 ### Nintendo Game Boy, Game Boy Color and Game Boy Advance
 

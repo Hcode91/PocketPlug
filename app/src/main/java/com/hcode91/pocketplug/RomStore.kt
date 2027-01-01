@@ -202,9 +202,9 @@ object RomStore {
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
             if (m.cartDs && cc == null && lc == null) return@map Cart(f, f.nameWithoutExtension, dsId(f), false)
-            val crc = if (m.skin == Skin.DIGIBLAST && cc == null && lc == null) f.name.hashCode().toLong() and 0xffffffffL else cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
+            val crc = if ((m.skin == Skin.DIGIBLAST || m.id == "gp32") && cc == null && lc == null) f.name.hashCode().toLong() and 0xffffffffL else cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
             val title = m.knownCarts[crc]
-            Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
+            Cart(f, title ?: (if (m.skin == Skin.STORY) StoryFile(f).title else "").ifEmpty { f.nameWithoutExtension }, crc, title != null)
         }.sortedBy { it.title.lowercase() }
 
     // ---- Arduboy: a .hex, or an .arduboy archive that may hold an FX game's data ----
@@ -315,11 +315,12 @@ object RomStore {
             if (m.skin == Skin.MASTER_SYSTEM && (data.size < 0x2000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "gg", "nes", "md", "gen", "32x"))) { rejected++; return }
             if (m.skin == Skin.GENESIS && (data.size < 0x4000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sms", "gg", "nes", "32x"))) { rejected++; return }
             if (m.skin == Skin.GAME_BOY && (data.size < (if (m.id == "gba") 0x400 else 0x4000) || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sav", "srm", "ips", "bps", "ups", "gg", "sms", "nes") + (if (m.id == "gba") setOf("gb", "gbc") else setOf("gba")))) { rejected++; return }
+            if (m.skin == Skin.STORY && StoryFile.machine(data) != m.id) { rejected++; return }
             val ardu = m.skin == Skin.ARDUBOY
             if (ardu && !(data.size > 200 && (isZip(data) || data.take(64).firstOrNull { it > 32 } == ':'.code.toByte()))) { rejected++; return }
             val crc = CRC32().apply { update(data) }.value
             if (crc in have) { dup++; return }
-            var base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').ifBlank { "cart" }
+            var base = (if (m.skin == Skin.STORY) StoryFile.titleIn(data) else "").ifBlank { name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.') }.ifBlank { "cart" }
             base = base.replace(Regex("[^A-Za-z0-9 _().-]"), "_")
             val ext = if (!ardu) "bin" else if (isZip(data)) "arduboy" else "hex"
             var f = File(dir, "$base.$ext")
@@ -386,15 +387,16 @@ object RomStore {
                     // (an .arduboy is a zip as well: it's told by its info.json, whatever the file is called)
                     if (files == null || (isZip(magic) && files.any { it.first.lowercase() == "info.json" })) addCart(name, tmp.readBytes()) else handleArduboy(name, files)
                 }
-                m.skin == Skin.DIGIBLAST -> {
-                    // dumps of up to 66 MB: they go from one file to the other in pieces
+                m.skin == Skin.DIGIBLAST || m.id == "gp32" -> {
+                    val gp = m.id == "gp32" // (a card: 16.5 to 132 MB, usually after a header of 1 KB)
+                    // dumps of up to 132 MB: they go from one file to the other in pieces
                     val part = File(dir, ".part")
                     fun take(name: String, ins: java.io.InputStream) {
                         var n = 0L
                         FileOutputStream(part).use { o -> val b = ByteArray(1 shl 18); while (n <= m.cartMaxSize) { val r = ins.read(b); if (r < 0) break; o.write(b, 0, r); n += r } }
-                        val base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().+-]"), "_").ifBlank { "cartridge" }
+                        val base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _(),.+-]"), "_").ifBlank { "cartridge" }.let { b -> if (gp) gp32Titles.firstOrNull { it.replace(Regex("[^A-Za-z0-9 _(),.+-]"), "_").equals(b, true) }?.replace(Regex("[^A-Za-z0-9 _(),.+-]"), "_") ?: b else b }
                         val f = File(dir, "$base.bin")
-                        if (n < 0x1000000 || n > m.cartMaxSize || n % 528 != 0L) { rejected++; part.delete() }
+                        if (n < 0x840000 || n > m.cartMaxSize || (if (gp) n % 16896 != 0L && n % 16896 != 1024L else n < 0x1000000 || n % 528 != 0L)) { rejected++; part.delete() }
                         else if (f.exists()) { dup++; part.delete() }
                         else { move(part, f); added += base; progress("Added ${added.size}…") }
                     }
@@ -404,7 +406,7 @@ object RomStore {
                             val e = z.nextEntry ?: break
                             if (e.isDirectory || e.name.substringAfterLast('/').startsWith(".")) continue
                             if (e.name.endsWith(".zip", true)) { if (depth < 2) unpack(object : java.io.FilterInputStream(z) { override fun close() {} }, depth + 1) }
-                            else if (e.name.substringAfterLast('.').lowercase() in setOf("bin", "nand", "rom", "dmp")) take(e.name, z)
+                            else if (e.name.substringAfterLast('.').lowercase() in (if (gp) setOf("smc", "bin") else setOf("bin", "nand", "rom", "dmp"))) take(e.name, z)
                         }
                     }
                     if (isZip(magic)) tmp.inputStream().buffered(1 shl 16).use { unpack(it, 0) } else tmp.inputStream().use { take(queryName(ctx, uri) ?: "cartridge.bin", it) }

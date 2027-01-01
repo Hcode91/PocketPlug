@@ -829,7 +829,7 @@ class MainActivity : Activity() {
         }
         row.addView(button("Add games", biosReady && carts.isEmpty()) { startImport(m) })
         row.addView(View(this), LinearLayout.LayoutParams(dp(10), 1))
-        row.addView(button("☁", false) { showCloudMenu(m, games = m.roms.isEmpty()) })
+        if (m.skin != Skin.STORY) row.addView(button("☁", false) { showCloudMenu(m, games = m.roms.isEmpty()) })
         c.addView(row)
         return c
     }
@@ -875,6 +875,7 @@ class MainActivity : Activity() {
 
     /** Starts a machine, first fetching what it keeps in the cloud. false: it starts later (or not). */
     private fun launchEmu(i: Intent, m: MachineDef, cart: java.io.File?, finishAfter: Boolean = false): Boolean {
+        if (m.skin == Skin.STORY && cart != null) { startActivity(i.setClass(this, StoryActivity::class.java)); if (finishAfter) finish(); return true }
         if (m.id == "telnet") { startActivity(Intent(this, TelnetActivity::class.java)); return true } // no machine to emulate: it has a screen of its own
         if (!CloudSession.needs(this, m, cart)) { startActivity(i); return true }
         val status = TextView(this).apply { setPadding(dp(24), dp(20), dp(24), dp(8)); textSize = 15f; text = "Connecting…" }

@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { STORY, CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -62,6 +62,12 @@ private val MSX_SETUP = listOf(
     "The pad is the joystick and the cursor keys with SPACE at once, which suits most games. The fourth small key chooses other keys for a game.",
     "Many games start with SPACE, F1 or a number: PAD / KEYS changes between the pad and the keyboard.",
     "What a game saves on its disk is kept beside it: your .dsk file isn't changed.",
+)
+
+private val STORY_SETUP = listOf(
+    "Add a story file and tap it. Most are free: the Interactive Fiction Database (ifdb.org) lists thousands.",
+    "Type what to do, such as look, north or take lamp, or tap a verb and then a word in the story. HELP or ABOUT explains most stories.",
+    "Leave at any time: it goes on from the same place.",
 )
 
 private val PALM_SETUP = listOf(
@@ -2064,6 +2070,24 @@ object Machines {
             knownCarts = gameBoyTitles,
             cartFolders = true,
             setup = listOf("Add your Game Boy dumps (.gb .bin .zip). gameboy.zip with the boot ROM is optional: it adds the logo that scrolls down at the start.") + GB_TIPS,
+        ),
+        MachineDef(
+            id = "gp32",
+            title = "GamePark GP32",
+            subtitle = "2001: Korea's open handheld, with games on memory cards you could write yourself. Add card images (.smc, also inside a .zip): each starts by itself. What a game saves on its card is kept, save states, "
+                + "held sideways or upright. Most games are Korean, several are in English (MAME set: gp32)",
+            chip = "Samsung S3C2400 (ARM920T, up to 133 MHz), 8 MB, 320 x 240 in 65,536 colours",
+            region = "Korea, Europe",
+            year = "2001",
+            roms = listOf(RomSpec("gp32166m.bin", 0x80000L, 0x4548a840L), RomSpec("gp32157e.bin", 0x80000L, 0xb1e35643L, optional = true)),
+            skin = Skin.GAME_BOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x8500000,
+            setup = listOf(
+                "Import MAME's gp32.zip for the firmware, then add card images (.smc or .zip).",
+                "The GP32 takes some seconds to read a card: the game starts by itself after its menu. Most games want START or A on their title.",
+                "With a gamepad A is A, B is B, L and R are the shoulders. If a game stutters, the strip over the picture opens a menu with lighter settings.",
+            ),
         ),
         MachineDef(
             id = "gba",
@@ -7009,6 +7033,20 @@ object Machines {
             year = "1969",
             roms = emptyList(),
             skin = Skin.TELNET,
+        ),
+        MachineDef(
+            id = "glulx",
+            title = "Glulx (interactive fiction)",
+            subtitle = "The text adventures written since 1999 for a computer that only exists as a description, most of them with Inform: read, and type or tap what to do. Add story files (.ulx .gblorb, also inside a .zip). "
+                + "Pictures, links, menus, a page you can size, and every story goes on where you left it. No BIOS files needed. Runs on Glulxe",
+            chip = "Glulx virtual machine, 32 bits (Glulxe)",
+            region = "Worldwide",
+            year = "1999",
+            roms = emptyList(),
+            skin = Skin.STORY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 256L shl 20,
+            setup = STORY_SETUP,
         ),
         MachineDef(
             id = "beos",

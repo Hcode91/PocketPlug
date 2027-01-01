@@ -34,6 +34,14 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <!-- interactive fiction: the interpreters keep their state in globals, so each start has a process of its own -->
+        <activity
+            android:name=".StoryActivity"
+            android:exported="false"
+            android:process=":story"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity android:name=".StoryAgain" android:exported="false" android:noHistory="true" />
         <!-- the mainframe behind the PLATO terminal, while it is open -->
         <service android:name=".PlatoHostService" android:exported="false" android:process=":plato" />
         <!-- achievements, read-only, for game tracker apps -->

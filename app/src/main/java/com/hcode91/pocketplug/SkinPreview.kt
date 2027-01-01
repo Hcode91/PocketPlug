@@ -105,7 +105,7 @@ object SkinPreview {
         Skin.GENESIS -> ClassicConsoleView(ctx, true, 640, 576)
         Skin.MSX_HOME -> MsxHomeView(ctx, 640, 480, m.id == "hbf1xv")
         Skin.PALM -> PalmView(ctx, m.id)
-        Skin.GAME_BOY -> when (m.id) { "gba" -> GameBoyView(ctx, GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
+        Skin.GAME_BOY -> when (m.id) { "gp32" -> GameBoyView(ctx, GameBoyView.GP32, 320, 240); "gba" -> GameBoyView(ctx, GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)
@@ -128,6 +128,7 @@ object SkinPreview {
         Skin.FM_TOWNS -> TownsView(ctx)
         Skin.PLATO -> PlatoView(ctx)
         Skin.TELNET -> TelnetView(ctx)
+        Skin.STORY -> StoryText(ctx, 0, StoryLook(ctx)).apply { content(org.json.JSONObject(StoryActivity.SAMPLE)) }
         Skin.BEOS_PC -> BeosView(ctx)
         Skin.PHONE_PAD -> stack(ctx, tv(ctx) to 0.85f, PhonePadView(ctx) to 0.8f)
         Skin.TV_CONSOLE -> stack(ctx, tv(ctx) to 0.85f, Arcade3dConsoleView(ctx) to 0.42f, Arcade3dPadView(ctx) to 0.5f)

@@ -356,6 +356,25 @@ Java_com_hcode91_pocketplug_Native_freebsdDisk(JNIEnv* env, jclass, jstring disc
 extern "C" JNIEXPORT jint JNICALL
 Java_com_hcode91_pocketplug_Native_beosProgress(JNIEnv*, jclass) { return s_beosPercent; }
 
+// ---- interactive fiction (third_party/glk) ----
+
+extern "C" int pp_glulxe_api(int argc, char** argv, int in, int out);
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_hcode91_pocketplug_Native_story(JNIEnv* env, jclass, jstring, jobjectArray args, jint in, jint out)
+{
+    std::vector<std::string> s;
+    for (jsize i = 0; i < env->GetArrayLength(args); i++) {
+        jstring a = (jstring)env->GetObjectArrayElement(args, i);
+        s.push_back(jstr(env, a));
+        env->DeleteLocalRef(a);
+    }
+    std::vector<char*> v;
+    for (std::string& x : s) v.push_back(&x[0]);
+    v.push_back(nullptr);
+    return pp_glulxe_api((int)s.size(), v.data(), in, out);
+}
+
 // ---- RetroAchievements (common/retroach.h) ----
 
 static jobjectArray toArray(JNIEnv* env, const std::vector<std::string>& v)

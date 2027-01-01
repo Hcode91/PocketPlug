@@ -680,7 +680,7 @@ class EmulatorActivity : Activity() {
                     if (img != null && Native.mediaInsert(handle, d, img.absolutePath) == null && d == 3) v.discLabel = townsDisks.label(f)
                 }
             }
-            Skin.TELNET -> finish() // played in TelnetActivity
+            Skin.TELNET, Skin.STORY -> finish() // played in TelnetActivity, StoryActivity
             Skin.PLATO -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 val v = PlatoView(this).apply {
@@ -1357,16 +1357,17 @@ class EmulatorActivity : Activity() {
             }
             Skin.GAME_BOY -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                val v = GameBoyView(this, if (machine.id == "gba") GameBoyView.ADVANCE else if (machine.id == "gbcolor") GameBoyView.COLOUR else GameBoyView.GREY, width, height).apply {
+                val v = GameBoyView(this, if (machine.id == "gp32") GameBoyView.GP32 else if (machine.id == "gba") GameBoyView.ADVANCE else if (machine.id == "gbcolor") GameBoyView.COLOUR else GameBoyView.GREY, width, height).apply {
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
                     label = if (cartFile != null) title.toString() else null
                 }
                 gameBoy = v
                 if (machine.id == "gameboy") Native.setOption(handle, 1, prefs.getInt("gb_shades", 0))
-                Native.setOption(handle, 2, prefs.getInt("${machine.id}_ghost", 0)); Native.setOption(handle, 3, prefs.getInt("${machine.id}_dull", 0)); Native.setOption(handle, 4, prefs.getInt("gba_sun", 5))
+                if (machine.id == "gp32") { Native.setOption(handle, 1, prefs.getInt("gp32_cpi", 3)); Native.setOption(handle, 2, 1 - prefs.getInt("gp32_menu", 0)); if (cartFile != null) Native.mediaInsert(handle, 1, gpOwner().absolutePath) }
+                else { Native.setOption(handle, 2, prefs.getInt("${machine.id}_ghost", 0)); Native.setOption(handle, 3, prefs.getInt("${machine.id}_dull", 0)); Native.setOption(handle, 4, prefs.getInt("gba_sun", 5)) }
                 setContentView(v)
-                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+                if (cartFile != null && machine.id != "gp32") raGameFile(java.io.File(paths.last()))
             }
             Skin.GAME_GEAR -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
@@ -1729,6 +1730,9 @@ class EmulatorActivity : Activity() {
         if (machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
+    /** the GP32's own memory, with its settings: one for all its cards */
+    private fun gpOwner() = java.io.File(java.io.File(filesDir, "saves/gp32").apply { mkdirs() }, "gp32.eeprom")
+
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
 
     private fun realTime() = getSharedPreferences("settings", MODE_PRIVATE).getBoolean("realtime_${machine.id}", true)
@@ -1754,7 +1758,7 @@ class EmulatorActivity : Activity() {
         if (beos != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 2, "") }; return }
         if (ds != null && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, 0, dsSaveFile().absolutePath) }; return }
         if ((nixie != null || machine.id == "cutepet") && handle != 0L) { synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }; return }
-        if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, saveChipSlot, saveChipFile().absolutePath); if (mascotIn > 0) Native.mediaSave(handle, 1, mascotFile(mascotIn).absolutePath) }; return }
+        if (hasSaveChip && handle != 0L) { synchronized(coreLock) { Native.mediaSave(handle, saveChipSlot, saveChipFile().absolutePath); if (machine.id == "gp32") Native.mediaSave(handle, 1, gpOwner().absolutePath); if (mascotIn > 0) Native.mediaSave(handle, 1, mascotFile(mascotIn).absolutePath) }; return }
         if ((pet == null && !livePet) || handle == 0L) return
         if (synchronized(coreLock) { Native.saveState(handle, liveFile().absolutePath) }) {
             // time not yet fast-forwarded (app left mid catch-up) still counts next time
@@ -5415,7 +5419,12 @@ class EmulatorActivity : Activity() {
                     .show()
             }
         }
-        if (gameBoy != null) {
+        if (gameBoy != null && machine.id == "gp32") {
+            val names = listOf(2 to "faster, for a fast phone", 3 to "normal", 4 to "lighter", 5 to "lightest"); val cpi = prefs.getInt("gp32_cpi", 3)
+            items += "Speed of its processor: ${names.firstOrNull { it.first == cpi }?.second}..." to { townsMenu("Speed of its processor", names.map { (n, s) -> (if (n == cpi) "● " else "") + s.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt("gp32_cpi", n).apply(); synchronized(coreLock) { Native.setOption(handle, 1, n) }; Unit } }) }
+            val mn = prefs.getInt("gp32_menu", 0)
+            items += (if (mn == 1) "Starts with: the GP32's own menu (tap to go straight to the game)" else "Starts with: the game (tap for the GP32's own menu, restarts)") to { prefs.edit().putInt("gp32_menu", 1 - mn).apply(); if (mn == 0) recreate() }
+        } else if (gameBoy != null) {
             if (machine.id == "gameboy") {
                 val on = listOf("a Game Boy", "a Super Game Boy, with borders and colours where the game has them", "a Game Boy Color", "a Game Boy Advance"); val key = "gb_on_${cartFile?.name}"; val now = prefs.getInt(key, 0)
                 items += "Played on: ${on[now].substringBefore(',')}... (restarts)" to { townsMenu("Play this game on", on.mapIndexed { i, n -> (if (i == now) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt(key, i).apply(); recreate() } }) }

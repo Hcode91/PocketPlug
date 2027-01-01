@@ -1,6 +1,6 @@
-**New in 1.63.0** (everything since 1.16.0)
+**New in 1.64.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx, the GamePark GP32, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -87,6 +87,19 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The Commodores before and after the C64, with their own keyboards and drives. Cartridges, tapes, disks and programs start by themselves, and you can save to disks of your own. Run on VICE.
 - Need MAME's c16p.zip, plus4p.zip, pet2001n.zip, pet4016.zip and pet8032.zip; for disks c1541.zip or c1551.zip, and c4040.zip and c8050.zip for the PETs.
 - Tested on a PC: 16 cartridges, 4 disks and a tape on the Plus/4, 7 tapes and some 17 disks on the PETs. The PET 4032 is drawn after photos of the other two.
+
+**Glulx: interactive fiction** (1999)
+
+- The text adventures written since 1999, most of them with Inform. Add story files (.ulx, .gblorb, also zipped) and read. Thousands are free, on ifdb.org for one.
+- Type what to do, or don't: tap a verb such as LOOK AT, then a word in the story. Compass buttons, links you can tap, pictures, menus and the windows stories open.
+- A page to read on: paper, night, green or amber, three kinds of letters, sized by pinching. A keyboard on the second screen of dual-screen handhelds, and gamepad controls.
+- Every story goes on from where you left it. SAVE and RESTORE keep places of your own, and a move can be taken back.
+- Runs on Glulxe. Tested on a PC with one game (A Thing of Wretchedness) and the interpreter's own test programs, which all pass. No sound yet.
+
+**GamePark GP32** (2001)
+
+- Korea's open handheld with its memory cards. Add card images (.smc, also zipped): each starts by itself after the GP32 has read the card, which takes some seconds. What games save on their card is kept.
+- Needs MAME's gp32.zip. Tested on a PC: all 31 cards tried start, and most were seen playing. Most of them are in Korean. On slower phones the menu has lighter settings.
 
 **Nintendo Game Boy** (1989)**, Game Boy Color** (1998) **and Game Boy Advance** (2001)
 
@@ -465,6 +478,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.63.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.64.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

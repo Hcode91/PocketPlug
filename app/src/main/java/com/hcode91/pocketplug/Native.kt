@@ -46,6 +46,8 @@ object Native {
     @JvmStatic external fun beosDisk(disc: String, hd: String, boot: String, mb: Int): String?
     /** FreeBSD 4's second disc [disc] made into the hard disk [hd]; null, or what went wrong */
     @JvmStatic external fun freebsdDisk(disc: String, hd: String): String?
+    /** Runs an interpreter for interactive fiction until the story ends, talking JSON over two pipes (StoryEngine). Once per process. */
+    @JvmStatic external fun story(interpreter: String, args: Array<String>, input: Int, output: Int): Int
     /** how far [beosDisk] is, in percent */
     @JvmStatic external fun beosProgress(): Int
 

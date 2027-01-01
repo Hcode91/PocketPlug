@@ -30,13 +30,13 @@ object GbBits {
 }
 
 /**
- * The three cartridge handhelds of 1989, 1998 and 2001, without the maker's name: the grey brick with its two dark red buttons, the
+ * The GP32 (a pad of its own, a stick for the cross) and the three cartridge handhelds of 1989, 1998 and 2001, without the maker's name: the grey brick with its two dark red buttons, the
  * slimmer colour one in purple, and the wide one with a button on each shoulder. Upright the picture is on top and the controls have the
  * room under it, sideways they stand on both sides of it, for all three. The strip over the picture tells the cartridge (tap: menu).
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
-    companion object { const val GREY = 0; const val COLOUR = 1; const val ADVANCE = 2 }
+    companion object { const val GREY = 0; const val COLOUR = 1; const val ADVANCE = 2; const val GP32 = 3 }
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var label: String? = null
@@ -48,13 +48,14 @@ class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, priv
     private val col = when (kind) {
         GREY -> Col(0xFFD3D1CB, 0xFFB3B1AA, 0xFF6E6C78, 0xFF5A5863, 0xFFA32B5E, 0xFF741A40, 0xFF8B8892, 0xFF2E2F63, 0xFF50545A)
         COLOUR -> Col(0xFF7C5CB8, 0xFF573D8C, 0xFF26262A, 0xFF121214, 0xFF3C3C42, 0xFF1D1D21, 0xFF3C3C42, 0xFFE9E2F7, 0xFF2E2A3A)
+        GP32 -> Col(0xFFE8E9EE, 0xFFC3C6CF, 0xFF2B2D34, 0xFF17181D, 0xFF7E93BE, 0xFF52658F, 0xFF9AA3B5, 0xFF4A5064, 0xFF363A46)
         else -> Col(0xFF5A55B4, 0xFF3A3685, 0xFF1F1F24, 0xFF0D0D10, 0xFFD6D6DE, 0xFFA4A4B0, 0xFFB9B9C6, 0xFFE4E4F4, 0xFF26283A)
     }
-    private val advance get() = kind == ADVANCE
+    private val advance get() = kind >= ADVANCE
 
     private val frame = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)
     // the picture's place in the frame: a Super Game Boy's is bigger, with its border
-    private val baseW = if (advance) 240 else 160; private val baseH = if (advance) 160 else 144
+    private val baseW = if (kind == GP32) 320 else if (advance) 240 else 160; private val baseH = if (kind == GP32) 240 else if (advance) 160 else 144
     private val src = Rect(0, 0, baseW, baseH); private val dst = RectF()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG); private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -127,7 +128,7 @@ class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, priv
             line.color = 0x30000000; val y = strip.centerY(); cv.drawLine(body.left, y, strip.left - m * 0.02f, y, line); cv.drawLine(strip.right + m * 0.02f, y, body.right, y, line)
         }
         cv.restore()
-        slab(cv, strip, strip.height() * 0.32f, c(0x40000000), c(0x22000000)); words(cv, "≡  " + (label ?: "MENU"), strip.centerX(), strip.centerY(), strip.width() * 0.92f, strip.height() * 0.5f, c(if (kind == GREY) 0xFF2E2F35 else 0xFFF2F2F6))
+        slab(cv, strip, strip.height() * 0.32f, c(0x40000000), c(0x22000000)); words(cv, "≡  " + (label ?: "MENU"), strip.centerX(), strip.centerY(), strip.width() * 0.92f, strip.height() * 0.5f, c(if (kind == GREY || kind == GP32) 0xFF2E2F35 else 0xFFF2F2F6))
         // the glass
         val lr = m * 0.03f; val lc = if (advance || kind == COLOUR) lr * 1.6f else m * 0.09f
         val glass = Path().apply { addRoundRect(lens, floatArrayOf(lr, lr, lr, lr, lc, lc, if (kind == GREY) lr else lc, if (kind == GREY) lr else lc), Path.Direction.CW) }
@@ -139,6 +140,13 @@ class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, priv
         val lx = (lens.left + screen.left) / 2; paint.color = c(0xFFFF3B30)
         if (screen.left - lens.left > m * 0.02f) cv.drawCircle(lx, screen.top + screen.height() * 0.36f, m * 0.011f, paint)
 
+        if (kind == GP32) { // a stick that leans the way it's pushed
+            paint.color = 0x30000000; cv.drawCircle(dx, dy, dr * 1.1f, paint); line.color = 0x35000000; line.strokeWidth = dr * 0.04f; cv.drawCircle(dx, dy, dr * 1.1f, line)
+            val sx = dx + dr * 0.2f * ((if (on and GbBits.RIGHT != 0) 1 else 0) - (if (on and GbBits.LEFT != 0) 1 else 0)); val sy = dy + dr * 0.2f * ((if (on and GbBits.DOWN != 0) 1 else 0) - (if (on and GbBits.UP != 0) 1 else 0))
+            paint.color = 0x50000000; cv.drawCircle(sx, sy + dr * 0.07f, dr * 0.74f, paint)
+            paint.color = Color.BLACK; paint.shader = RadialGradient(sx - dr * 0.2f, sy - dr * 0.3f, dr * 1.15f, c(0xFF8D94A6), c(0xFF4A5064), Shader.TileMode.CLAMP); cv.drawCircle(sx, sy, dr * 0.72f, paint); paint.shader = null
+            line.color = 0x30FFFFFF; line.strokeWidth = dr * 0.05f; cv.drawCircle(sx, sy, dr * 0.46f, line); line.color = 0x30000000; cv.drawCircle(sx, sy, dr * 0.3f, line)
+        } else {
         // the cross in its hollow
         paint.color = 0x22000000; cv.drawCircle(dx, dy, dr * 1.16f, paint)
         val arm = dr * 0.33f; val cross = Path().apply { addRoundRect(RectF(dx - arm, dy - dr, dx + arm, dy + dr), dr * 0.09f, dr * 0.09f, Path.Direction.CW); addRoundRect(RectF(dx - dr, dy - arm, dx + dr, dy + arm), dr * 0.09f, dr * 0.09f, Path.Direction.CW); fillType = Path.FillType.WINDING }
@@ -152,6 +160,7 @@ class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, priv
             cv.restore()
         }
         paint.color = 0x28000000; cv.drawCircle(dx, dy, arm * 0.62f, paint)
+        }
 
         // B and A in their slanting hollow
         paint.style = Paint.Style.STROKE; paint.strokeCap = Paint.Cap.ROUND; paint.strokeWidth = br * 2.6f; paint.color = 0x1C000000; cv.drawLine(b.x, b.y, a.x, a.y, paint); paint.style = Paint.Style.FILL
@@ -160,7 +169,7 @@ class GameBoyView(ctx: Context, private val kind: Int, private val fw: Int, priv
             paint.color = 0x50000000; cv.drawCircle(p.x, p.y + br * 0.1f, br * 1.03f, paint)
             paint.color = Color.BLACK; paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, if (dn) c(0xFFF2C14E) else c(col.button), if (dn) c(0xFFB98A20) else c(col.buttonLow), Shader.TileMode.CLAMP)
             cv.drawCircle(p.x, p.y + (if (dn) br * 0.06f else 0f), br, paint); paint.shader = null
-            if (kind == GREY) words(cv, n, p.x + br * 0.45f, p.y + br * 1.5f, br, br * 0.55f, c(col.ink)) else words(cv, n, p.x, p.y, br, br * 0.75f, c(if (advance) 0xFF55566A else 0xFFB9B9C4))
+            if (kind == GREY) words(cv, n, p.x + br * 0.45f, p.y + br * 1.5f, br, br * 0.55f, c(col.ink)) else words(cv, n, p.x, p.y, br, br * 0.75f, c(if (kind == GP32) 0xFFF2F4FA else if (advance) 0xFF55566A else 0xFFB9B9C4))
         }
         for ((q, bit, n) in listOf(Triple(select, GbBits.SELECT, "SELECT"), Triple(start, GbBits.START, "START"))) {
             cv.save(); cv.rotate(lean, q.centerX(), q.centerY()); val dn = on and bit != 0

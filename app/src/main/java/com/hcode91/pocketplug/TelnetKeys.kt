@@ -12,7 +12,7 @@ import kotlin.math.min
  * The telnet terminal's own buttons: a compass and everyday commands, and with [full] a whole
  * keyboard too (for the second screen of a two-screen handheld, where the phone's can't go).
  */
-class TelnetKeys(ctx: Context, private val full: Boolean) : View(ctx) {
+class TelnetKeys(ctx: Context, private val full: Boolean, story: Boolean = false) : View(ctx) {
     /** a whole command */
     var onCommand: ((String) -> Unit)? = null
     /** a character, or [ENTER], [ERASE], [OLDER], [NEWER] */
@@ -25,7 +25,7 @@ class TelnetKeys(ctx: Context, private val full: Boolean) : View(ctx) {
     private val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
     private val compass = listOf("NW", "N", "NE", "W", "LOOK", "E", "SW", "S", "SE").map { Key(it, it.lowercase(), kind = 1) }
     private val more = listOf(Key("UP", "up", kind = 1), Key("DOWN", "down", kind = 1), Key("IN", "in", kind = 1), Key("OUT", "out", kind = 1),
-        Key("ITEMS", "inventory"), Key("SCORE", "score"), Key("WHO", "who"), Key("HELP", "help"))
+        Key("ITEMS", "inventory")) + (if (story) listOf(Key("LOOK AT", "examine "), Key("TAKE", "take "), Key("UNDO", "undo")) else listOf(Key("SCORE", "score"), Key("WHO", "who"), Key("HELP", "help")))
     private val rows = if (!full) emptyList() else listOf("1!2@3#4$5%6^7&8*9(0)-_", "qQwWeErRtTyYuUiIoOpP'\"", "aAsSdDfFgGhHjJkKlL;:/?", "zZxXcCvVbBnNmM,<.>").map { s -> (s.indices step 2).map { Key(s[it].toString(), char = s[it], alt = s[it + 1]) } }
     private val shiftKey = Key("⇧", kind = 3); private val erase = Key("⌫", char = ERASE, alt = ERASE)
     private val bottom = listOf(Key("▲", char = OLDER, alt = OLDER), Key("▼", char = NEWER, alt = NEWER), Key("SPACE", char = ' ', alt = ' '), Key("ENTER", char = ENTER, alt = ENTER, kind = 2))
