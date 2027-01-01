@@ -176,13 +176,13 @@ class StoryActivity : Activity() {
         measured = stage.width to stage.height
         e.send(JSONObject().put("type", "init").put("gen", 0).put("metrics", metrics()).put("support", JSONArray(listOf("timer", "hyperlinks", "graphics", "graphicswin"))))
         // a restored story waits where it was, without a word: this has it say everything again
-        if (restore) e.send(JSONObject().put("type", "refresh").put("gen", 0))
+        if (restore && lib == "glulxe") e.send(JSONObject().put("type", "refresh").put("gen", 0))
     }
 
     private var measured = 0 to 0
     private val fit = Runnable {
         if (stage.width <= 0 || stage.height <= 0) return@Runnable
-        if (engine == null) { start(File(dir, StoryEngine.KEPT[0]).exists()); return@Runnable }
+        if (engine == null) { start(File(dir, StoryEngine.KEPT[1]).exists()); return@Runnable }
         if (measured == stage.width to stage.height || over) return@Runnable
         if (busy || asking != null) { later = true; return@Runnable }
         measured = stage.width to stage.height

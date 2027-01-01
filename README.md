@@ -234,6 +234,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Hewlett-Packard HP 48GX (1993) | `hp48gx` | Saturn @ 4 MHz, 128 KB, memory card | As the HP 48SX |
 | Hewlett-Packard HP 49G (1999) | `hp49g` | Saturn @ 4 MHz, 512 KB | As the HP 48SX; its flash ROM can't be written to |
 | Glulx, interactive fiction (1999) | `glulx` | Glulxe with RemGlk, in a process of its own; windows, links, pictures, timers | Glulxe's own test programs pass; goes on where you left it. No sound |
+| Hugo, interactive fiction (1995) | `hugo` | The Hugo Engine 3.1 with RemGlk | One story tried; goes on where you left it, undo. No pictures or sounds |
 | GamePark GP32 (2001) | `gp32` | Samsung S3C2400 (ARM920T up to 133 MHz), 8 MB, SmartMedia card | All 31 cards tried start; what games write to their card is kept, save states |
 | Nintendo Game Boy (1989) | `gameboy` | mGBA: LR35902 @ 4.19 MHz, cartridge boards with batteries and clocks; also as a Super Game Boy, Game Boy Color or Advance | 1,105 of the 1,110 cartridges in MAME's list start; RetroAchievements (casual), save states. No Game Boy Camera lens, tilt or rumble |
 | Nintendo Game Boy Color (1998) | `gbcolor` | mGBA: SM83 @ 8.39 MHz | Tried with Game Boy cartridges; RetroAchievements (casual), save states |
@@ -889,6 +890,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | HP 48GX | `hp48gx` | `gxrom-r` (hp48gx.zip) | 512 KB | `00ee1a62` |
 | HP 49G | `hp49g` | `hp49gv119.rom` (hp49g.zip) | 2 MB | `75218a18` |
 | Glulx | `glulx` | none needed | | |
+| Hugo | `hugo` | none needed | | |
 | GamePark GP32 | `gp32` | `gp32166m.bin` (gp32.zip). Optional: `gp32157e.bin` | 512 KB each | `4548a840` (`b1e35643`) |
 | Nintendo Game Boy | `gameboy` | none needed. Optional: `dmg_boot.bin` (gameboy.zip), `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 256, 1,792 bytes | `59c8598e`, `779ea374`, `f741807d` |
 | Nintendo Game Boy Color | `gbcolor` | none needed. Optional: `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 1,792 bytes | `779ea374`, `f741807d` |
@@ -1592,6 +1594,10 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Add story files (`.ulx`, `.gblorb`, `.blb`), also in a `.zip`. Many are free: see the Interactive Fiction Database, `ifdb.org`.
 - Type, or tap a verb and then a word in the story. HELP or ABOUT explains most stories. Hold a paragraph to copy it, pinch to size the letters.
 - Leaving needs no saving. SAVE asks for a name and RESTORE shows the list.
+
+### Hugo (interactive fiction)
+
+- Add story files (`.hex`), also in a `.zip`. Everything else is as with Glulx.
 
 ### GamePark GP32
 

@@ -59,6 +59,8 @@ class StoryFile(private val file: File) {
         fun machine(d: ByteArray): String? {
             fun at(o: Int) = if (d.size >= o + 4) String(d, o, 4, Charsets.ISO_8859_1) else ""
             if (at(0) == "Glul") return "glulx"
+            // Hugo: the version, two letters, and the date it was compiled as its serial number
+            if (d.size > 1024 && d[0] in 20..39 && d[5] == '-'.code.toByte() && d[8] == '-'.code.toByte() && (3..10).all { it == 5 || it == 8 || d[it] in 32..57 }) return "hugo"
             if (!isBlorb(d)) return null
             var o = 12
             while (o + 8 <= d.size) {

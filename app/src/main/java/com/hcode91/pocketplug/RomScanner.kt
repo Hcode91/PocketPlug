@@ -312,7 +312,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "nes" -> if (head == null || magic("NES\u001a")) "cart_nes" else null
             "arduboy" -> if (size in 200..(20L shl 20)) "cart_arduboy" else null
             // other programs come as .hex as well: an Arduboy's is 2 to 90 KB of text lines that each start with a colon
-            "hex" -> if (size in 2000..90_000L && head != null && starts(0x3a, 0x31, 0x30, 0x30, 0x30, 0x30)) "cart_arduboy" else null
+            "hex" -> if (size in 2000..90_000L && head != null && starts(0x3a, 0x31, 0x30, 0x30, 0x30, 0x30)) "cart_arduboy"
+                else if (size > 1024 && head != null && StoryFile.machine(head().copyOf(1025)) == "hugo") "cart_hugo" else null
             "sms" -> if (size in 0x2000..(8L shl 20)) "cart_sms" else null
             "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
             "ulx", "gblorb", "glb", "gblb" -> if (head == null || magic("Glul") || magic("FORM")) "cart_glulx" else null

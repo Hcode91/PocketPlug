@@ -19,3 +19,8 @@ if(ANDROID)
 else()
     target_compile_definitions(glulxe PRIVATE OS_UNIX UNIX_RAND_GETRANDOM)
 endif()
+
+# Hugo: the Hugo Engine (BSD-2-Clause; Kent Tessman). heglk.c takes hemedia.c in
+pp_story(hugo ${GLK}/hugo/he.c ${GLK}/hugo/hemisc.c ${GLK}/hugo/heparse.c ${GLK}/hugo/herun.c ${GLK}/hugo/heexpr.c ${GLK}/hugo/heobject.c
+    ${GLK}/hugo/heres.c ${GLK}/hugo/heset.c ${GLK}/hugo/stringfn.c ${GLK}/hugo/heglk.c ${GLK}/hugo/heglkunix.c)
+target_compile_definitions(hugo PRIVATE GLK HUGO_GLKUNIX COMPILE_V25 NO_KEYPRESS_CURSOR "HUGO_INLINE=static inline")

@@ -123,6 +123,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/heath/*` | BSD-3-Clause | PocketPlug's Heathkit cores: H8, H88 and H89 written after MAME's heathzenith drivers and cards (Mark Garlanger, Sandro Ronco, R. Belmont); `lsi11.*` is PocketPlug's own |
 | `app/src/main/cpp/cores/hp48/satops.ipp`, `sattable.ipp` | BSD-3-Clause | MAME's Saturn processor (Peter Trauner, Antoine Mine); constants, the sticky bit and SREQ? corrected after HP's manuals |
 | `app/src/main/cpp/cores/hp48/*` (the rest) | BSD-3-Clause | PocketPlug's HP 48 and 49 core, written after MAME's hp/hp48.cpp (Antoine Mine) |
+| `app/src/main/cpp/third_party/glk/hugo/*` | BSD-2-Clause | The Hugo Engine by Kent Tessman, from https://github.com/garglk/garglk at 22fe85ef0309bfe32fa855c0d8f6def254e95469; changed to keep the place in the story, without pictures and sounds |
 | `app/src/main/cpp/third_party/glk/glulxe/*` | MIT | [Glulxe](https://github.com/erkyrath/glulxe) by Andrew Plotkin, unchanged |
 | `app/src/main/cpp/third_party/glk/remglk/*` | MIT | [RemGlk](https://github.com/erkyrath/remglk) by Andrew Plotkin; changes are marked "PocketPlug". `glk/pp/` is PocketPlug's (MIT) |
 | `app/src/main/cpp/cores/gp32/*` | GPL-3.0-or-later | PocketPlug's GP32 core, written after MAME's gamepark/gp32.cpp (Tim Schuerewegen), machine/smartmed.cpp and nandflash.cpp (Raphael Nabet), BSD-3-Clause, on DidjDroid's ARM interpreter |

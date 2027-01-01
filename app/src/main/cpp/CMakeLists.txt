@@ -143,7 +143,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/hatari/CMakeLists.txt)
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vjaguar/CMakeLists.txt)
 # Game Boy, Game Boy Color, Game Boy Advance: mGBA (MPL-2.0)
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/mgba/CMakeLists.txt)
-# Interactive fiction: Glulxe with RemGlk (MIT), one library for each interpreter
+# Interactive fiction: Glulxe (MIT) and the Hugo Engine (BSD-2), each with RemGlk (MIT) as a library of its own
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/glk/CMakeLists.txt)
 
 add_library(pocketplug SHARED
@@ -167,7 +167,7 @@ target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/arduboy/ardens.cpp PROPERTIES INCLUDE_DIRECTORIES
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/miniz;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/bitsery")
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 vice_plus4 vice_pet melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs stella prosystem hatari vjaguar mgba glulxe log z)
+target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 vice_plus4 vice_pet melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs stella prosystem hatari vjaguar mgba glulxe hugo log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
 endif()

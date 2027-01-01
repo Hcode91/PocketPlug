@@ -7304,6 +7304,20 @@ object Machines {
             setup = STORY_SETUP,
         ),
         MachineDef(
+            id = "hugo",
+            title = "Hugo (interactive fiction)",
+            subtitle = "Kent Tessman's system for text adventures: read, and type or tap what to do. Add story files (.hex, also inside a .zip). "
+                + "Every story goes on where you left it. Without the pictures and sounds a few have. No BIOS files needed. Runs on the Hugo Engine",
+            chip = "Hugo Engine 3.1",
+            region = "Worldwide",
+            year = "1995",
+            roms = emptyList(),
+            skin = Skin.STORY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 32L shl 20,
+            setup = STORY_SETUP,
+        ),
+        MachineDef(
             id = "beos",
             title = "BeOS 5 (Pentium PC)",
             subtitle = "Be Inc.'s media operating system of 2000 on a late-1990s PC: a Pentium MMX with 128 MB, a Matrox Millennium card, PCI sound, "

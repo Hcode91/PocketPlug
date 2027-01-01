@@ -54,6 +54,7 @@ class StoryEngine(private val interpreter: String, private val args: List<String
         fun of(machine: String, dir: File, restore: Boolean): Pair<String, List<String>> {
             val common = listOf("story", "-filedir", dir.path, "-onlyfiledir", "yes")
             return when (machine) {
+                "hugo" -> "hugo" to common + if (restore) listOf("--restore") else emptyList()
                 else -> "glulxe" to common + listOf("--undo", "50", "--autosave", "--autoskiparrange", "--autodir", dir.path) + if (restore) listOf("--autorestore") else emptyList()
             }
         }
