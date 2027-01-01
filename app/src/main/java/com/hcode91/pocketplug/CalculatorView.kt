@@ -11,7 +11,7 @@ import android.view.View
 /**
  * Hewlett-Packard's graphing calculators: the HP 48SX, 48GX and 49G. Upright the display is over the keys, sideways beside them.
  * Between the two is a strip with the menu and the programs. Every key shows what it does alone, after each of the two
- * shift keys, and its letter. No maker's name on them; drawn without photos.
+ * shift keys, and its letter. After photos, without the maker's name.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val kind: Int) : View(ctx), SkinPicture {
@@ -46,7 +46,7 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
         listOf(
             listOf(k(12, "", letter = "A"), k(68, "", letter = "B"), k(67, "", letter = "C"), k(66, "", letter = "D"), k(65, "", letter = "E"), k(64, "", letter = "F")),
             listOf(if (g) k(20, "MTH", "RAD", "POLAR", "G") else p(20, "MTH", "PRINT", "G"), p(60, "PRG", if (g) "CHARS" else "I/O", "H"), p(59, "CST", "MODES", "I"), p(58, "VAR", "MEMORY", "J"), p(57, "▲", if (g) "STACK" else "LIBRARY", "K"), k(56, "NXT", "PREV", if (g) "MENU" else "", "L")),
-            listOf(k(4, "'", "UP", "HOME", "M"), k(52, "STO", "DEF", "RCL", "N"), k(51, "EVAL", "→NUM", "UNDO", "O"), p(50, "◀", if (g) "PICTURE" else "GRAPH", "P"), p(49, "▼", if (g) "VIEW" else "REVIEW", "Q"), p(48, "▶", "SWAP", "R")),
+            listOf(k(4, "'", "UP", "HOME", "M"), k(52, "STO", "DEF", "RCL", "N"), k(51, "EVAL", if (g) "→NUM" else "→Q", if (g) "UNDO" else "→NUM", "O"), p(50, "◀", if (g) "PICTURE" else "GRAPH", "P"), p(49, "▼", if (g) "VIEW" else "REVIEW", "Q"), p(48, "▶", "SWAP", "R")),
             listOf(k(28, "SIN", "ASIN", "∂", "S"), k(44, "COS", "ACOS", "∫", "T"), k(43, "TAN", "ATAN", "Σ", "U"), k(42, "√x", "x²", "ˣ√y", "V"), k(41, "yˣ", "10ˣ", "LOG", "W"), k(40, "1/x", "eˣ", "LN", "X")),
             listOf(k(36, "ENTER", "EQUATION", "MATRIX", w = 2f), k(35, "+/−", "EDIT", if (g) "CMD" else "VISIT", "Y"), k(34, "EEX", if (g) "PURG" else "2D", if (g) "ARG" else "3D", "Z"), k(33, "DEL", if (g) "CLEAR" else "PURGE"), k(32, "⌫", "DROP", if (g) "" else "CLR")),
             listOf(k(29, "α", "USER", "ENTRY", w = 1.2f, tint = 4), p(27, "7", "SOLVE"), p(26, "8", "PLOT"), p(25, "9", if (g) "SYMBOLIC" else "ALGEBRA"), k(24, "÷", "( )", "#")),
@@ -64,16 +64,16 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
     private class Colors(val caseA: Int, val caseB: Int, val keyA: Int, val keyB: Int, val left: Int, val right: Int, val alpha: Int, val frame: Int, val ink: Int)
     private fun c(v: Long) = v.toInt()
     private val col = when (kind) {
-        SX -> Colors(c(0xFF55504B), c(0xFF35312E), c(0xFF45423F), c(0xFF211F1E), c(0xFFF08A3C), c(0xFF58B4E6), c(0xFFF2F0EA), c(0xFF1E1C1B), c(0xFFF2F0EA))
-        GX -> Colors(c(0xFF4B4D4C), c(0xFF2C2E2D), c(0xFF3C3E40), c(0xFF1C1D1F), c(0xFFC58AE0), c(0xFF52C49A), c(0xFFF2F0EA), c(0xFF181A1A), c(0xFFF2F0EA))
-        else -> Colors(c(0xFF7FA3C4), c(0xFF4E7498), c(0xFF2F4964), c(0xFF17293C), c(0xFF9AD0FF), c(0xFFFF8A80), c(0xFFF7E27A), c(0xFF1D3248), c(0xFFFFFFFF))
+        SX -> Colors(c(0xFF544A47), c(0xFF383130), c(0xFF423C3A), c(0xFF1F1B1A), c(0xFFE58A4E), c(0xFF86B2DC), c(0xFFF2F0EA), c(0xFF1E1B1A), c(0xFFF2F0EA))
+        GX -> Colors(c(0xFF3C4448), c(0xFF23292C), c(0xFF2E3538), c(0xFF121617), c(0xFFA79BE8), c(0xFF3FBFA4), c(0xFFF2F0EA), c(0xFF14181A), c(0xFFF2F0EA))
+        else -> Colors(c(0xFF93B4BC), c(0xFF6C929C), c(0xFF3A3F3D), c(0xFF1B1E1D), c(0xFF27386E), c(0xFF8E2A3C), c(0xFF9FE0DA), c(0xFF0C0E0F), c(0xFFFFFFFF))
     }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
     private val frame = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)
     private val px = IntArray(fw * fh)
-    private val body = RectF(); private val glass = RectF(); private val screen = RectF(); private val menuKey = RectF(); private val gamesKey = RectF()
+    private val body = RectF(); private val glass = RectF(); private val screen = RectF(); private val menuKey = RectF(); private val gamesKey = RectF(); private val keys = RectF()
     private val fingers = HashMap<Int, Key>()
     private val down = HashSet<Int>()
 
@@ -101,7 +101,7 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
             strip = RectF(body.left + g * 2, screen.bottom + g * 1.6f, body.right - g * 2, screen.bottom + g * 1.6f + minOf(h * 0.045f, bw * 0.1f))
             keys.set(body.left + g, strip.bottom + g * 0.6f, body.right - g, body.bottom - g)
         }
-        glass.set(screen); glass.inset(-g * 0.9f, -g * 0.9f)
+        glass.set(screen); glass.inset(-g * 0.9f, -g * 0.9f); this.keys.set(keys)
         menuKey.set(strip.left, strip.top, strip.left + strip.width() * 0.3f, strip.bottom); gamesKey.set(strip.left + strip.width() * 0.34f, strip.top, strip.right, strip.bottom)
         val rh = keys.height() / rows.size
         for ((i, row) in rows.withIndex()) {
@@ -109,12 +109,21 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
             for (key in row) {
                 key.rect.set(x, keys.top + rh * i, x + u * key.w, keys.top + rh * (i + 1)); x += u * key.w
                 val mx = minOf(u * 0.09f, rh * 0.12f)
+                if (kind == G49 && key.code in 48..51) continue
                 key.cap.set(key.rect.left + mx, key.rect.top + rh * (if (key.left.isEmpty() && key.right.isEmpty() && i == 0) 0.2f else 0.33f), key.rect.right - mx, key.rect.bottom - rh * 0.06f)
             }
         }
+        if (kind == G49) diamond(rh)
     }
 
-    private fun slab(cv: Canvas, r: RectF, rad: Float, a: Int, b: Int) { paint.shader = LinearGradient(0f, r.top, 0f, r.bottom, a, b, Shader.TileMode.CLAMP); cv.drawRoundRect(r, rad, rad, paint); paint.shader = null }
+    /** the HP 49G's arrows: a diamond over two rows */
+    private fun diamond(rh: Float) {
+        val x = keys.left + keys.width() / 2; val w = keys.width() / 2; val y = keys.top + rh
+        fun at(code: Int, l: Float, t: Float, rt: Float, b: Float) { val k = all.first { it.code == code }; k.rect.set(x + w * l, y + rh * 2 * t, x + w * rt, y + rh * 2 * b); k.cap.set(k.rect); k.cap.inset(w * 0.03f, rh * 0.05f) }
+        at(51, 0.3f, 0.02f, 0.7f, 0.38f); at(50, 0.02f, 0.32f, 0.38f, 0.68f); at(48, 0.62f, 0.32f, 0.98f, 0.68f); at(49, 0.3f, 0.62f, 0.7f, 0.98f)
+    }
+
+    private fun slab(cv: Canvas, r: RectF, rad: Float, a: Int, b: Int) { paint.color = Color.BLACK; paint.shader = LinearGradient(0f, r.top, 0f, r.bottom, a, b, Shader.TileMode.CLAMP); cv.drawRoundRect(r, rad, rad, paint); paint.shader = null }
     private fun fit(cv: Canvas, s: String, x: Float, y: Float, width: Float, size: Float) {
         if (s.isEmpty()) return
         text.textSize = size; val w = text.measureText(s); if (w > width) text.textSize = size * width / w
@@ -126,10 +135,10 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
         val rad = minOf(body.width(), body.height()) * 0.05f
         paint.color = 0x50000000; cv.drawRoundRect(RectF(body).apply { offset(0f, rad * 0.16f) }, rad, rad, paint)
         slab(cv, body, rad, col.caseA, col.caseB)
-        paint.color = col.frame; cv.drawRoundRect(glass, rad * 0.35f, rad * 0.35f, paint)
+        if (kind == G49) slab(cv, RectF(glass).apply { inset(-rad * 0.12f, -rad * 0.12f) }, rad * 0.5f, c(0xFF1A1D1E), c(0xFF060707)) else { paint.color = col.frame; cv.drawRoundRect(glass, rad * 0.35f, rad * 0.35f, paint) }
         frame.setPixels(px, 0, fw, 0, 0, fw, fh); cv.drawBitmap(frame, null, screen, smooth)
         for ((r, s) in listOf(menuKey to "≡  MENU", gamesKey to "PROGRAMS AND GAMES")) {
-            paint.color = 0x38000000; cv.drawRoundRect(r, r.height() * 0.3f, r.height() * 0.3f, paint)
+            paint.color = if (kind == G49) 0x58000000 else 0x38FFFFFF; cv.drawRoundRect(r, r.height() * 0.3f, r.height() * 0.3f, paint)
             text.color = Color.WHITE; fit(cv, s, r.centerX(), r.centerY(), r.width() * 0.88f, r.height() * 0.42f)
         }
         for (key in all) {
@@ -141,7 +150,12 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
                 text.color = col.right; fit(cv, key.right, key.rect.right - half * 0.53f, over, half, size)
             } else { text.color = if (key.left.isNotEmpty()) col.left else col.right; fit(cv, key.left + key.right, key.rect.centerX(), over, half * 2, size) }
             paint.color = 0xFF101010.toInt(); cv.drawRoundRect(RectF(r).apply { inset(-h * 0.03f, -h * 0.03f); bottom += h * 0.05f }, rr, rr, paint)
-            val (a, b) = when (key.tint) {
+            val (a, b) = if (kind != G49 && key.label.isEmpty()) c(0xFFEFE8E4) to c(0xFFC4BBB6) else if (kind == G49) when {
+                key.tint == 4 -> c(0xFF2FA39A) to c(0xFF1C736D); key.tint == 2 -> c(0xFF4C68B4) to c(0xFF2C4384); key.tint == 3 -> c(0xFFDE5248) to c(0xFFA8302A)
+                key.tint == 1 || key.code in 40..45 || key.code <= 4 -> c(0xFF3F5C5C) to c(0xFF1F3434)
+                key.label.length == 1 && key.label[0].isDigit() || key.code == 16 || key.code == 8 -> col.keyA to col.keyB
+                else -> c(0xFFA39A80) to c(0xFF7A725C) // the ones with letters, ON and ⌫
+            } else when (key.tint) {
                 1 -> c(0xFFE8EBEE) to c(0xFFB0B7BE)
                 2 -> shade(col.left, 1f) to shade(col.left, 0.72f)
                 3 -> shade(col.right, 1f) to shade(col.right, 0.72f)
@@ -150,16 +164,16 @@ class CalculatorView(ctx: Context, private val fw: Int, private val fh: Int, val
             }
             val f = RectF(r).apply { if (held) offset(0f, h * 0.04f) }
             slab(cv, f, rr, if (held) c(0xFFE5C65A) else a, if (held) c(0xFFC7A63C) else b)
-            text.color = if (held || key.tint in 1..3 || key.tint == 4 && kind == G49) c(0xFF1A1A1C) else col.ink
+            text.color = if (held || kind != G49 && (key.tint in 1..3 || key.label.isEmpty())) c(0xFF1A1A1C) else col.ink
             val alone = key.label.isEmpty()
             fit(cv, if (alone) key.letter else key.label, f.centerX() - if (!alone && key.letter.isNotEmpty()) f.width() * 0.06f else 0f, f.centerY(), f.width() * (if (key.letter.isNotEmpty()) 0.64f else 0.84f), h * (if (key.label.length > 1) 0.44f else 0.6f))
-            if (!alone && key.letter.isNotEmpty()) { if (!held) text.color = if (kind == G49) col.alpha else 0xC8FFFFFF.toInt(); fit(cv, key.letter, f.right - f.width() * 0.11f, f.bottom - h * 0.22f, f.width() * 0.2f, h * 0.3f) }
+            if (!alone && key.letter.isNotEmpty()) { if (!held) { text.color = if (kind == G49) col.alpha else 0xC8FFFFFF.toInt(); if (kind == G49) { paint.color = c(0xFF2F7F80); cv.drawRoundRect(RectF(f.right - f.width() * 0.25f, f.top + h * 0.3f, f.right - f.width() * 0.02f, f.bottom - h * 0.04f), rr, rr, paint) } }; fit(cv, key.letter, f.right - f.width() * (if (kind == G49) 0.135f else 0.11f), f.bottom - h * (if (kind == G49) 0.34f else 0.22f), f.width() * 0.2f, h * 0.3f) }
         }
     }
     private fun shade(v: Int, by: Float) = Color.rgb((Color.red(v) * by).toInt(), (Color.green(v) * by).toInt(), (Color.blue(v) * by).toInt())
 
     // ---- touch ----
-    private fun keyAt(x: Float, y: Float) = all.firstOrNull { it.rect.contains(x, y) }
+    private fun keyAt(x: Float, y: Float) = all.filter { it.rect.contains(x, y) }.minByOrNull { kotlin.math.hypot(x - it.rect.centerX(), y - it.rect.centerY()) }
     override fun pictureArea(): RectF = screen
     override fun controlAt(x: Float, y: Float) = menuKey.around(x, y) || gamesKey.around(x, y) || all.any { it.cap.around(x, y) }
     override val keepsShape get() = true

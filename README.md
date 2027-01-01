@@ -1557,6 +1557,7 @@ real one). The sound switch mutes; tap the top band for the menu.
 
 - Add cartridges (`.gb`, `.gbc`, `.gba`, `.bin`), also in a `.zip` or as MAME keeps them. The strip over the picture opens the menu.
 - Game Boy: *Played on* in the menu changes the console for one game. A Super Game Boy adds borders and colours where the game has them.
+- The Game Boy Advance can look like the original or like the folding Game Boy Advance SP (menu, "Looks like"). The SP's light button changes between bright and soft colours.
 
 ### FreeBSD 4.11
 

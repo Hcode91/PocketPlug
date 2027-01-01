@@ -1369,9 +1369,10 @@ class EmulatorActivity : Activity() {
             }
             Skin.GAME_BOY -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
-                val v = GameBoyView(this, if (machine.id == "gp32") GameBoyView.GP32 else if (machine.id == "gba") GameBoyView.ADVANCE else if (machine.id == "gbcolor") GameBoyView.COLOUR else GameBoyView.GREY, width, height).apply {
+                val v = GameBoyView(this, if (machine.id == "gp32") GameBoyView.GP32 else if (machine.id == "gba") (if (prefs.getInt("gba_sp", 0) == 1) GameBoyView.SP else GameBoyView.ADVANCE) else if (machine.id == "gbcolor") GameBoyView.COLOUR else GameBoyView.GREY, width, height).apply {
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
+                    onLight = { val n = 1 - prefs.getInt("gba_dull", 0); prefs.edit().putInt("gba_dull", n).apply(); synchronized(coreLock) { if (handle != 0L) Native.setOption(handle, 3, n) } }
                     label = if (cartFile != null) title.toString() else null
                 }
                 gameBoy = v
@@ -5505,7 +5506,9 @@ class EmulatorActivity : Activity() {
             fun flip(key: String, option: Int, on: String, off: String) { val n = prefs.getInt(key, 0); items += (if (n == 1) on else off) to { prefs.edit().putInt(key, 1 - n).apply(); synchronized(coreLock) { Native.setOption(handle, option, 1 - n) }; Unit } }
             flip("${machine.id}_ghost", 2, "Moving things leave a trail, as on the real screen (tap for a clear one)", "Screen: clear (tap for the real one's trails, which a few games blink for)")
             if (machine.id != "gameboy") flip("${machine.id}_dull", 3, "Colours: soft, as on the real screen (tap for bright ones)", "Colours: bright (tap for the real screen's softer ones)")
-            if (machine.id == "gba") { val sun = prefs.getInt("gba_sun", 5)
+            if (machine.id == "gba") { val sp = prefs.getInt("gba_sp", 0)
+                items += (if (sp == 1) "Looks like: the Game Boy Advance SP (tap for the original)" else "Looks like: the original Game Boy Advance (tap for the SP)") to { prefs.edit().putInt("gba_sp", 1 - sp).apply(); SkinPreview.cacheFile(this, machine).delete(); gameBoy?.kind = if (sp == 1) GameBoyView.ADVANCE else GameBoyView.SP }
+                val sun = prefs.getInt("gba_sun", 5)
                 items += "Sunlight for cartridges that feel it: ${sun * 10}%..." to { townsMenu("Sunlight", (0..10).map { i -> (if (i == sun) "● " else "") + "${i * 10}%" to { prefs.edit().putInt("gba_sun", i).apply(); synchronized(coreLock) { Native.setOption(handle, 4, i) }; Unit } }) } }
         }
         if (gear != null) {

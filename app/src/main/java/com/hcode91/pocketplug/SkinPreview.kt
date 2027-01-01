@@ -106,7 +106,7 @@ object SkinPreview {
         Skin.MSX_HOME -> MsxHomeView(ctx, 640, 480, m.id == "hbf1xv")
         Skin.PALM -> PalmView(ctx, m.id)
         Skin.CALCULATOR -> CalculatorView(ctx, 548, 300, CalculatorView.of(m.id))
-        Skin.GAME_BOY -> when (m.id) { "gp32" -> GameBoyView(ctx, GameBoyView.GP32, 320, 240); "gba" -> GameBoyView(ctx, GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
+        Skin.GAME_BOY -> when (m.id) { "gp32" -> GameBoyView(ctx, GameBoyView.GP32, 320, 240); "gba" -> GameBoyView(ctx, if (ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("gba_sp", 0) == 1) GameBoyView.SP else GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)

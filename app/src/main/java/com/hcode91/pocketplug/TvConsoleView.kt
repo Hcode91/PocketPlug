@@ -85,7 +85,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
         ConsoleLook.INTV -> Col(0xFF473A36, 0xFF2A211F, 0xFFC9AE86, 0xFFBDB4A4, 0xFF54463F, 0xFF2E2420, 0xFFD9C3A0)
         ConsoleLook.INTV2, ConsoleLook.INTVECS -> Col(0xFFDDDCE0, 0xFFAEADB3, 0xFF2C2C2E, 0xFF55587A, 0xFF4A4A4E, 0xFF242427, 0xFFF0F0F2)
         ConsoleLook.SCV -> Col(0xFFE9E9E8, 0xFFBFBFBE, 0xFF2D2E33, 0xFF8894A2, 0xFFF08A30, 0xFFC05E10, 0xFF9A9A98)
-        ConsoleLook.PV1000 -> Col(0xFF34363C, 0xFF1B1C20, 0xFFB9BCC2, 0xFF8FA3B8, 0xFFE0A03A, 0xFFA8701E, 0xFFF2F2F2)
+        ConsoleLook.PV1000 -> Col(0xFF26357A, 0xFF111A4A, 0xFF1FA89A, 0xFFD9DCE2, 0xFFEE3A42, 0xFFB01720, 0xFFE9E6D6)
     }
 
     private fun c(v: Long) = v.toInt()
@@ -249,14 +249,21 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
                 val q = RectF(b.right - w * 0.2f, low.top, b.right - w * 0.015f, b.bottom - h * 0.03f); paint.color = c(0xFFEDEDEC); cv.drawRoundRect(q, rad * 0.2f, rad * 0.2f, paint); val kw = q.width() / 6; val kh = q.height() / 2; paint.color = c(0xFF77787A)
                 for (i in 0..11) { val x = q.left + kw * (i % 6); val y = q.top + kh * (i / 6); cv.drawRect(RectF(x + kw * 0.16f, y + kh * 0.2f, x + kw * 0.84f, y + kh * 0.8f), paint) }
             }
-            ConsoleLook.PV1000 -> { slab(cv, RectF(low.left, low.top, low.right, low.top + low.height() * 0.3f), rad * 0.3f, c(0xFFC9CCD2), c(0xFF989CA4)); ribs(cv, RectF(low.left, low.top + low.height() * 0.42f, low.right, low.bottom), 5, c(0xFF4A4D55)) }
+            ConsoleLook.PV1000 -> {
+                // the big dome the cartridge stands in, the ribs at the back corners, the two sockets at the front
+                cv.save(); cv.clipRect(box); paint.color = 0x50000000; cv.drawOval(RectF(box.left + w * 0.12f, box.top - h * 0.55f, box.left + w * 0.63f, box.top + h * 0.86f), paint); paint.color = Color.BLACK
+                paint.shader = LinearGradient(0f, box.top, 0f, box.top + h * 0.82f, c(0xFF2E3F8C), c(0xFF1B2660), Shader.TileMode.CLAMP); cv.drawOval(RectF(box.left + w * 0.125f, box.top - h * 0.55f, box.left + w * 0.625f, box.top + h * 0.82f), paint); paint.shader = null; cv.restore()
+                line.color = 0x60000018; line.strokeWidth = maxOf(1f, h * 0.014f); for (i in 0..4) cv.drawLine(box.left + w * 0.66f, low.top + low.height() * (0.02f + 0.07f * i), low.right, low.top + low.height() * (0.02f + 0.07f * i), line)
+                for (i in 0..1) { paint.color = c(0xFF060814); cv.drawCircle(box.left + w * (0.34f + 0.09f * i), box.bottom - h * 0.13f, h * 0.055f, paint); line.color = 0x50FFFFFF; line.strokeWidth = maxOf(1f, h * 0.008f); cv.drawCircle(box.left + w * (0.34f + 0.09f * i), box.bottom - h * 0.13f, h * 0.055f, line) }
+                paint.color = c(col.band); for (i in 0..11) for (k in 0..3) cv.drawCircle(low.right - w * (0.02f + 0.013f * i), box.bottom - h * (0.1f + 0.035f * k), h * 0.01f, paint)
+            }
         }
         // the cartridge standing in its slot
         paint.color = Color.BLACK; cv.drawRoundRect(RectF(cart).apply { inset(-w * 0.008f, -h * 0.02f) }, rad * 0.5f, rad * 0.5f, paint)
         if (label != null) { slab(cv, cart, rad * 0.5f, c(0xFF3A3A3E), c(0xFF242428)); val l = RectF(cart).apply { inset(cart.width() * 0.03f, cart.height() * 0.12f) }; slab(cv, l, rad * 0.3f, c(if (turns) 0xFFF2D24A else 0xFFF4F0E4), c(if (turns) 0xFFD8B02C else 0xFFDAD5C6)); text.color = c(0xFF222222); fit(cv, label!!, l, l.height() * 0.42f) }
         else { text.color = c(0xFFB8B8B8); fit(cv, "NO CARTRIDGE", cart, cart.height() * 0.28f) }
         key(cv, menu, "≡ MENU", false, 0xFF4A4C52, 0xFF2C2D31, 0xFFFFFFFF)
-        for ((i, p) in look.parts.withIndex()) key(cv, partAt[i], p.name, held.containsValue(1000 + i) || p.bit != 0 && externalMask and p.bit != 0, if (!turns) 0xFFD8D9DB else if (i == 0) 0xFFF6C526 else 0xFFF3ECCB, if (!turns) 0xFFA2A4A8 else if (i == 0) 0xFFD29E12 else 0xFFD6CDA4, 0xFF222226)
+        for ((i, p) in look.parts.withIndex()) key(cv, partAt[i], p.name, held.containsValue(1000 + i) || p.bit != 0 && externalMask and p.bit != 0, if (look == ConsoleLook.PV1000) 0xFF3A4C9C else if (!turns) 0xFFD8D9DB else if (i == 0) 0xFFF6C526 else 0xFFF3ECCB, if (look == ConsoleLook.PV1000) 0xFF18225C else if (!turns) 0xFFA2A4A8 else if (i == 0) 0xFFD29E12 else 0xFFD6CDA4, if (look == ConsoleLook.PV1000) 0xFFF4F4F4 else 0xFF222226)
     }
     private fun key(cv: Canvas, r: RectF, s: String, on: Boolean, a: Long, b: Long, ink: Long) {
         val rad = minOf(r.width(), r.height()) * 0.16f
@@ -293,7 +300,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
             }
             val x = dx + ax * dr * 0.38f; val y = dy + ay * dr * 0.38f; val r = dr * 0.36f
             paint.color = 0x60000000; cv.drawCircle(x + r * 0.1f, y + r * 0.15f, r, paint)
-            paint.shader = RadialGradient(x - r * 0.3f, y - r * 0.4f, r * 1.6f, c(0xFF6A6A70), c(0xFF242428), Shader.TileMode.CLAMP); cv.drawCircle(x, y, r, paint); paint.shader = null
+            paint.shader = RadialGradient(x - r * 0.3f, y - r * 0.4f, r * 1.6f, c(if (look == ConsoleLook.PV1000) 0xFF4258B0 else 0xFF6A6A70), c(if (look == ConsoleLook.PV1000) 0xFF141E56 else 0xFF242428), Shader.TileMode.CLAMP); cv.drawCircle(x, y, r, paint); paint.shader = null
             line.color = 0x30FFFFFF; line.strokeWidth = r * 0.06f; cv.drawCircle(x, y, r * 0.72f, line)
         }
         if (stick || !dial.isEmpty) for ((p, bit) in rounds) {
@@ -303,6 +310,10 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
                 slab(cv, q, br * 0.3f, if (down) c(0xFFFFE08A) else c(col.fire), if (down) c(0xFFC79A2A) else c(col.fireLow)); text.color = if (down) c(0xFF22221E) else c(col.ink); fit(cv, when (bit) { look.one -> "TOP"; look.two -> "LEFT"; else -> "RIGHT" }, q, br * 0.5f); continue
             }
             val h = on and bit != 0
+            if (look == ConsoleLook.PV1000 && bit == look.two) { // the long pale key over the stick's foot
+                val q = RectF(p.x - br * 1f, p.y - br * 0.5f, p.x + br * 1f, p.y + br * 0.5f); paint.color = c(0xFF060814); cv.drawRoundRect(RectF(q).apply { inset(-br * 0.1f, -br * 0.1f) }, br * 0.2f, br * 0.2f, paint)
+                slab(cv, q, br * 0.14f, if (h) c(0xFFFFE08A) else c(0xFFF2EFE0), if (h) c(0xFFC79A2A) else c(0xFFCFCBB8)); continue
+            }
             paint.color = c(0xFF0C0C0E); cv.drawCircle(p.x, p.y, br * 1.13f, paint)
             paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, if (h) c(0xFFFFE08A) else c(col.fire), if (h) c(0xFFC79A2A) else c(col.fireLow), Shader.TileMode.CLAMP); cv.drawCircle(p.x, p.y, br, paint); paint.shader = null
             if (turns) { text.color = if (h) c(0xFF22221E) else c(col.ink); fit(cv, when (bit) { 128 -> "PUSH"; 64 -> "PULL"; 16 -> "↺"; else -> "↻" }, RectF(p.x - br * 0.85f, p.y - br, p.x + br * 0.85f, p.y + br), br * (if (bit < 64) 1.1f else 0.55f)) }
