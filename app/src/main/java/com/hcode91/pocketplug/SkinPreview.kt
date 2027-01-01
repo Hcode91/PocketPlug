@@ -109,7 +109,8 @@ object SkinPreview {
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)
         Skin.RETRO_CONSOLE -> TvConsoleView(ctx, ConsoleLook.of(m.id), 320, 240)
-        Skin.CD32 -> Cd32View(ctx, 720, 576)
+        Skin.CD32 -> Cd32View(ctx, 720, 576, m.id == "cdtv")
+        Skin.DIGIBLAST -> DigiblastView(ctx, 240, 160)
         Skin.CDI -> CdiView(ctx, 768, 560)
         Skin.HOME_COMPUTER -> HomeLook.of(m.id).let { HomeComputerView(ctx, 320, 240, it) }
         Skin.ARCADIA -> {

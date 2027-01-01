@@ -202,7 +202,7 @@ object RomStore {
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
             if (m.cartDs && cc == null && lc == null) return@map Cart(f, f.nameWithoutExtension, dsId(f), false)
-            val crc = cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
+            val crc = if (m.skin == Skin.DIGIBLAST && cc == null && lc == null) f.name.hashCode().toLong() and 0xffffffffL else cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
             val title = m.knownCarts[crc]
             Cart(f, title ?: f.nameWithoutExtension, crc, title != null)
         }.sortedBy { it.title.lowercase() }
@@ -376,12 +376,35 @@ object RomStore {
                     // (an .arduboy is a zip as well: it's told by its info.json, whatever the file is called)
                     if (files == null || (isZip(magic) && files.any { it.first.lowercase() == "info.json" })) addCart(name, tmp.readBytes()) else handleArduboy(name, files)
                 }
+                m.skin == Skin.DIGIBLAST -> {
+                    // dumps of up to 66 MB: they go from one file to the other in pieces
+                    val part = File(dir, ".part")
+                    fun take(name: String, ins: java.io.InputStream) {
+                        var n = 0L
+                        FileOutputStream(part).use { o -> val b = ByteArray(1 shl 18); while (n <= m.cartMaxSize) { val r = ins.read(b); if (r < 0) break; o.write(b, 0, r); n += r } }
+                        val base = name.substringAfterLast('/').substringAfterLast('\\').substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().+-]"), "_").ifBlank { "cartridge" }
+                        val f = File(dir, "$base.bin")
+                        if (n < 0x1000000 || n > m.cartMaxSize || n % 528 != 0L) { rejected++; part.delete() }
+                        else if (f.exists()) { dup++; part.delete() }
+                        else { move(part, f); added += base; progress("Added ${added.size}…") }
+                    }
+                    fun unpack(ins: java.io.InputStream, depth: Int) {
+                        val z = ZipInputStream(ins)
+                        while (true) {
+                            val e = z.nextEntry ?: break
+                            if (e.isDirectory || e.name.substringAfterLast('/').startsWith(".")) continue
+                            if (e.name.endsWith(".zip", true)) { if (depth < 2) unpack(object : java.io.FilterInputStream(z) { override fun close() {} }, depth + 1) }
+                            else if (e.name.substringAfterLast('.').lowercase() in setOf("bin", "nand", "rom", "dmp")) take(e.name, z)
+                        }
+                    }
+                    if (isZip(magic)) tmp.inputStream().buffered(1 shl 16).use { unpack(it, 0) } else tmp.inputStream().use { take(queryName(ctx, uri) ?: "cartridge.bin", it) }
+                }
                 m.id == "cassvisn" -> {
                     val found = if (tmp.length() > 64L shl 20) emptyList() else CassetteVision.extract(queryName(ctx, uri) ?: "cassette.zip", tmp.readBytes())
                     if (found.isEmpty()) rejected++
                     for ((name, data) in found) addCart("$name.bin", data)
                 }
-                m.id == "cd32" || m.id == "cdi" -> {
+                m.id == "cd32" || m.id == "cdi" || m.id == "cdtv" -> {
                     val name = queryName(ctx, uri) ?: "disc.chd"
                     var base = name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "disc" }
                     if (dir.listFiles().orEmpty().any { it.isFile && it.nameWithoutExtension == base }) dup++

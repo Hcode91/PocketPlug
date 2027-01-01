@@ -436,7 +436,7 @@ int drive_set_disk_drive_type(unsigned int type, struct diskunit_context_s *drv)
     rotation_rotate_disk(drive0);
     drivesync_clock_frequency(drv, type);
 
-    rotation_init(0, dnr);
+    rotation_init((type == DRIVE_TYPE_1551) ? 1 : 0, dnr);   /* PocketPlug: the 1551 runs at 2 MHz */
     drv->type = type;
     if (type == DRIVE_TYPE_2000 || type == DRIVE_TYPE_4000 ||
         type == DRIVE_TYPE_CMDHD) {

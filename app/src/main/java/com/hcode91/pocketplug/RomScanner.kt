@@ -241,6 +241,9 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
         val ext = name.substringAfterLast('.', "").lowercase()
         fun starts(vararg b: Int) = head?.invoke()?.let { h -> h.size >= b.size && b.indices.all { (h[it].toInt() and 0xff) == b[it] } } ?: true
         fun magic(s: String) = starts(*s.map { it.code }.toIntArray())
+        // the names of Commodore files for the other computers have to say it
+        val low = name.lowercase(); val cbmExt = ext in setOf("d64", "g64", "tap", "t64", "prg")
+        if (cbmExt && (Regex("plus[ _/-]?4|(?<![a-z0-9])c16(?![0-9])").containsMatchIn(low) || ext == "tap" && head != null && magic("C16-TAPE-RAW"))) return "c16"
         // a C128 disk says so in its first sector, or in its name
         val cbm = if (C64Games.is128(name.substringAfterLast('/')) || head != null && ext in setOf("d64", "d71", "d81") && magic("CBM")) "c128" else "c64"
         // the Electron's files look like the BBC's: the name has to say it
@@ -260,6 +263,11 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "msa" -> if (starts(0x0e, 0x0f)) "atarist" else null
             "stx" -> if (magic("RSY")) "atarist" else null
             "ipf" -> if (magic("CAPS") && size > 50_000L) "atarist" else null
+            "d80" -> if (size == 533248L) "pet" else null
+            "d82" -> if (size == 1066496L) "pet" else null
+            "ccvf" -> if (magic("Compucolor")) "compclr2" else null
+            "ch8", "c8" -> if (size in 20L..3232L) "vip" else null
+            "img" -> if (size == 737280L && ("enterprise" in low || "exdos" in low)) "ep" else null
             "chf" -> if (size in 0x400L..0x40000L) "channelf" else null
             "atm" -> if (size in 30L..40_000L) "atom" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null

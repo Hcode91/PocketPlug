@@ -66,6 +66,9 @@ VCSRC = $(shell find $(CPP)/third_party/vice_dtv -name '*.c' -o -name '*.cc' -o 
 V6LIB = obj/vice_c64/vice_c64/libvice_c64.a
 # the C128 core: built as x128
 V8LIB = obj/vice_c128/vice_c128/libvice_c128.a
+# the C16 / Plus/4 and the PET: built as xplus4 and xpet
+V4LIB = obj/vice_plus4/vice_plus4/libvice_plus4.a
+VPLIB = obj/vice_pet/vice_pet/libvice_pet.a
 NPSRC = $(shell find $(CPP)/third_party/np2kai -name '*.cpp' -o -name '*.c' -o -name '*.h')
 # Tsugaru (the FM TOWNS core) likewise, as a shared library
 TSLIB = obj/tsugaru/libtsugaru.so
@@ -101,8 +104,8 @@ PASRC = $(shell find $(CPP)/third_party/cloudpilot -type f)
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs:$$ORIGIN/obj/stella:$$ORIGIN/obj/prosystem:$$ORIGIN/obj/hatari' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs:$$ORIGIN/obj/stella:$$ORIGIN/obj/prosystem:$$ORIGIN/obj/hatari' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -127,6 +130,14 @@ $(V6LIB): $(VCSRC) vice_c64/CMakeLists.txt $(CPP)/third_party/vice_c64/CMakeList
 $(V8LIB): $(VCSRC) vice_c128/CMakeLists.txt $(CPP)/third_party/vice_c128/CMakeLists.txt $(CPP)/third_party/vice_c128/pp/v128_rename.h
 	cmake -S vice_c128 -B obj/vice_c128 -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/vice_c128 -j8
+
+$(V4LIB): $(VCSRC) vice_plus4/CMakeLists.txt $(CPP)/third_party/vice_plus4/CMakeLists.txt $(CPP)/third_party/vice_plus4/pp/vpl4_rename.h
+	cmake -S vice_plus4 -B obj/vice_plus4 -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/vice_plus4 -j8
+
+$(VPLIB): $(VCSRC) vice_pet/CMakeLists.txt $(CPP)/third_party/vice_pet/CMakeLists.txt $(CPP)/third_party/vice_pet/pp/vpet_rename.h
+	cmake -S vice_pet -B obj/vice_pet -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/vice_pet -j8
 
 $(TSLIB): $(TSSRC) tsugaru/CMakeLists.txt
 	cmake -S tsugaru -B obj/tsugaru -DCMAKE_BUILD_TYPE=Release > /dev/null

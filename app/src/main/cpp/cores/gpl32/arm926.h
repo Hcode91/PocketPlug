@@ -98,6 +98,7 @@ public:
     u32 fiq_r8_12[5], usr_r8_12[5];
 
     // CP15
+    u32 cpu_id = 0x41069265, cache_type = 0x1D152152;     // ARM926EJ-S r0p5, 16K I / 16K D (an ARM920T: 41129200, 0D172172)
     u32 cp15_control;
     u32 cp15_ttb;
     u32 cp15_dacr;
@@ -154,6 +155,15 @@ public:
     bool in_thumb() const { return cpsr & FLAG_T; }
     u32 current_pc() const { return cur_pc; }   // address of the instruction being executed
     bool privileged() const { return (cpsr & 0x1F) != MODE_USR; }
+
+    // everything a saved state needs, field by field; flush_tlb() after reading it back
+    template <class F> void state(F&& f)
+    {
+        f(r); f(cpsr); f(spsr); f(bank_r13); f(bank_r14); f(bank_spsr); f(fiq_r8_12); f(usr_r8_12);
+        f(cp15_control); f(cp15_ttb); f(cp15_dacr); f(cp15_dfsr); f(cp15_ifsr); f(cp15_far); f(cp15_fcse_pid); f(cp15_context_id);
+        f(cp15_cache_lockdown_d); f(cp15_cache_lockdown_i); f(cp15_tlb_lockdown); f(mmu_grace); f(mmu_grace_pc); f(mmu_grace_pa);
+        f(total_cycles); f(insn_count); f(irq_line); f(fiq_line); f(wfi);
+    }
 
 private:
     Bus* bus;

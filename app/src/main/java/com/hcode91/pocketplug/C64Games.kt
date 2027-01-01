@@ -9,10 +9,11 @@ import java.util.zip.ZipInputStream
  * belong together by their names ("... (Disk 1)", "... (Side B)") are one game. No Android in here, so it can be tested.
  * With other file types it keeps the Acorn Electron's.
  */
-class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS) {
+class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS,
+               /** cartridges of this computer come as several chips in a zip: "crvision", "c16" */ private val chips: String = "") {
     class Game(val title: String, val files: List<File>) {
         val isTape get() = ext(files[0].name).let { it in TAPES || it == "uef" }
-        val isDisk get() = ext(files[0].name).let { it in IIGS || it == "imd" || it in ST }
+        val isDisk get() = ext(files[0].name).let { it in IIGS || it == "imd" || it in ST || it in DISKS || it in MORE_DISKS }
         val isCart get() = ext(files[0].name) == "crt"
     }
 
@@ -28,6 +29,7 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         /** all the disks of [home]: the Apple IIGS's kinds, and the others' */
         val IIGS = setOf("2mg", "2img", "po", "do", "dsk", "hdv", "woz", "nib", "sdk", "dc", "image", "img")
         val ST = setOf("st", "msa", "dim", "stx", "ipf")
+        val MORE_DISKS = setOf("d80", "d82", "ccvf")
         /** the computers of [HomeLook] */
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
@@ -39,10 +41,18 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "atom" -> setOf("uef", "tap", "wav", "atm")
             "rx78" -> setOf("bin", "rom", "wav")
             "atarist" -> ST
+            "cgenie" -> setOf("cas", "wav")
+            "c16" -> setOf("d64", "g64", "tap", "t64", "prg", "p00", "crt", "bin")
+            "pet" -> setOf("d64", "g64", "d80", "d82", "tap", "t64", "wav", "prg", "p00")
+            "compclr2" -> setOf("ccvf")
+            "vip" -> setOf("ch8", "c8", "vip")
+            "crvision" -> setOf("bin", "rom")
+            "dai" -> setOf("wav")
+            "ep" -> setOf("img", "bin", "rom")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST, setOf("k7", "cas", "wav", "cdt", "tap", "uef"), homeExts(lib))
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef"), homeExts(lib), if (lib == "crvision" || lib == "c16") lib else "")
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -97,6 +107,29 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         val EXTS = DISKS + TAPES + setOf("crt", "prg", "p00")
 
         fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
+        /** the cartridges by the short names of their zips */
+        private val CARTS = ("airsea=Air Sea Attack|astropin=Astro Pinball|autochas=Auto Chase|basico2=CreatiVision BASIC (1982, release 2)|basico3=CreatiVision BASIC (1982, release 1)|basico1=CreatiVision BASIC (1983, release 1)|" +
+            "basic=CreatiVision BASIC (1983, release 2)|chopper=Chopper Rescue|crazych=Crazy Chicky|crazypuc=Crazy Pucker|deepsea=Deep Sea Adventure|locomot=Locomotive|mousepuz=Mouse Puzzle|musicmak=Music Maker|" +
+            "planetd=Planet Defender|policej=Police Jump|soccer=Soccer|sonicinv=Sonic Invader|stoneage=Stone Age|tankatk=Tank Attack|tennis=Tennis|hapmon=Hapmon|" +
+            "atomicmi=Atomic Mission|jackattk=Jack Attack|piratead=Pirate Adventure|strngeod=Strange Odyssey|viduzzle=Viduzzles|calcplus=Calc Plus|c16kbtut=Commodore 16 Keyboard Tutorial|diag264p=Diag 264|" +
+            "finadvis=Financial Advisor|logo=LOGO|basic7=Octasoft BASIC 7.0|scriptpl=Script Plus|speedy=Speedy|turbopls=TurboPlus|burnin=Burn In|diagtest=Diagnostic Test").split('|').associate { it.substringBefore('=') to it.substringAfter('=') }
+        /**
+         * The cartridges in a zip of chips, as (title, contents). What lies in folders is other versions of the same game: those only count when there is
+         * nothing else. "game_01", "game_02" and "game-lo", "game-hi" and .u1, .u2 are parts.
+         */
+        internal fun joinChips(title: String, all: List<Pair<String, ByteArray>>): List<Pair<String, ByteArray>> {
+            val own = all.filter { '/' !in it.first }
+            if (own.isEmpty()) return all.groupBy { it.first.substringBefore('/') }.flatMap { (k, v) -> joinChips(if (v.size == all.size) title else k, v.map { it.first.substringAfter('/') to it.second }) }
+            val groups = own.groupBy { (n, _) ->
+                val m = Regex("^(.*)_0[1-9]$").find(n.substringBeforeLast('.'))
+                if (m != null) m.groupValues[1] else if (ext(n) == "bin" || ext(n) == "rom") n else ""
+            }
+            val order = compareBy<Pair<String, ByteArray>> { it.first.lowercase().replace(Regex("-lo$"), "-1").replace(Regex("-hi$"), "-2") }
+            return groups.map { (k, v) ->
+                val o = java.io.ByteArrayOutputStream(); v.sortedWith(order).forEach { o.write(it.second) }
+                (if (groups.size == 1) CARTS[title.lowercase()] ?: title else k.ifEmpty { title }.let { if (it == title) it else it.removeSuffix(".bin").removeSuffix(".rom") }) to o.toByteArray()
+            }
+        }
         fun clean(name: String) = name.substringAfterLast('/').substringAfterLast('\\').replace(Regex("[\\x00-\\x1f/\\\\:*?\"<>|]"), "_").trim().ifEmpty { "game" }
 
         // "(Disk 1 of 2)", "[Side A]", "Disk 2 Side B", "- Tape 1" ...
@@ -150,7 +183,9 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
 
     fun list(): List<Game> {
         val files = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in exts } ?: return emptyList()
-        return files.groupBy { f -> split(f.name).let { (t, part) -> if (part.isEmpty()) f.name else t.lowercase() + "|" + ext(f.name) } }.values.map { g ->
+        return files.groupBy { f -> split(f.name).let { (t, part) -> if (part.isEmpty()) f.name else t.lowercase() + "|" + ext(f.name) } }.values
+            // (the 74 disks of a collection aren't the disks of one game)
+            .flatMap { g -> if (g.size > 12) g.map { listOf(it) } else listOf(g) }.map { g ->
             val all = g.sortedBy { natural(split(it.name).second) }
             Game(if (all.size > 1) split(all[0].name).first.replace(Regex("(?<=[^ (\\[)])\\("), " (").ifEmpty { all[0].nameWithoutExtension } else all[0].nameWithoutExtension, all)
         }.let { l ->
@@ -194,18 +229,23 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
     private fun unzip(ins: InputStream, title: String, depth: Int): List<File> {
         val got = ArrayList<File>()
         val fresh = ArrayList<File>()
-        val z = ZipInputStream(ins.buffered(1 shl 16))
+        val z = ZipInputStream(ins.buffered(1 shl 16)); val parts = ArrayList<Pair<String, ByteArray>>()
         while (true) {
             val e = z.nextEntry ?: break
             if (e.isDirectory || e.name.contains("__MACOSX/")) continue
             val n = clean(e.name)
             if (n.startsWith(".")) continue
             if (ext(n) == "zip" && depth < 3) got += unzip(object : java.io.FilterInputStream(z) { override fun close() {} }, n.substringBeforeLast('.'), depth + 1)
+            else if (chips.isNotEmpty() && ext(n).let { it !in DISKS && it !in TAPES && it != "prg" && it != "p00" && it != "crt" }) {
+                val b = z.readBytes()
+                if (b.size in 0x800..0x8000 && b.size % 0x800 == 0) parts += (e.name.replace('\\', '/').substringBeforeLast('/', "").let { if (it.isEmpty()) n else "$it/$n" }) to b
+            }
             else if (ext(n) in exts) {
                 val old = File(dir, n)
                 if (old.exists()) got += old else fresh += save(z, n)
             }
         }
+        for ((t, b) in joinChips(title, parts).filter { it.second.size >= 0x1000 }) { val f = File(dir, clean("$t.bin")); got += if (f.exists()) f else save(b.inputStream(), f.name) }
         // several disks (or tapes) of one zip whose names say nothing but which one they are
         for (set in listOf(disks, tapes)) {
             val some = fresh.filter { ext(it.name) in set }

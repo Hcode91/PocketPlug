@@ -95,6 +95,9 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_dtv/CMakeLists.txt)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_c64 vice_c64)
 # Commodore 128: the same again, built as x128
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_c128 vice_c128)
+# Commodore 16 and Plus/4 (xplus4) and the Commodore PET (xpet): and twice more
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_plus4 vice_plus4)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/third_party/vice_pet vice_pet)
 
 # Fujitsu FM TOWNS: Tsugaru (BSD-3) as a shared library of its own, for 64-bit processors
 if (CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -157,7 +160,7 @@ target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/arduboy/ardens.cpp PROPERTIES INCLUDE_DIRECTORIES
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/miniz;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/bitsery")
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs stella prosystem hatari log z)
+target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 vice_plus4 vice_pet melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs stella prosystem hatari log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
 endif()

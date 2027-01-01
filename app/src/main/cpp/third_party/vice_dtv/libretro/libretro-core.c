@@ -111,6 +111,12 @@ int mem_ram_size = 0x20000;
 int mem_ram_size = 0;
 #endif
 
+#if defined(__XPLUS4__)
+int pp_drive_type = 1551;
+#elif defined(__XPET__)
+int pp_drive_type = 4040;
+#endif
+
 #define GMOD2_EEPROM_SIZE 2048
 
 /* Core geometry */
@@ -1439,6 +1445,8 @@ void autodetect_drivetype(int unit)
 #if defined(__X128__)
             /* PocketPlug: the C128's own drive reads them too */
             set_drive_type = DRIVE_TYPE_1571;
+#elif defined(__XPLUS4__) || defined(__XPET__)
+            set_drive_type = DRIVE_TYPE_DEFAULT;
 #else
             set_drive_type = DRIVE_TYPE_1541II;
 #endif
@@ -1446,7 +1454,7 @@ void autodetect_drivetype(int unit)
             set_drive_type = DRIVE_TYPE_1571;
          /* Force 1541 to 1541-II */
          else if (diskimg->type == DRIVE_TYPE_1541)
-#if defined(__X128__)
+#if defined(__X128__) || defined(__XPLUS4__) || defined(__XPET__)
             set_drive_type = DRIVE_TYPE_DEFAULT;
 #else
             set_drive_type = DRIVE_TYPE_1541II;

@@ -97,6 +97,14 @@
 #include "cores/cpc/cpc.h"
 #include "cores/amiga/amiga.h"
 #include "cores/cdi/cdi.h"
+#include "cores/c64/pet.h"
+#include "cores/cgenie/cgenie.h"
+#include "cores/compucolor/compucolor.h"
+#include "cores/crvision/crvision.h"
+#include "cores/dai/dai.h"
+#include "cores/digiblast/digiblast.h"
+#include "cores/ep128/ep128.h"
+#include "cores/vip/vip.h"
 #include "cores/channelf/channelf.h"
 #include "cores/apple2gs/apple2gs.h"
 #include "cores/lynx48/lynx48.h"
@@ -1436,6 +1444,16 @@ Core* createCore(const std::string& id)
         return new BigBoard2Core();
     if (id == "ngen")         // Convergent NGEN CP-001 / Burroughs B26 workstation (80186)
         return new NgenCore();
+    if (id == "cdtv") return new AmigaCore(true);          // Commodore CDTV (PUAE)
+    if (id == "c16" || id == "plus4") return new Plus4Core(id == "plus4");                          // Commodore 16, Plus/4 (VICE)
+    if (id == "pet2001" || id == "pet4032" || id == "cbm8032") return new PetCore(id == "cbm8032" ? 2 : id == "pet4032");  // Commodore PET (VICE)
+    if (id == "cgenie") return new ColourGenieCore();      // EACA Colour Genie EG2000
+    if (id == "compclr2") return new CompucolorCore();     // Compucolor II
+    if (id == "vip") return new CosmacVipCore();           // RCA COSMAC VIP
+    if (id == "crvision") return new CreatiVisionCore();   // VTech CreatiVision
+    if (id == "dai") return new DaiCore();                 // DAI Personal Computer
+    if (id == "digiblast") return new DigiblastCore();     // Nikko digiBLAST
+    if (id == "ep64" || id == "ep128") return new EnterpriseCore(id == "ep128");                    // Enterprise 64 and 128
     if (id == "oceanpet")    // built-in original game, no ROM
         return new OceanPetCore();
     return nullptr;

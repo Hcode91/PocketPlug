@@ -1,6 +1,6 @@
-**New in 1.59.0** (everything since 1.16.0)
+**New in 1.60.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -81,6 +81,35 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The player that was to bring interactive CDs to the television. Discs (.chd, or a .zip of .cue and .bin) start by themselves. Drag on the picture to move the pointer, or use the pad. Saved games are kept in the player's memory. 50 and 60 Hz.
 - Needs MAME's cdimono1.zip.
 - Tested on a PC with one disc, Hotel Mario: its films play, and the first stage was played. Discs that need the Digital Video Cartridge don't work.
+
+**Commodore 16** (1984)**, Commodore Plus/4** (1984)**, Commodore PET 2001** (1977)**, PET 4032 and CBM 8032** (1980)
+
+- The Commodores before and after the C64, with their own keyboards and drives. Cartridges, tapes, disks and programs start by themselves, and you can save to disks of your own. Run on VICE.
+- Need MAME's c16p.zip, plus4p.zip, pet2001n.zip, pet4016.zip and pet8032.zip; for disks c1541.zip or c1551.zip, and c4040.zip and c8050.zip for the PETs.
+- Tested on a PC: 16 cartridges, 4 disks and a tape on the Plus/4, 7 tapes and some 17 disks on the PETs. The PET 4032 is drawn after photos of the other two.
+
+**EACA Colour Genie EG2000** (1982)**, DAI Personal Computer** (1980)**, Compucolor II** (1977) **and Enterprise 64 and 128** (1985)
+
+- Four home computers with their keyboards and a pad with the keys you choose. Tapes and disks start by themselves; saving to tapes and disks. Many Colour Genie programs are German and most of the DAI's French.
+- Need MAME's cgenie.zip, dai.zip, compclr2.zip, ep64.zip, ep128.zip, and ep64_exdos.zip for disks.
+- Tested on a PC with MAME's tapes and disks for them; most of them start.
+
+**VTech CreatiVision** (1982) **and RCA COSMAC VIP** (1977)
+
+- A console whose two controllers are a keyboard, and the board CHIP-8 was made for. Need MAME's crvision.zip and vip.zip.
+- Tested on a PC: all 22 CreatiVision cartridges start; the VIP with free CHIP-8 games.
+
+**Nikko digiBLAST** (2005)
+
+- The silver handheld for cartoons and games. No system files: add cartridge dumps. Films with sound, the Atari games and the cartridges' memory work.
+- Tested on a PC with six cartridges. It asks a lot of the phone; the menu has lighter settings.
+
+**Commodore CDTV** (1991)
+
+- The Amiga for the living room, with its remote control. Needs MAME's cdtv.zip. Runs on PUAE.
+- Only its own screens have been tested: no disc could be tried yet.
+
+All of these have save states, can be resized, and play upright, sideways and on two screens.
 
 **Fairchild Channel F** (1976)
 
@@ -382,6 +411,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.59.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.60.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

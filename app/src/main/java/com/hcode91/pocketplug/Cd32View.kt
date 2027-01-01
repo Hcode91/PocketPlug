@@ -15,10 +15,13 @@ import kotlin.math.hypot
  * with four coloured buttons, a play button and one on each shoulder. Upright a television stands over the console, whose lid tells the game (tap: menu) and whose
  * RESET works, with the pad under it; sideways the picture is between the halves of the pad.
  *
+ * With [cdtv] it is the Commodore CDTV: a television on a flat black box for the hi-fi rack, with its slot for the disc, its clock and its two keys, and the long
+ * remote control with the cross at one end and the two round buttons at the other.
+ *
  * Bits as in cores/amiga/amiga.h: red 0, green 1, play 3, up 4, down 5, left 6, right 7, blue 8, yellow 9, left shoulder 10, right 11.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ctx), SkinPicture {
+class Cd32View(ctx: Context, private val fw: Int, private val fh: Int, private val cdtv: Boolean = false) : View(ctx), SkinPicture {
     var onInput: ((Int) -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var onReset: (() -> Unit)? = null
@@ -43,7 +46,7 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
     }
 
     private class B(val name: String, val bit: Int, val a: Long, val z: Long, val wide: Boolean = false) { var x = 0f; var y = 0f; var r = 0f }
-    private val buttons = listOf(B("RED", 0x001, 0xFFF24A4E, 0xFFC02A30), B("BLUE", 0x100, 0xFF3E78CC, 0xFF1F4F9C), B("GREEN", 0x002, 0xFF45C795, 0xFF239068), B("YELLOW", 0x200, 0xFFFFD23C, 0xFFD39F10),
+    private val buttons = if (cdtv) listOf(B("A", 0x001, 0xFF45474C, 0xFF232529), B("B", 0x100, 0xFF45474C, 0xFF232529)) else listOf(B("RED", 0x001, 0xFFF24A4E, 0xFFC02A30), B("BLUE", 0x100, 0xFF3E78CC, 0xFF1F4F9C), B("GREEN", 0x002, 0xFF45C795, 0xFF239068), B("YELLOW", 0x200, 0xFFFFD23C, 0xFFD39F10),
         B("PLAY", 0x008, 0xFF6A6D73, 0xFF3A3C41, true), B("L", 0x400, 0xFF6A6D73, 0xFF3A3C41, true), B("R", 0x800, 0xFF6A6D73, 0xFF3A3C41, true))
 
     private fun c(v: Long) = v.toInt()
@@ -65,6 +68,7 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
 
     override fun onSizeChanged(vw: Int, vh: Int, ow: Int, oh: Int) {
         held.clear(); update()
+        if (cdtv) { placeCdtv(vw.toFloat(), vh.toFloat()); return }
         val w = vw.toFloat(); val h = vh.toFloat(); val g = minOf(w, h) * 0.012f
         if (h > w * 1.15f) {
             val e = g * 1.6f; val sw = minOf(w - 2 * g - 2 * e, h * 0.42f / 0.75f); val sh = sw * 0.75f
@@ -90,6 +94,57 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
         reset.set(box.right - box.width() * 0.22f, box.top + box.height() * 0.62f, box.right - box.width() * 0.05f, box.top + box.height() * 0.86f)
     }
 
+    private val pads = listOf(RectF(), RectF())
+    private fun placeCdtv(w: Float, h: Float) {
+        val g = minOf(w, h) * 0.012f
+        if (h > w * 1.15f) {
+            val e = g * 2f; val sw = minOf(w - 2 * g - 2 * e, h * 0.42f / 0.75f); val sh = sw * 0.75f
+            screen.set(w / 2 - sw / 2, g + e, w / 2 + sw / 2, g + e + sh); tv.set(screen.left - e, g, screen.right + e, screen.bottom + e * 2.2f)
+            box.set(w * 0.02f, tv.bottom + g, w * 0.98f, tv.bottom + g + minOf(w * 0.24f, h * 0.12f))
+            val room = h - box.bottom - g * 2; val k = minOf(room, w * 0.62f); val t = box.bottom + g + (room - k) / 2
+            pad.set(w * 0.015f, t, w * 0.985f, t + k); dr = minOf(w * 0.19f, k * 0.33f); dx = pad.left + dr * 1.25f; dy = t + k * 0.5f
+            val r = minOf(w * 0.085f, k * 0.15f); put(0, pad.right - r * 3.5f, t + k * 0.62f, r); put(1, pad.right - r * 1.35f, t + k * 0.38f, r); pads[0].setEmpty()
+        } else {
+            val sh = minOf(h * 0.84f, w * (if (w > h * 1.5f) 0.6f else 0.5f) * 0.75f); val sw = sh / 0.75f; val e = g * 1.3f
+            screen.set(w / 2 - sw / 2, g + e, w / 2 + sw / 2, g + e + sh); tv.set(screen.left - e, g, screen.right + e, screen.bottom + e)
+            box.set(tv.left, tv.bottom + g * 0.8f, tv.right, minOf(h - g * 0.6f, tv.bottom + g + h * 0.14f)); pad.setEmpty()
+            val s = tv.left; dr = minOf(s * 0.42f, h * 0.27f); dx = s * 0.5f; dy = h * 0.55f
+            val r = minOf(s * 0.21f, h * 0.12f); val bx = tv.right + s * 0.5f; put(0, bx - s * 0.2f, h * 0.66f, r); put(1, bx + s * 0.2f, h * 0.42f, r)
+            val t = h * 0.12f; val b = h * 0.9f; pads[0].set(s * 0.03f, t, s * 0.97f, b); pads[1].set(tv.right + s * 0.03f, t, w - s * 0.03f, b)
+        }
+        reset.set(box.right - box.width() * 0.16f, box.top + box.height() * 0.6f, box.right - box.width() * 0.03f, box.top + box.height() * 0.84f)
+    }
+    private fun drawCdtv(cv: Canvas) {
+        backdrop(cv, c(0xFF2A3560)); val m = minOf(width, height).toFloat(); val on = mask or externalMask
+        slab(cv, tv, m * 0.02f, c(0xFF55585E), c(0xFF2B2D31)); paint.color = Color.BLACK; cv.drawRoundRect(screen, m * 0.008f, m * 0.008f, paint)
+        frame.setPixels(px, 0, fw, 0, 0, pw, ph); cv.drawBitmap(frame, Rect(0, 0, pw, ph), screen, smooth)
+        // the box: the slot of the disc at the left, the blue clock, the keys at the right
+        val w = box.width(); val h = box.height(); val l = box.left; val t = box.top
+        slab(cv, box, h * 0.05f, c(0xFF2F3135), c(0xFF17181A)); line.color = c(0xFF0A0A0C); line.strokeWidth = maxOf(1f, h * 0.016f); cv.drawLine(l, t + h * 0.14f, box.right, t + h * 0.14f, line)
+        val s = RectF(l + w * 0.03f, t + h * 0.26f, l + w * 0.43f, t + h * 0.62f); paint.color = c(0xFF08080A); cv.drawRoundRect(s, h * 0.03f, h * 0.03f, paint)
+        val q = RectF(s.left + w * 0.012f, s.top + h * 0.05f, s.right - w * 0.012f, s.bottom - h * 0.05f); slab(cv, q, h * 0.02f, c(if (label != null) 0xFFE8EAF0 else 0xFF1E1F23), c(if (label != null) 0xFFAEB4C4 else 0xFF141518))
+        text.color = c(if (label != null) 0xFF17181C else 0xFF8A8E98); fit(cv, label ?: "NO DISC", q.centerX(), q.centerY(), q.width() * 0.94f, h * 0.19f)
+        val d = RectF(l + w * 0.47f, t + h * 0.26f, l + w * 0.68f, t + h * 0.84f); paint.color = c(0xFF050608); cv.drawRoundRect(d, h * 0.03f, h * 0.03f, paint)
+        text.color = c(0xFF8FD8FF); fit(cv, if (label != null) "1  0:00" else "-  -:--", d.centerX(), d.centerY(), d.width() * 0.8f, h * 0.24f)
+        text.color = c(0xFFE4E6EA); fit(cv, "≡ MENU", l + w * 0.76f, reset.centerY(), w * 0.12f, h * 0.17f)
+        paint.color = c(0xFFFFA63A); cv.drawRect(l + w * 0.72f, t + h * 0.34f, l + w * 0.75f, t + h * 0.38f, paint); paint.color = c(0xFF46D46A); cv.drawRect(box.right - w * 0.06f, t + h * 0.34f, box.right - w * 0.03f, t + h * 0.38f, paint)
+        slab(cv, reset, reset.height() * 0.2f, c(0xFF5A5D63), c(0xFF3A3C41)); text.color = Color.WHITE; fit(cv, "RESET", reset.centerX(), reset.centerY(), reset.width() * 0.86f, reset.height() * 0.56f)
+        // the remote control, whole or as two halves
+        for (p in if (pad.isEmpty) pads else listOf(pad)) {
+            val r = m * 0.02f; paint.color = c(0x66000000); cv.drawRoundRect(RectF(p).apply { offset(0f, m * 0.008f) }, r, r, paint); slab(cv, p, r, c(0xFF383A3F), c(0xFF1F2024)); line.color = c(0xFF55585E); line.strokeWidth = maxOf(1f, m * 0.003f); cv.drawRoundRect(p, r, r, line)
+        }
+        if (!pad.isEmpty) { // the number keys between: only for show
+            val x0 = dx + dr * 1.2f; val x1 = buttons[0].x - buttons[0].r * 1.4f; val cw = (x1 - x0) / 4; val ch = minOf(cw * 0.55f, pad.height() * 0.13f); val y0 = pad.centerY() - ch * 1.45f * 2
+            for (i in 0..15) { val x = x0 + cw * (i % 4); val y = y0 + ch * 1.45f * (i / 4); paint.color = c(if (i == 3) 0xFFC8382E else if (i == 7) 0xFF2E8FB8 else 0xFF8C9098); cv.drawRoundRect(RectF(x + cw * 0.12f, y, x + cw * 0.88f, y + ch), ch * 0.2f, ch * 0.2f, paint) }
+        }
+        paint.color = c(0xFF101114); cv.drawCircle(dx, dy, dr * 1.04f, paint)
+        for ((n, b) in intArrayOf(UP, RIGHT, DOWN, LEFT).withIndex()) {
+            cv.save(); cv.rotate(90f * n, dx, dy); val k = RectF(dx - dr * 0.27f, dy - dr * 0.94f, dx + dr * 0.27f, dy - dr * 0.3f); slab(cv, k, dr * 0.08f, c(if (on and b != 0) 0xFF6E7178 else 0xFF4A4C52), c(0xFF2C2E32))
+            paint.color = c(if (on and b != 0) 0xFFFFC860 else 0xFFC4C8D0); cv.drawPath(Path().apply { moveTo(dx, k.top + dr * 0.14f); lineTo(dx - dr * 0.11f, k.top + dr * 0.32f); lineTo(dx + dr * 0.11f, k.top + dr * 0.32f); close() }, paint); cv.restore()
+        }
+        for (b in buttons) { button(cv, b, on and b.bit != 0); text.color = if (on and b.bit != 0) c(0xFFFFC860) else Color.WHITE; fit(cv, b.name, b.x, b.y, b.r, b.r * 0.9f) }
+    }
+
     private fun slab(cv: Canvas, r: RectF, rad: Float, a: Int, b: Int) { paint.color = Color.BLACK; paint.shader = LinearGradient(0f, r.top, 0f, r.bottom, a, b, Shader.TileMode.CLAMP); cv.drawRoundRect(r, rad, rad, paint); paint.shader = null }
     private fun fit(cv: Canvas, s: String, x: Float, y: Float, w: Float, size: Float) {
         text.textSize = size; var t = s
@@ -100,6 +155,7 @@ class Cd32View(ctx: Context, private val fw: Int, private val fh: Int) : View(ct
 
     override fun onDraw(cv: Canvas) {
         if (width == 0) return
+        if (cdtv) { drawCdtv(cv); return }
         backdrop(cv, c(0xFF2D3040)); val m = minOf(width, height).toFloat(); val on = mask or externalMask
         slab(cv, tv, m * 0.025f, c(0xFF2B2D30), c(0xFF17181A)); paint.color = Color.BLACK; cv.drawRoundRect(screen, m * 0.008f, m * 0.008f, paint)
         frame.setPixels(px, 0, fw, 0, 0, pw, ph); cv.drawBitmap(frame, Rect(0, 0, pw, ph), screen, smooth)

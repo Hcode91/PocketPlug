@@ -208,6 +208,16 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Casio PV-1000 (1983) | `pv1000` | Z80A @ 3.58 MHz, NEC D65010G031 (picture and sound) | All 13 cartridges run; two players, save states |
 | Philips CD-i (1991) | `cdi` | SCC68070 @ 15 MHz (Musashi), MCD212, CDIC, SLAVE by its answers, from `.chd`, `.cue` and `.zip` | The player's own screen works, and Hotel Mario was played into its first stage, with its films and sound; 50 and 60 Hz, memory for saved games, save states. Other discs haven't been tested. No Digital Video Cartridge |
 | Fairchild Channel F (1976) | `channelf` | F8 @ 1.79 MHz, 128 x 64 picture, three tones; cartridges with memory (Maze, Hangman, Schach) and the multi-carts | All 32 cartridges tried start; Hockey, Alien Invasion and Maze were played. Two controllers, American and European console, save states, RetroAchievements (casual) |
+| Commodore CDTV (1991) | `cdtv` | PUAE: 68000, ECS chips, CD drive | Its title, clock and settings screens run; **no disc has been tested yet**. Remote control as joystick or mouse, save states |
+| EACA Colour Genie EG2000 (1982) | `cgenie` | Z80 @ 2.2 MHz, HD46505, AY-3-8910, cassette | Most of the 74 tapes in MAME's list were started (`.cas`, `.wav`); joysticks, saving to tape, English or German letters, save states. No disk drive |
+| Commodore 16 and Plus/4 (1984) | `c16`, `plus4` | VICE: MOS 7501, TED, 1541 and 1551 drives, datasette | All 16 cartridges, four disks and a tape were started; saving to a disk was tested; two joysticks, save states |
+| Commodore PET 2001, PET 4032 and CBM 8032 (1977, 1980) | `pet2001`, `pet4032`, `cbm8032` | VICE: 6502, 6545, 4040 and 8050 drives, datasette | Seven tapes and some 17 disks were started, a few of which are no programs; saving to a disk was tested; save states. No option ROMs |
+| Compucolor II (1977) | `compclr2` | 8080A @ 2 MHz, CRT5027, TMS5501, its disk drive | Most of MAME's disks start their menu or list their files; two drives, two joysticks, sound board, save states |
+| RCA COSMAC VIP (1977) | `vip` | CDP1802 @ 1.76 MHz, CDP1861, the CHIP-8 interpreter | Tested with free CHIP-8 games; save states. No tape and no expansion boards |
+| VTech CreatiVision (1982) | `crvision` | 6502A @ 2 MHz, TMS9929A, SN76489A | All 22 cartridges start; two players, keyboard, save states. No tape or printer |
+| DAI Personal Computer (1980) | `dai` | 8080A @ 2 MHz, TMS5501, AM9511, stereo sound | Eight tapes load and start; saving to tape, save states |
+| Nikko digiBLAST (2005) | `digiblast` | S3C2410 (ARM920T) @ 200 MHz, NAND cartridges, CS43L43 | Six cartridges run: their language menus, films with sound, Asteroids and Centipede; cartridge memory, save states. Heavy for older phones |
+| Enterprise 64 and 128 (1985) | `ep64`, `ep128` | Z80A @ 4 MHz, Nick, Dave, EXDOS (WD1770) | Some 75 disks start their menu or list their files, cartridges run; two joysticks, more memory, save states. No tapes |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
@@ -817,6 +827,20 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Atari 5200 | `a5200` | `co19156.u8` (a5200.zip) | 2 KB | `4248d3e3` |
 | Atari ST | `atarist` | `tos102uk.bin` (st_uk.zip; or `tos102.bin` of st.zip). Optional: `tos100uk.bin`, `tos104uk.bin` | 192 KB each | `3b5cd0c5` (`1a586c64`, `a50d1d43`) |
 | Fairchild Channel F | `channelf` | `sl31253.rom`, `sl31254.rom` (channelf.zip) | 1 KB each | `04694ed9`, `9c047ba3` |
+| Commodore CDTV | `cdtv` | `315093-02.u13`, `391008-01.u34`, `391009-01.u35` (cdtv.zip) | 256 KB, 128 KB each | `c4f0f55f`, `791cb14b`, `accbbc2e` |
+| EACA Colour Genie EG2000 | `cgenie` | `cg_rom1.z1`, `cg_rom2.z2`, `cg_rom3.z3`, `cg_rom4.z4`, `cgenie1.fnt` (cgenie.zip). Optional: `cgenieg.fnt` | 4 KB each, 2 KB | `d3369420`, `73d2c9ea`, `3f358811`, `be235782`, `4fed774a` (`c3e60d57`) |
+| Commodore 16 | `c16` | `318006-01.u3`, `318004-05.u4` (c16p.zip). For disks: `325302-01.uab4`, `901229-05 ae.uab5` (c1541.zip) or `318001-01.u4` (c1551.zip) | 16 KB each; 8 KB each, 16 KB | `74eaae87`, `71c07bd4`; `29ae9752`, `361c9f37`, `6d16d024` |
+| Commodore Plus/4 | `plus4` | `318006-01.u23`, `318004-05.u24`, `317053-01.u25`, `317054-01.u26` (plus4p.zip). For disks: as the Commodore 16 | 16 KB each | `74eaae87`, `71c07bd4`, `4fd1d8cb`, `109de2fc` |
+| Commodore PET 2001 | `pet2001` | `901465-01.ud6`, `901465-02.ud7`, `901465-03.ud9`, `901447-24.ud8`, `901447-10.uf10` (pet2001n.zip). For disks: `901468-14.uj1`, `901468-15.ul1`, `901468-16.uh1` (c4040.zip) for `.d64`, `901887-01.ul1`, `901888-01.uh1` (c8050.zip) for `.d80` and `.d82` | 4 KB (the last two 2 KB); 4 KB each, 8 KB each | `63a7fe4a`, `ae4cb035`, `f02238e2`, `e459ab32`, `d8408674`; `bc4d4872`, `b6970533`, `1f5eefb7`, `0073b8b2`, `de9b6132` |
+| Commodore PET 4032 | `pet4032` | `901465-23.ud5`, `901465-20.ud6`, `901465-21.ud7`, `901465-22.ud9`, `901447-29.ud8`, `901447-10.uf10` (pet4016.zip). For disks: as the PET 2001 | 4 KB (the last two 2 KB) | `ae3deac0`, `0fc17b9c`, `36d91855`, `cc5298a1`, `e5714d4c`, `d8408674` |
+| Commodore CBM 8032 | `cbm8032` | `901465-23.ud10`, `901465-20.ud9`, `901465-21.ud8`, `901465-22.ud6`, `901474-03.ud7`, `901447-10.ua3` (pet8032.zip). For disks: as the PET 2001 | 4 KB (the last two 2 KB) | `ae3deac0`, `0fc17b9c`, `36d91855`, `cc5298a1`, `5674dd5e`, `d8408674` |
+| Compucolor II | `compclr2` | `v879.rom`, `chargen.uf6`, `chargen.uf7`, `82s123.ua1` (compclr2.zip). Optional: `v678.rom` | 16 KB, 1 KB each, 32 bytes | `4de8e652`, `7eef135a`, `2bee7cf6`, `27ae54bc` (`5e559469`) |
+| RCA COSMAC VIP | `vip` | `cdpr566.u10`, `chip8.bin` (vip.zip) | 512 bytes each | `5be0a51f`, `438ec5d5` |
+| VTech CreatiVision | `crvision` | `crvision.u20` (crvision.zip) | 2 KB | `c3c590c6` |
+| DAI Personal Computer | `dai` | `dai.bin`, `dai00.bin`, `dai01.bin`, `dai02.bin`, `dai03.bin`, `nch.bin` (dai.zip) | 8 KB, 4 KB each | `ca71a7d5`, `fa7d39ac`, `cb5809f2`, `03f72d4a`, `c475c96f`, `a9f5b30b` |
+| Nikko digiBLAST | `digiblast` | No BIOS: games only | - | - |
+| Enterprise 64 | `ep64` | `9256ds-0038_enter05-23-a.u2` (ep64.zip). Optional: `9128ds-0237_enter08-46-a.u1` (BASIC), `exdos13.rom` (ep64_exdos.zip, for disks) | 32 KB, 16 KB, 32 KB | `d421795f` (`683cf455`, `d1d7e157`) |
+| Enterprise 128 | `ep128` | `9256ds-0019_enter08-45-a.u2` (ep128.zip). Optional: as the Enterprise 64 | 32 KB | `982a3b44` |
 | Philips CD-i | `cdi` | `cdi220b.rom` (cdimono1.zip); or `cdi200.rom`, `cdi220.rom` of the same set | 512 KB each | `279683ca` (`40c4e6b9`) |
 | Acorn Atom | `atom` | `abasic.ic20`, `afloat.ic21` (atom.zip) | 8 KB, 4 KB | `289b7791`, `81d86af7` |
 | Camputers Lynx 48K | `lynx48k` | `lynx48-1.ic46`, `lynx48-2.ic45` (lynx48k.zip) | 8 KB each | `56feec44`, `d894562e` |
@@ -1428,6 +1452,41 @@ real one). The sound switch mutes; tap the top band for the menu.
 - The handle moves eight ways, is pushed, pulled and turned. On a gamepad A pushes, B pulls, L1 and R1 turn, Start is 4, Select 1; a second gamepad is the other controller.
 - Games for one player mostly use the right controller; the menu changes to the left one, and to a European console.
 - RetroAchievements use the sign-in on the main screen.
+
+### Commodore CDTV
+
+- Add discs as a `.chd`, an `.iso`, or a `.zip` with the `.cue` and `.bin` files in it. Without a disc its clock and settings come up.
+- A is the main button. The menu makes the cross of the remote control a mouse, which many discs want, and changes the machine to NTSC.
+- On a gamepad A and B are the two buttons; a second gamepad is the other joystick.
+
+### Commodore 16, Plus/4 and PET
+
+- Tap the recorder and add `.prg`, `.tap`, `.t64`, `.d64`, `.g64`, for the PET also `.wav`, `.d80` and `.d82`, for the other two cartridges: `.crt`, `.bin` or the `.zip` of their chips. Everything starts by itself.
+- Disks need the drive's own files (see the table above). *Disks...* puts in an empty one, ready for SAVE or DSAVE; what a program saves goes to the disk in the app.
+- Commodore 16 and Plus/4: if the joystick does nothing, change its port in the menu. It also has the TV system and the choice between the 1541 and the 1551.
+- PET: most games are steered with the number keys, which the pad presses. The menu changes that for each game, and the colour of the screen.
+
+### EACA Colour Genie and DAI Personal Computer
+
+- Tap the recorder and add tapes. They load and start by themselves, at high speed unless the menu says otherwise.
+- SAVE in BASIC writes to a tape of your own. Many Colour Genie programs are German, most of the DAI's French.
+
+### Compucolor II and Enterprise
+
+- Tap the drive and add disks (`.ccvf`; `.img`). Their menus start by themselves; on a disk without one the Enterprise lists its files, and a name without `.COM` starts a program.
+- *Disks...* has the second drive and empty disks. The Enterprise's are formatted, the Compucolor's want `INI CD0:NAME 04` in its FCS first.
+- The Enterprise's joystick is the built-in one; the menu changes it to one that was plugged in, and adds 384 KB. Cartridges (`.bin`) go in the same way.
+
+### RCA COSMAC VIP and VTech CreatiVision
+
+- VIP: add CHIP-8 games (`.ch8`) of up to 3232 bytes, the kind for the original machine. The pad presses the keys you choose for each game.
+- CreatiVision: add cartridges, also as MAME keeps them, one file for each chip in a `.zip`. RESET is pressed for you; then button 1 picks the game's number and a key such as R starts it.
+
+### Nikko digiBLAST
+
+- Add dumps of the whole cartridge chip with its spare bytes: 16.5, 33 or 66 MB, as `.bin` or in a `.zip`.
+- A cartridge first asks for its language. The four keys under the screen run the films.
+- If the sound stutters, the menu has lighter settings for its processor; it also has the television's picture.
 
 ### Philips CD-i
 

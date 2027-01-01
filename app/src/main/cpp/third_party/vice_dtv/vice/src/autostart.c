@@ -1858,7 +1858,13 @@ int autostart_disk(int unit, int drive, const char *file_name, const char *progr
                             diskimg->type, (chk < 0) ? "" : "not ");
                 /* change drive type only when image does not work in current drive */
                 if (chk < 0) {
-                    if (resources_set_int_sprintf("Drive%dType", drive_image_type_to_drive_type(diskimg->type), unit) < 0) {
+#ifdef __XPET__
+                    /* PocketPlug: the PET reads 1541 disks in its 4040 */
+                    int want = diskimg->type == DISK_IMAGE_TYPE_D64 || diskimg->type == DISK_IMAGE_TYPE_G64 ? 4040 : drive_image_type_to_drive_type(diskimg->type);
+#else
+                    int want = drive_image_type_to_drive_type(diskimg->type);
+#endif
+                    if (resources_set_int_sprintf("Drive%dType", want, unit) < 0) {
                         log_error(LOG_DEFAULT, "Failed to set drive type.");
                     }
                 }

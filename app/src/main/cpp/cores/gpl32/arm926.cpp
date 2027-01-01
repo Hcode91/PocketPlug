@@ -941,9 +941,9 @@ u32 ARM926::cp15_read(u32 crn, u32 crm, u32 op1, u32 op2) {
     (void)op1;
     switch (crn) {
     case 0:
-        if (op2 == 1) return 0x1D152152;   // cache type: 16K I / 16K D
+        if (op2 == 1) return cache_type;
         if (op2 == 2) return 0;            // TCM status
-        return 0x41069265;                 // ARM926EJ-S r0p5
+        return cpu_id;
     case 1: return cp15_control;
     case 2: return cp15_ttb;
     case 3: return cp15_dacr;

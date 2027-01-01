@@ -284,6 +284,11 @@ int tape_snapshot_read_module(int port, snapshot_t *s)
     unsigned int snap_type;
     tap_t *tap;
 
+    /* PocketPlug: the PET's empty second datasette would read the first one's module */
+    if (port > 0 && (tape_image_dev[port] == NULL || tape_image_dev[port]->name == NULL)) {
+        return 0;
+    }
+
     if (tape_snapshot_read_tapimage_module(port, s) < 0
         || tape_snapshot_read_t64image_module(s) < 0) {
         return -1;

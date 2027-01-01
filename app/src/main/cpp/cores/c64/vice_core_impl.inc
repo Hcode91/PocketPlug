@@ -1,7 +1,6 @@
-// PocketPlug - the C64 and C128 cores on VICE (see c64.h), included by c64.cpp and c128.cpp
+// PocketPlug - the cores on VICE (see c64.h and pet.h), included by c64.cpp, c128.cpp, plus4.cpp and pet.cpp
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "c64.h"
 #include "../../third_party/vice_dtv/libretro-common/include/libretro.h"
 #include <algorithm>
 #include <chrono>
@@ -11,6 +10,9 @@
 #include <cstring>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef VICE_PET
+#include "wavtap.h"
+#endif
 
 // a few of VICE's own functions, under their vc64_ (v128_) names
 extern "C" {
@@ -38,6 +40,10 @@ int V(mmu_is_c64config)(void);
 uint8_t V(vicii_peek)(uint16_t addr);
 int V(keyboard_custom_key_set)(int id, int state);
 enum { kCapsKey = 3 };   // KBD_CUSTOM_CAPS
+#endif
+#if defined(VICE_PLUS4) || defined(VICE_PET)
+extern int V(pp_drive_type);
+int V(log_resources_set_int)(const char* name, int value);
 #endif
 }
 
@@ -85,7 +91,7 @@ bool ends(const std::string& s, const char* e)
 }
 }
 
-VICE_CORE::VICE_CORE()
+VICE_CORE::VICE_CORE(int model) : m_model(model)
 {
     m_frame.assign(size_t(kW) * kH, 0xff000000u);
 }
@@ -121,6 +127,61 @@ bool VICE_CORE::load(const std::vector<RomFile>& roms, std::string& error)
     if (ok && has("jiffydos c128.u35", 0x4000) && has("jiffydos 1571.u2", 0x8000))
         ok = writeFile(v + "JiffyDOS_C128.bin", *f["jiffydos c128.u35"]) && writeFile(v + "JiffyDOS_1571_repl310654.bin", *f["jiffydos 1571.u2"])
             && writeFile(v + "JiffyDOS_C64.bin", has("jiffydos c64.u4", 0x2000) ? *f["jiffydos c64.u4"] : kernal64);
+#elif defined(VICE_PLUS4)
+    // the C16 and the Plus/4 have the same chips in other sockets: MAME calls their files by the socket
+    auto any = [&](std::initializer_list<const char*> l, size_t size) -> const std::vector<uint8_t>* { for (auto n : l) if (has(n, size)) return f[n]; return nullptr; };
+    auto *basic = any({ "318006-01.u3", "318006-01.u23" }, 0x4000), *kernal = any({ "318004-05.u4", "318004-05.u24", "318004-04.u4", "318004-04.u24", "318004-03.u4", "318004-03.u24" }, 0x4000);
+    if (!basic || !kernal) { error = m_model ? "Missing the Plus/4's ROMs (MAME set plus4p: 318006-01.u23, 318004-05.u24)" : "Missing the C16's ROMs (MAME set c16p: 318006-01.u3, 318004-05.u4)"; return false; }
+    bool soft = has("317053-01.u25", 0x4000) && has("317054-01.u26", 0x4000);
+    if (m_model && !soft) { error = "Missing the Plus/4's built-in programs (MAME set plus4p: 317053-01.u25, 317054-01.u26)"; return false; }
+    m_dir = cacheDir() + (m_model ? "/plus4" : "/c16");
+    const std::string c = m_dir + "/vice/PLUS4/";
+    m_save = m_dir + "/save";
+    mkdirs(c); mkdirs(m_dir + "/vice/DRIVES"); mkdirs(m_save);
+    // the KERNAL of NTSC machines differs in a few times only
+    bool ok = writeFile(c + "basic-318006-01.bin", *basic) && writeFile(c + "kernal-318004-05.bin", *kernal) && writeFile(c + "kernal-318005-05.bin", *kernal);
+    // VICE starts as a Plus/4 before it becomes the C16, and wants to find these
+    const std::vector<uint8_t> none(0x4000, 0xff);
+    if (ok) ok = writeFile(c + "3plus1-317053-01.bin", soft ? *f["317053-01.u25"] : none) && writeFile(c + "3plus1-317054-01.bin", soft ? *f["317054-01.u26"] : none);
+    if (ok && has("318001-01.u4", 0x4000)) { ok = writeFile(m_dir + "/vice/DRIVES/dos1551-318008-01.bin", *f["318001-01.u4"]); m_drives |= 8; }
+#elif defined(VICE_PET)
+    // 0 = PET 2001 with BASIC 2, 1 = PET 4032, 2 = CBM 8032
+    static const char* const sets[3][7] = {
+        { "901465-01.ud6", "901465-02.ud7", "901465-03.ud9", "901447-24.ud8", "901447-10.uf10", nullptr, "pet2001n" },
+        { "901465-23.ud5", "901465-20.ud6", "901465-21.ud7", "901465-22.ud9", "901447-29.ud8", "901447-10.uf10", "pet4016" },
+        { "901465-23.ud10", "901465-20.ud9", "901465-21.ud8", "901465-22.ud6", "901474-03.ud7", "901447-10.ua3", "pet8032" } };
+    auto* n = sets[m_model];
+    for (int i = 0; i < 6 && n[i]; i++)
+        if (!has(n[i], i >= (m_model ? 4 : 3) ? 0x800 : 0x1000)) { error = std::string("Missing the computer's ROMs (MAME set ") + n[6] + "): " + n[i]; return false; }
+    m_dir = cacheDir() + "/" + n[6];
+    const std::string c = m_dir + "/vice/PET/";
+    m_save = m_dir + "/save";
+    mkdirs(c); mkdirs(m_dir + "/vice/DRIVES"); mkdirs(m_save);
+    bool ok;
+    if (!m_model)
+        ok = writeFile(c + "basic-2.901465-01-02.bin", join(n[0], n[1])) && writeFile(c + "kernal-2.901465-03.bin", *f[n[2]])
+            && writeFile(c + "edit-2-n.901447-24.bin", *f[n[3]]) && writeFile(c + "characters-2.901447-10.bin", *f[n[4]]);
+    else {
+        auto b = join(n[0], n[1]);
+        b.insert(b.end(), f[n[2]]->begin(), f[n[2]]->end());
+        ok = writeFile(c + "basic-4.901465-23-20-21.bin", b) && writeFile(c + "kernal-4.901465-22.bin", *f[n[3]])
+            && writeFile(c + (m_model == 1 ? "edit-4-n.901447-29.bin" : "edit-4-80-b-50Hz.901474-04_.bin"), *f[n[4]]) && writeFile(c + "characters-2.901447-10.bin", *f[n[5]]);
+    }
+    // VICE starts as an 8032 before it becomes the computer asked for, and wants to find that one's files
+    if (ok && m_model < 2) ok = writeFile(c + "edit-4-80-b-50Hz.901474-04_.bin", *f[n[m_model ? 4 : 3]]);
+    if (ok && !m_model) {
+        auto b = join(n[0], n[1]);
+        b.resize(0x3000, 0xff);
+        ok = writeFile(c + "basic-4.901465-23-20-21.bin", b) && writeFile(c + "kernal-4.901465-22.bin", *f[n[2]]);
+    }
+    // the IEEE-488 drives: 4040 for .d64, 8250 (1001) for .d80 and .d82
+    if (ok && has("901468-14.uj1", 0x1000) && has("901468-15.ul1", 0x1000) && has("901468-16.uh1", 0x1000)) {
+        auto dos = join("901468-14.uj1", "901468-15.ul1");
+        dos.insert(dos.end(), f["901468-16.uh1"]->begin(), f["901468-16.uh1"]->end());
+        ok = writeFile(m_dir + "/vice/DRIVES/dos4040-901468-14-16.bin", dos);
+        m_drives |= 16;
+    }
+    if (ok && has("901887-01.ul1", 0x2000) && has("901888-01.uh1", 0x2000)) { ok = writeFile(m_dir + "/vice/DRIVES/dos1001-901887+8-01.bin", join("901887-01.ul1", "901888-01.uh1")); m_drives |= 32; }
 #else
     if (!has("901226-01.u3", 0x2000) || !has("901227-03.u4", 0x2000) || !has("901225-01.u5", 0x1000)) {
         error = "Missing the C64's ROMs (MAME set c64: 901226-01.u3, 901227-03.u4, 901225-01.u5)";
@@ -163,6 +224,13 @@ bool VICE_CORE::load(const std::vector<RomFile>& roms, std::string& error)
     opt("vice_c128_model", "C128 PAL");
     opt("vice_c128_video_output", "VICII");
     opt("vice_c128_vdc_ram", "64");
+#elif defined(VICE_PLUS4)
+    opt("vice_plus4_model", m_model ? "PLUS4 PAL" : "C16 PAL");
+    opt("vice_plus4_external_palette", "colodore_ted");
+    opt("vice_joyport", "1");
+#elif defined(VICE_PET)
+    opt("vice_pet_model", m_model == 2 ? "8032" : m_model == 1 ? "4032" : "3032");
+    opt("vice_pet_external_palette", m_model ? "green" : "white");
 #else
     opt("vice_c64_model", "C64 PAL");
 #endif
@@ -171,7 +239,9 @@ bool VICE_CORE::load(const std::vector<RomFile>& roms, std::string& error)
     opt("vice_drive_sound_emulation", "20%");
     opt("vice_gfx_colors", "24bit");
     opt("vice_resid_sampling", "fast");
+#if !defined(VICE_PLUS4) && !defined(VICE_PET)
     opt("vice_external_palette", "colodore");
+#endif
     m_changed = false;
     m_loaded = true;
     return true;
@@ -188,6 +258,9 @@ bool VICE_CORE::start(std::string& error)
 {
     if (m_started) return true;
     s_core = this;
+#ifdef VICE_PLUS4
+    V(pp_drive_type) = m_drives & 8 && (m_driveType == 1551 || !(m_drives & 1)) ? 1551 : 1542;
+#endif
     V(retro_set_environment)(&VICE_CORE::env);
     V(retro_set_video_refresh)(&VICE_CORE::video);
     V(retro_set_audio_sample)(&VICE_CORE::audioSample);
@@ -296,6 +369,10 @@ void VICE_CORE::keyEvent(int code, bool down)
     if ((code >= 0 && code < 88) || code == 98 || code == 96) m_keys.push_back(code | (down ? 0x100 : 0));
     return;
 #endif
+#ifdef VICE_PET
+    if (code >= 0 && code < 80) m_keys.push_back(code | (down ? 0x100 : 0));
+    return;
+#endif
     if ((code >= 0 && code < 64) || code == 96) m_keys.push_back(code | (down ? 0x100 : 0));
 }
 
@@ -308,6 +385,9 @@ void VICE_CORE::setOption(int id, int value)
         m_fps = m_ntsc ? 59.826 : 50.125;
 #ifdef VICE_C128
         opt("vice_c128_model", m_ntsc ? "C128 NTSC" : "C128 PAL");
+#elif defined(VICE_PLUS4)
+        opt("vice_plus4_model", m_model ? (m_ntsc ? "PLUS4 NTSC" : "PLUS4 PAL") : m_ntsc ? "C16 NTSC" : "C16 PAL");
+#elif defined(VICE_PET)
 #else
         opt("vice_c64_model", m_ntsc ? "C64 NTSC" : "C64 PAL");
 #endif
@@ -329,6 +409,12 @@ void VICE_CORE::setOption(int id, int value)
     case 10: opt("vice_c128_video_output", value ? "VDC" : "VICII"); m_show80 = m_key80 = value != 0; break;
     case 11: opt("vice_c128_go64", value ? "enabled" : "disabled"); break;
 #endif
+#ifdef VICE_PLUS4
+    case 12: m_driveType = value; if (m_started) V(pp_drive_type) = m_drives & 8 && (value == 1551 || !(m_drives & 1)) ? 1551 : 1542; break;
+#endif
+#ifdef VICE_PET
+    case 13: opt("vice_pet_external_palette", value == 1 ? "amber" : value == 2 ? "white" : "green"); break;
+#endif
     default: break;
     }
 }
@@ -345,18 +431,47 @@ void VICE_CORE::pickDrive(const std::string& path)
     }
 #ifdef VICE_C128
     const int kOwnDrive = 2;   // the 1571 reads single-sided disks as well
+#elif defined(VICE_PLUS4)
+    const int kOwnDrive = 1 | 8;
+#elif defined(VICE_PET)
+    const int kOwnDrive = 16;
 #else
     const int kOwnDrive = 1;
 #endif
-    int need = ends(p, ".d81") ? 4 : ends(p, ".d71") || ends(p, ".g71") ? 2 : ends(p, ".d64") || ends(p, ".g64") || ends(p, ".x64") || ends(p, ".nib") ? kOwnDrive : 0;
+    int need = ends(p, ".d80") || ends(p, ".d82") ? 32 : ends(p, ".d81") ? 4 : ends(p, ".d71") || ends(p, ".g71") ? 2 : ends(p, ".d64") || ends(p, ".g64") || ends(p, ".x64") || ends(p, ".nib") ? kOwnDrive : 0;
     bool real = !need || (m_drives & need);
     opt("vice_drive_true_emulation", real ? "enabled" : "disabled");
     opt("vice_virtual_device_traps", real ? "disabled" : "enabled");
 }
 
-bool VICE_CORE::mediaInsert(int drive, const std::string& path, std::string& error)
+#ifdef VICE_PET
+// most of the PET's tapes are kept as recordings
+static std::string tapeOf(const std::string& path, const std::string& dir, std::string& error)
 {
-    if (access(path.c_str(), R_OK) != 0) { error = "Can't read " + path; return false; }
+    if (!ends(path, ".wav")) return path;
+    std::vector<uint8_t> w;
+    if (FILE* f = fopen(path.c_str(), "rb")) {
+        uint8_t buf[65536];
+        for (size_t n; (n = fread(buf, 1, sizeof buf, f)) > 0 && w.size() < (200u << 20);) w.insert(w.end(), buf, buf + n);
+        fclose(f);
+    }
+    auto tap = wavToTap(w, 3, 1000000.0);
+    size_t slash = path.rfind('/');
+    std::string name = slash == std::string::npos ? path : path.substr(slash + 1), out = dir + "/" + name.substr(0, name.size() - 4) + ".tap";
+    if (tap.empty() || !writeFile(out, tap)) { error = "There's no PET tape in this recording"; return ""; }
+    return out;
+}
+#endif
+
+bool VICE_CORE::mediaInsert(int drive, const std::string& file, std::string& error)
+{
+    if (access(file.c_str(), R_OK) != 0) { error = "Can't read " + file; return false; }
+#ifdef VICE_PET
+    const std::string path = tapeOf(file, m_save, error);
+    if (path.empty()) return false;
+#else
+    const std::string& path = file;
+#endif
     if (drive == 0) {
         m_game = path;
         pickDrive(path);
@@ -497,6 +612,8 @@ void VICE_CORE::video(const void* data, unsigned width, unsigned height, size_t 
 #ifdef VICE_C128
     // the VIC-II's 384 dots are drawn twice as wide, and every line of either picture twice
     const int sx = width <= kW / 2 ? 2 : 1, sy = 2;
+#elif defined(VICE_PET)
+    const int sx = width * 2 <= unsigned(kW) ? 2 : 1, sy = 2;
 #else
     const int sx = 1, sy = 1;
 #endif
@@ -585,6 +702,10 @@ bool VICE_CORE::loadState(const std::vector<uint8_t>& in)
 #ifdef VICE_C128
     V(set_vdc)(m_show80);   // draws all of it again
     V(resources_set_int)("C128ColumnKey", !m_key80);
+#endif
+#ifdef VICE_PET
+    V(log_resources_set_int)("CrtcExternalPalette", 0);   // the state brings VICE's own colours with it
+    V(log_resources_set_int)("CrtcExternalPalette", 1);
 #endif
     return true;
 }

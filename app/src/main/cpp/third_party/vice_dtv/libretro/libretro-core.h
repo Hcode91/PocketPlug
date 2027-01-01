@@ -412,7 +412,9 @@ struct vice_core_option_info
 #include "vic20cart.h"
 #include "vic20-generic.h"
 #elif defined(__XPLUS4__)
-#define DRIVE_TYPE_DEFAULT 1551
+/* PocketPlug: the drive the user has the ROM of: 1551 or 1541-II */
+extern int pp_drive_type;
+#define DRIVE_TYPE_DEFAULT pp_drive_type
 #include "plus4.h"
 #include "plus4model.h"
 #elif defined(__XCBM2__) || defined(__XCBM5x0__)
@@ -420,7 +422,9 @@ struct vice_core_option_info
 #include "cbm2.h"
 #include "cbm2model.h"
 #elif defined(__XPET__)
-#define DRIVE_TYPE_DEFAULT 2031
+/* PocketPlug: the dual drive that reads .d64 */
+extern int pp_drive_type;
+#define DRIVE_TYPE_DEFAULT pp_drive_type
 #include "pet.h"
 #include "petmodel.h"
 #endif

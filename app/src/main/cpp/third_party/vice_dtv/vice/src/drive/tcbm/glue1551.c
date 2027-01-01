@@ -25,6 +25,7 @@
  */
 
 #include "vice.h"
+#include <stddef.h>
 
 #include "alarm.h"
 #include "drive-writeprotect.h"
@@ -35,6 +36,7 @@
 #include "lib.h"
 #include "rotation.h"
 #include "types.h"
+#include "tpi.h"
 #include "drive-sound.h"
 
 /*-----------------------------------------------------------------------*/
@@ -46,6 +48,7 @@ struct glue1551_s {
     alarm_t *timer_alarm;
     int irq_line;
     unsigned int int_num;
+    CLOCK next;         /* PocketPlug: when the timer is due, for a saved state */
 };
 typedef struct glue1551_s glue1551_t;
 
@@ -53,17 +56,22 @@ static glue1551_t glue1551[NUM_DISK_UNITS];
 
 /*-----------------------------------------------------------------------*/
 
+static uint8_t old_output = 0;
+
 static void glue_pport_update(diskunit_context_t *drv)
 {
-    static uint8_t old_output = 0;
     uint8_t output, input;
 
     output = (drv->drive_ram[1] & drv->drive_ram[0])
              | ~(drv->drive_ram[0]);
 
     /* Stepper motor.  */
-    if (((old_output ^ output) & 0x03) && (output & 0x04)) {
-        drive_move_head(((output - drv->drives[0]->current_half_track + 3) & 3) - 1, drv->drives[0]);
+    /* PocketPlug: as via2d.c does it: the opposite coil doesn't move the head, and turning the motor on can */
+    if (output & 0x04) {
+        int step = ((output - drv->drives[0]->current_half_track + 3) & 3) - 1;
+        if (step == 1 || step == -1) {
+            drive_move_head(step, drv->drives[0]);
+        }
     }
 
     /* Motor on/off.  */
@@ -131,12 +139,14 @@ static void glue1551_timer(CLOCK offset, void *data)
     if (glue1551[drv->mynumber].irq_line == 0) {
         alarm_set(glue1551[drv->mynumber].timer_alarm, *(drv->clk_ptr)
                   + GLUE1551_ALARM_TICKS_ON - offset);
+        glue1551[drv->mynumber].next = *(drv->clk_ptr) + GLUE1551_ALARM_TICKS_ON - offset;
         interrupt_set_irq(drv->cpu->int_status,
                           glue1551[drv->mynumber].int_num,
                           IK_IRQ, *(drv->clk_ptr));
     } else {
         alarm_set(glue1551[drv->mynumber].timer_alarm, *(drv->clk_ptr)
                   + GLUE1551_ALARM_TICKS_OFF - offset);
+        glue1551[drv->mynumber].next = *(drv->clk_ptr) + GLUE1551_ALARM_TICKS_OFF - offset;
         interrupt_set_irq(drv->cpu->int_status,
                           glue1551[drv->mynumber].int_num,
                           0, *(drv->clk_ptr));
@@ -165,9 +175,30 @@ void glue1551_reset(diskunit_context_t *drv)
     if (drv->type == DRIVE_TYPE_1551) {
         alarm_set(glue1551[drv->mynumber].timer_alarm,
                   *(drv->clk_ptr) + GLUE1551_ALARM_TICKS_OFF);
+        glue1551[drv->mynumber].next = *(drv->clk_ptr) + GLUE1551_ALARM_TICKS_OFF;
     }
     glue1551[drv->mynumber].irq_line = 0;
 
     drv->drives[0]->led_status = 1;
     drive_update_ui_status();
+}
+
+/* PocketPlug: the timer in a saved state */
+int pp_glue1551_state(int (*f)(void *p, size_t n))
+{
+    tpi_context_t *t = diskunit_context[0]->tpid;
+    drive_t *d = diskunit_context[0]->drives[0];
+    return f(&glue1551[0].irq_line, sizeof(int)) | f(&glue1551[0].next, sizeof(CLOCK)) | f(&old_output, 1)
+           | f(t->c_tpi, 8) | f(&t->irq_previous, 1) | f(&t->irq_stack, 1) | f(&t->tpi_last_read, 1)
+           | f(&t->oldpa, 1) | f(&t->oldpb, 1) | f(&t->oldpc, 1) | f(&t->ca_state, 1) | f(&t->cb_state, 1)
+           | f(&d->read_write_mode, sizeof(d->read_write_mode));
+}
+
+void pp_glue1551_loaded(void)
+{
+    diskunit_context_t *drv = diskunit_context[0];
+    if (drv->type == DRIVE_TYPE_1551 && glue1551[0].timer_alarm) {
+        alarm_unset(glue1551[0].timer_alarm);
+        alarm_set(glue1551[0].timer_alarm, glue1551[0].next > *(drv->clk_ptr) ? glue1551[0].next : *(drv->clk_ptr) + 1);
+    }
 }

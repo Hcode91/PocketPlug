@@ -807,7 +807,8 @@ int myacia_snapshot_write_module(snapshot_t *p)
 }
 
 #ifdef __LIBRETRO__
-#if defined(HAVE_RS232DEV) || defined(HAVE_RS232NET)
+/* PocketPlug: and the computers with a built-in ACIA need them anyway */
+#if defined(HAVE_RS232DEV) || defined(HAVE_RS232NET) || defined(__XPLUS4__) || defined(__XPET__)
 /*! \brief Read the snapshot module for the ACIA
 
  \param p

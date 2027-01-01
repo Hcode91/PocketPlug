@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { CDI, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { CDI, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -98,7 +98,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.CDI, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -226,6 +226,40 @@ private val ATOM_SETUP = listOf(
 private val RX78_SETUP = listOf(
     "Tap the recorder and add cartridges (.bin .rom) or tapes (.wav). Without one, the computer waits for a tape: *L is its monitor.",
     "BASIC is a cartridge too. The pad is the joystick.",
+)
+private val CGENIE_SETUP = listOf(
+    "Tap the recorder and add tapes (.cas .wav or .zip). They load and start by themselves at high speed.",
+    "Most games ask something first: many are German, and J is yes. The menu changes what the pad presses; games use the joystick or the arrow keys.",
+)
+private val C16_SETUP = listOf(
+    "Tap the recorder and add games: .prg .tap .t64 .d64 .g64, and cartridges as .crt, .bin or the .zip of their chips.",
+    "Disks need the files of a drive: c1541.zip or c1551.zip. A few programs only run with one of them; the menu changes it.",
+    "If the joystick does nothing, change its port in the menu: games use either.",
+)
+private val PET_SETUP = listOf(
+    "Tap the recorder and add games: .prg .tap .t64 .wav tapes, .d64 disks (they need c4040.zip) and .d80 .d82 disks (c8050.zip).",
+    "Most games are steered with the number keys, 8 up, 2 down, 4 left, 6 right. The pad presses those; the menu changes them for each game.",
+)
+private val COMPUCOLOR_SETUP = listOf(
+    "Tap the drive and add disks (.ccvf or .zip). AUTO is pressed for you, which starts a disk's menu. A disk without one: ESC, then D, then DIR and RETURN lists it.",
+    "RUN \"NAME\" in BASIC (ESC, then W) starts a program of the list.",
+)
+private val VIP_SETUP = listOf(
+    "Tap the recorder and add CHIP-8 games (.ch8 .c8 or .zip) of up to 3232 bytes, the kind for the original machine.",
+    "The pad presses 2, 8, 4, 6, and 5 and F; the menu changes that for each game.",
+)
+private val CRVISION_SETUP = listOf(
+    "Tap the recorder and add cartridges (.bin .rom, or .zip with their chips in it).",
+    "RESET is pressed for you when a cartridge goes in. Then button 1 picks the game's number, and a key such as R starts it.",
+)
+private val DAI_SETUP = listOf(
+    "Tap the recorder and add tapes (.wav or .zip). They load and start by themselves at high speed.",
+    "Many programs are French: O is yes, N is no.",
+)
+private val EP_SETUP = listOf(
+    "Tap the drive and add disks (.img or .zip; they need exdos13.rom from ep64_exdos.zip) or cartridges (.bin .rom).",
+    "A disk's own menu starts by itself. Without one it lists its files: a name without .COM starts a program.",
+    "The joystick is the built-in one; the menu changes it to one that was plugged in, which some games want.",
 )
 private val ST_SETUP = listOf(
     "Tap the drive and add disks (.st .msa .stx .ipf .dim or .zip). They start by themselves; copy protected originals (.ipf .stx) work.",
@@ -1934,6 +1968,24 @@ object Machines {
                 "On a gamepad A is 1, B is 2 and START is PAUSE. A second gamepad is player 2.",
                 "Games for the light gun or the paddle are recognised: touch the picture. Menu, \"First port\" plugs them in for the ones that aren't.",
                 "Menu: RetroAchievements sign-in, save states, the console's country, FM sound and the 3-D glasses.",
+            ),
+        ),
+        MachineDef(
+            id = "digiblast",
+            title = "Nikko digiBLAST",
+            subtitle = "2005: a handheld for cartoons and games on cartridges, from the Netherlands, with a tape recorder's keys under its screen. Films with sound, five Atari games and the "
+                + "programs beside them, the cartridges' memory, save states. It needs no ROM: add cartridge dumps (.bin .zip) (MAME set: digiblast)",
+            chip = "Samsung S3C2410 (ARM920T) @ 200 MHz, CS43L43, 16 MB",
+            region = "Europe",
+            year = "2005",
+            roms = emptyList(),
+            skin = Skin.DIGIBLAST,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x4400000,
+            setup = listOf(
+                "Add cartridge dumps: .bin files of 16.5, 33 or 66 MB with their spare bytes, or a .zip of them. The whole chip, as it was read.",
+                "A cartridge first asks for its language: the cross chooses, A takes it. The keys under the screen run the films.",
+                "It's a fast machine to copy. If sound stutters, the menu has lighter settings.",
             ),
         ),
         MachineDef(
@@ -6209,6 +6261,209 @@ object Machines {
             roms = listOf(RomSpec("40103.ic109", 0x2000L, 0xa64d450aL)),
             skin = Skin.HOME_COMPUTER,
             setup = PCW_SETUP,
+        ),
+        MachineDef(
+            id = "cgenie",
+            title = "EACA Colour Genie EG2000",
+            subtitle = "1982: a colour home computer from Hong Kong that was popular in Germany and Britain: a Z80, its own shapes for letters, three voices. Tapes (.cas .wav) load and start by themselves; "
+                + "two joysticks, saving to tape, German or English letters, save states. Import cgenie.zip, then add tapes (MAME set: cgenie)",
+            chip = "Zilog Z80 @ 2.2 MHz, HD46505, AY-3-8910, 32 KB",
+            region = "Germany, United Kingdom",
+            year = "1982",
+            roms = listOf(
+                RomSpec("cg_rom1.z1", 0x1000L, 0xd3369420L), RomSpec("cg_rom2.z2", 0x1000L, 0x73d2c9eaL), RomSpec("cg_rom3.z3", 0x1000L, 0x3f358811L),
+                RomSpec("cg_rom4.z4", 0x1000L, 0xbe235782L), RomSpec("cgenie1.fnt", 0x800L, 0x4fed774aL), RomSpec("cgenieg.fnt", 0x800L, 0xc3e60d57L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = CGENIE_SETUP,
+        ),
+        MachineDef(
+            id = "c16",
+            title = "Commodore 16",
+            subtitle = "1984: the small, cheap Commodore with 121 colours that was meant to follow the VIC-20. Disks, tapes, programs and cartridges start by themselves; "
+                + "two joysticks, a 1541 or the fast 1551 disk drive, save states. Import c16p.zip and, for disks, c1541.zip or c1551.zip. Runs on VICE (MAME set: c16p)",
+            chip = "MOS 7501 @ 1.76 MHz, TED 7360, 16 KB (VICE)",
+            region = "Europe",
+            year = "1984",
+            roms = listOf(
+                RomSpec("318006-01.u3", 0x4000L, 0x74eaae87L), RomSpec("318004-05.u4", 0x4000L, 0x71c07bd4L), RomSpec("318001-01.u4", 0x4000L, 0x6d16d024L, optional = true),
+                RomSpec("325302-01.uab4", 0x2000L, 0x29ae9752L, optional = true), RomSpec("901229-05 ae.uab5", 0x2000L, 0x361c9f37L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = C16_SETUP,
+        ),
+        MachineDef(
+            id = "plus4",
+            title = "Commodore Plus/4",
+            subtitle = "1984: the Commodore 16 with 64 KB, a real keyboard and four office programs built in. It shares its games with the Commodore 16. "
+                + "Import plus4p.zip and, for disks, c1541.zip or c1551.zip. Runs on VICE (MAME set: plus4p)",
+            chip = "MOS 7501 @ 1.76 MHz, TED 7360, 64 KB (VICE)",
+            region = "Europe",
+            year = "1984",
+            roms = listOf(
+                RomSpec("318006-01.u23", 0x4000L, 0x74eaae87L), RomSpec("318004-05.u24", 0x4000L, 0x71c07bd4L), RomSpec("317053-01.u25", 0x4000L, 0x4fd1d8cbL),
+                RomSpec("317054-01.u26", 0x4000L, 0x109de2fcL), RomSpec("318001-01.u4", 0x4000L, 0x6d16d024L, optional = true), RomSpec("325302-01.uab4", 0x2000L, 0x29ae9752L, optional = true),
+                RomSpec("901229-05 ae.uab5", 0x2000L, 0x361c9f37L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = C16_SETUP,
+        ),
+        MachineDef(
+            id = "pet2001",
+            title = "Commodore PET 2001",
+            subtitle = "1977: Commodore's first computer, all in one piece with its screen, its tape recorder and its little square keys. Tapes (.tap .t64 .wav), disks and programs start by themselves; "
+                + "a pad for the number keys most games use, white, green or amber screen, save states. Import pet2001n.zip and, for disks, c4040.zip and c8050.zip. Runs on VICE (MAME set: pet2001n)",
+            chip = "MOS 6502 @ 1 MHz, 32 KB (VICE)",
+            region = "Worldwide",
+            year = "1977",
+            roms = listOf(
+                RomSpec("901465-01.ud6", 0x1000L, 0x63a7fe4aL), RomSpec("901465-02.ud7", 0x1000L, 0xae4cb035L), RomSpec("901465-03.ud9", 0x1000L, 0xf02238e2L),
+                RomSpec("901447-24.ud8", 0x800L, 0xe459ab32L), RomSpec("901447-10.uf10", 0x800L, 0xd8408674L), RomSpec("901468-14.uj1", 0x1000L, 0xbc4d4872L, optional = true),
+                RomSpec("901468-15.ul1", 0x1000L, 0xb6970533L, optional = true), RomSpec("901468-16.uh1", 0x1000L, 0x1f5eefb7L, optional = true), RomSpec("901887-01.ul1", 0x2000L, 0x0073b8b2L, optional = true),
+                RomSpec("901888-01.uh1", 0x2000L, 0xde9b6132L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = PET_SETUP,
+        ),
+        MachineDef(
+            id = "pet4032",
+            title = "Commodore PET 4032",
+            subtitle = "1980: the PET with a real keyboard, a green screen and BASIC 4.0, which has commands for disks. It shares its games with the other two. "
+                + "Import pet4016.zip (the same ROMs) and, for disks, c4040.zip and c8050.zip. Runs on VICE (MAME set: pet4016)",
+            chip = "MOS 6502 @ 1 MHz, 32 KB (VICE)",
+            region = "Worldwide",
+            year = "1980",
+            roms = listOf(
+                RomSpec("901465-23.ud5", 0x1000L, 0xae3deac0L), RomSpec("901465-20.ud6", 0x1000L, 0x0fc17b9cL), RomSpec("901465-21.ud7", 0x1000L, 0x36d91855L),
+                RomSpec("901465-22.ud9", 0x1000L, 0xcc5298a1L), RomSpec("901447-29.ud8", 0x800L, 0xe5714d4cL), RomSpec("901447-10.uf10", 0x800L, 0xd8408674L),
+                RomSpec("901468-14.uj1", 0x1000L, 0xbc4d4872L, optional = true), RomSpec("901468-15.ul1", 0x1000L, 0xb6970533L, optional = true), RomSpec("901468-16.uh1", 0x1000L, 0x1f5eefb7L, optional = true),
+                RomSpec("901887-01.ul1", 0x2000L, 0x0073b8b2L, optional = true), RomSpec("901888-01.uh1", 0x2000L, 0xde9b6132L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = PET_SETUP,
+        ),
+        MachineDef(
+            id = "cbm8032",
+            title = "Commodore CBM 8032",
+            subtitle = "1980: the PET for the office, with 80 columns and a typewriter's keyboard. It shares its disks with the other two; games for 40 columns want the PET 2001 or 4032. "
+                + "Import pet8032.zip and, for disks, c4040.zip and c8050.zip. Runs on VICE (MAME set: pet8032)",
+            chip = "MOS 6502 @ 1 MHz, MC6845, 32 KB (VICE)",
+            region = "Worldwide",
+            year = "1980",
+            roms = listOf(
+                RomSpec("901465-23.ud10", 0x1000L, 0xae3deac0L), RomSpec("901465-20.ud9", 0x1000L, 0x0fc17b9cL), RomSpec("901465-21.ud8", 0x1000L, 0x36d91855L),
+                RomSpec("901465-22.ud6", 0x1000L, 0xcc5298a1L), RomSpec("901474-03.ud7", 0x800L, 0x5674dd5eL), RomSpec("901447-10.ua3", 0x800L, 0xd8408674L),
+                RomSpec("901468-14.uj1", 0x1000L, 0xbc4d4872L, optional = true), RomSpec("901468-15.ul1", 0x1000L, 0xb6970533L, optional = true), RomSpec("901468-16.uh1", 0x1000L, 0x1f5eefb7L, optional = true),
+                RomSpec("901887-01.ul1", 0x2000L, 0x0073b8b2L, optional = true), RomSpec("901888-01.uh1", 0x2000L, 0xde9b6132L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = PET_SETUP,
+        ),
+        MachineDef(
+            id = "compclr2",
+            title = "Compucolor II",
+            subtitle = "1977: the first home computer with a colour screen, built into a television cabinet with its disk drive at the side. Disks (.ccvf) start their menu by themselves; "
+                + "two drives, two joysticks, coloured keys, save states. Import compclr2.zip, then add disks (MAME set: compclr2)",
+            chip = "Intel 8080A @ 2 MHz, CRT5027, TMS5501, 32 KB",
+            region = "United States",
+            year = "1977",
+            roms = listOf(
+                RomSpec("v879.rom", 0x4000L, 0x4de8e652L), RomSpec("chargen.uf6", 0x400L, 0x7eef135aL), RomSpec("chargen.uf7", 0x400L, 0x2bee7cf6L),
+                RomSpec("82s123.ua1", 0x20L, 0x27ae54bcL), RomSpec("v678.rom", 0x4000L, 0x5e559469L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = COMPUCOLOR_SETUP,
+        ),
+        MachineDef(
+            id = "vip",
+            title = "RCA COSMAC VIP",
+            subtitle = "1977: a bare board for hobbyists with sixteen keys, for which CHIP-8 was invented, the first language for computer games. CHIP-8 games (.ch8) start by themselves; "
+                + "a pad with the keys you choose, save states. Import vip.zip, then add games (MAME set: vip)",
+            chip = "RCA CDP1802 @ 1.76 MHz, CDP1861, 4 KB",
+            region = "United States",
+            year = "1977",
+            roms = listOf(
+                RomSpec("cdpr566.u10", 0x200L, 0x5be0a51fL), RomSpec("chip8.bin", 0x200L, 0x438ec5d5L),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = VIP_SETUP,
+        ),
+        MachineDef(
+            id = "crvision",
+            title = "VTech CreatiVision",
+            subtitle = "1982: a games console from Hong Kong whose two controllers together are a computer's keyboard, also sold as the Dick Smith Wizzard and the Funvision. "
+                + "Two players, save states. Import crvision.zip, then add cartridges, also as they come from MAME (MAME set: crvision)",
+            chip = "Rockwell 6502A @ 2 MHz, TMS9929A, SN76489A, 17 KB",
+            region = "Europe, Australia",
+            year = "1982",
+            roms = listOf(
+                RomSpec("crvision.u20", 0x800L, 0xc3c590c6L),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = CRVISION_SETUP,
+        ),
+        MachineDef(
+            id = "dai",
+            title = "DAI Personal Computer",
+            subtitle = "1980: a computer from Brussels, first designed for Texas Instruments, with 16 colours, stereo sound and a maths chip. Tapes (.wav) load and start by themselves; "
+                + "saving to tape, a pad with the cursor keys, save states. Import dai.zip, then add tapes (MAME set: dai)",
+            chip = "Intel 8080A @ 2 MHz, TMS5501, AM9511, 48 KB",
+            region = "Belgium",
+            year = "1980",
+            roms = listOf(
+                RomSpec("dai.bin", 0x2000L, 0xca71a7d5L), RomSpec("dai00.bin", 0x1000L, 0xfa7d39acL), RomSpec("dai01.bin", 0x1000L, 0xcb5809f2L),
+                RomSpec("dai02.bin", 0x1000L, 0x03f72d4aL), RomSpec("dai03.bin", 0x1000L, 0xc475c96fL), RomSpec("nch.bin", 0x1000L, 0xa9f5b30bL),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = DAI_SETUP,
+        ),
+        MachineDef(
+            id = "ep64",
+            title = "Enterprise 64",
+            subtitle = "1985: the British home computer that came two years late, with 256 colours, stereo sound and its own joystick, and then found its friends in Hungary. Disks (.img) start by themselves; "
+                + "two drives, two joysticks, cartridges, up to 384 KB more memory, save states. Import ep64.zip and, for disks, ep64_exdos.zip (MAME set: ep64)",
+            chip = "Zilog Z80A @ 4 MHz, Nick, Dave, 64 KB",
+            region = "United Kingdom",
+            year = "1985",
+            roms = listOf(
+                RomSpec("9256ds-0038_enter05-23-a.u2", 0x8000L, 0xd421795fL), RomSpec("9128ds-0237_enter08-46-a.u1", 0x4000L, 0x683cf455L, optional = true), RomSpec("exdos13.rom", 0x8000L, 0xd1d7e157L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = EP_SETUP,
+        ),
+        MachineDef(
+            id = "ep128",
+            title = "Enterprise 128",
+            subtitle = "1986: the Enterprise with twice the memory, the one most games on disk were made for. It shares its disks with the Enterprise 64. "
+                + "Import ep128.zip and, for disks, ep64_exdos.zip (MAME set: ep128)",
+            chip = "Zilog Z80A @ 4 MHz, Nick, Dave, 128 KB",
+            region = "United Kingdom",
+            year = "1986",
+            roms = listOf(
+                RomSpec("9256ds-0019_enter08-45-a.u2", 0x8000L, 0x982a3b44L), RomSpec("9128ds-0237_enter08-46-a.u1", 0x4000L, 0x683cf455L, optional = true), RomSpec("exdos13.rom", 0x8000L, 0xd1d7e157L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = EP_SETUP,
+        ),
+        MachineDef(
+            id = "cdtv",
+            title = "Commodore CDTV",
+            subtitle = "1991: an Amiga 500 as a black box for the living room, with a CD drive and a remote control. Discs as .chd, .iso or a .zip of their .cue and .bin, "
+                + "the remote as joystick or mouse, a second player with a gamepad, save states. Import cdtv.zip, then add discs. Runs on PUAE (MAME set: cdtv)",
+            chip = "Motorola 68000 @ 7 MHz, ECS chips, 1 MB (PUAE)",
+            region = "Worldwide",
+            year = "1991",
+            roms = listOf(RomSpec("315093-02.u13", 0x40000L, 0xc4f0f55fL), RomSpec("391008-01.u34", 0x20000L, 0x791cb14bL), RomSpec("391009-01.u35", 0x20000L, 0xaccbbc2eL)),
+            skin = Skin.CD32,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 900L shl 20,
+            cartDisc = true,
+            builtInGame = "Without a disc",
+            setup = listOf(
+                "Add a game as one file: a .chd, an .iso, or a .zip with its .cue and .bin files in it. The zip is unpacked when it's added.",
+                "A is the main button. Many discs are used with a pointer: the menu makes the cross a mouse, as the JOY/MOUSE key of the remote did.",
+                "A disc that doesn't start may be meant for America: the menu changes the machine to NTSC.",
+            ),
         ),
         MachineDef(
             id = "electron",
