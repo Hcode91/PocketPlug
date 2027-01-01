@@ -197,14 +197,14 @@ object RomStore {
     }
 
     fun listCarts(ctx: Context, m: MachineDef): List<Cart> =
-        (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile && (m.id != "arduboy" || !arduboyNeedsFx(it)) }.map { f ->
+        (cartDir(ctx, m).listFiles() ?: emptyArray()).filter { it.isFile && it.extension != "jad" && (m.id != "arduboy" || !arduboyNeedsFx(it)) }.map { f ->
             // whole-game zips are big: tell them apart by size instead of reading them through
             val cc = if (f.name.endsWith(".cloud")) cloudCart(f) else null
             val lc = if (f.name.endsWith(".plink")) linkedCart(f) else null
             if (m.cartDs && cc == null && lc == null) return@map Cart(f, f.nameWithoutExtension, dsId(f), false)
             val crc = if ((m.skin == Skin.DIGIBLAST || m.id == "gp32") && cc == null && lc == null) f.name.hashCode().toLong() and 0xffffffffL else cc?.crc ?: lc?.let { if (m.cartWholeZip || m.cartDisc) it.size else it.crc } ?: if (m.cartWholeZip || m.cartDisc && f.extension != "cue") f.length() else crc32(f)
             val title = m.knownCarts[crc]
-            Cart(f, title ?: (if (m.skin == Skin.STORY) StoryFile(f).title else "").ifEmpty { f.nameWithoutExtension }, crc, title != null)
+            Cart(f, title ?: (if (m.skin == Skin.STORY) StoryFile(f).title else if (m.skin == Skin.J2ME) J2me.manifest(f.inputStream().buffered())?.get("MIDlet-Name").orEmpty() else "").ifEmpty { f.nameWithoutExtension }, crc, title != null)
         }.sortedBy { it.title.lowercase() }
 
     // ---- Arduboy: a .hex, or an .arduboy archive that may hold an FX game's data ----
@@ -308,6 +308,21 @@ object RomStore {
         fun isZip(b: ByteArray) = b.size > 4 && b[0] == 'P'.code.toByte() && b[1] == 'K'.code.toByte()
 
         fun addCart(name: String, data: ByteArray) {
+            if (m.skin == Skin.J2ME) {
+                var n = 0
+                J2me.games(name, data) { title, jar, jad ->
+                    n++; val crc = CRC32().apply { update(jar) }.value
+                    if (jar.size > m.cartMaxSize) rejected++ else if (crc in have) dup++ else {
+                        val base = title.replace(Regex("[^\\p{L}\\p{N} _().-]"), "_").trim().ifBlank { "Game" }.take(80)
+                        var f = File(dir, "$base.jar"); var k = 2
+                        while (f.exists()) { f = File(dir, "$base ($k).jar"); k++ }
+                        f.writeBytes(jar); if (jad != null) J2me.jad(f).writeText(jad)
+                        have += crc; added += base; progress("Added ${added.size}…")
+                    }
+                }
+                if (n == 0) rejected++
+                return
+            }
             if (data.isEmpty() || data.size > m.cartMaxSize) { rejected++; return }
             // text files and pictures that come in a game's archive aren't cartridges
             fun starts(s: String) = data.size >= s.length && s.indices.all { data[it].toInt() == s[it].code }
@@ -379,6 +394,7 @@ object RomStore {
             tmp.inputStream().use { it.read(magic) }
             if (m.cartDs) return importDs(ctx, m, tmp, queryName(ctx, uri) ?: "game.nds", magic, progress)
             when {
+                m.skin == Skin.J2ME && isZip(magic) -> addCart(queryName(ctx, uri) ?: "game.jar", tmp.readBytes())
                 m.skin == Skin.ARDUBOY -> {
                     val name = queryName(ctx, uri) ?: "game.hex"
                     val seven = magic.contentEquals(byteArrayOf(0x37, 0x7a, 0xbc.toByte(), 0xaf.toByte(), 0x27, 0x1c))

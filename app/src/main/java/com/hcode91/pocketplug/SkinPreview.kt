@@ -129,6 +129,7 @@ object SkinPreview {
         Skin.FM_TOWNS -> TownsView(ctx)
         Skin.PLATO -> PlatoView(ctx)
         Skin.TELNET -> TelnetView(ctx)
+        Skin.J2ME -> PhoneView(ctx, View(ctx).apply { setBackgroundColor(0xFF2F5E9E.toInt()) }, 240, 320)
         Skin.STORY -> StoryText(ctx, 0, StoryLook(ctx)).apply { content(org.json.JSONObject(StoryActivity.SAMPLE)) }
         Skin.BEOS_PC -> BeosView(ctx)
         Skin.PHONE_PAD -> stack(ctx, tv(ctx) to 0.85f, PhonePadView(ctx) to 0.8f)

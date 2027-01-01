@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cmd_menu">Menu</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="error">Error</string>
+    <string name="show">Show</string>
+    <string name="midlet_name">Name</string>
+    <string name="midlet_vendor">Vendor</string>
+    <string name="midlet_version">Version</string>
+    <string name="midlet_size">Size</string>
+    <string name="msg_error_loading_shader">A shader doesn\'t work</string>
+    <string name="msg_immediate_mode_disabled">This game can\'t use that drawing mode</string>
+    <color name="accent">#FFFFFFFF</color>
+    <color name="background">#FF202328</color>
+</resources>

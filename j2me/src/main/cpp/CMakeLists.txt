@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.18)
+project(j2me CXX)
+# the MascotCapsule part's helpers (Yury Kharchenko, Apache-2.0)
+add_library(micro3d SHARED micro3d/src/utils.cpp)
+target_include_directories(micro3d PRIVATE micro3d/inc)
+target_link_libraries(micro3d PRIVATE GLESv2 jnigraphics log)
+target_link_options(micro3d PRIVATE -Wl,-z,max-page-size=16384)

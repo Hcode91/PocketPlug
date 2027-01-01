@@ -316,6 +316,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
                 else if (size > 1024 && head != null && StoryFile.machine(head().copyOf(1025)) == "hugo") "cart_hugo" else null
             "sms" -> if (size in 0x2000..(8L shl 20)) "cart_sms" else null
             "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
+            "jar" -> if (size in 1000..(64L shl 20)) "cart_j2me" else null
             "ulx", "gblorb", "glb", "gblb" -> if (head == null || magic("Glul") || magic("FORM")) "cart_glulx" else null
             "smc" -> if (size > 0x1000000 && (size % 16896 == 1024L || size % 16896 == 0L)) "cart_gp32" else null // (a Super Nintendo's are 8 MB at most)
             "gb" -> if (size in 0x4000..(8L shl 20)) "cart_gameboy" else null

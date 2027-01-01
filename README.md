@@ -222,6 +222,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Heathkit H89 / Zenith Z-89 (1979) | `h89` | The same with the H17 hard-sector disk controller | HDOS 2.0 and 3.0 run; two drives, disks are written to, save states |
 | Heathkit H11 (1977) | `h11` | LSI-11 with EIS and FIS, RX01 and RX02 drives; H19 terminal | RT-11 5.1 runs, with its compilers; two drives, disks are written to, save states |
 | Atari Jaguar (1993) | `jaguar` | Virtual Jaguar: 68000 @ 13.3 MHz, Tom and Jerry @ 26.6 MHz, 2 MB | 70 cartridges tried, nearly all run; two players, twelve keys, cartridge memory, save states, RetroAchievements (casual). No CDs |
+| Java phone games, J2ME (2000) | `j2me` | J2ME-Loader's CLDC 1.1, MIDP 2.0 and phone makers' extras on Android itself, FreeJ2ME-Plus' Mobile 3D Graphics; a process of its own | One game tried into play; 2D and 3D, touch, saved games, second screen. No save states |
 | Hewlett-Packard HP-85 (1980) | `hp85` | HP Capricorn @ 613 kHz, 32 KB, tape drive, printer, HP-IB disks | BASIC, graphics, printer, tapes, disks that are written to, save states |
 | Hewlett-Packard HP-86B (1983) | `hp86b` | The same processor, 128 KB, 80 letters a line, HP-IB disks | As the HP-85, without tape and printer |
 | IBM 5100 Portable Computer (1975) | `ibm5100` | PALM processor, 64 KB, 64 x 16 letters | BASIC and APL run; programs are added as text, save states. No tape drive |
@@ -878,6 +879,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Heathkit H89 | `h89` | `2732_444-142_mtr90.u518`, `2716_444-19_h17.u520` (h89.zip), and the H8's last four | 4 KB, 2 KB | `c4ff47c5`, `26e80ae3` |
 | Heathkit H11 | `h11` | the H8's last four | | |
 | Atari Jaguar | `jaguar` | `jagboot.rom`, `jagwave.rom` (jaguar.zip) | 128 KB, 4 KB | `fb731aaa`, `7a25ee5b` |
+| Java phone games | `j2me` | none needed | | |
 | HP-85 | `hp85` | `romsys1.bin`, `romsys2.bin`, `romsys3.bin`, `rom000.bin`, `chrgen.bin`, `prt_chrgen.bin` (hp85.zip); for disks `rom320.bin` (mass.zip) and `1820-2437.bin` (hp82937.zip) | 8 KB each, `chrgen` 1 KB, the card 2 KB | `7724b1e9`, `50a85263`, `0df385f0`, `e13b8ae3`, `9c402544`, `abeaba27`; `9c03582c`, `687d1559` |
 | HP-86B | `hp86b` | `romsys1.bin`, `romsys2.bin`, `romsys3.bin`, `rom000.bin`, `rom001.bin`, `rom320.bin`, `rom321.bin`, `chrgen.bin` (hp86b.zip), `1820-2437.bin` (hp82937.zip) | 8 KB each, `chrgen` 1.25 KB, the card 2 KB | `bfa473b8`, `2bc3ba4b`, `86bf3b8b`, `c3ca5c54`, `59a1616c`, `c921e2e4`, `e6e5cc91`, `e90fad22`, `687d1559` |
 | IBM 5100 | `ibm5100` | `h2.ros`, `h4.ros`, `c4.ros`, `e2.ros`, `c2.ros`, `d2.ros`, `d4.ros`, `j2.ros` (ibm5100.zip) | | `36d11e3d`, `5d3eceb7`, `b1abeb4a`, `be4289c3`, `fba01c70`, `afb3ba33`, `a03570c9`, `428e5b66` |
@@ -1560,6 +1562,12 @@ real one). The sound switch mutes; tap the top band for the menu.
 
 - Add cartridges (`.j64`, `.jag`, `.rom`, also in a `.zip`). They keep what they save. CDs don't work.
 - The menu has the European television, the console's own start, smoother shading and a faster graphics processor.
+
+### Java phone games (J2ME)
+
+- Add games (`.jar`, or a `.zip` with `.jar` and `.jad` files). The first start converts the game and takes a few seconds.
+- The menu has the phone's screen size, the make of phone (Siemens and Motorola phones had other key numbers), what the pad presses, touch, a speed limit, and hides the keys.
+- Gamepad: A is OK, L1 and R1 the soft keys, B 0, X 7, Y 9, L2 1, R2 3, Select *, Start #.
 
 ### HP-85 and HP-86B
 

@@ -42,6 +42,15 @@
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
         <activity android:name=".StoryAgain" android:exported="false" android:noHistory="true" />
+        <!-- Java phone games: one in a process -->
+        <activity
+            android:name=".MidletActivity"
+            android:exported="false"
+            android:process=":midlet"
+            android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustPan"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode" />
+        <activity android:name=".MidletAgain" android:exported="false" android:noHistory="true" />
         <!-- the mainframe behind the PLATO terminal, while it is open -->
         <service android:name=".PlatoHostService" android:exported="false" android:process=":plato" />
         <!-- achievements, read-only, for game tracker apps -->

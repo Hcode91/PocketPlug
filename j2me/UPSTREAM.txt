@@ -1,0 +1,11 @@
+https://github.com/nikita36078/J2ME-Loader at 4c6da8438d9226973820b3de902f35efc225d952 (Apache-2.0; Nikita Shakarun, Yury Kharchenko, Arman Jussupgaliyev,
+Nickolay Savchenko, Kulikov Dmitriy; parts of it from MicroEmulator, LGPL-2.1-or-later or Apache-2.0, Bartek Teodorczyk, Vlad Skarzhevskyy; com/android/dx is
+Android's dx, Apache-2.0, The Android Open Source Project): src/main/java except for the below, src/main/cpp/micro3d, src/main/assets
+https://github.com/TASEmulators/freej2me-plus at 3069d5a0beea7f6f3f256ab55e1835dd712a0467 (GPL-3.0-or-later): src/main/java/javax/microedition/m3g
+
+Left out of J2ME-Loader: its own screens, lists, settings files, updates and crash reports; the Mobile 3D Graphics and tone sequences that come from Nokia
+(EPL-1.0, which doesn't go with the GPL); FFmpeg, the camera, Sonivox, TinySoundFont and its sound bank; its typeface.
+PocketPlug's own: javax/microedition/media/tone, javax/microedition/media/AdpcmWav.java, org/recompile/mobile/Mobile.java, build files.
+Changed, and marked "Changed for PocketPlug" at the top: among others shell/MicroActivity (the phone around the screen is in the app), shell/MicroLoader,
+lcdui/Canvas, media/InternalDataSource, util/ContextHolder, config/Config. In m3g: Graphics3D works on a copy of Android's picture and puts it back in
+releaseTarget, Image2D takes the library's own images only.

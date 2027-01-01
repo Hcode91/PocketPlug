@@ -12,8 +12,8 @@ android {
         applicationId = "com.hcode91.pocketplug"
         minSdk = 26
         targetSdk = 34
-        versionCode = 211
-        versionName = "1.68.0"
+        versionCode = 212
+        versionName = "1.69.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild {
             cmake {
@@ -56,6 +56,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":j2me"))
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     // the machine list: a recycling grid
