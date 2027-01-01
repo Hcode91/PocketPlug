@@ -45,6 +45,7 @@ object RetroAch {
         Skin.MSX_HOME -> 29
         Skin.ARCADIA -> 73
         Skin.HOME_COMPUTER -> if (m.id.startsWith("cpc")) 37 else 0
+        Skin.RETRO_CONSOLE -> when (m.id) { "a2600" -> 25; "a7800" -> 51; else -> 0 }
         Skin.APVS_1292 -> 74
         else -> 0
     }

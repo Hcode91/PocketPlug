@@ -97,6 +97,13 @@
 #include "cores/cpc/cpc.h"
 #include "cores/amiga/amiga.h"
 #include "cores/apple2gs/apple2gs.h"
+#include "cores/lynx48/lynx48.h"
+#include "cores/atom/atom.h"
+#include "cores/pv1000/pv1000.h"
+#include "cores/rx78/rx78.h"
+#include "cores/a2600/a2600.h"
+#include "cores/a7800/a7800.h"
+#include "cores/atarist/atarist.h"
 #include "cores/gamegear/gamegear.h"
 #include "cores/palm/palm.h"
 #include "cores/genesis/genesis.h"
@@ -1260,6 +1267,14 @@ Core* createCore(const std::string& id)
     if (id == "cpc464" || id == "cpc6128") return new CpcCore(id == "cpc464");   // Caprice32
     if (id == "cd32") return new AmigaCore();                           // PUAE
     if (id == "apple2gs" || id == "apple2gsr1") return new Apple2gsCore(id == "apple2gs");   // KEGS
+    if (id == "lynx48k" || id == "lynx96k" || id == "lynx128k") return new CamputersLynxCore(id == "lynx48k" ? 48 : id == "lynx96k" ? 96 : 128);
+    if (id == "atom") return new AtomCore();                            // Acorn Atom
+    if (id == "pv1000") return new Pv1000Core();                        // Casio PV-1000
+    if (id == "rx78") return new Rx78Core();                            // Bandai RX-78 Gundam
+    if (id == "a2600") return new Atari2600Core();                      // Stella
+    if (id == "a5200") return new Atari800Core(Atari800Core::k5200);    // Atari800
+    if (id == "a7800") return new Atari7800Core();                      // ProSystem
+    if (id == "atarist") return new AtariStCore();                      // Hatari
     if (id == "sms") return new GameGearCore(true);                     // the same, as a Master System
     if (id == "genesis") return new GenesisCore();                      // BlastEm
     if (id == "nes") return new NesCore();                              // Nestopia UE

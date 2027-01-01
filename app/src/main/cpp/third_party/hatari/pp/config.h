@@ -1,0 +1,25 @@
+/* PocketPlug: what Hatari's cmake finds out, for Linux and Android */
+#define HAVE_LIBZ 1
+#define HAVE_ZLIB_H 1
+#define HAVE_TERMIOS_H 1
+#define HAVE_SYS_IOCTL_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_SYS_TIME_H 1
+#define HAVE_SYS_TIMES_H 1
+#define HAVE_UTIME_H 1
+#define HAVE_BYTESWAP_H 1
+#define HAVE_BSWAP_16 1
+#define HAVE_BSWAP_32 1
+#define HAVE_SETENV 1
+#define HAVE_SELECT 1
+#define HAVE_GETTIMEOFDAY 1
+#define HAVE_NANOSLEEP 1
+#define HAVE_ALPHASORT 1
+#define HAVE_SCANDIR 1
+#define HAVE_FSEEKO 1
+#define HAVE_FTELLO 1
+#define HAVE_FLOCK 1
+#define HAVE_DIRENT_D_TYPE 1
+#define HAVE_RETRO_VFS_STAT_64_T 1
+#define BIN2DATADIR "."
+#define CONFDIR "."

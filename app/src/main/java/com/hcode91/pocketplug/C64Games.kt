@@ -12,7 +12,7 @@ import java.util.zip.ZipInputStream
 class C64Games(val dir: File, private val disks: Set<String> = DISKS, private val tapes: Set<String> = TAPES, private val exts: Set<String> = EXTS) {
     class Game(val title: String, val files: List<File>) {
         val isTape get() = ext(files[0].name).let { it in TAPES || it == "uef" }
-        val isDisk get() = ext(files[0].name).let { it in IIGS || it == "imd" }
+        val isDisk get() = ext(files[0].name).let { it in IIGS || it == "imd" || it in ST }
         val isCart get() = ext(files[0].name) == "crt"
     }
 
@@ -27,6 +27,7 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
 
         /** all the disks of [home]: the Apple IIGS's kinds, and the others' */
         val IIGS = setOf("2mg", "2img", "po", "do", "dsk", "hdv", "woz", "nib", "sdk", "dc", "image", "img")
+        val ST = setOf("st", "msa", "dim", "stx", "ipf")
         /** the computers of [HomeLook] */
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
@@ -34,10 +35,14 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "cpc" -> setOf("dsk", "cdt", "sna", "cpr")
             "iigs" -> IIGS
             "abc80" -> setOf("dsk", "img", "imd", "wav", "bac", "bas")
+            "lynx" -> setOf("tap", "wav")
+            "atom" -> setOf("uef", "tap", "wav", "atm")
+            "rx78" -> setOf("bin", "rom", "wav")
+            "atarist" -> ST
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd", setOf("k7", "cas", "wav", "cdt"), homeExts(lib))
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST, setOf("k7", "cas", "wav", "cdt", "tap", "uef"), homeExts(lib))
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -60,6 +65,15 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
                 o.write(ByteArray(9 * 512) { 0xe5.toByte() })
             }
             return o.toByteArray()
+        }
+        /** an empty 720 KB disk for the Atari ST: 80 tracks, two sides, nine sectors */
+        fun blankSt(): ByteArray {
+            val d = ByteArray(737280)
+            fun w(at: Int, v: Int) { d[at] = v.toByte(); d[at + 1] = (v shr 8).toByte() }
+            d[8] = 0x50; d[9] = 0x50; d[10] = 0x47
+            w(11, 512); d[13] = 2; w(14, 1); d[16] = 2; w(17, 112); w(19, 1440); d[21] = 0xf9.toByte(); w(22, 5); w(24, 9); w(26, 2)
+            for (f in intArrayOf(512, 512 * 6)) { d[f] = 0xf9.toByte(); d[f + 1] = 0xff.toByte(); d[f + 2] = 0xff.toByte() }
+            return d
         }
         /** an empty 800 KB disk, formatted for ProDOS, called SAVES */
         fun blankProdos(): ByteArray {

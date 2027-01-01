@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32 }
+enum class Skin { ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -100,7 +100,7 @@ val MachineDef.category: String
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
         Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.ARDUBOY, Skin.PALM -> "Handhelds"
         Skin.EGG_PET -> "Pets"
-        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32 -> "Consoles"
+        Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
         else -> "Computers"
     }
@@ -210,6 +210,42 @@ private val IIGS_SETUP = listOf(
     "When a game asks for its other disk: GAMES, then \"Put in\". Wait until the drive's light is out.",
     "The picture is the mouse pad: drag to move, tap to click, hold still for a moment and then drag to pull down menus or move things.",
     "Disks that don't start by themselves need Apple's system disk: start that, and put the other one in drive 2 (GAMES, Disks...).",
+)
+private val LYNX_SETUP = listOf(
+    "Tap the recorder and add tapes (.tap .wav or .zip). They're loaded and started by themselves; the three Lynx computers share them.",
+    "Most games are for the 48K Lynx. \"NOT YET IMPLEMENTED\" means that the program wants the 96K.",
+    "The fourth small key by the pad chooses what the pad presses (arrow keys, Q A O P, your own), kept for each game.",
+    "In BASIC, SAVE \"NAME\" saves to a tape of your own (menu: your saves tape).",
+)
+private val ATOM_SETUP = listOf(
+    "Tap the recorder and add tapes (.uef .tap .wav), programs (.atm) or a .zip. They're loaded and started by themselves.",
+    "A tape with several games shows its list first: type LOAD\"NAME\" and RETURN twice, then RUN. *RUN\"NAME\" is for the ones in machine code.",
+    "Every game has its own keys. The fourth small key by the pad chooses what the pad presses, kept for each game.",
+    "The menu has the picture in black and white, as it was without the colour card.",
+)
+private val RX78_SETUP = listOf(
+    "Tap the recorder and add cartridges (.bin .rom) or tapes (.wav). Without one, the computer waits for a tape: *L is its monitor.",
+    "BASIC is a cartridge too. The pad is the joystick.",
+)
+private val ST_SETUP = listOf(
+    "Tap the drive and add disks (.st .msa .stx .ipf .dim or .zip). They start by themselves; copy protected originals (.ipf .stx) work.",
+    "The pad is the joystick. The picture is the mouse pad: drag to move, tap to click, hold still and then drag to pull. The second button is the right mouse button if you choose it.",
+    "When a game asks for its next disk: GAMES, then \"Put in\", or Disks... Wait until the drive's light is out.",
+    "If a game doesn't start, the menu has other TOS versions and memory sizes. \"Disks: fast\" shortens the loading of most games.",
+)
+private val A2600_SETUP = listOf(
+    "RESET on the console starts most games, SELECT chooses the version. Tap the cartridge or MENU for the menu, which has the difficulty switches.",
+    "Games for paddles get a dial: slide across it. Games for the keypad get its keys.",
+    "With a gamepad Start is RESET and Select is SELECT.",
+)
+private val A5200_SETUP = listOf(
+    "START begins most games; some ask for 1 to 4 on the keypad first. * and # often choose the level.",
+    "The stick goes all of its way, as the real one did: push a little for slow, further for fast.",
+    "With a gamepad Start is START, Select is PAUSE, L1 is * and R1 is #.",
+)
+private val A7800_SETUP = listOf(
+    "RESET or a button starts most games, SELECT chooses. PAUSE stops the game.",
+    "Atari 2600 cartridges, which the real console plays too, go into the Atari 2600 here.",
 )
 private val PCW_SETUP = listOf(
     "Tap the drive and add disks (.dsk or .zip). Games with a start of their own begin by themselves.",
@@ -5870,6 +5906,137 @@ object Machines {
                 "Red is the main button. On a gamepad A is red, B blue, X green and Y yellow, Start is play.",
                 "A game that doesn't start may be meant for America: the menu changes the console to NTSC.",
             ),
+        ),
+        MachineDef(
+            id = "a2600",
+            title = "Atari 2600",
+            subtitle = "1977: the console that brought cartridges into every living room, with RetroAchievements. Joystick, paddles as a dial, keypads, two players, "
+                + "all its switches, save states. It has no ROM of its own: just add games (.bin .a26 .zip). Runs on Stella (MAME set: a2600)",
+            chip = "MOS 6507 @ 1.19 MHz, TIA, 128 bytes of RAM (Stella)",
+            region = "Worldwide",
+            year = "1977",
+            roms = emptyList(),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x80000,
+            knownCarts = a2600Titles,
+            setup = A2600_SETUP,
+        ),
+        MachineDef(
+            id = "a5200",
+            title = "Atari 5200 SuperSystem",
+            subtitle = "1982: Atari's home computer turned into a console, with a stick that goes all of its way and a keypad. Two players, save states. "
+                + "Import a5200.zip, then add games (.bin .a52 .car .zip). Runs on Atari800 (MAME set: a5200)",
+            chip = "MOS 6502C @ 1.79 MHz, ANTIC, GTIA, POKEY, 16 KB (Atari800)",
+            region = "United States",
+            year = "1982",
+            roms = listOf(RomSpec("co19156.u8", 0x800L, 0x4248d3e3L)),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x80010,
+            knownCarts = a5200Titles,
+            setup = A5200_SETUP,
+        ),
+        MachineDef(
+            id = "a7800",
+            title = "Atari 7800 ProSystem",
+            subtitle = "1986: Atari's answer to the NES, with RetroAchievements. Two buttons, two players, save states. It needs no ROM of its own: "
+                + "just add games (.a78 .bin .zip). Runs on ProSystem (MAME set: a7800)",
+            chip = "Atari SALLY 6502C @ 1.79 MHz, MARIA, TIA, POKEY in some games (ProSystem)",
+            region = "Worldwide",
+            year = "1986",
+            roms = emptyList(),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x100080,
+            knownCarts = a7800Titles,
+            setup = A7800_SETUP,
+        ),
+        MachineDef(
+            id = "pv1000",
+            title = "Casio PV-1000",
+            subtitle = "1983: Casio's only console, sold in Japan for a few weeks, with Dig Dug, Pooyan, Super Cobra and Amidar. Two players, save states. "
+                + "It has no ROM of its own: just add games (.bin .zip) (MAME set: pv1000)",
+            chip = "Zilog Z80A @ 3.58 MHz, NEC D65010G031, 2 KB",
+            region = "Japan",
+            year = "1983",
+            roms = emptyList(),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x8000,
+            knownCarts = pv1000Titles,
+        ),
+        MachineDef(
+            id = "atarist",
+            title = "Atari ST",
+            subtitle = "1985: the 16-bit home computer with the mouse and the MIDI sockets. Disks start by themselves, copy protected originals too; mouse, two joysticks, "
+                + "two drives, colour or black and white monitor, TOS 1.00 to 1.04, save states. Import st_uk.zip (or st.zip), then add disks. Runs on Hatari (MAME set: st_uk)",
+            chip = "Motorola 68000 @ 8 MHz, YM2149, up to 4 MB (Hatari)",
+            region = "Worldwide",
+            year = "1985",
+            roms = listOf(
+                RomSpec("tos102uk.bin", 0x30000L, 0x3b5cd0c5L), RomSpec("tos100uk.bin", 0x30000L, 0x1a586c64L, optional = true), RomSpec("tos104uk.bin", 0x30000L, 0xa50d1d43L, optional = true),
+            ),
+            skin = Skin.HOME_COMPUTER,
+            setup = ST_SETUP,
+        ),
+        MachineDef(
+            id = "atom",
+            title = "Acorn Atom",
+            subtitle = "1980: the British kit computer that came before the BBC Micro. Its tapes load and start by themselves: Chuckie Egg, Galaxian, Repton, Hyper Viper. "
+                + "Colour card, a pad with the keys you choose, saving to tape, save states. Import atom.zip (MAME set: atom)",
+            chip = "MOS 6502 @ 1 MHz, Motorola MC6847, 38 KB",
+            region = "United Kingdom",
+            year = "1980",
+            roms = listOf(RomSpec("abasic.ic20", 0x2000L, 0x289b7791L), RomSpec("afloat.ic21", 0x1000L, 0x81d86af7L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = ATOM_SETUP,
+        ),
+        MachineDef(
+            id = "lynx48k",
+            title = "Camputers Lynx 48K",
+            subtitle = "1983: a home computer from Cambridge with eight colours, no relation of Atari's Lynx. Tapes load and start by themselves, a pad with the keys you choose, "
+                + "saving to tape, save states. Import lynx48k.zip (MAME set: lynx48k)",
+            chip = "Zilog Z80A @ 4 MHz, Motorola 6845, 48 KB",
+            region = "United Kingdom",
+            year = "1983",
+            roms = listOf(RomSpec("lynx48-1.ic46", 0x2000L, 0x56feec44L), RomSpec("lynx48-2.ic45", 0x2000L, 0xd894562eL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = LYNX_SETUP,
+        ),
+        MachineDef(
+            id = "lynx96k",
+            title = "Camputers Lynx 96K",
+            subtitle = "1983: the Lynx with twice the memory. It shares its tapes with the other two. Import lynx96k.zip (MAME set: lynx96k)",
+            chip = "Zilog Z80A @ 4 MHz, Motorola 6845, 96 KB",
+            region = "United Kingdom",
+            year = "1983",
+            roms = listOf(RomSpec("lynx9646.ic46", 0x2000L, 0xf86c5514L), RomSpec("lynx9645.ic45", 0x2000L, 0xf596b9a3L), RomSpec("lynx9644.ic44", 0x1000L, 0x4b96b0deL), RomSpec("dosrom.rom", 0x2000L, 0x011e106aL, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = LYNX_SETUP,
+        ),
+        MachineDef(
+            id = "lynx128k",
+            title = "Camputers Lynx 128K",
+            subtitle = "1983: the last and fastest Lynx, meant for business. It shares its tapes with the other two; many games want the 48K one. Import lynx128k.zip (MAME set: lynx128k)",
+            chip = "Zilog Z80B @ 6 MHz, Motorola 6845, 128 KB",
+            region = "United Kingdom",
+            year = "1983",
+            roms = listOf(RomSpec("lynx128-1.ic1", 0x2000L, 0x65d292ceL), RomSpec("lynx128-2.ic2", 0x2000L, 0x23288773L), RomSpec("lynx128-3.ic3", 0x2000L, 0x9827b9e9L), RomSpec("dosrom.rom", 0x2000L, 0x011e106aL, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = LYNX_SETUP,
+        ),
+        MachineDef(
+            id = "rx78",
+            title = "Bandai RX-78 Gundam",
+            subtitle = "1983: Bandai's home computer, named after the giant robot of the TV series. Cartridges start by themselves, BASIC is one of them; joystick, saving to tape, "
+                + "save states. Import rx78.zip, then add cartridges (MAME set: rx78)",
+            chip = "Zilog Z80A @ 4.1 MHz, SN76489A, 30 KB",
+            region = "Japan",
+            year = "1983",
+            roms = listOf(RomSpec("ipl.rom", 0x2000L, 0xa194ea53L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = RX78_SETUP,
         ),
         MachineDef(
             id = "alice32",

@@ -89,14 +89,20 @@ C3SRC = $(shell find $(CPP)/third_party/cap32 $(CPP)/third_party/libretro_api -t
 UELIB = obj/uae/libuae.so
 KGLIB = obj/kegs/libkegs.so
 KGSRC = $(shell find $(CPP)/third_party/kegs $(CPP)/third_party/libretro_api -type f)
+SLLIB = obj/stella/libstella.so
+SLSRC = $(shell find $(CPP)/third_party/stella $(CPP)/third_party/libretro_api -type f)
+PYLIB = obj/prosystem/libprosystem.so
+PYSRC = $(shell find $(CPP)/third_party/prosystem $(CPP)/third_party/libretro_api -type f)
+HALIB = obj/hatari/libhatari.so
+HASRC = $(shell find $(CPP)/third_party/hatari $(CPP)/third_party/libretro_api -type f)
 UESRC = $(shell find $(CPP)/third_party/uae $(CPP)/third_party/libretro_api -type f)
 PASRC = $(shell find $(CPP)/third_party/cloudpilot -type f)
 
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(HALIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs:$$ORIGIN/obj/stella:$$ORIGIN/obj/prosystem:$$ORIGIN/obj/hatari' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -149,6 +155,18 @@ $(C3LIB): $(C3SRC) cap32/CMakeLists.txt
 $(KGLIB): $(KGSRC) kegs/CMakeLists.txt
 	cmake -S kegs -B obj/kegs -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/kegs -j8
+
+$(SLLIB): $(SLSRC) stella/CMakeLists.txt
+	cmake -S stella -B obj/stella -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/stella -j8
+
+$(PYLIB): $(PYSRC) prosystem/CMakeLists.txt
+	cmake -S prosystem -B obj/prosystem -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/prosystem -j8
+
+$(HALIB): $(HASRC) hatari/CMakeLists.txt
+	cmake -S hatari -B obj/hatari -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/hatari -j8
 
 $(UELIB): $(UESRC) uae/CMakeLists.txt
 	cmake -S uae -B obj/uae -DCMAKE_BUILD_TYPE=Release > /dev/null

@@ -1,10 +1,10 @@
-**New in 1.56.0** (everything since 1.16.0)
+**New in 1.57.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600 and 7800, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -62,6 +62,31 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - Save states, which KEGS itself doesn't have. No RetroAchievements, as they have none for it.
 - Needs MAME's apple2gs.zip; for ROM 01 apple2gsr1.zip as well.
 - Tested on a PC: about twenty games start, and Marble Madness, Paperboy, Silpheed and The Immortal were played a little.
+
+**Atari 2600** (1977)**, Atari 5200 SuperSystem** (1982) **and Atari 7800 ProSystem** (1986)
+
+- The 2600 and 7800 need no system files: add cartridge dumps and play. The 5200 needs MAME's a5200.zip. They run on Stella, Atari800 and ProSystem.
+- The 2600's paddles are a dial under your finger, keypad games get their keys, and the 5200's stick goes all of its way.
+- RetroAchievements in casual (softcore) mode on the 2600 and 7800. Unlocks haven't been tested yet.
+- Tested on a PC: 17 games on the 2600, 20 on the 7800 and some 100 on the 5200 were started; two of the 5200's don't get going.
+
+**Atari ST** (1985)
+
+- The 16-bit home computer with the mouse. Disks start by themselves, copy protected originals (.ipf, .stx) included. The picture is the mouse pad, the pad the joystick; second drive, empty disks, colour or black and white monitor, three TOS versions. Runs on Hatari.
+- Needs MAME's st_uk.zip (or st.zip).
+- Tested on a PC: 18 of 20 original disks start. Kick Off 2 and Double Dragon II don't.
+
+**Acorn Atom** (1980)**, Camputers Lynx 48K, 96K and 128K** (1983) **and Bandai RX-78 Gundam** (1983)
+
+- Three home computers with their keyboards, a pad with the keys you choose for each game, and saving to tape. Tapes and cartridges load and start by themselves. Need MAME's atom.zip, lynx48k.zip, lynx96k.zip, lynx128k.zip and rx78.zip.
+- Tested on a PC: 42 of 43 Atom tapes and nearly all of 68 Lynx tapes start. On the RX-78 only BASIC and Challenge Golf could be tried. The RX-78 is drawn without a photo.
+
+**Casio PV-1000** (1983)
+
+- Casio's only console. No system files: just add cartridge dumps. Two players.
+- Tested on a PC: all 13 cartridges run. Drawn without a photo.
+
+All of these have save states, can be resized, and play upright, sideways and on two screens.
 
 **Emerson Arcadia 2001** (1982)
 
@@ -344,6 +369,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.56.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.57.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -5,6 +5,7 @@
 
 #include "atari800.h"
 #include <cstring>
+#include <zlib.h>
 #include <cstdio>
 #include <cstdlib>
 
@@ -16,6 +17,7 @@ extern "C" {
 #include "a800/antic.h"
 #include "a800/cartridge.h"
 #include "a800/colours.h"
+#include "a800/memory.h"
 #include "a800/cpu.h"
 #include "a800/pia.h"
 #include "a800/screen.h"
@@ -23,6 +25,7 @@ extern "C" {
 #include "a800/libatari800/libatari800.h"
 extern int LIBATARI800_raw_mode;
 extern int LIBATARI800_raw_key;
+extern int LIBATARI800_pot[8];
 }
 
 namespace {
@@ -90,6 +93,7 @@ const std::vector<ModelInfo>& models()
         { Atari800Core::k65XE, "-xl", false, "-xlxe_rom", { "co61598b.rom" }, "co24947a.rom", "65XE",
           " (the OS chip co61598b.rom is in the a800xl zip: import it too)" },
         { Atari800Core::k800XE, "-xl", true, "-xlxe_rom", { "c300717.rom" }, "co24947a.rom", "800XE", "" },
+        { Atari800Core::k5200, "-5200", false, "-5200_rom", { "co19156.u8" }, nullptr, "5200", " (from the a5200 zip)" },
     };
     return m;
 }
@@ -155,7 +159,66 @@ bool Atari800Core::load(const std::vector<RomFile>& roms, std::string& error)
     LIBATARI800_raw_key = AKEY_NONE;
     g_owner = this;
     loaded_ = true;
+    for (int& p : LIBATARI800_pot) p = -1;
+    if (model_ == k5200) {
+        // the game is the file that isn't the console's own ROM
+        const RomFile* game = nullptr;
+        for (auto& r : roms) if (r.name != "co19156.u8") game = &r;
+        if (!game) { error = "Choose a game: the console does nothing without a cartridge"; return false; }
+        return insert5200(game->path, game->data, error);
+    }
     return true;
+}
+
+// A cartridge dump says nothing of its board. By size, and the two kinds of 16 KB one apart by where the program calls
+// itself: two 8 KB chips sit at 4000-7fff and 8000-bfff, each there twice, so nobody uses 8000-9fff.
+bool Atari800Core::insert5200(const std::string& path, const std::vector<uint8_t>& d, std::string& error)
+{
+    if (d.size() > 16 && !memcmp(d.data(), "CART", 4)) {
+        if (CARTRIDGE_InsertAutoReboot(path.c_str()) == 0) return true;
+        error = "This cartridge file couldn't be read";
+        return false;
+    }
+    int type = CARTRIDGE_NONE;
+    switch (d.size()) {
+    case 0x1000: type = CARTRIDGE_5200_4; break;
+    case 0x2000: type = CARTRIDGE_5200_8; break;
+    case 0x4000: {
+        // where it starts tells most of them; the rest by how much of it is called at 4000-7fff
+        int low = 0, high = 0;
+        for (size_t i = 0; i + 2 < d.size(); i++) if (d[i] == 0x20 || d[i] == 0x4c) {
+            if (d[i + 2] >= 0x40 && d[i + 2] < 0x80) low++;
+            else if (d[i + 2] >= 0x80 && d[i + 2] < 0xc0) high++;
+        }
+        bool two = (d[0x3fff] >= 0x40 && d[0x3fff] < 0x80) || low * 100 > (low + high) * 23;
+        if (crc32(0, d.data(), uInt(d.size())) == 0xf43e7cd0) two = false;       // (Decathlon looks like the others)
+        type = two ? CARTRIDGE_5200_EE_16 : CARTRIDGE_5200_NS_16;
+        break;
+    }
+    case 0x8000: type = CARTRIDGE_5200_32; break;
+    case 0xa000: type = d[0x1fff] >= 0x80 && d[0x1fff] < 0xc0 ? CARTRIDGE_5200_40_ALT : CARTRIDGE_5200_40; break;   // (which end the fixed part is at)
+    case 0x10000: type = CARTRIDGE_5200_SUPER_64; break;
+    case 0x20000: type = CARTRIDGE_5200_SUPER_128; break;
+    case 0x40000: type = CARTRIDGE_5200_SUPER_256; break;
+    case 0x80000: type = CARTRIDGE_5200_SUPER_512; break;
+    }
+    if (type == CARTRIDGE_NONE) { error = "Not an Atari 5200 cartridge (4 to 512 KB)"; return false; }
+    int r = CARTRIDGE_InsertAutoReboot(path.c_str());
+    if (r < 0) { error = "This cartridge file couldn't be read"; return false; }
+    if (r > 0) CARTRIDGE_SetTypeAutoReboot(&CARTRIDGE_main, type);
+    return true;
+}
+
+void Atari800Core::setAnalog(int stick, float x, float y)
+{
+    if (model_ != k5200 || stick < 0 || stick > 1) return;
+    auto pot = [](float v) { return v > -0.04f && v < 0.04f ? -1 : int(114 + (v < 0 ? (v < -1 ? -1 : v) * 108 : (v > 1 ? 1 : v) * 106)); };
+    pot_[stick * 2] = pot(x); pot_[stick * 2 + 1] = pot(y);
+}
+
+void Atari800Core::memory(std::vector<MemRegion>& out)
+{
+    out.push_back({ "ram", MEMORY_mem, model_ == k5200 ? size_t(0x4000) : size_t(0x10000) });
 }
 
 double Atari800Core::refreshRate() const
@@ -175,6 +238,12 @@ void Atari800Core::setInputs(uint32_t pressed)
 
 void Atari800Core::keyEvent(int code, bool down)
 {
+    if (model_ == k5200) {
+        static const int key[15] = { AKEY_5200_1, AKEY_5200_2, AKEY_5200_3, AKEY_5200_4, AKEY_5200_5, AKEY_5200_6, AKEY_5200_7, AKEY_5200_8, AKEY_5200_9,
+            AKEY_5200_ASTERISK, AKEY_5200_0, AKEY_5200_HASH, AKEY_5200_START, AKEY_5200_PAUSE, AKEY_5200_RESET };
+        if (code < 0 || code >= 15) return;
+        code = key[code];
+    }
     if (code < 0 || code >= 72) return;
     if (code == kReset) {           // the RESET key is wired to the 6502's NMI / warm start
         if (down && !keys_[code] && loaded_) Atari800_Warmstart();
@@ -223,6 +292,12 @@ void Atari800Core::runFrame()
     in.option = keys_[kOption];
     in.joy0 = joy_ & 0x0f;
     in.trig0 = (joy_ >> 4) & 1;
+    if (model_ == k5200) {
+        in.shift = (joy_ >> 5 | joy_ >> 13) & 1;
+        in.joy1 = (joy_ >> 8) & 0x0f;
+        in.trig1 = (joy_ >> 12) & 1;
+        for (int i = 0; i < 4; i++) LIBATARI800_pot[i] = pot_[i];
+    }
     LIBATARI800_raw_key = pickKey();
     libatari800_next_frame(&in);
 

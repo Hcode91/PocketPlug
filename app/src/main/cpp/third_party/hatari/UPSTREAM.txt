@@ -1,0 +1,7 @@
+https://github.com/libretro/hatari at 97182f74909036b99ac898f9fc6b6f420a6a7941
+
+Here: Hatari (GPL-2.0-or-later, the Hatari development team) with the CPU of WinUAE (GPL-2.0-or-later, Bernd Schmidt, Toni Wilen and others); gpl.txt.
+floppies/ipf_dsk.c, which reads .ipf disks, is from MAME (BSD-3-Clause, Olivier Galibert).
+PocketPlug's own: pp/ (front end and config.h), CMakeLists.txt.
+Changed: only the tables of the exact 68000 and 68010 are kept in cpu/ (cpustbl.c, cputbl.h); floppy.c, retro/statusbar.c and cpu/writelog.c
+have small additions for the front end. No TOS is included.

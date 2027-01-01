@@ -198,6 +198,14 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Apple I (1976) | `apple1` | 6502, 6820, the 40 x 24 terminal, cassette card, BASIC in RAM | All 37 programs of MAME's list start; real tape loading, saving and reading back work; save states. No sound, as on the real one |
 | Luxor ABC 80 (1978) | `abc80` | Z80A at 3 MHz, SN76477, Z80 PIO, ABC-DOS drive | Tapes, BASIC programs and disks start by themselves; ABCStacker was played; saving and save states. Not covered: `.td0` disks and programs for the ABC 800 |
 | Amstrad PCW 8256 (1985) and PCW 9512 (1987) | `pcw8256`, `pcw9512` | Z80A at 4 MHz, 256 / 512 KB, roller RAM picture, beeper, uPD765, Kempston joystick | About 130 disks tried: games that start by themselves run, the others are started through CP/M Plus; LocoScript and CP/M work. The 9512 takes the 8256's disks, which the real one refuses. The printer prints nothing |
+| Atari 2600 (1977) | `a2600` | Stella: MOS 6507, TIA, RIOT, its cartridge boards | 17 games tried, all start, paddle games among them; joysticks, paddles, keypads, two players, all switches, save states, RetroAchievements (casual) |
+| Atari 5200 SuperSystem (1982) | `a5200` | Atari800: 6502C, ANTIC, GTIA, POKEY | Nearly all of some 100 cartridges start (Krazy Shoot-Out stays blank, Boogie at its title); sticks that go all of their way, keypads, save states |
+| Atari 7800 ProSystem (1986) | `a7800` | ProSystem: 6502C, MARIA, TIA, POKEY | 20 games tried, all start; two buttons, two players, save states, RetroAchievements (casual). Its 2600 side is the Atari 2600 above |
+| Atari ST (1985) | `atarist` | Hatari: 68000 @ 8 MHz, MMU, shifter, YM2149, WD1772, MFP | 18 of 20 copy protected originals (`.ipf`) start, two don't (Kick Off 2, Double Dragon II); mouse, two joysticks, two drives, empty disks, TOS 1.00 to 1.04, colour and black and white, save states |
+| Acorn Atom (1980) | `atom` | 6502 @ 1 MHz, MC6847, 8255, cassette | 42 of 43 tapes load and start by themselves; saving to tape, save states. No disk pack |
+| Camputers Lynx 48K, 96K and 128K (1983) | `lynx48k`, `lynx96k`, `lynx128k` | Z80A / Z80B, 6845, DAC, cassette | Nearly all of 68 tapes start by themselves, some only on the 96K; saving to tape, save states. No disk drive |
+| Bandai RX-78 Gundam (1983) | `rx78` | Z80A @ 4.1 MHz, SN76489A, six-plane picture, cassette | BASIC and Challenge Golf run; joystick, keyboard, saving to tape, save states. Other cartridges haven't been tested |
+| Casio PV-1000 (1983) | `pv1000` | Z80A @ 3.58 MHz, NEC D65010G031 (picture and sound) | All 13 cartridges run; two players, save states |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
@@ -803,6 +811,14 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Commodore Amiga CD32 | `cd32` | `391640-03.u6a` (cd32.zip) | 1 MB | `d3837ae4` |
 | Apple IIGS (ROM 3) | `apple2gs` | `341-0728`, `341-0748`, `344s0047.bin` (apple2gs.zip) | 128 KB, 128 KB, 16 KB | `8d410067`, `18190283`, `2d541944` |
 | Apple IIGS (ROM 01) | `apple2gsr1` | `342-0077-b` (apple2gsr1.zip), `344s0047.bin` (apple2gs.zip) | 128 KB, 16 KB | `42f124b0`, `2d541944` |
+| Atari 2600, Atari 7800, Casio PV-1000 | `a2600`, `a7800`, `pv1000` | No BIOS: games only | - | - |
+| Atari 5200 | `a5200` | `co19156.u8` (a5200.zip) | 2 KB | `4248d3e3` |
+| Atari ST | `atarist` | `tos102uk.bin` (st_uk.zip; or `tos102.bin` of st.zip). Optional: `tos100uk.bin`, `tos104uk.bin` | 192 KB each | `3b5cd0c5` (`1a586c64`, `a50d1d43`) |
+| Acorn Atom | `atom` | `abasic.ic20`, `afloat.ic21` (atom.zip) | 8 KB, 4 KB | `289b7791`, `81d86af7` |
+| Camputers Lynx 48K | `lynx48k` | `lynx48-1.ic46`, `lynx48-2.ic45` (lynx48k.zip) | 8 KB each | `56feec44`, `d894562e` |
+| Camputers Lynx 96K | `lynx96k` | `lynx9646.ic46`, `lynx9645.ic45`, `lynx9644.ic44` (lynx96k.zip) | 8 KB, 8 KB, 4 KB | `f86c5514`, `f596b9a3`, `4b96b0de` |
+| Camputers Lynx 128K | `lynx128k` | `lynx128-1.ic1`, `lynx128-2.ic2`, `lynx128-3.ic3` (lynx128k.zip) | 8 KB each | `65d292ce`, `23288773`, `9827b9e9` |
+| Bandai RX-78 Gundam | `rx78` | `ipl.rom` (rx78.zip) | 8 KB | `a194ea53` |
 | Emerson Arcadia 2001 | `arcadia` | No BIOS: games only (`.bin`) | up to 20 KB | - |
 | Matra & Hachette Alice 32 / Alice 90 | `alice32`, `alice90` | `alice32.rom`, `charset.rom` (alice32.zip or alice90.zip) | 16 KB, 8 KB | `c3854ddf`, `b2f49eb3` |
 | Apple I | `apple1` | `apple-a2.a2`, `apple-a1.a1`, `s2513.d2` (apple1.zip) | 256, 256, 512 bytes | `254bfb95`, `434f8ce6`, `a7e567fc` |
@@ -1385,6 +1401,28 @@ real one). The sound switch mutes; tap the top band for the menu.
 - What is written goes to a copy of the disk; *Put this game's disks back as they were* throws it away. The Control Panel's settings are kept.
 - The menu has the Control Panel, Control-Reset, 1 MHz for games that run too fast, and the size of the memory.
 - `apple2gs/The Immortal` as the game ID starts that game.
+
+### Atari 2600, Atari 5200, Atari 7800 and Casio PV-1000
+
+- Add cartridge dumps (`.bin .a26`, `.a52 .car`, `.a78`), also inside a `.zip`. Only the 5200 has a system file to import.
+- Atari 2600: RESET starts most games, SELECT chooses. Paddle games get a dial, keypad games their keys; the menu changes them and has the difficulty switches.
+- Atari 5200: START begins, some games want a number on the keypad first. The further the stick is pushed, the faster.
+- Atari 7800: RESET or a button starts. Atari 2600 cartridges go into the Atari 2600.
+- RetroAchievements (2600 and 7800) use the sign-in on the main screen.
+
+### Atari ST
+
+- Tap the drive and add disks (`.st .msa .stx .ipf .dim`) or a `.zip`. They start by themselves. Without a disk the desktop comes up.
+- The picture is the mouse pad: drag to move, tap to click, hold still and then drag to pull. The pad is the joystick; a gamepad's right stick is the mouse.
+- *Disks...* has the second drive and empty disks. What a game saves goes to a copy of the disk; copy protected originals can't be written to.
+- If a game doesn't start, try another TOS or memory size in the menu.
+
+### Acorn Atom, Camputers Lynx and Bandai RX-78
+
+- Tap the recorder and add tapes, or cartridges for the RX-78. They load and start by themselves.
+- The fourth small key by the pad chooses what the pad presses, kept for each game.
+- "NOT YET IMPLEMENTED" on the Lynx 48K means the program wants the Lynx 96K. The three share their tapes.
+- SAVE in BASIC writes to a tape of your own.
 
 ### Emerson Arcadia 2001
 

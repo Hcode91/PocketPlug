@@ -58,6 +58,7 @@ int INPUT_joy_block_opposite_directions = 1;
 
 int INPUT_joy_multijoy = 0;
 
+int LIBATARI800_pot[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };	/* PocketPlug */
 int INPUT_joy_5200_min = 6;
 int INPUT_joy_5200_center = 114;
 int INPUT_joy_5200_max = 220;
@@ -653,6 +654,11 @@ void INPUT_Frame(void)
 				POKEY_POT_input[2 * i + 1] = INPUT_joy_5200_max;
 			else
 				POKEY_POT_input[2 * i + 1] = INPUT_joy_5200_center;
+			/* PocketPlug: a real analog stick, where one is moved */
+			if (LIBATARI800_pot[2 * i] >= 0)
+				POKEY_POT_input[2 * i] = LIBATARI800_pot[2 * i];
+			if (LIBATARI800_pot[2 * i + 1] >= 0)
+				POKEY_POT_input[2 * i + 1] = LIBATARI800_pot[2 * i + 1];
 		}
 	}
 

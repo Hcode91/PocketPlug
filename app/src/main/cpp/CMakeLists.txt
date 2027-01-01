@@ -131,6 +131,10 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/cap32/CMakeLists.txt)
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/uae/CMakeLists.txt)
 # Apple IIGS: KEGS (GPL-3)
 include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/kegs/CMakeLists.txt)
+# Atari 2600: Stella (GPL-2+); Atari 7800: ProSystem (GPL-2+); Atari ST: Hatari (GPL-2+)
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/stella/CMakeLists.txt)
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/prosystem/CMakeLists.txt)
+include(${CMAKE_CURRENT_SOURCE_DIR}/third_party/hatari/CMakeLists.txt)
 
 add_library(pocketplug SHARED
     jni_bridge.cpp
@@ -153,7 +157,7 @@ target_include_directories(pocketplug PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/arduboy/ardens.cpp PROPERTIES INCLUDE_DIRECTORIES
     "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/miniz;${CMAKE_CURRENT_SOURCE_DIR}/third_party/ardens/bitsery")
 target_compile_definitions(pocketplug PRIVATE POCKETPLUG "MUSASHI_CNF=\"../m68kconf.h\"")
-target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs log z)
+target_link_libraries(pocketplug applewin np2kai vice_dtv vice_c64 vice_c128 melonds cloudpilot blastem nestopia bluemsx cap32 uae kegs stella prosystem hatari log z)
 if (TARGET tsugaru)
     target_link_libraries(pocketplug tsugaru)
 endif()

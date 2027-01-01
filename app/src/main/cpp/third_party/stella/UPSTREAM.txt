@@ -1,0 +1,5 @@
+https://github.com/libretro/stella2014-libretro at 7d1361e407e63f29e52892655069e5fb4096e691
+
+Here: Stella (GPL-2.0-or-later, Bradford W. Mott, Stephen Anthony and the Stella team) in its libretro edition; license.txt.
+PocketPlug's own: pp/ (the small front end), CMakeLists.txt.
+Left out: the music data of the game Chetiry (CartCTYTunes.hxx) and the program of the MovieCart (CartMVC.cxx), which aren't Stella's.

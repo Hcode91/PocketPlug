@@ -256,6 +256,11 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
                 else if (ext == "dsk" && head == null && "pcw" in name.lowercase()) "pcw"
                 else if (ext == "dsk" && head == null && Regex("cpc|amstrad").containsMatchIn(name.lowercase())) "cpc"
                 else if (ext == "dsk" && (size == 737280L || size == 368640L)) "msx" else null
+            "st" -> if (size in 300_000L..950_000L) "atarist" else null
+            "msa" -> if (starts(0x0e, 0x0f)) "atarist" else null
+            "stx" -> if (magic("RSY")) "atarist" else null
+            "ipf" -> if (magic("CAPS") && size > 50_000L) "atarist" else null
+            "atm" -> if (size in 30L..40_000L) "atom" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null
             "atx" -> if (magic("AT8X")) "atari8" else null

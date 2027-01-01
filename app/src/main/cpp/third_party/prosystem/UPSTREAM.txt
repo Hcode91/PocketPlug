@@ -1,0 +1,5 @@
+https://github.com/libretro/prosystem-libretro at 8a88014287c7a01cd568067e5a557d0a2b2a051f
+
+Here: ProSystem (GPL-2.0-or-later, Greg Stanton and others); License.txt. core/Pokey.c is Ron Fries' (LGPL-2.1-or-later), bupboop/ with CoreTone
+is osgCC's (zlib licence, bupboop/License.txt).
+PocketPlug's own: pp/ (the small front end), CMakeLists.txt.
