@@ -115,7 +115,7 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/exelv/*` | GPL-2.0-or-later | PocketPlug's Exelvision EXL 100 core, written after MAME's ti/exelv.cpp (Raphael Nabet, Robbbert) |
 | `app/src/main/cpp/common/tms7000.*`, `tms3556.h`, `tms5220.*` | BSD-3-Clause | Ports of MAME's cpu/tms7000 (hap, Tim Lindner), video/tms3556 (Raphael Nabet) and sound/tms5220 (Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf) |
 | `app/src/main/cpp/cores/heath/*` | BSD-3-Clause | PocketPlug's Heathkit cores: H8, H88 and H89 written after MAME's heathzenith drivers and cards (Mark Garlanger, Sandro Ronco, R. Belmont); `lsi11.*` is PocketPlug's own |
-| `app/src/main/cpp/cores/hp48/satops.ipp`, `sattable.ipp` | BSD-3-Clause | MAME's Saturn processor (Peter Trauner, Antoine Mine), unchanged |
+| `app/src/main/cpp/cores/hp48/satops.ipp`, `sattable.ipp` | BSD-3-Clause | MAME's Saturn processor (Peter Trauner, Antoine Mine); constants, the sticky bit and SREQ? corrected after HP's manuals |
 | `app/src/main/cpp/cores/hp48/*` (the rest) | BSD-3-Clause | PocketPlug's HP 48 and 49 core, written after MAME's hp/hp48.cpp (Antoine Mine) |
 | `app/src/main/cpp/third_party/glk/glulxe/*` | MIT | [Glulxe](https://github.com/erkyrath/glulxe) by Andrew Plotkin, unchanged |
 | `app/src/main/cpp/third_party/glk/remglk/*` | MIT | [RemGlk](https://github.com/erkyrath/remglk) by Andrew Plotkin; changes are marked "PocketPlug". `glk/pp/` is PocketPlug's (MIT) |

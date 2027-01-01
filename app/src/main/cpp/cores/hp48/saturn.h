@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 // MAME's cpu/saturn (Peter Trauner, Antoine Mine; BSD-3-Clause) with its device framework replaced by a small bus
-// interface. satops.ipp and sattable.ipp are MAME's files, unchanged.
+// interface. satops.ipp and sattable.ipp are MAME's files; what
+// was corrected in the first (constants, the sticky bit, SREQ?) is marked PocketPlug.
 #ifndef MAME_CPU_SATURN_SATURN_H
 #define MAME_CPU_SATURN_SATURN_H
 

@@ -253,7 +253,7 @@ inline void saturn_device::saturn_bus_command_d()
 
 inline void saturn_device::saturn_serial_request()
 {
-	logerror("SATURN at %05x: SREQ? opcode not handled\n", m_pc-3);
+	m_reg[C][0]=0; // PocketPlug: nobody on the bus asks for anything
 }
 
 inline void saturn_device::saturn_out_c()
@@ -826,26 +826,22 @@ inline void saturn_device::saturn_add(int reg, int begin, int count, int right)
 	}
 }
 
+// PocketPlug: constants are added in hexadecimal whatever the mode, and out of a field of one digit the carry runs on
+// into the digits above it (a fault of the real chip, which HP's assembler warns about)
 inline void saturn_device::saturn_add_const(int reg, int begin, int count, uint8_t right)
 {
-	const int base=m_decimal?10:16;
 	saturn_assert(reg>=0 && reg<9);
 	saturn_assert(begin>=0 && count>0 && begin+count<=16);
-	saturn_assert(count>1 || !m_decimal); /* SATURN bug */
-	for (int i=0; i<count; i++) {
-		int t=m_reg[reg][begin+i];
-		t+=(right&0xf);
-		right>>=4;
-		if (t>=base) {
-			right++;
-			t-=base;
-		}
-		saturn_assert(t>=0); saturn_assert(t<base);
-		m_reg[reg][begin+i]=t&0xf;
+	if (count==1) count=17;
+	int carry=right;
+	for (int i=0; i<count && carry; i++) {
+		uint8_t& digit=m_reg[reg][(begin+i)&15];
+		const int t=digit+carry;
+		digit=t&0xf;
+		carry=t>>4;
 		m_icount-=2;
-		if (!right) break;
 	}
-	m_carry=right>0;
+	m_carry=carry>0;
 }
 
 /****************************************************************************
@@ -875,24 +871,18 @@ inline void saturn_device::saturn_sub(int reg, int begin, int count, int right)
 
 inline void saturn_device::saturn_sub_const(int reg, int begin, int count, int right)
 {
-	const int base=m_decimal?10:16;
 	saturn_assert(reg>=0 && reg<9);
 	saturn_assert(begin>=0 && count>0 && begin+count<=16);
-	saturn_assert(count>1 || !m_decimal); // SATURN bug
-	for (int i=0; i<count; i++) {
-		int t=m_reg[reg][begin+i];
-		t-=(right&0xf);
-		right>>=4;
-		if (t<0) {
-			right++;
-			t+=base;
-		}
-		saturn_assert(t>=0); saturn_assert(t<base);
-		m_reg[reg][begin+i]=t&0xf;
+	if (count==1) count=17;
+	int borrow=right;
+	for (int i=0; i<count && borrow; i++) {
+		uint8_t& digit=m_reg[reg][(begin+i)&15];
+		const int t=digit-borrow;
+		digit=t&0xf;
+		borrow=t<0 ? 1 : 0;
 		m_icount-=2;
-		if (!right) break;
 	}
-	m_carry=right>0;
+	m_carry=borrow>0;
 }
 
 /****************************************************************************
@@ -1030,7 +1020,7 @@ inline void saturn_device::saturn_shift_nibble_left(int reg, int begin, int coun
 {
 	saturn_assert(reg>=0 && reg<9);
 	saturn_assert(begin>=0 && count>0 && begin+count<=16);
-	if (m_reg[reg][begin+count-1]) m_hst|=SB;
+	// (PocketPlug: the sticky bit belongs to shifts to the right only)
 	for (int i=count-1; i>=1; i--) {
 		m_reg[reg][begin+i]=m_reg[reg][begin+i-1];
 		m_icount-=2;
