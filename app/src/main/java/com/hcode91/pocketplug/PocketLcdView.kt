@@ -55,8 +55,8 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
     }
 
     private class Col(val body: Long, val low: Long, val glass: Long, val ring: Long, val cross: Long, val crossLow: Long, val button: Long, val buttonLow: Long, val ink: Long, val word: Long, val desk: Long)
-    private val col = if (look == PocketLook.GAMEPOCK) Col(0xFFF0EEE6, 0xFFC9C6BA, 0xFF26272B, 0xFFB5B2A6, 0xFF3A3B40, 0xFF1E1F22, 0xFFD8402E, 0xFF9C2618, 0xFFFFFFFF, 0xFF4A4A46, 0xFF5E6E7E)
-        else Col(0xFF3A3B42, 0xFF1F2025, 0xFF101114, 0xFF15161A, 0xFF5A5C66, 0xFF34353C, 0xFF4B58C8, 0xFF2A3488, 0xFFFFFFFF, 0xFFD6D8DE, 0xFF8A93A0)
+    private val col = if (look == PocketLook.GAMEPOCK) Col(0xFFF7F7F5, 0xFFDEDEDA, 0xFFC4C6C8, 0xFFE9E9E6, 0xFF4A4C4C, 0xFF2A2C2C, 0xFF3A3A3C, 0xFF151517, 0xFFD8D8D8, 0xFFE4E4E2, 0xFF5E6E7E)
+        else Col(0xFFC9C8C3, 0xFFA6A5A0, 0xFF8D8C88, 0xFF8D8C88, 0xFF44464C, 0xFF232529, 0xFF44464C, 0xFF232529, 0xFFE6E6E6, 0xFF33343A, 0xFF5B6470)
 
     private fun c(v: Long) = v.toInt()
     private val frame = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888)
@@ -76,7 +76,7 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
         body.set(g, g, w - g, h - g)
         fun four(x: Float, y: Float, d: Float) {
             // the Game Pocket Computer's stand in a square, the Game.com's in two slanting pairs
-            val lean = if (look.pen) d * 0.35f else 0f
+            val lean = if (look.pen) d * 0.12f else 0f
             buttons[0].set(x - d, y - d * 0.9f + lean); buttons[1].set(x + d, y - d * 0.9f - lean); buttons[2].set(x - d, y + d * 0.9f + lean); buttons[3].set(x + d, y + d * 0.9f - lean)
         }
         fun small(l: Float, r: Float, y: Float, kh: Float) { val n = smallAt.size; val s = (r - l) / n; for ((i, q) in smallAt.withIndex()) q.set(l + s * i + s * 0.1f, y, l + s * (i + 1) - s * 0.1f, y + kh) }
@@ -86,7 +86,7 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
             screen.set(w / 2 - sw / 2, t, w / 2 + sw / 2, t + sh); glass.set(screen.left - e, t - e, screen.right + e, screen.bottom + e)
             val room = h - g - glass.bottom; val kh = minOf(room * 0.1f, w * 0.09f); small(w * 0.2f, w * 0.8f, glass.bottom + room * 0.06f, kh)
             val a = smallAt[0].bottom + kh * 0.4f; val free = h - g - a
-            dr = minOf(w * 0.22f, free * 0.36f); dx = w * 0.27f; dy = a + free * 0.46f; br = minOf(w * 0.085f, free * 0.13f); four(w * 0.745f, dy, br * 1.25f)
+            dr = minOf(w * 0.22f, free * 0.36f); dx = w * 0.27f; dy = a + free * (if (look.pen) 0.38f else 0.46f); br = minOf(w * 0.085f, free * 0.13f); four(w * 0.745f, dy, br * 1.25f)
             speaker.set(w * 0.42f, h - g - free * 0.16f, w * 0.58f, h - g - free * 0.05f)
         } else {
             strip.set(w * 0.3f, g * 1.8f, w * 0.7f, g * 1.8f + h * 0.075f)
@@ -94,9 +94,9 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
             val sh = minOf(h * 0.68f, (w * (1 - 2 * side) - e * 2) / ratio); val sw = sh * ratio; val t = strip.bottom + e * 1.7f
             screen.set(w / 2 - sw / 2, t, w / 2 + sw / 2, t + sh); glass.set(screen.left - e, t - e, screen.right + e, screen.bottom + e)
             val kh = minOf(h * 0.08f, (h - glass.bottom) * 0.45f); small(w / 2 - h * 0.42f, w / 2 + h * 0.42f, glass.bottom + (h - g - glass.bottom - kh) * 0.35f, kh)
-            val s = glass.left; dr = minOf(s * 0.41f, h * 0.27f); dx = s * 0.53f; dy = h * 0.5f
-            br = minOf(s * 0.17f, h * 0.1f); four(w - s * 0.53f, h * 0.5f, br * 1.22f)
-            speaker.set(s * 0.36f, h * 0.86f, s * 0.7f, h * 0.94f)
+            val s = glass.left; dr = minOf(s * 0.41f, h * 0.27f); dx = s * 0.53f; dy = h * (if (look.pen) 0.5f else 0.67f)
+            br = minOf(s * 0.17f, h * 0.1f); four(w - s * 0.53f, dy, br * 1.22f)
+            speaker.set(s * 0.3f, h * 0.06f, s * 0.76f, h * 0.2f)
         }
     }
 
@@ -113,21 +113,43 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
         cv.drawColor(c(col.desk)); val m = minOf(width, height).toFloat(); val on = mask or externalMask
         slab(cv, body, m * (if (look.pen) 0.1f else 0.045f), c(col.body), c(col.low))
         line.color = 0x38FFFFFF; line.strokeWidth = maxOf(1f, m * 0.005f); cv.drawRoundRect(RectF(body).apply { inset(m * 0.01f, m * 0.01f) }, m * (if (look.pen) 0.092f else 0.038f), m * (if (look.pen) 0.092f else 0.038f), line)
-        slab(cv, strip, strip.height() * 0.3f, c(if (look.pen) 0xFF2A2B31 else 0xFFDAD7CC), c(if (look.pen) 0xFF1A1B1F else 0xFFEDEBE2)); text.color = c(col.word)
+        if (look.pen) {
+            // the dark half below, with a wave for an edge and the stylus lying in it
+            val up = height > width * 1.1f; val l = if (up) body.bottom - (body.bottom - smallAt[0].bottom) * 0.34f else height * 0.8f; val mid = if (up) l + height * 0.02f else glass.bottom + (body.bottom - glass.bottom) * 0.12f
+            cv.save(); cv.clipPath(Path().apply { addRoundRect(body, m * 0.1f, m * 0.1f, Path.Direction.CW) })
+            val p = Path().apply { moveTo(body.left, l); cubicTo(width * 0.2f, l, width * 0.22f, mid, width * 0.4f, mid); lineTo(width * 0.6f, mid); cubicTo(width * 0.78f, mid, width * 0.8f, l, body.right, l); lineTo(body.right, body.bottom); lineTo(body.left, body.bottom); close() }
+            paint.shader = LinearGradient(0f, l, 0f, body.bottom, c(0xFF44474D), c(0xFF2C2E33), Shader.TileMode.CLAMP); cv.drawPath(p, paint); paint.shader = null; line.color = c(0xFF1C1D21); cv.drawPath(p, line); cv.restore()
+            if (up) { val y = (l + body.bottom) / 2 + height * 0.012f; cv.drawPath(Path().apply { moveTo(width * 0.2f, y); quadTo(width * 0.5f, y - height * 0.022f, width * 0.8f, y); quadTo(width * 0.5f, y + height * 0.022f, width * 0.2f, y) }, paint.apply { color = c(0xFF17181B) }) }
+            else { paint.color = c(0xFF5E5D59); for (i in 0..6) for (k in 0..3) if ((i + k) % 7 != 0 || i in 1..5) cv.drawCircle(speaker.left + speaker.width() * (i + 0.5f * (k % 2)) / 6.5f, speaker.top + speaker.height() * k / 3f, m * 0.006f, paint) }
+            // the hollows the buttons stand in, two and two
+            paint.color = c(0xFFB4B3AE); line.color = c(0xFF8A8985); for (i in intArrayOf(0, 2)) { val a = buttons[i]; val b = buttons[i + 1]; paint.style = Paint.Style.STROKE; paint.strokeCap = Paint.Cap.ROUND; paint.color = c(0xFF8A8985); paint.strokeWidth = br * 2.75f; cv.drawLine(a.x, a.y, b.x, b.y, paint); paint.color = c(0xFFBAB9B4); paint.strokeWidth = br * 2.6f; cv.drawLine(a.x, a.y, b.x, b.y, paint); paint.style = Paint.Style.FILL }
+        } else {
+            // the black field round the screen, edged in silver below, and the orange line round the glass
+            val up = height > width * 1.1f; val e = m * 0.02f; val side = if (up) smallAt[0].bottom + m * 0.03f else dy - dr * 1.25f
+            val f = RectF(body.left + e, body.top + e, body.right - e, side); val mid = RectF(glass.left - m * 0.03f, f.top, glass.right + m * 0.03f, body.bottom - e)
+            paint.color = c(0xFFB9BBBC); cv.drawRect(f.left, f.bottom, f.right, f.bottom + m * 0.014f, paint); if (!up) cv.drawRect(mid.left - m * 0.012f, f.bottom, mid.right + m * 0.012f, mid.bottom, paint)
+            paint.color = c(0xFF141415); cv.drawRoundRect(f, m * 0.01f, m * 0.01f, paint); if (!up) cv.drawRect(mid, paint)
+            line.color = c(0xFFE0581E); line.strokeWidth = m * 0.006f; cv.drawRect(RectF(glass).apply { inset(-m * 0.014f, -m * 0.014f) }, line)
+        }
+        slab(cv, strip, strip.height() * 0.3f, c(if (look.pen) 0xFFB4B3AE else 0xFF26262A), c(if (look.pen) 0xFFD0CFCA else 0xFF1A1A1D)); text.color = c(col.word)
         fit(cv, "≡  " + (label ?: "MENU"), strip.centerX(), strip.centerY(), strip.width() * 0.92f, strip.height() * 0.5f)
-        slab(cv, glass, m * 0.022f, c(col.glass), c(0xFF08080A)); cv.drawBitmap(frame, null, screen, smooth)
-        paint.color = c(if (look.pen) 0xFF0E0F12 else 0xFF8E8B80); for (i in 0..4) cv.drawRoundRect(RectF(speaker.left + speaker.width() * (i * 0.22f), speaker.top, speaker.left + speaker.width() * (i * 0.22f + 0.1f), speaker.bottom), m * 0.006f, m * 0.006f, paint)
+        slab(cv, glass, m * (if (look.pen) 0.012f else 0.004f), c(col.glass), c(if (look.pen) 0xFFB9B8B3 else 0xFFAEB0B2)); cv.drawBitmap(frame, null, screen, smooth)
         // the cross
         paint.color = c(col.ring); cv.drawCircle(dx, dy, dr * 1.06f, paint)
-        if (look.pen) { slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(col.cross), c(col.crossLow)) }
+        line.color = 0x30000000; line.strokeWidth = dr * 0.02f; cv.drawCircle(dx, dy, dr * 1.06f, line)
+        run { slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(col.cross), c(col.crossLow)) }
         for ((n, bit) in intArrayOf(UP, RIGHT, DOWN, LEFT).withIndex()) {
             cv.save(); cv.rotate(90f * n, dx, dy); val h = on and bit != 0
-            if (!look.pen || h) { paint.color = c(if (h) 0xFFE8B84A else col.cross); cv.drawRoundRect(RectF(dx - dr * 0.29f, dy - dr * 0.92f, dx + dr * 0.29f, dy), dr * 0.07f, dr * 0.07f, paint) }
+            if (look.pen || h) { paint.color = c(if (h) 0xFFE8B84A else 0xFF505259); cv.drawRoundRect(RectF(dx - dr * 0.29f, dy - dr * 0.92f, dx + dr * 0.29f, dy), dr * 0.07f, dr * 0.07f, paint) }
             paint.color = 0x90FFFFFF.toInt(); cv.drawPath(Path().apply { moveTo(dx, dy - dr * 0.8f); lineTo(dx - dr * 0.13f, dy - dr * 0.57f); lineTo(dx + dr * 0.13f, dy - dr * 0.57f); close() }, paint); cv.restore()
         }
-        if (!look.pen) { paint.color = c(col.cross); cv.drawRect(dx - dr * 0.27f, dy - dr * 0.27f, dx + dr * 0.27f, dy + dr * 0.27f, paint) }
+        if (look.pen) { paint.color = c(0xFF505259); cv.drawRect(dx - dr * 0.27f, dy - dr * 0.27f, dx + dr * 0.27f, dy + dr * 0.27f, paint) }
         for ((i, p) in buttons.withIndex()) {
             val h = on and (16 shl i) != 0
+            if (!look.pen) { // square keys with a light edge in front
+                val q = RectF(p.x - br * 0.85f, p.y - br * 0.85f, p.x + br * 0.85f, p.y + br * 0.85f); slab(cv, q, br * 0.1f, c(0xFF8C8C8E), c(0xFFA9A9AB)); slab(cv, RectF(q.left + br * 0.05f, q.top, q.right - br * 0.05f, q.bottom - br * 0.35f), br * 0.08f, c(if (h) 0xFFFFE08A else col.button), c(if (h) 0xFFC79A2A else col.buttonLow))
+                text.color = c(if (h) 0xFF22221E else col.ink); fit(cv, look.letters[i], p.x, p.y - br * 0.17f, br * 1.2f, br * 0.8f); continue
+            }
             paint.color = c(col.ring); cv.drawCircle(p.x, p.y, br * 1.12f, paint)
             paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, c(if (h) 0xFFFFE08A else col.button), c(if (h) 0xFFC79A2A else col.buttonLow), Shader.TileMode.CLAMP); cv.drawCircle(p.x, p.y, br, paint); paint.shader = null
             text.color = c(if (h) 0xFF22221E else col.ink); fit(cv, look.letters[i], p.x, p.y, br * 1.4f, br * 0.95f)
@@ -135,7 +157,7 @@ class PocketLcdView(ctx: Context, val look: PocketLook, private val fw: Int, pri
         for ((i, r) in smallAt.withIndex()) {
             val h = on and look.small[i].second != 0; val rad = r.height() * 0.4f
             paint.color = c(col.ring); cv.drawRoundRect(RectF(r).apply { inset(-r.height() * 0.07f, -r.height() * 0.07f) }, rad, rad, paint)
-            slab(cv, r, rad, c(if (h) 0xFFFFE08A else col.cross), c(if (h) 0xFFC79A2A else col.crossLow)); text.color = c(if (h) 0xFF22221E else 0xFFFFFFFF); fit(cv, look.small[i].first, r.centerX(), r.centerY(), r.width() * 0.86f, r.height() * 0.44f)
+            slab(cv, r, rad, c(if (h) 0xFFFFE08A else if (look.pen) 0xFF45B3BE else 0xFF5A5A5E), c(if (h) 0xFFC79A2A else if (look.pen) 0xFF258390 else 0xFF38383B)); text.color = c(if (h) 0xFF22221E else 0xFFFFFFFF); fit(cv, look.small[i].first, r.centerX(), r.centerY(), r.width() * 0.86f, r.height() * 0.44f)
         }
     }
 
