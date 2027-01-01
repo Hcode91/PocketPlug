@@ -118,6 +118,8 @@ class EmulatorActivity : Activity() {
     /** 50 or 60 Hz: as chosen, otherwise by the name of the disc */
     private fun cdiNtsc() = getSharedPreferences("settings", MODE_PRIVATE).getInt("cdi_ntsc_${cartFile?.name}", if (Regex("(?i)[(\\[,_ ](usa?|japan|ntsc)[)\\],_ ]").containsMatchIn(cartFile?.nameWithoutExtension?.plus(" ") ?: "")) 1 else 0)
     private var retro: TvConsoleView? = null
+    /** which tape is in the KIM-1's recorder */
+    private var kimOwn = false
     private var msx2: MsxHomeView? = null
     private var elk: AcornElectronView? = null
     private var home: HomeComputerView? = null
@@ -624,6 +626,7 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 homeOptions()
                 homeSystem()
+                if (homeLib == "hp85") synchronized(coreLock) { hpTape() }
                 (startDisk()?.let { homeGames.find(it) } ?: prefs.getString("${homeLib}_game", null)?.let { homeGames.find(java.io.File(homeGames.dir, it)) })?.let { playHome(it) }
             }
             Skin.C64, Skin.C128 -> {
@@ -967,13 +970,14 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
             }
             Skin.KIT -> {
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                requestedOrientation = if (machine.id == "kim1") ActivityInfo.SCREEN_ORIENTATION_FULL_USER else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 val v = KitBoardView(this, machine.badge).apply {
                     onInput = { setTouch(0, it) }
                     onMenu = { showMenu() }
                 }
                 kit = v
                 setContentView(v)
+                if (machine.id == "kim1") synchronized(coreLock) { Native.setOption(handle, 4, prefs.getInt("kim_fast", 1)); Native.setOption(handle, 11, prefs.getInt("kim_more", 0)) }
             }
             Skin.HH -> {
                 val hhSkin = HhSkin.forMachine(machine.id)!!
@@ -1737,10 +1741,10 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
         machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
-        ((machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
-    private val saveChipSlot get() = if (machine.id == "scv" || machine.id == "gamecom") 1 else 0
+        ((machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM || machine.id == "jaguar") && cartFile != null) || machine.id == "kim1"
+    private val saveChipSlot get() = if (machine.id == "scv" || machine.id == "gamecom" || machine.id == "kim1") 1 else 0
     private fun saveChipFile() =
-        if (machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        if (machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM || machine.id == "jaguar" || machine.id == "kim1") java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension ?: "own"}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     /** the GP32's own memory, with its settings: one for all its cards */
@@ -2837,22 +2841,25 @@ class EmulatorActivity : Activity() {
     /** cartridges and programs: nothing turns */
     private val homeCarts get() = homeLib == "vip" || homeLib == "crvision"
     /** cartridges, tapes and disks each have a slot of their own, one recorder is common to all of them (common/homecore.h) */
-    private val homeNew get() = homeLib in setOf("dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius", "exl100", "heath", "h11")
-    private val homeTwo get() = homeLib == "dragon" || homeLib == "fm7" || homeHeath
+    private val homeNew get() = homeLib in setOf("dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius", "exl100", "interact", "vz200", "hp85", "hp86", "ibm5100", "heath", "h11")
+    private val homeTwo get() = homeLib == "dragon" || homeLib == "fm7" || homeHeath || homeHp
+    /** HP Series 80: disk, tape or BASIC text, the computer sees what it is */
+    private val homeHp get() = homeLib == "hp85" || homeLib == "hp86"
     /** Heath's with disks: no recorder */
     private val homeHeath get() = homeLib == "h11" || machine.id == "h89"
-    private fun homeSlot(f: java.io.File): Int { val x = C64Games.ext(f.name); return if (!homeNew) 0 else if (x == "rom" || x == "bin") 3 else if (homeTwo && x in setOf("d77", "d88", "vdk", "dsk", "dmk", "h8d", "img")) 4 else 0 }
+    private fun homeSlot(f: java.io.File): Int { val x = C64Games.ext(f.name); return if (!homeNew || homeHp) 0 else if (x == "rom" || x == "bin") 3 else if (homeTwo && x in setOf("d77", "d88", "vdk", "dsk", "dmk", "h8d", "img")) 4 else 0 }
     private val homeDrive2 get() = if (homeTwo) 5 else if (homeBoots) 1 else if (homeLib == "pcw" || homeOwnDisk) 3 else 4
     private val homeSwap get() = if (homeTwo) 4 else if (homeBoots) 0 else if (homeOwnDisk || homeVice) 1 else 2
     private val homeFast get() = if (homeVice) 3 else if (homeLib in setOf("alice", "cpc", "lynx", "atom", "rx78", "cgenie", "dai") || homeNew) 4 else 5
     /** has a recorder that saves */
-    private val homeRec get() = homeLib != "pcw" && !homeOwnDisk && !homeVice && !homeBoots && !homeCarts && !homeHeath
+    private val homeRec get() = homeLib != "pcw" && !homeOwnDisk && !homeVice && !homeBoots && !homeCarts && !homeHeath && homeLib != "hp86" && homeLib != "ibm5100"
     /** the Apple IIGS keeps whole copies of the disks that were written to, under the same names */
     private fun iigsSaves() = java.io.File(filesDir, "saves/apple2gs").apply { mkdirs() }
     /** makes disk files of its own for saving */
     private val homeOwnDisk get() = homeLib == "cpc" || homeLib == "iigs" || homeLib == "atarist"
     /** the switches of the 2600 and 7800, kept for each game */
     private fun retroOptions() {
+        if (retro?.look == ConsoleLook.JAGUAR) synchronized(coreLock) { Native.setOption(handle, 0, prefs.getInt("jaguar_pal_${cartFile?.name}", 0)); Native.setOption(handle, 1, prefs.getInt("jaguar_logo", 0)); Native.setOption(handle, 2, prefs.getInt("jaguar_fine", 0)); Native.setOption(handle, 3, prefs.getInt("jaguar_fast_${cartFile?.name}", 0)); refresh = Native.videoInfo(handle)[2] / 1000.0 }
         if (retro?.look == ConsoleLook.CHANNELF) synchronized(coreLock) { for ((i, k) in listOf(1 to "pal", 2 to "left")) Native.setOption(handle, i, prefs.getInt("channelf_${k}_${cartFile?.name}", 0)); refresh = Native.videoInfo(handle)[2] / 1000.0 }
         for (i in 0..2) if (retro?.look == ConsoleLook.A2600 || retro?.look == ConsoleLook.A7800 && i < 2) synchronized(coreLock) { Native.setOption(handle, i, prefs.getInt("${machine.id}_sw${i}_${cartFile?.name}", if (machine.id == "a7800" && i == 1) 1 else 0)) }
     }
@@ -2861,6 +2868,8 @@ class EmulatorActivity : Activity() {
     private val PCW_SCREEN = arrayOf<CharSequence>("the machine's own", "green", "white")
 
     private fun homeTape(f: java.io.File?) = java.io.File(homeGames.dir, ".${f?.name ?: "BASIC"}.saves")
+    /** the HP-85 has a tape of its own in the drive while no game is */
+    private fun hpTape() = homeTape(null).let { f -> Native.mediaInsert(handle, 1, if (f.exists()) f.absolutePath else "") }
     private fun homeOption(id: Int, v: Int) = synchronized(coreLock) { Native.setOption(handle, id, v) }
 
     private fun homeOptions() {
@@ -2877,6 +2886,10 @@ class EmulatorActivity : Activity() {
             "cgenie" -> homeOption(7, prefs.getInt("cgenie_german", 0))
             "galaxy" -> homeOption(7, prefs.getInt("galaxy_letters", 0))
             "heath", "h11" -> homeOption(10, prefs.getInt("heath_ink", 0))
+            "interact" -> homeOption(13, prefs.getInt("interact_knob", 0))
+            "vz200" -> homeOption(12, prefs.getInt("vz_keys", 0))
+            "hp85", "hp86" -> { homeOption(10, prefs.getInt("${homeLib}_ink", 0)); homeOption(11, prefs.getInt("hp85_paper", 0)) }
+            "ibm5100" -> { homeOption(9, prefs.getInt("ibm_apl", 0)); homeOption(10, prefs.getInt("ibm_light", 0)) }
             "fm7" -> homeOption(9, 1 - prefs.getInt("fm7_nostop", 0))
             "c16" -> { homeOption(1, prefs.getInt("c16_ntsc", 0)); homeOption(0, prefs.getInt("c16_port", 0)); homeOption(5, 1 - prefs.getInt("c16_quiet", 0)); homeOption(12, if (prefs.getInt("c16_1551", 0) == 1) 1551 else 1541); refresh = Native.videoInfo(handle)[2] / 1000.0 }
             "pet" -> { homeOption(13, petScreen()); homeOption(5, 1 - prefs.getInt("pet_quiet", 0)) }
@@ -2905,7 +2918,7 @@ class EmulatorActivity : Activity() {
         if (homeVice) { homeOption(9, 1); return }
         synchronized(coreLock) {
             if (homeRec) Native.mediaSave(handle, 1, homeTape(homeFile?.takeIf { homeGame?.isDisk == false }).absolutePath)
-            if (homeGame?.isDisk == true) homeFile?.let { Native.mediaSave(handle, homeSlot(it), it.absolutePath) }
+            if (homeGame?.isDisk == true || homeHp) homeFile?.let { Native.mediaSave(handle, homeSlot(it), it.absolutePath) }
             homeSecond?.let { Native.mediaSave(handle, homeDrive2, it.absolutePath) }
         }
     }
@@ -2969,14 +2982,14 @@ class EmulatorActivity : Activity() {
     }
     /** a new disk of its own for saving; its file appears when something is saved on it */
     private fun newHomeDisk(second: Boolean) {
-        var n = 1; val x = if (homeVice) "d64" else if (homeLib == "ep") "img" else if (homeLib == "compclr2") "ccvf" else if (homeLib == "fm7") "d77" else if (homeLib == "heath") "h8d" else if (homeLib == "iigs") "po" else if (homeLib == "atarist") "st" else "dsk"; while (java.io.File(homeGames.dir, "Save disk $n.$x").exists()) n++
+        var n = 1; val x = if (homeVice) "d64" else if (homeLib == "ep") "img" else if (homeLib == "compclr2") "ccvf" else if (homeLib == "fm7") "d77" else if (homeLib == "heath") "h8d" else if (homeHp) "lif" else if (homeLib == "iigs") "po" else if (homeLib == "atarist") "st" else "dsk"; while (java.io.File(homeGames.dir, "Save disk $n.$x").exists()) n++
         val f = java.io.File(homeGames.dir, "Save disk $n.$x")
         keepHome()
         if (homeOwnDisk || homeVice) f.writeBytes(if (homeVice) C64Games.blankDisk() else if (homeLib == "atarist") C64Games.blankSt() else if (homeLib == "iigs") C64Games.blankProdos() else C64Games.blankCpcDisk())
         val err = synchronized(coreLock) { Native.mediaInsert(handle, if (second) homeDrive2 else homeSwap, if (homeOwnDisk || homeVice) f.absolutePath else "") }
         if (err != null) { Toast.makeText(this, err, Toast.LENGTH_LONG).show(); return }
         if (second) homeSecond = f else { homeFile = f; homeGame = C64Games.Game(f.nameWithoutExtension, listOf(f)); home?.label = f.nameWithoutExtension; home?.isDisc = true }
-        Toast.makeText(this, if (homeLib == "iigs") "${f.nameWithoutExtension} is in: an empty ProDOS disk called SAVES" else if (homeLib == "atarist") "${f.nameWithoutExtension} is in: an empty, formatted disk" else if (homeLib == "cpc") "${f.nameWithoutExtension} is in, ready for SAVE" else if (homeVice) "${f.nameWithoutExtension} is in, ready for SAVE or DSAVE" else if (homeLib == "ep") "A new, formatted disk is in. It's kept once something is saved on it." else if (homeLib == "dragon") "A new disk is in: DSKINIT 1 formats it. It's kept once something is saved on it." else if (homeLib == "fm7") "A new disk is in: disk BASIC formats it with DSKINI 0. It's kept once something is saved on it." else if (homeLib == "compclr2") "A new disk is in: FCS formats it with INI CD0:NAME 04. It's kept once something is saved on it." else "A new disk is in. It's kept once something is saved on it.", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, if (homeLib == "iigs") "${f.nameWithoutExtension} is in: an empty ProDOS disk called SAVES" else if (homeLib == "atarist") "${f.nameWithoutExtension} is in: an empty, formatted disk" else if (homeLib == "cpc") "${f.nameWithoutExtension} is in, ready for SAVE" else if (homeVice) "${f.nameWithoutExtension} is in, ready for SAVE or DSAVE" else if (homeLib == "ep" || homeHp) "A new, formatted disk is in. It's kept once something is saved on it." else if (homeLib == "dragon") "A new disk is in: DSKINIT 1 formats it. It's kept once something is saved on it." else if (homeLib == "fm7") "A new disk is in: disk BASIC formats it with DSKINI 0. It's kept once something is saved on it." else if (homeLib == "compclr2") "A new disk is in: FCS formats it with INI CD0:NAME 04. It's kept once something is saved on it." else "A new disk is in. It's kept once something is saved on it.", Toast.LENGTH_LONG).show()
     }
 
     /** every cartridge waits for RESET first, which counts once the title is up */
@@ -3005,7 +3018,7 @@ class EmulatorActivity : Activity() {
     private fun showHomeGames(find: String = "") {
         val games = homeGames.list()
         val items = ArrayList<Pair<String, () -> Unit>>()
-        val disks = homeLib == "pcw" || homeLib == "iigs" || homeLib == "atarist" || homeVice || homeLib == "compclr2" || homeLib == "fm7" || homeHeath || homeLib == "dragon" && RomStore.present(this, machine).any { it.name == "ddos10.rom" } || homeLib == "ep" && RomStore.present(this, machine).any { it.name == "exdos13.rom" } || homeLib == "cpc" && RomStore.present(this, machine).any { it.name == "cpcados.rom" } || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
+        val disks = homeLib == "pcw" || homeLib == "iigs" || homeLib == "atarist" || homeVice || homeLib == "compclr2" || homeLib == "fm7" || homeHeath || homeHp || homeLib == "dragon" && RomStore.present(this, machine).any { it.name == "ddos10.rom" } || homeLib == "ep" && RomStore.present(this, machine).any { it.name == "exdos13.rom" } || homeLib == "cpc" && RomStore.present(this, machine).any { it.name == "cpcados.rom" } || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
         if (find.isEmpty()) {
             items += "Add ${if (homeLib == "apple1") "programs" else if (homeLib == "crvision") "cartridges" else if (homeLib == "iigs" || homeLib == "atarist" || homeLib == "h11") "disks" else if (homeLib == "heath") (if (homeHeath) "disks" else "tapes") else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "exl100" || homeLib == "sorcerer") "cartridges and tapes" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
             if (homeLib == "pcw" && C64Games.systemFiles("pcw", homeGames.dir).isEmpty()) items += "Many games need a CP/M Plus disk: add one here" to { pickHome() }
@@ -3022,7 +3035,7 @@ class EmulatorActivity : Activity() {
         for (g in games) if (g.title.contains(find, true)) items += ("Play ${g.title}" + if (g.files.size > 1) "  (${g.files.size} ${if (g.isDisk) "disks" else "tapes"})" else "") to { playHome(g) }
         if (find.isEmpty()) {
             if (homeGame != null) items += "Take everything out" to {
-                keepHome(); synchronized(coreLock) { if (homeOwnDisk) Native.mediaInsert(handle, 0, "") else if (homeVice) Native.mediaEject(handle, 0) else { if (homeLib == "ep") Native.mediaEject(handle, 2); if (homeTwo) { Native.mediaEject(handle, 4); Native.mediaEject(handle, 5); homeSecond = null }; if (homeNew && homeLib != "fm7" && homeLib != "heath" && homeLib != "h11") Native.mediaEject(handle, 3); Native.mediaEject(handle, 0); if (homeRec) Native.mediaEject(handle, 1); Native.reset(handle) }; if (raOn) Native.raUnloadGame(handle) }
+                keepHome(); synchronized(coreLock) { if (homeOwnDisk) Native.mediaInsert(handle, 0, "") else if (homeVice) Native.mediaEject(handle, 0) else { if (homeLib == "ep") Native.mediaEject(handle, 2); if (homeTwo) { Native.mediaEject(handle, 4); Native.mediaEject(handle, 5); homeSecond = null }; if (homeNew && homeLib in setOf("dragon", "sorcerer", "aquarius", "exl100")) Native.mediaEject(handle, 3); Native.mediaEject(handle, 0); if (homeRec) Native.mediaEject(handle, 1); Native.reset(handle); if (homeLib == "hp85") hpTape() }; if (raOn) Native.raUnloadGame(handle) }
                 homeGame = null; homeFile = null; home?.label = null; if (homeLib == "iigs") homeSecond = null; prefs.edit().remove("${homeLib}_game").apply()
             }
             if (homeLib == "iigs") homeGame?.takeIf { g -> g.files.any { java.io.File(iigsSaves(), it.name).exists() } }?.let { g -> items += "Put this game's disks back as they were..." to {
@@ -3044,11 +3057,11 @@ class EmulatorActivity : Activity() {
                 } })
             }
         }
-        townsMenu(if (find.isNotEmpty()) "\"$find\"" else if (homeLib == "apple1") "Programs and tapes" else "Games and ${if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace", "sorcerer", "aquarius")) "tapes" else if (homeLib == "rx78" || homeLib == "crvision") "cartridges" else if (homeLib == "vip") "programs" else if (homeLib == "cgenie" || homeLib == "dai") "tapes" else "disks"}", items)
+        townsMenu(if (find.isNotEmpty()) "\"$find\"" else if (homeLib == "apple1") "Programs and tapes" else "Games and ${if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace", "sorcerer", "aquarius", "interact", "vz200")) "tapes" else if (homeLib == "ibm5100") "programs" else if (homeLib == "rx78" || homeLib == "crvision") "cartridges" else if (homeLib == "vip") "programs" else if (homeLib == "cgenie" || homeLib == "dai") "tapes" else "disks"}", items)
     }
     private fun showHomeDisks(games: List<C64Games.Game>) {
         val all = games.filter { it.isDisk }.flatMap { it.files }
-        val b = if (homeLib == "iigs" || homeLib == "dragon") "2" else if (homeLib == "compclr2" || homeLib == "fm7" || homeHeath) "1" else if (homeLib != "abc80") "B" else "1"; val a = if (homeVice) "8" else if (homeLib == "iigs" || homeLib == "dragon") "1" else if (homeLib == "compclr2" || homeLib == "fm7" || homeHeath) "0" else if (homeLib != "abc80") "A" else "0"
+        val b = if (homeLib == "iigs" || homeLib == "dragon") "2" else if (homeLib == "compclr2" || homeLib == "fm7" || homeHeath || homeHp) "1" else if (homeLib != "abc80") "B" else "1"; val a = if (homeVice) "8" else if (homeLib == "iigs" || homeLib == "dragon") "1" else if (homeLib == "compclr2" || homeLib == "fm7" || homeHeath || homeHp) "0" else if (homeLib != "abc80") "A" else "0"
         townsMenu("Disks", listOf<Pair<String, () -> Unit>>(
             "Change the disk in drive $a..." to { townsMenu("Drive $a", all.map { f -> f.nameWithoutExtension to { swapHome(f) } }) },
             "New disk in drive $a" to { newHomeDisk(false) },
@@ -4637,7 +4650,7 @@ class EmulatorActivity : Activity() {
             else if (palm != null) palm?.updateFrame(pixels)
             else if (calculator != null) calculator?.updateFrame(pixels)
             else if (retro != null) retro?.let { v ->
-                if (v.look == ConsoleLook.A2600 || v.look == ConsoleLook.A7800) v.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) else v.updateFrame(pixels, width, height)
+                if (v.look == ConsoleLook.A2600 || v.look == ConsoleLook.A7800 || v.look == ConsoleLook.JAGUAR) v.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) else v.updateFrame(pixels, width, height)
                 if (v.look == ConsoleLook.A2600) (picBits ushr 29 and 3).let { k -> v.kind = if (k == 0 && picBits < 0) 3 else k }
             }
             else if (digi != null) digi?.updateFrame(pixels)
@@ -5518,6 +5531,14 @@ class EmulatorActivity : Activity() {
                 synchronized(coreLock) { Native.setOption(handle, 0, 1 - jp); Native.reset(handle) }
             }
         }
+        if (machine.id == "kim1") {
+            items += "Load the program again" to { synchronized(coreLock) { Native.setOption(handle, 2, 0); Native.setOption(handle, 1, 1) }; kimOwn = false }
+            items += (if (kimOwn) "Tape in the recorder: your own (tap for the program's)" else "Tape in the recorder: the program's (tap for your own)") to { kimOwn = !kimOwn; synchronized(coreLock) { Native.setOption(handle, 2, if (kimOwn) 1 else 0) } }
+            items += "Rewind the tape" to { synchronized(coreLock) { Native.setOption(handle, 3, 1) } }
+            val fast = prefs.getInt("kim_fast", 1); val more = prefs.getInt("kim_more", 0)
+            items += (if (fast == 1) "Tapes: high speed (tap for the real speed)" else "Tapes: real speed (tap for high speed)") to { prefs.edit().putInt("kim_fast", 1 - fast).apply(); synchronized(coreLock) { Native.setOption(handle, 4, 1 - fast) } }
+            items += (if (more == 1) "Memory: 5 KB (tap for 1 KB, as it was sold)" else "Memory: 1 KB (tap for 5 KB)") to { prefs.edit().putInt("kim_more", 1 - more).apply(); synchronized(coreLock) { Native.setOption(handle, 11, 1 - more) } }
+        }
         retro?.let { v ->
             if (v.look == ConsoleLook.CHANNELF) for ((id, k, off, on) in listOf(listOf("2", "left", "Controller: the right one (use the left one)", "Controller: the left one (use the right one)"),
                 listOf("1", "pal", "Console: American, 60 Hz (change to European)", "Console: European, 50 Hz (change to American)"))) {
@@ -5526,6 +5547,14 @@ class EmulatorActivity : Activity() {
             }
             if (v.look.isIntv) { val key = "intv_swap_${cartFile?.name}"; val now = prefs.getInt(key, 0)
                 items += (if (now == 1) "Controllers: changed over, you have the right one (put them back)" else "Change the two controllers over (some games use the right one)") to { prefs.edit().putInt(key, 1 - now).apply(); synchronized(coreLock) { Native.setOption(handle, 10, 1 - now) } } }
+            if (v.look == ConsoleLook.JAGUAR) {
+                fun set(id: Int, n: Int) { synchronized(coreLock) { Native.setOption(handle, id, n); refresh = Native.videoInfo(handle)[2] / 1000.0 } }
+                val pal = prefs.getInt("jaguar_pal_${cartFile?.name}", 0); val logo = prefs.getInt("jaguar_logo", 0); val fine = prefs.getInt("jaguar_fine", 0); val fast = prefs.getInt("jaguar_fast_${cartFile?.name}", 0); val names = listOf("as made", "1.5 x", "2 x")
+                items += (if (pal == 1) "Console: European, 50 Hz (change to American, starts again)" else "Console: American, 60 Hz (change to European, starts again)") to { prefs.edit().putInt("jaguar_pal_${cartFile?.name}", 1 - pal).apply(); set(0, 1 - pal) }
+                items += (if (logo == 1) "Start: with the console's own (tap for straight into the game)" else "Start: straight into the game (tap for the console's own, which a few games need)") to { prefs.edit().putInt("jaguar_logo", 1 - logo).apply(); set(1, 1 - logo) }
+                items += (if (fine == 1) "Shading: smoother than the real one (change back)" else "Shading: as on the real one (tap for smoother)") to { prefs.edit().putInt("jaguar_fine", 1 - fine).apply(); set(2, 1 - fine) }
+                items += "Graphics processor: ${names[fast]} (tap for ${names[(fast + 1) % 3]}; faster helps some 3D games)" to { prefs.edit().putInt("jaguar_fast_${cartFile?.name}", (fast + 1) % 3).apply(); set(3, (fast + 1) % 3) }
+            }
             if (v.look == ConsoleLook.A2600 || v.look == ConsoleLook.A7800) {
                 val names = listOf("Left difficulty" to listOf("B (easier)", "A (harder)"), "Right difficulty" to listOf("B (easier)", "A (harder)"), "TV" to listOf("colour", "black and white"))
                 for ((i, n) in names.withIndex()) if (i < 2 || v.look == ConsoleLook.A2600) { val key = "${machine.id}_sw${i}_${cartFile?.name}"; val now = prefs.getInt(key, if (machine.id == "a7800" && i == 1) 1 else 0)
@@ -5675,8 +5704,25 @@ class EmulatorActivity : Activity() {
             prefs.edit().putInt(arcadiaKey, 1 - arcadiaSwap).apply(); synchronized(coreLock) { Native.setOption(handle, 0, arcadiaSwap) }
         }
         home?.let { v ->
-            items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace")) "Games and tapes..." else if (homeHeath) "Disks..." else if (homeLib == "heath") "Programs and tapes..." else if (homeLib == "dragon") "Games..." else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "exl100" || homeLib == "sorcerer") "Cartridges and tapes..." else if (homeLib == "crvision") "Cartridges..." else if (homeLib == "vip") "Games..." else if (homeLib == "cgenie" || homeLib == "dai") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
+            items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace", "interact", "vz200")) "Games and tapes..." else if (homeLib == "ibm5100") "Programs..." else if (homeLib == "hp85") "Disks, tapes and programs..." else if (homeLib == "hp86") "Disks and programs..." else if (homeHeath) "Disks..." else if (homeLib == "heath") "Programs and tapes..." else if (homeLib == "dragon") "Games..." else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "exl100" || homeLib == "sorcerer") "Cartridges and tapes..." else if (homeLib == "crvision") "Cartridges..." else if (homeLib == "vip") "Games..." else if (homeLib == "cgenie" || homeLib == "dai") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
             homeGame?.let { g -> items += "Start ${g.title} again" to { if (homeVice || homeNew && homeSlot(g.files[0]) == 3) playHome(g) else { homeOption(1, 1); if (homeLib == "crvision") startCreativision() } } }
+            if (homeHp) {
+                homeFile?.let { f -> val l = C64Games.hpPrograms(f)
+                    if (l.isNotEmpty()) items += "Programs on this disk (${l.size})..." to { townsMenu("Start which? (the computer starts again)", l.mapIndexed { i, n -> n to { homeOption(12, i) } }) } }
+                val ink = prefs.getInt("${homeLib}_ink", 0); val names = listOf(if (homeLib == "hp85") "white" else "green", if (homeLib == "hp85") "green" else "bright green", "amber")
+                items += "Screen: ${names[ink]} (tap for ${names[(ink + 1) % 3]})" to { prefs.edit().putInt("${homeLib}_ink", (ink + 1) % 3).apply(); homeOption(10, (ink + 1) % 3) }
+                if (homeLib == "hp85") { val n = prefs.getInt("hp85_paper", 0)
+                    items += (if (n == 1) "Printer's paper: stays on the screen (tap to let it go by itself)" else "Printer's paper: goes by itself (tap to keep it)") to { prefs.edit().putInt("hp85_paper", 1 - n).apply(); homeOption(11, 1 - n) } }
+            }
+            if (homeLib == "ibm5100") {
+                val apl = prefs.getInt("ibm_apl", 0); val light = prefs.getInt("ibm_light", 0)
+                items += (if (apl == 1) "Language: APL (tap for BASIC, starts again)" else "Language: BASIC (tap for APL, starts again)") to { prefs.edit().putInt("ibm_apl", 1 - apl).apply(); homeOption(9, 1 - apl) }
+                items += (if (light == 1) "Screen: black on white (change over)" else "Screen: white on black (change over)") to { prefs.edit().putInt("ibm_light", 1 - light).apply(); homeOption(10, 1 - light) }
+            }
+            if (homeLib == "interact") { val n = prefs.getInt("interact_knob", 0)
+                items += (if (n == 1) "The joystick's knob: second button with ← → (tap for ← → alone)" else "The joystick's knob: turns with ← → (tap for the second button with ← →)") to { prefs.edit().putInt("interact_knob", 1 - n).apply(); homeOption(13, 1 - n) } }
+            if (homeLib == "vz200") { val n = prefs.getInt("vz_keys", 0)
+                items += (if (n == 1) "A gamepad is: the keys Q A M , SPACE SHIFT (tap for a joystick)" else "A gamepad is: a joystick (tap for the keys Q A M , SPACE SHIFT)") to { prefs.edit().putInt("vz_keys", 1 - n).apply(); homeOption(12, 1 - n) } }
             if (homeLib == "heath" || homeLib == "h11") {
                 val ink = prefs.getInt("heath_ink", 0); val names = listOf("green", "amber", "white")
                 items += "Screen: ${names[ink]} (tap for ${names[(ink + 1) % 3]})" to { prefs.edit().putInt("heath_ink", (ink + 1) % 3).apply(); homeOption(10, (ink + 1) % 3) }
@@ -5713,7 +5759,7 @@ class EmulatorActivity : Activity() {
                 val green = prefs.getInt("cpc_green", 0)
                 items += (if (green == 1) "Monitor: green (tap for colour)" else "Monitor: colour (tap for green)") to { prefs.edit().putInt("cpc_green", 1 - green).apply(); homeOption(2, 1 - green) }
             }
-            if (homeRec) {
+            if (homeRec && !homeHp) {
                 items += (if (homeSaves) "Tape in the recorder: your saves (tap for the game's)" else "Tape in the recorder: the game's (tap for your saves tape)") to {
                     homeSaves = !homeSaves; homeOption(2, if (homeSaves) 1 else 0)
                     v.isDisc = false; v.label = if (homeSaves) "Your saves" else homeGame?.title
@@ -6135,6 +6181,7 @@ class EmulatorActivity : Activity() {
     }
 
     private fun kitKeyBit(code: Int): Int {
+        if (machine.id == "kim1") return 0
         val bit = when (code) {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> code - KeyEvent.KEYCODE_0
             in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_F -> 10 + code - KeyEvent.KEYCODE_A
@@ -6984,6 +7031,7 @@ class EmulatorActivity : Activity() {
             val b = v.keyBit(keyCode)
             if (b != 0) { val b2 = if (b > 0xff) b else b shl c64Player(event.deviceId); keyInputs = keyInputs or b2; v.externalMask = keyInputs or stickMask; return true }
         }
+        kit?.let { v -> val b = v.keyBit(keyCode); if (b != 0) { keyInputs = keyInputs or b; return true } }
         if (cdi != null) {
             val b = CdiView.keyBit(keyCode)
             if (b != 0) { keyInputs = keyInputs or b; cdi?.externalMask = keyInputs; return true }
@@ -7233,6 +7281,7 @@ class EmulatorActivity : Activity() {
             val b = v.keyBit(keyCode)
             if (b != 0) { val b2 = if (b > 0xff) b else b shl c64Player(event.deviceId); keyInputs = keyInputs and b2.inv(); v.externalMask = keyInputs or stickMask; return true }
         }
+        kit?.let { v -> val b = v.keyBit(keyCode); if (b != 0) { keyInputs = keyInputs and b.inv(); return true } }
         if (cdi != null) {
             val b = CdiView.keyBit(keyCode)
             if (b != 0) { keyInputs = keyInputs and b.inv(); cdi?.externalMask = keyInputs; return true }

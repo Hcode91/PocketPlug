@@ -275,6 +275,12 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "t77" -> if (magic("XM7 TAPE")) "fm7" else null
             "h8d" -> if (size == 102400L || size == 204800L) "heath" else null
             "h8t" -> "heath"
+            "cin" -> if (size in 1000..60_000L) "interact" else null
+            "vz" -> if (size in 30..50_000L) "vz200" else null
+            "hti" -> "hp85"
+            "lif" -> if (starts(0x80, 0x00)) "hp85" else null
+            "j64", "jag" -> if (size in 0x2000..0x600000L) "cart_jaguar" else null
+            "kim" -> if (magic("KIM1")) "cart_kim1" else null
             "vdk" -> if (starts(0x64, 0x6b)) "dragon" else null
             "ace" -> if (size in 100..30_000L) "jupace" else null
             "int", "itv" -> if (size in 0x1000..0x20000L) "cart_intv" else null

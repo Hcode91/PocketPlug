@@ -2253,3 +2253,107 @@ e7fb8fd9 Tiger Casino
 b91e2e32 Wheel of Fortune 2
 f894065d Williams Arcade Classics
 """) }
+
+internal val jaguarTitles: Map<Long, String> by lazy { titles("""
+40e1a1d0 Air Cars
+dc187f82 Alien vs Predator
+199b9d83 Arena Football '95
+e28756de Atari Karts
+cd5bf827 Attack of the Mutant Penguins
+aea9d831 Barkley Shut Up and Jam!
+5f2c2774 Battle Sphere
+67f9ab3a Battle Sphere Gold
+b5604d40 Breakout 2000
+91095dd3 Brett Hull NHL Hockey
+bcb1a4bf Brutal Sports Series: Football
+2e17d5da Bubsy in Fractured Furry Tales
+bda405c6 Cannon Fodder
+fa7775ae Checkered Flag
+eee8d61d Club Drive
+ecf854e7 Cybermorph (rev. B)
+bde67498 Cybermorph (rev. A)
+27594c6a Defender 2000
+5e2cdbc0 Doom
+348e6449 Double Dragon V - The Shadow Falls
+8fea5ab0 Dragon - The Bruce Lee Story
+0ec5369d Evolution - Dino Dudes
+3615af6a Fever Pitch Soccer
+b14c4753 Fight for Life
+c6c7ba62 Fight for Life (alt)
+de55dcc7 Flashback - The Quest for Identity
+892bc67c Flip Out!
+4899628f Hover Strike
+f0360db3 Hyper Force
+97eb4651 I-War
+08f15576 Iron Soldier (v1.04)
+d6c19e34 Iron Soldier 2
+0957a072 Kasumi Ninja
+fdf37f47 Memory Track
+da9c4162 Missile Command 3D
+0ac83d77 NBA Jam T.E. - Tournament Edition
+7168b143 Phase Zero
+5cff14ab Pinball Fantasies
+817a2273 Pitfall - The Mayan Adventure
+1660f070 Power Drive Rally
+1a20c5c4 Protector
+a56d0798 Protector - Special Edition
+31812799 Raiden (rev. A)
+0509c85e Raiden
+a9f8a00e Rayman
+5b6bb205 Ruiner Pinball
+5a101212 Sensible Soccer: International Edition
+3c044941 Skyhammer
+42a13ec5 Soccer Kid
+732ffab6 Soccer Kid (re-release)
+9e265a6e Soccer Kid (re-release, hacked)
+d821f5eb Space War 2000
+45aa46ba Space War 2000 (prototype)
+f7cfe6e6 Speedster II (6.02C)
+6f8b2547 Super Burnout
+ec22f572 SuperCross 3D
+58272540 Syndicate
+6b2b95ad Tempest 2000
+47ebc158 Theme Park
+f4acbb04 Tiny Toon Adventures (prototype, ver. 1)
+c654681b Total Carnage
+83a3fb5d Towers II - Plight of the Stargazer
+1e451446 Trevor McFur in the Crescent Galaxy (rev. A)
+95143668 Trevor McFur in the Crescent Galaxy
+38a130ed Troy Aikman NFL Football
+0f6a1c2c Ultra Vortek
+a27823d8 Ultra Vortek (v0.94, prototype)
+c9608717 Val d'Isère Skiing and Snowboarding
+14915f20 White Men Can't Jump
+e91bd644 Wolfenstein 3D
+6eb774eb Worms
+61c7eec0 Zero 5
+8975f48b Zool 2
+c5562581 Zoop!
+52c996e0 Atari Karts (prototype)
+3a3b1fd2 Barkley Shut Up and Jam! (prototype)
+a4b819e4 Brett Hull NHL Hockey (prototype)
+20dbff9f Breakout 2000 (prototype, xx0327)
+9eb389f9 Cybermorph (prototype)
+7733f701 Jack Nicklaus Cyber Golf examples (prototype, v0.01, 19940704)
+e20f0eef Cyber Golf (prototype)
+be5e9ef1 Cyber Golf (prototype, alt)
+952d07f0 Defender 2000 (prototype)
+036a25e6 Fight for Life (prototype, xx0907)
+59458199 Fight for Life (prototype, xx0322)
+74bdcb91 Gorf 2000 (demo)
+5810cadb Missile Command VR
+254dd949 Rayman (prototype)
+bb06d3c6 Thea Realm Fighters (prototype, v2)
+85be7e07 Thea Realm Fighters (prototype, v1)
+4e77a83c Tiny Toon Adventures: Plucky Duck in Hollywood Hijinks (prototype)
+9aaf8efd Ultimate Brain Games (prototype)
+a84955ba Beebris
+343c3010 Degz
+acfceabd Downfall
+499429b2 Expressway
+d5be4e16 Full Circle: Rocketeer
+a00c6406 Project One
+d1bc114e Rocks Off!
+85919165 SuperFly DX (v1.1)
+f7756a03 Tripper Getem
+""") }

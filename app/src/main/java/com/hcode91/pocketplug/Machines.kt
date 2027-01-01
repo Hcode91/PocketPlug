@@ -342,6 +342,47 @@ private val H11_SETUP = listOf(
     "DIR lists a disk, DIR DY1: the one in drive 1 (DX1: with 256 KB disks), HELP helps. Hold CTRL and press C to stop a program.",
     "@ is the processor's own debugger: 173000G starts from the disk, an octal address and / shows that place.",
 )
+private val HP80_ROMS = listOf(RomSpec("1820-2437.bin", 0x800L, 0x687d1559L, optional = true))
+private val HP80_TIPS = listOf(
+    "Disks, tapes and programs each start by themselves. A disk with many programs lists them: the menu's \"Programs on this disk\" starts one.",
+    "Type a BASIC line and press END LINE. RUN starts, PAUSE stops, CONT goes on. The sign above a key needs SHIFT.",
+)
+private val HP85_SETUP = listOf(
+    "Import hp85.zip from MAME. For disks add hp82937.zip and mass.zip (from MAME's hp85_rom list); more drawers of that list (assembler, I/O, matrix) go in the same way.",
+    "Tap the tape and add disks (.lif .dsk .img .bin), tapes (.hti) or BASIC programs as text (.bas .txt), or a .zip.",
+) + HP80_TIPS + listOf("PLIST, PRINT and COPY print: the paper comes up over the screen. A tape of your own is always in the drive: ERASETAPE once, then STORE and LOAD.")
+private val HP86_SETUP = listOf(
+    "Import hp86b.zip and hp82937.zip from MAME. Any of hp86_rom's drawers can be added.",
+    "Tap the drive and add disks (.lif .dsk .img .bin) or BASIC programs as text (.bas .txt), or a .zip.",
+) + HP80_TIPS
+private val IBM5100_TIPS = listOf(
+    "It tests itself at the start, letter by letter: give it a few seconds. EXECUTE ends a line, ATTN stops a program.",
+    "The menu changes between BASIC and APL. APL's signs are above the letters, with SHIFT. CMD and a key of the top row type a whole word of BASIC.",
+    "Its tape drive isn't emulated: add BASIC programs as text (.bas .txt), which are typed in and run. Text goes between ' signs, in answers as well.",
+)
+private val INTERACT_SETUP = listOf(
+    "Import interact.zip from MAME, then tap the recorder and add tapes (.cin .k7 .wav) or a .zip: MAME's list is called interact.",
+    "A tape loads and starts by itself. Most games ask with numbers or Y and N first.",
+    "The joystick has a knob as well, which paddle and shooting games use: it turns with left and right. If that gets in the way, the menu puts it on the second button.",
+    "Microsoft BASIC is a tape too: type NEW before your first line. CSAVE\"A\" saves onto your own tape.",
+)
+private val VZ_TIPS = listOf(
+    "Tap the recorder and add tapes (.wav .cas) or memory pictures (.vz), or a .zip: MAME's lists are vz_cass and vz_snap. They start by themselves.",
+    "Many games ask \"Joystick Y or N\": answer Y and the pad steers. For the others, What the pad presses... has the keys they use.",
+    "CSAVE\"NAME\" saves onto your own tape; the menu puts it in the recorder, CLOAD loads.",
+)
+private val JAGUAR_SETUP = listOf(
+    "Import jaguar.zip from MAME, then add games (.j64 .jag .rom .zip).",
+    "A starts most games, B and C are the other buttons. The twelve keys choose weapons or maps in many games. OPTION is the left key, PAUSE the right one.",
+    "With a gamepad: A, B, and X or Y for C; Start is PAUSE, Select is OPTION, a keyboard's numbers are the keys.",
+    "If a 3D game is slow, the menu makes its graphics processor faster. Jaguar CDs don't work yet.",
+)
+private val KIM_SETUP = listOf(
+    "Import kim1.zip from MAME. Programs are added like cartridges: tapes (.wav .kim) or paper tape as text (.ptp .pap .hex).",
+    "A tape is read by the KIM itself, which takes a few seconds. When the display shows an address again, GO starts the program.",
+    "AD and four digits show an address, DA and two digits change what's there, + goes on. ST stops a program, RS is the reset.",
+    "To save: put your own tape in (menu), set 00F1 to 00, the first address in 17F5 and 17F6 (low half first), one past the last in 17F7 and 17F8, a number in 17F9, then AD 1800 GO. AD 1873 GO loads.",
+)
 private val EXL_SETUP = listOf(
     "Tap the recorder and choose cartridges (.bin .rom), tapes (.wav) or a .zip. A cartridge starts by itself. Most games first ask for 1, 2 or 3.",
     "The computer has no BASIC of its own: that's the ExelBASIC cartridge. To load a tape, start ExelBASIC, type LOAD\"1\" and ENTER, then press ESC. SAVE\"1\" saves the same way, onto a tape of your own.",
@@ -6223,6 +6264,20 @@ object Machines {
             setup = A7800_SETUP,
         ),
         MachineDef(
+            id = "jaguar",
+            title = "Atari Jaguar",
+            subtitle = "1993: Atari's last console, with three buttons, twelve keys and processors far ahead of their time. RetroAchievements, two players, games keep what they save, save states. Import jaguar.zip, then add games (.j64 .zip). Runs on Virtual Jaguar (MAME set: jaguar)",
+            chip = "Motorola 68000 @ 13.3 MHz, Tom and Jerry @ 26.6 MHz, 2 MB (Virtual Jaguar)",
+            region = "USA",
+            year = "1993",
+            roms = listOf(RomSpec("jagboot.rom", 0x20000L, 0xfb731aaaL), RomSpec("jagwave.rom", 0x1000L, 0x7a25ee5bL)),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x600000,
+            knownCarts = jaguarTitles,
+            setup = JAGUAR_SETUP,
+        ),
+        MachineDef(
             id = "pv1000",
             title = "Casio PV-1000",
             subtitle = "1983: Casio's only console, sold in Japan for a few weeks, with Dig Dug, Pooyan, Super Cobra and Amidar. Two players, save states. "
@@ -6813,6 +6868,83 @@ object Machines {
             roms = listOf(RomSpec("exl100in.bin", 0x800L, 0x049109a3L), RomSpec("exl100_7041.bin", 0x1000L, 0x38f6fc7aL)),
             skin = Skin.HOME_COMPUTER,
             setup = EXL_SETUP,
+        ),
+        MachineDef(
+            id = "hp85",
+            title = "Hewlett-Packard HP-85",
+            subtitle = "1980: a whole laboratory computer in one case, with a small screen, a tape drive and a printer under the lid, and a very good BASIC. Disks, tapes and programs typed in as text, graphics, the printer's paper on the screen, save states. Import hp85.zip (MAME set: hp85)",
+            chip = "HP Capricorn @ 613 kHz, 32 KB, 256 x 192",
+            region = "USA",
+            year = "1980",
+            roms = listOf(RomSpec("romsys1.bin", 0x2000L, 0x7724b1e9L), RomSpec("romsys2.bin", 0x2000L, 0x50a85263L), RomSpec("romsys3.bin", 0x2000L, 0x0df385f0L), RomSpec("rom000.bin", 0x2000L, 0xe13b8ae3L), RomSpec("chrgen.bin", 0x400L, 0x9c402544L), RomSpec("prt_chrgen.bin", 0x400L, 0xabeaba27L), RomSpec("rom320.bin", 0x2000L, 0x9c03582cL, optional = true), RomSpec("rom050.bin", 0x2000L, 0x9827cc3cL, optional = true), RomSpec("rom300.bin", 0x2000L, 0x6f904a4cL, optional = true), RomSpec("rom260.bin", 0x2000L, 0x70f83074L, optional = true), RomSpec("rom340.bin", 0x2000L, 0x41441333L, optional = true)) + HP80_ROMS,
+            skin = Skin.HOME_COMPUTER,
+            setup = HP85_SETUP,
+        ),
+        MachineDef(
+            id = "hp86b",
+            title = "Hewlett-Packard HP-86B",
+            subtitle = "1983: the HP-85's big brother for the desk, with a monitor and disk drives of its own, 80 letters a line and 128 KB. Disks that are written to, programs typed in as text, graphics, save states. Import hp86b.zip and hp82937.zip (MAME set: hp86b)",
+            chip = "HP Capricorn @ 613 kHz, 128 KB, up to 544 x 240",
+            region = "USA",
+            year = "1983",
+            roms = listOf(RomSpec("romsys1.bin", 0x2000L, 0xbfa473b8L), RomSpec("romsys2.bin", 0x2000L, 0x2bc3ba4bL), RomSpec("romsys3.bin", 0x2000L, 0x86bf3b8bL), RomSpec("rom000.bin", 0x2000L, 0xc3ca5c54L), RomSpec("rom001.bin", 0x2000L, 0x59a1616cL), RomSpec("rom320.bin", 0x2000L, 0xc921e2e4L), RomSpec("rom321.bin", 0x2000L, 0xe6e5cc91L), RomSpec("chrgen.bin", 0x500L, 0xe90fad22L), RomSpec("1820-2437.bin", 0x800L, 0x687d1559L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = HP86_SETUP,
+        ),
+        MachineDef(
+            id = "ibm5100",
+            title = "IBM 5100 Portable Computer",
+            subtitle = "1975: IBM's first computer to carry, 25 kilos with its screen built in, six years before the PC. It runs the BASIC and the APL of IBM's big machines; programs are added as text, save states. Import ibm5100.zip (MAME set: ibm5100)",
+            chip = "IBM PALM @ 15 MHz, 64 KB, 64 x 16 letters",
+            region = "USA",
+            year = "1975",
+            roms = listOf(RomSpec("h2.ros", 0x8000L, 0x36d11e3dL), RomSpec("h4.ros", 0x8000L, 0x5d3eceb7L), RomSpec("c4.ros", 0x9000L, 0xb1abeb4aL), RomSpec("e2.ros", 0x4800L, 0xbe4289c3L), RomSpec("c2.ros", 0x8000L, 0xfba01c70L), RomSpec("d2.ros", 0x8000L, 0xafb3ba33L), RomSpec("d4.ros", 0x8000L, 0xa03570c9L), RomSpec("j2.ros", 0x800L, 0x428e5b66L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import ibm5100.zip from MAME.") + IBM5100_TIPS,
+        ),
+        MachineDef(
+            id = "ibm5110",
+            title = "IBM 5110 Computing System",
+            subtitle = "1978: the 5100 made for offices, with more of BASIC and APL, 256 signs and an alarm. Programs are added as text, save states. Import ibm5110.zip (MAME set: ibm5110)",
+            chip = "IBM PALM @ 15 MHz, 64 KB, 64 x 16 letters",
+            region = "USA",
+            year = "1978",
+            roms = listOf(RomSpec("l2_1.ros", 0x8000L, 0x0355894fL), RomSpec("l2_2a.ros", 0x5000L, 0x46918be9L), RomSpec("l2_2b.ros", 0x4000L, 0xa69dd0c1L), RomSpec("f2_c.ros", 0x4000L, 0x83beafb2L), RomSpec("f2_b.ros", 0x12000L, 0x3ffb79b6L), RomSpec("e4.ros", 0x20000L, 0x1e28db20L), RomSpec("g2.ros", 0x1000L, 0x86e6a99cL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import ibm5110.zip from MAME.") + IBM5100_TIPS,
+        ),
+        MachineDef(
+            id = "interact",
+            title = "Interact Model One Home Computer",
+            subtitle = "1978: an early home computer from Michigan with big coloured dots, a chip for every kind of noise and a recorder built in; later sold in France as the Victor Lambda. Games, two BASICs and a music maker on tape, two joysticks with knobs, saves tapes, save states. Import interact.zip (MAME set: interact)",
+            chip = "Intel 8080A @ 2 MHz, SN76477, 112 x 77",
+            region = "USA",
+            year = "1978",
+            roms = listOf(RomSpec("interact.rom", 0x800L, 0x1aa50444L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = INTERACT_SETUP,
+        ),
+        MachineDef(
+            id = "laser200",
+            title = "Video Technology Laser 200",
+            subtitle = "1983: the cheap colour computer with rubber keys, also sold as the Salora Fellow and the Texet TX8000. Tapes and memory pictures start by themselves, two joysticks, saves tapes, save states. Import laser200.zip (MAME set: laser200)",
+            chip = "Zilog Z80 @ 3.58 MHz, MC6847, 24 KB",
+            region = "Hong Kong",
+            year = "1983",
+            roms = listOf(RomSpec("vtechv12.u09", 0x2000L, 0x99412d43L), RomSpec("vtechv12.u10", 0x2000L, 0xe4c24e8bL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import laser200.zip from MAME.") + VZ_TIPS,
+        ),
+        MachineDef(
+            id = "vz200",
+            title = "Dick Smith VZ-200",
+            subtitle = "1984: the Laser 210 as Australia and New Zealand knew it, and for many there the first computer. Shares its games with the Laser 200, two joysticks, saves tapes, save states. Import laser210.zip, or a vz200.zip that has both of its chips (MAME set: vz200)",
+            chip = "Zilog Z80 @ 3.58 MHz, MC6847, 24 KB",
+            region = "Australia",
+            year = "1984",
+            roms = listOf(RomSpec("vtechv20.u09", 0x2000L, 0xcc854fe9L), RomSpec("vtechv20.u10", 0x2000L, 0x7060f91aL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import laser210.zip from MAME. Newer vz200.zip files have only one chip of the three: laser210.zip has the two that are needed.") + VZ_TIPS,
         ),
         MachineDef(
             id = "h8",
@@ -7669,6 +7801,21 @@ object Machines {
             skin = Skin.KIT,
             badge = "bob85",
             setup = listOf("Try it: SMEM 0 6 0 0 shows address 0600; type two digits to store a byte and NEXT moves on. The cassette port isn't emulated."),
+        ),
+        MachineDef(
+            id = "kim1",
+            title = "MOS Technology KIM-1",
+            subtitle = "1976: the board that showed the world the 6502, a year before the Apple II: 1 KB of memory, six red digits and 23 keys. Programs on tape and paper tape, MicroChess among them; saves tapes, save states. Import kim1.zip (MAME set: kim1)",
+            chip = "MOS 6502 @ 1 MHz, two 6530, 1 KB",
+            region = "USA",
+            year = "1976",
+            roms = listOf(RomSpec("6530-002.u2", 0x400L, 0x2b08e923L), RomSpec("6530-003.u3", 0x400L, 0xa2a56502L)),
+            skin = Skin.KIT,
+            badge = "kim1",
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 60L shl 20,
+            builtInGame = "its own program",
+            setup = KIM_SETUP,
         ),
         MachineDef(
             id = "acrnsys1",

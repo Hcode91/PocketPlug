@@ -16,15 +16,17 @@ enum class ConsoleLook(val up: Int, val down: Int, val left: Int, val right: Int
     /** its handle is pushed down (one) and pulled up (two), and turned */
     CHANNELF(8, 4, 2, 1, 128, 64),
     /** the Intellivision: a disc of sixteen ways, three buttons at the sides (two is the lower left one, [three] the lower right) and a keypad */
-    INTV(4, 8, 1, 2, 16, 32), INTV2(4, 8, 1, 2, 16, 32), INTVECS(4, 8, 1, 2, 16, 32), SCV(4, 8, 1, 2, 16, 32);
+    INTV(4, 8, 1, 2, 16, 32), INTV2(4, 8, 1, 2, 16, 32), INTVECS(4, 8, 1, 2, 16, 32), SCV(4, 8, 1, 2, 16, 32),
+    /** three buttons in a row, twelve keys under them */
+    JAGUAR(1, 2, 4, 8, 16, 32);
 
     val isIntv get() = this == INTV || this == INTV2 || this == INTVECS
-    val three get() = if (isIntv) 64 else 0
+    val three get() = if (isIntv || this == JAGUAR) 64 else 0
     /** its stick goes every way, not just eight */
     val analog get() = this == A5200 || isIntv
     val keys get() = if (isIntv) listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "CLEAR", "0", "ENTER") else if (this == SCV) listOf("7", "8", "9", "4", "5", "6", "1", "2", "3", "0", "CL", "EN") else KEYS
     /** what the core calls the nth key */
-    fun keyCode(n: Int) = if (this == SCV) intArrayOf(7, 8, 9, 4, 5, 6, 1, 2, 3, 0, 10, 11)[n] else if (isIntv) (if (n < 9) n + 1 else intArrayOf(10, 0, 11)[n - 9]) else n
+    fun keyCode(n: Int) = if (this == SCV) intArrayOf(7, 8, 9, 4, 5, 6, 1, 2, 3, 0, 10, 11)[n] else if (isIntv || this == JAGUAR) (if (n < 9) n + 1 else intArrayOf(10, 0, 11)[n - 9]) else n
 
     /** a switch of the console: a bit while it's held, or a key of the core's (5200) */
     class Part(val name: String, val bit: Int, val key: Int = -1)
@@ -37,10 +39,11 @@ enum class ConsoleLook(val up: Int, val down: Int, val left: Int, val right: Int
         INTV, INTV2 -> emptyList()
         INTVECS -> listOf(Part("KEYBOARD", 0))
         SCV -> listOf(Part("PAUSE", 1 shl 28))
+        JAGUAR -> listOf(Part("OPTION", 1 shl 16), Part("PAUSE", 1 shl 17))
     }
 
     companion object {
-        fun of(id: String) = when (id) { "a2600" -> A2600; "a5200" -> A5200; "a7800" -> A7800; "channelf" -> CHANNELF; "intv" -> INTV; "intv2" -> INTV2; "intvecs" -> INTVECS; "scv" -> SCV; else -> PV1000 }
+        fun of(id: String) = when (id) { "a2600" -> A2600; "a5200" -> A5200; "a7800" -> A7800; "channelf" -> CHANNELF; "intv" -> INTV; "intv2" -> INTV2; "intvecs" -> INTVECS; "scv" -> SCV; "jaguar" -> JAGUAR; else -> PV1000 }
         val KEYS = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
         /** the Computer Module's keyboard, as 64 + row * 8 + bit */
         internal val BOARD: List<List<Pair<String, Int>>> = listOf(
@@ -85,6 +88,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
         ConsoleLook.INTV -> Col(0xFF473A36, 0xFF2A211F, 0xFFC9AE86, 0xFFBDB4A4, 0xFF54463F, 0xFF2E2420, 0xFFD9C3A0)
         ConsoleLook.INTV2, ConsoleLook.INTVECS -> Col(0xFFDDDCE0, 0xFFAEADB3, 0xFF2C2C2E, 0xFF55587A, 0xFF4A4A4E, 0xFF242427, 0xFFF0F0F2)
         ConsoleLook.SCV -> Col(0xFFE9E9E8, 0xFFBFBFBE, 0xFF2D2E33, 0xFF8894A2, 0xFFF08A30, 0xFFC05E10, 0xFF9A9A98)
+        ConsoleLook.JAGUAR -> Col(0xFF2A2B2E, 0xFF101114, 0xFFB0202A, 0xFF8C8F96, 0xFFD02A30, 0xFF86121A, 0xFFC42A32)
         ConsoleLook.PV1000 -> Col(0xFF26357A, 0xFF111A4A, 0xFF1FA89A, 0xFFD9DCE2, 0xFFEE3A42, 0xFFB01720, 0xFFE9E6D6)
     }
 
@@ -102,13 +106,13 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
     /** the Channel F's handle turned to the left and to the right */
     private val turns = look == ConsoleLook.CHANNELF; private val turnL = PointF(); private val turnR = PointF()
     private fun four(x: Float, y: Float, d: Float) { two.set(x, y - d); one.set(x, y + d); turnL.set(x - d, y); turnR.set(x + d, y) }
-    private val rounds get() = listOf(one to look.one, two to look.two) + if (turns) listOf(turnL to 16, turnR to 32) else if (look.isIntv) listOf(turnL to look.three) else emptyList()
+    private val rounds get() = listOf(one to look.one, two to look.two) + if (turns) listOf(turnL to 16, turnR to 32) else if (look.three != 0) listOf(turnL to look.three) else emptyList()
     private val boardAt = ConsoleLook.BOARD.map { row -> row.map { RectF() } }; private val shifted = HashSet<Int>()
     private var sx = 0f; private var sy = 0f
 
     /** what each finger holds: the stick, a button (its bit), part 1000 + n, key 2000 + n, the dial 3000 */
     private val held = HashMap<Int, Int>(); private var mask = 0
-    private val keypad get() = !board && (look == ConsoleLook.A5200 || look.isIntv || look == ConsoleLook.SCV || look == ConsoleLook.A2600 && kind >= 2)
+    private val keypad get() = !board && (look == ConsoleLook.A5200 || look.isIntv || look == ConsoleLook.SCV || look == ConsoleLook.JAGUAR || look == ConsoleLook.A2600 && kind >= 2)
     private val stick get() = !board && !(look == ConsoleLook.A2600 && (kind == 1 || kind == 2))
     private val hasTwo get() = look != ConsoleLook.A2600
 
@@ -139,6 +143,9 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
                 if (turns) { br = minOf(top * 0.15f, pwid * 0.085f); four(pad.right - pwid * 0.26f, dy, br * 1.7f) }
                 // the Intellivision's: one above, two below
                 if (look.isIntv) { one.set(pad.right - br * 2.55f, dy - br * 1.1f); two.set(one.x - br * 1.25f, dy + br * 1.15f); turnL.set(one.x + br * 1.25f, two.y) }
+                // A at the right, then B and C going down to the left
+                if (look == ConsoleLook.JAGUAR) { br = minOf(top * 0.17f, pwid * (if (tall) 0.076f else 0.05f)); val s = br * (if (tall) 2.25f else 2.3f); if (tall) { dr = minOf(dr, pwid * 0.18f); dx = pad.left + pwid * 0.21f }
+                    one.set(pad.right - br * 1.3f, dy - br * 0.9f); two.set(one.x - s, dy); turnL.set(two.x - s, dy + br * 0.9f) }
                 if (board) boardIn(pad)
                 if (keypad) { if (!stick) { val kw = minOf(pwid * 0.7f, k * 0.9f); keys(RectF(pad.centerX() - kw / 2, pad.top + k * 0.05f, pad.centerX() + kw / 2, pad.bottom - k * 0.05f)) }
                     else if (tall) { val kh = k * 0.46f; val kw = minOf(pwid * 0.8f, kh * 1.3f); keys(RectF(pad.centerX() - kw / 2, pad.top + top, pad.centerX() + kw / 2, pad.top + top + kh)) }
@@ -154,6 +161,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
             val by = if (keypad && stick) h * 0.78f else h * 0.58f
             if (hasTwo) { two.set(tv.right + r * 0.28f, by + br * 0.35f); one.set(tv.right + r * 0.73f, by - br * 0.55f) } else one.set(tv.right + r * 0.5f, by)
             if (look.isIntv) { br = minOf(r * 0.17f, h * 0.1f); one.set(tv.right + r * 0.5f, by - br * 0.95f); two.set(tv.right + r * 0.26f, by + br * 1.1f); turnL.set(tv.right + r * 0.74f, by + br * 1.1f) }
+            if (look == ConsoleLook.JAGUAR) { br = minOf(r * 0.15f, h * 0.1f); one.set(tv.right + r * 0.82f, by - br * 0.9f); two.set(tv.right + r * 0.5f, by); turnL.set(tv.right + r * 0.18f, by + br * 0.9f) }
             if (board) {
                 // the picture moves up to make room for the keys
                 val t = h * 0.5f; screen.set(w / 2 - t * 0.9f / 0.75f / 2, g, w / 2 + t * 0.9f / 0.75f / 2, g + t * 0.9f); tv.set(screen.left - g, 0f, screen.right + g, screen.bottom + g)
@@ -249,6 +257,14 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
                 val q = RectF(b.right - w * 0.2f, low.top, b.right - w * 0.015f, b.bottom - h * 0.03f); paint.color = c(0xFFEDEDEC); cv.drawRoundRect(q, rad * 0.2f, rad * 0.2f, paint); val kw = q.width() / 6; val kh = q.height() / 2; paint.color = c(0xFF77787A)
                 for (i in 0..11) { val x = q.left + kw * (i % 6); val y = q.top + kh * (i / 6); cv.drawRect(RectF(x + kw * 0.16f, y + kh * 0.2f, x + kw * 0.84f, y + kh * 0.8f), paint) }
             }
+            ConsoleLook.JAGUAR -> {
+                // the round hump in the middle where the cartridge stands, its red light, the two sockets in front
+                cv.save(); cv.clipRect(box); paint.color = 0x60000000; cv.drawOval(RectF(box.left + w * 0.1f, box.top - h * 0.5f, box.left + w * 0.65f, box.top + h * 1.02f), paint); paint.color = Color.BLACK
+                paint.shader = LinearGradient(0f, box.top, 0f, box.top + h, c(0xFF3C3D42), c(0xFF1A1B1E), Shader.TileMode.CLAMP); cv.drawOval(RectF(box.left + w * 0.105f, box.top - h * 0.5f, box.left + w * 0.645f, box.top + h * 0.98f), paint); paint.shader = null; cv.restore()
+                line.color = 0x50000000; line.strokeWidth = maxOf(1f, h * 0.012f); for (i in 0..5) cv.drawLine(box.left + w * 0.68f, low.top + low.height() * (0.1f + 0.12f * i), low.right, low.top + low.height() * (0.1f + 0.12f * i), line)
+                paint.color = c(0xFFE8202A); cv.drawCircle(box.left + w * 0.375f, low.top + low.height() * 0.3f, h * 0.022f, paint)
+                for (i in 0..1) { paint.color = c(0xFF060608); cv.drawRoundRect(RectF(box.left + w * (0.27f + 0.12f * i), box.bottom - h * 0.13f, box.left + w * (0.36f + 0.12f * i), box.bottom - h * 0.05f), rad * 0.3f, rad * 0.3f, paint) }
+            }
             ConsoleLook.PV1000 -> {
                 // the big dome the cartridge stands in, the ribs at the back corners, the two sockets at the front
                 cv.save(); cv.clipRect(box); paint.color = 0x50000000; cv.drawOval(RectF(box.left + w * 0.12f, box.top - h * 0.55f, box.left + w * 0.63f, box.top + h * 0.86f), paint); paint.color = Color.BLACK
@@ -316,6 +332,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
             }
             paint.color = c(0xFF0C0C0E); cv.drawCircle(p.x, p.y, br * 1.13f, paint)
             paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, if (h) c(0xFFFFE08A) else c(col.fire), if (h) c(0xFFC79A2A) else c(col.fireLow), Shader.TileMode.CLAMP); cv.drawCircle(p.x, p.y, br, paint); paint.shader = null
+            if (look == ConsoleLook.JAGUAR) { text.color = if (h) c(0xFF22221E) else Color.WHITE; fit(cv, when (bit) { look.one -> "A"; look.two -> "B"; else -> "C" }, RectF(p.x - br, p.y - br, p.x + br, p.y + br), br * 0.9f) }
             if (turns) { text.color = if (h) c(0xFF22221E) else c(col.ink); fit(cv, when (bit) { 128 -> "PUSH"; 64 -> "PULL"; 16 -> "↺"; else -> "↻" }, RectF(p.x - br * 0.85f, p.y - br, p.x + br * 0.85f, p.y + br), br * (if (bit < 64) 1.1f else 0.55f)) }
         }
         if (keypad && (look.isIntv || look == ConsoleLook.SCV)) { // the panel they sit in: black, edged in red on the white Intellivisions; white on the Super Cassette Vision
@@ -335,7 +352,7 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
         if (!dial.isEmpty && dial.around(x, y, dial.width() * 0.04f)) return DIAL
         if (stick && hypot(x - dx, y - dy) < dr * 1.3f) return STICK
         if (!stick && dial.isEmpty) return -1
-        if (turns || look.isIntv) { val n = rounds.minByOrNull { hypot(x - it.first.x, y - it.first.y) }!!; return if (hypot(x - n.first.x, y - n.first.y) > br * 1.5f) -1 else n.second }
+        if (turns || look.three != 0) { val n = rounds.minByOrNull { hypot(x - it.first.x, y - it.first.y) }!!; return if (hypot(x - n.first.x, y - n.first.y) > br * 1.5f) -1 else n.second }
         val a = hypot(x - one.x, y - one.y); val b = if (hasTwo) hypot(x - two.x, y - two.y) else Float.MAX_VALUE
         return if (minOf(a, b) > br * 1.6f) -1 else if (a < b) look.one else look.two
     }
@@ -387,11 +404,11 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
     /** a gamepad's or keyboard's key as a bit, or 0 */
     fun keyBit(code: Int): Int = when (code) {
         KeyEvent.KEYCODE_DPAD_UP -> look.up; KeyEvent.KEYCODE_DPAD_DOWN -> look.down; KeyEvent.KEYCODE_DPAD_LEFT -> look.left; KeyEvent.KEYCODE_DPAD_RIGHT -> look.right
-        KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> if (look.isIntv) look.three else if (code == KeyEvent.KEYCODE_BUTTON_X) look.one else if (code == KeyEvent.KEYCODE_BUTTON_Y && hasTwo) look.two else if (code == KeyEvent.KEYCODE_BUTTON_Y) look.one else 0
+        KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_C -> if (look.three != 0) look.three else if (code == KeyEvent.KEYCODE_BUTTON_X) look.one else if (code == KeyEvent.KEYCODE_BUTTON_Y && hasTwo) look.two else if (code == KeyEvent.KEYCODE_BUTTON_Y) look.one else 0
         KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_Z -> look.one
         KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_X -> if (hasTwo) look.two else look.one
-        KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> when (look) { ConsoleLook.A2600 -> 1 shl 17; ConsoleLook.A7800 -> 1 shl 18; ConsoleLook.PV1000 -> 2; ConsoleLook.CHANNELF -> 1 shl 19; ConsoleLook.SCV -> 1 shl 28; else -> 0 }
-        KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> when (look) { ConsoleLook.A2600, ConsoleLook.A7800 -> 1 shl 16; ConsoleLook.PV1000 -> 1; ConsoleLook.CHANNELF -> 1 shl 16; else -> 0 }
+        KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_ENTER -> when (look) { ConsoleLook.A2600 -> 1 shl 17; ConsoleLook.A7800 -> 1 shl 18; ConsoleLook.PV1000 -> 2; ConsoleLook.CHANNELF -> 1 shl 19; ConsoleLook.SCV -> 1 shl 28; ConsoleLook.JAGUAR -> 1 shl 17; else -> 0 }
+        KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_TAB -> when (look) { ConsoleLook.A2600, ConsoleLook.A7800 -> 1 shl 16; ConsoleLook.PV1000 -> 1; ConsoleLook.CHANNELF, ConsoleLook.JAGUAR -> 1 shl 16; else -> 0 }
         in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_4 -> if (turns) 1 shl (16 + code - KeyEvent.KEYCODE_1) else 0
         KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_Q, KeyEvent.KEYCODE_W -> if (turns) (if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_Q) 16 else 32) else if (look == ConsoleLook.A7800) 1 shl 17 else 0
         else -> 0

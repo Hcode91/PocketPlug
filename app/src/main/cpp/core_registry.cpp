@@ -125,6 +125,12 @@
 #include "cores/lynx48/lynx48.h"
 #include "cores/atom/atom.h"
 #include "cores/pv1000/pv1000.h"
+#include "cores/hp80/hp80.h"
+#include "cores/ibm5100/ibm5100.h"
+#include "cores/interact/interact.h"
+#include "cores/jaguar/jaguar.h"
+#include "cores/kits/kim1.h"
+#include "cores/vz200/vz200.h"
 #include "cores/rx78/rx78.h"
 #include "cores/a2600/a2600.h"
 #include "cores/a7800/a7800.h"
@@ -1338,6 +1344,15 @@ Core* createCore(const std::string& id)
     if (id == "hp48sx") return new Hp48Core(Hp48Core::SX);              // Hewlett-Packard's calculators
     if (id == "hp48gx") return new Hp48Core(Hp48Core::GX);
     if (id == "hp49g") return new Hp48Core(Hp48Core::G49);
+    if (id == "hp85") return new Hp80Core(Hp80Core::HP85);              // HP Series 80
+    if (id == "hp86b") return new Hp80Core(Hp80Core::HP86B);
+    if (id == "ibm5100") return new Ibm5100Core(false);                 // IBM 5100 and 5110
+    if (id == "ibm5110") return new Ibm5100Core(true);
+    if (id == "interact") return new InteractCore();                    // Interact Model One
+    if (id == "jaguar") return new JaguarCore();                        // Virtual Jaguar
+    if (id == "kim1") return new Kim1Core();                            // MOS Technology KIM-1
+    if (id == "laser200") return new Vz200Core(false);                  // Video Technology Laser 200, Dick Smith VZ-200
+    if (id == "vz200") return new Vz200Core(true);
     if (id == "exl100") return new ExelvCore();                         // Exelvision EXL 100
     if (id == "gameboy") return new GameBoyCore(GameBoyCore::DMG);      // mGBA
     if (id == "gp32") return new Gp32Core;

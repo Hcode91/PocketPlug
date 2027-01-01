@@ -21,6 +21,10 @@ import kotlin.math.min
  *    digits, the 4x4 hex pad and the GO / SMEM / REC / VEK1 / VEK2 / NEXT
  *    column plus RESET.
  *
+ *  - "kim1": the 1976 board - dark green with its white ceramic chips, the six
+ *    red digits and the black pad of 23 keys with the single-step switch.
+ *    Drawn without a photo.
+ *
  * The core's frame is a status block: [d * 8 + segment] = brightness of
  * segment a-g / dp of digit d (MAME's digit numbering). Keys go back as
  * input bits (see acrnsys1.h). No maker's name or logo is drawn.
@@ -45,7 +49,10 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
     private val menuR = RectF()
 
     private data class Key(val cx: Float, val cy: Float, val label: String, val bit: Int)
-    private val keys = if (style == "bob85") bobKeys() else ArrayList<Key>().apply {
+    private val kim = style == "kim1"
+    /** the KIM-1's switch stays where it's put */
+    private var single = false
+    private val keys = if (style == "bob85") bobKeys() else if (style == "kim1") kimKeys() else ArrayList<Key>().apply {
         val xs = floatArrayOf(860f, 1010f, 1158f, 1305f, 1510f, 1655f)
         val ys = floatArrayOf(635f, 780f, 925f, 1072f)
         val labels = arrayOf(
@@ -74,6 +81,24 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
         add(Key(1560f, 1150f, "RESET", 24))
     }
 
+    private fun kimKeys() = ArrayList<Key>().apply {
+        val xs = floatArrayOf(1290f, 1455f, 1620f, 1785f)
+        val rows = listOf(listOf("GO" to 19, "ST" to 21, "RS" to 22, "SST" to 23), listOf("AD" to 16, "DA" to 17, "PC" to 20, "+" to 18),
+            listOf("C" to 12, "D" to 13, "E" to 14, "F" to 15), listOf("8" to 8, "9" to 9, "A" to 10, "B" to 11), listOf("4" to 4, "5" to 5, "6" to 6, "7" to 7), listOf("0" to 0, "1" to 1, "2" to 2, "3" to 3))
+        for ((r, row) in rows.withIndex()) for ((i, k) in row.withIndex()) add(Key(xs[i], 480f + 148f * r, k.first, k.second))
+    }
+    /** a real keyboard's key as a bit, or 0 */
+    fun keyBit(code: Int): Int = if (!kim) 0 else when (code) {
+        in android.view.KeyEvent.KEYCODE_0..android.view.KeyEvent.KEYCODE_9 -> 1 shl (code - android.view.KeyEvent.KEYCODE_0)
+        in android.view.KeyEvent.KEYCODE_NUMPAD_0..android.view.KeyEvent.KEYCODE_NUMPAD_9 -> 1 shl (code - android.view.KeyEvent.KEYCODE_NUMPAD_0)
+        in android.view.KeyEvent.KEYCODE_A..android.view.KeyEvent.KEYCODE_F -> 1 shl (10 + code - android.view.KeyEvent.KEYCODE_A)
+        android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_G, android.view.KeyEvent.KEYCODE_BUTTON_START -> 1 shl 19
+        android.view.KeyEvent.KEYCODE_MINUS, android.view.KeyEvent.KEYCODE_DPAD_LEFT -> 1 shl 16; android.view.KeyEvent.KEYCODE_EQUALS, android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> 1 shl 17
+        android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_PLUS, android.view.KeyEvent.KEYCODE_NUMPAD_ADD -> 1 shl 18
+        android.view.KeyEvent.KEYCODE_P -> 1 shl 20; android.view.KeyEvent.KEYCODE_S -> 1 shl 21; android.view.KeyEvent.KEYCODE_R -> 1 shl 22
+        else -> 0
+    }
+
     fun updateFrame(px: IntArray) {
         if (px.size < 64) return
         var changed = false
@@ -86,6 +111,8 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
         sc = min((w - menuW * 1.1f) / 2048f, h / 1365f)
         ox = (w - menuW * 1.1f - 2048f * sc) / 2f
         oy = (h - 1365f * sc) / 2f
+        // upright, the KIM-1 shows the part with the digits and keys: the rest of the board lies to the left of the screen
+        if (kim && h > w) { sc = min(w / 740f, (h - menuW * 0.7f) / 1260f); ox = w / 2f - 1540f * sc; oy = (h + menuW * 0.6f - 1260f * sc) / 2f - 90f * sc }
         menuR.set(w - menuW, h * 0.04f, w - menuW * 0.08f, h * 0.04f + menuW * 0.5f)
     }
 
@@ -97,6 +124,8 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
         backdrop(c, 0xFF15171A.toInt())
         if (style == "bob85") {
             drawBob(c)
+        } else if (kim) {
+            drawKim(c)
         } else {
         drawBoard(c)
         drawPanel(c)
@@ -304,6 +333,56 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
         }
     }
 
+    private fun drawKim(c: Canvas) {
+        paint.color = 0xFF14382A.toInt(); c.drawRoundRect(rect(70f, 60f, 1980f, 1305f), 14f * sc, 14f * sc, paint)
+        // the two edge connectors at the left, and the board's tracks
+        paint.color = 0xFFCBA650.toInt()
+        for (k in 0..1) for (i in 0 until 22) c.drawRect(rect(20f, 120f + k * 600f + i * 25f, 92f, 134f + k * 600f + i * 25f), paint)
+        stroke.color = 0xFF1F5540.toInt(); stroke.strokeWidth = 5f * sc
+        for (i in 0 until 40) { val y = 110f + i * 29f; c.drawLine(X(100f), Y(y), X(300f + 90f * (i % 7)), Y(y), stroke); c.drawLine(X(300f + 90f * (i % 7)), Y(y), X(340f + 90f * (i % 7)), Y(y + 40f), stroke) }
+        fun chip(l: Float, t: Float, r: Float, b: Float, label: String, white: Boolean) {
+            paint.color = 0xFFC9CCCF.toInt(); var x = l + 12f
+            while (x < r - 20f) { c.drawRect(rect(x, t - 12f, x + 12f, t), paint); c.drawRect(rect(x, b, x + 12f, b + 12f), paint); x += 30f }
+            paint.color = if (white) 0xFFE8E4DA.toInt() else 0xFF1C1C1E.toInt(); c.drawRoundRect(rect(l, t, r, b), 6f * sc, 6f * sc, paint)
+            if (white) { paint.color = 0xFFC9A64A.toInt(); c.drawRect(rect((l + r) / 2f - 55f, t + 18f, (l + r) / 2f + 55f, b - 18f), paint) }
+            text.color = if (white) 0xFF2A2A2A.toInt() else 0xFFCFCFCF.toInt(); text.textSize = 26f * sc; c.drawText(label, X(l + 60f), Y((t + b) / 2f + 9f), text)
+        }
+        chip(180f, 130f, 740f, 245f, "6502", true); chip(180f, 320f, 740f, 435f, "6530", true); chip(180f, 510f, 740f, 625f, "6530", true)
+        for (i in 0..7) chip(180f + 290f * (i % 2), 720f + 105f * (i / 2), 430f + 290f * (i % 2), 775f + 105f * (i / 2), "RAM", false)
+        for (i in 0..4) chip(830f, 130f + 120f * i, 1060f, 190f + 120f * i, "74", false)
+        paint.color = 0xFFB8BCC0.toInt(); c.drawRoundRect(rect(850f, 760f, 950f, 870f), 12f * sc, 12f * sc, paint)          // the crystal
+        paint.color = 0xFF2F6FB8.toInt(); c.drawRoundRect(rect(830f, 960f, 1040f, 1030f), 18f * sc, 18f * sc, paint)
+        // six digits, four and two
+        paint.color = 0xFF0E0E0F.toInt(); c.drawRoundRect(rect(1190f, 120f, 1890f, 360f), 10f * sc, 10f * sc, paint)
+        for (d in 0 until 6) {
+            val l = 1215f + d * 105f + (if (d >= 4) 30f else 0f); val t = 150f
+            paint.color = 0xFF2A0907.toInt(); c.drawRoundRect(rect(l, t, l + 96f, t + 180f), 6f * sc, 6f * sc, paint)
+            stroke.strokeCap = Paint.Cap.ROUND
+            for (sg in 0 until 7) {
+                val b = seg[d * 8 + sg]; stroke.strokeWidth = 13f * sc
+                stroke.color = if (b > 0) Color.argb(60 + b * 195 / 255, 255, 40, 26) else 0x22FF5040
+                val pt = segLines[sg]; c.drawLine(X(l + pt[0] * 96f), Y(t + pt[1] * 180f), X(l + pt[2] * 96f), Y(t + pt[3] * 180f), stroke)
+            }
+            stroke.strokeCap = Paint.Cap.BUTT
+        }
+        // the black pad
+        paint.color = 0xFF101011.toInt(); c.drawRoundRect(rect(1195f, 400f, 1880f, 1295f), 16f * sc, 16f * sc, paint)
+        for (k in keys) {
+            val down = keyMask and (1 shl k.bit) != 0
+            if (k.bit == 23) {
+                paint.color = 0xFF3A3A3D.toInt(); c.drawRoundRect(rect(k.cx - 62f, k.cy - 18f, k.cx + 62f, k.cy + 40f), 10f * sc, 10f * sc, paint)
+                paint.color = if (single) 0xFFE5C65A.toInt() else 0xFFE8E6DE.toInt(); val x = if (single) k.cx - 30f else k.cx + 30f; c.drawRoundRect(rect(x - 26f, k.cy - 12f, x + 26f, k.cy + 34f), 8f * sc, 8f * sc, paint)
+                text.color = Color.WHITE; text.textSize = 30f * sc; c.drawText(if (single) "SST ON" else "SST", X(k.cx), Y(k.cy - 32f), text); continue
+            }
+            val r = rect(k.cx - 70f, k.cy - 62f, k.cx + 70f, k.cy + 62f)
+            paint.color = if (down) 0xFFE5C65A.toInt() else if (k.bit in 19..22 && k.bit != 20) 0xFF7A2A26.toInt() else if (k.bit >= 16) 0xFF4A4C52.toInt() else 0xFF2E2F33.toInt()
+            if (down) r.offset(0f, 4f * sc)
+            c.drawRoundRect(r, 12f * sc, 12f * sc, paint)
+            text.color = if (down) 0xFF22221E.toInt() else Color.WHITE; text.textSize = (if (k.label.length > 1) 50f else 66f) * sc; text.isFakeBoldText = true
+            c.drawText(k.label, X(k.cx), Y(k.cy + 22f), text); text.isFakeBoldText = false
+        }
+    }
+
     private fun drawKeys(c: Canvas) {
         text.color = 0xFF151515.toInt(); text.textSize = 62f * sc
         for (k in keys) {
@@ -322,7 +401,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
     // ---- touch ----
     private fun keyAt(x: Float, y: Float): Int {
         for (k in keys) {
-            val hit = if (style == "bob85") RectF(X(k.cx - 84f), Y(k.cy - 76f), X(k.cx + 84f), Y(k.cy + 76f))
+            val hit = if (kim) RectF(X(k.cx - 82f), Y(k.cy - 73f), X(k.cx + 82f), Y(k.cy + 73f)) else if (style == "bob85") RectF(X(k.cx - 84f), Y(k.cy - 76f), X(k.cx + 84f), Y(k.cy + 76f))
                 else RectF(X(k.cx - 72f), Y(k.cy - 90f), X(k.cx + 72f), Y(k.cy + 50f))
             if (hit.contains(x, y)) return 1 shl k.bit
         }
@@ -332,6 +411,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
     private fun updateKeys() {
         var m = 0
         for (v in pointers.values) m = m or v
+        if (kim) m = m and (1 shl 23).inv() or (if (single) 1 shl 23 else 0)
         if (m != keyMask) {
             if (m and keyMask.inv() != 0) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             keyMask = m
@@ -342,7 +422,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
 
     // ---- the screen at another size (SkinFrame) ----
     override val keepsShape get() = true
-    override fun pictureArea(): RectF? = if (style == "bob85") rect(480f, 420f, 1680f, 540f) else rect(762f, 262f, 1352f, 430f)
+    override fun pictureArea(): RectF? = if (kim) rect(1190f, 120f, 1890f, 360f) else if (style == "bob85") rect(480f, 420f, 1680f, 540f) else rect(762f, 262f, 1352f, 430f)
     override fun controlAt(x: Float, y: Float): Boolean = menuR.around(x, y) || keyAt(x, y) != 0
 
     @SuppressLint("ClickableViewAccessibility")
@@ -352,6 +432,7 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
                 val i = e.actionIndex; val x = e.getX(i); val y = e.getY(i)
                 if (menuR.contains(x, y)) { onMenu?.invoke(); return true }
                 val k = keyAt(x, y)
+                if (kim && k == 1 shl 23) { single = !single; updateKeys(); return true }
                 if (k != 0) { pointers[e.getPointerId(i)] = k; updateKeys() }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> { pointers.remove(e.getPointerId(e.actionIndex)); updateKeys() }

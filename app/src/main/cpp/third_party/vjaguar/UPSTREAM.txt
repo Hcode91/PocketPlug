@@ -1,0 +1,9 @@
+https://github.com/libretro/virtualjaguar-libretro at 96f7edcc74292e37dbda6d57e19dc9057eaf7573
+
+Here: Virtual Jaguar (GPL-3.0-or-later; David Raingeard, James Hammons, the Virtual Jaguar team, the libretro team), the 68000 of UAE
+(Bernd Schmidt), and the parts of libretro-common it uses (MIT).
+Left out: every program of the console itself (jagbios*.c, jagcdbios.c, jagdevcdbios.c), the sound chip's wave table (src/jerry/wavetable.c)
+the cartridge start block (src/core/universalhdr.c) and the free start program budboot (src/bios/budboot/); the start program and the wave table come from the user's own files.
+Also left out: texture dumping and replacing, the tests, CHD discs (pp/libchdr holds empty stand-ins).
+PocketPlug's own: pp/, CMakeLists.txt.
+Changed (marked "PocketPlug"): libretro.c takes two controllers' buttons from pp/roms.c.

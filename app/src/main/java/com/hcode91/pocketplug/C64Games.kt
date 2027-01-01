@@ -29,7 +29,7 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
         /** all the disks of [home]: the Apple IIGS's kinds, and the others' */
         val IIGS = setOf("2mg", "2img", "po", "do", "dsk", "hdv", "woz", "nib", "sdk", "dc", "image", "img")
         val ST = setOf("st", "msa", "dim", "stx", "ipf")
-        val MORE_DISKS = setOf("d80", "d82", "ccvf", "d77", "d88", "vdk", "dmk")
+        val MORE_DISKS = setOf("d80", "d82", "ccvf", "d77", "d88", "vdk", "dmk", "lif")
         /** the computers of [HomeLook] */
         fun homeExts(lib: String) = when (lib) {
             "alice" -> setOf("k7", "cas", "c10", "wav")
@@ -56,12 +56,17 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "jupace" -> setOf("tap", "wav", "ace")
             "aquarius" -> setOf("bin", "rom", "caq", "wav")
             "exl100" -> setOf("bin", "rom", "wav")
+            "interact" -> setOf("cin", "k7", "wav")
+            "vz200" -> setOf("wav", "cas", "vz")
+            "hp85" -> setOf("lif", "hti", "dsk", "img", "bin", "bas", "txt")
+            "hp86" -> setOf("lif", "dsk", "img", "bin", "bas", "txt")
+            "ibm5100" -> setOf("bas", "txt")
             "heath" -> setOf("h8d", "h8t", "wav")
             "h11" -> setOf("dsk", "img")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef", "gtp", "caq", "t77"), homeExts(lib), if (lib == "crvision" || lib == "c16" || lib == "dragon") lib else "")
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef", "gtp", "caq", "t77", "cin", "hti"), homeExts(lib), if (lib == "crvision" || lib == "c16" || lib == "dragon") lib else "")
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }
@@ -71,6 +76,18 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
                 else -> emptyList()
             }
         }
+        /** the BASIC programs on an HP disk (LIF), in the order of its directory, as the core counts them */
+        fun hpPrograms(f: File): List<String> = runCatching {
+            val d = f.readBytes()
+            fun u(i: Int) = d[i].toInt() and 255
+            fun w(i: Int) = u(i) shl 24 or (u(i + 1) shl 16) or (u(i + 2) shl 8) or u(i + 3)
+            if (d.size < 1024 || u(0) != 0x80 || u(1) != 0) return@runCatching emptyList()
+            val out = ArrayList<String>(); val dir = w(8) * 256
+            for (i in 0 until w(16).coerceAtMost(4000) * 8) { val e = dir + i * 32; if (e < 0 || e + 32 > d.size) break
+                val t = u(e + 10) shl 8 or u(e + 11); if (t == 0xffff) break
+                if (t in 0xe020..0xe023) out += String(d, e, 10, Charsets.ISO_8859_1).trimEnd() }
+            out
+        }.getOrDefault(emptyList())
         /** an empty CPC disk, ready for SAVE" (the DATA format: 40 tracks of nine sectors C1 to C9) */
         fun blankCpcDisk(): ByteArray {
             val o = java.io.ByteArrayOutputStream()

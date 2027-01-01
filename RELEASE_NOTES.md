@@ -1,10 +1,10 @@
-**New in 1.66.0** (everything since 1.16.0)
+**New in 1.67.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Hewlett-Packard HP-85 and HP-86B, the IBM 5100 and 5110, the Interact Model One, the Atari Jaguar, the KIM-1, the Laser 200 and VZ-200, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600 and 7800, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, Game Boy, Game Boy Color, Game Boy Advance, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600, 7800 and Jaguar, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, Game Boy, Game Boy Color, Game Boy Advance, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -98,6 +98,37 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 
 - A small PDP-11 as a kit, with DEC's LSI-11 processor. RT-11 disks (.dsk, .img, 256 or 512 KB) start by themselves; two drives that are written to. At @ you are in the processor's own debugger.
 - Needs only heath_tlb.zip and mm5740.zip, for the terminal. Tested on a PC with RT-11 5.1 on both kinds of disk, up to writing, compiling and running a FORTRAN program.
+
+**Atari Jaguar** (1993)
+
+- Two players, the twelve keys, both televisions, games keep what they save, save states, RetroAchievements. Runs on Virtual Jaguar.
+- Needs MAME's jaguar.zip, then add games (.j64, .jag, .rom, .zip). No CDs. If a 3D game is slow, the menu makes its graphics processor faster.
+- Tested on a PC: 70 cartridges tried and nearly all run; one prototype stays black. How fast the 3D games are on a phone hasn't been tried.
+
+**Hewlett-Packard HP-85** (1980) **and HP-86B** (1983)
+
+- HP's laboratory computers, with graphics, the HP-85's tape drive and its printer, whose paper comes up over the screen. Disks (.lif, .dsk, .img), tapes (.hti) and BASIC programs as text start by themselves.
+- Need MAME's hp85.zip or hp86b.zip, and hp82937.zip for disks; the HP-85 also wants mass.zip for those. Tested on a PC: BASIC, graphics, printing, tapes and disks.
+
+**IBM 5100 Portable Computer** (1975) **and IBM 5110** (1978)
+
+- IBM's first computers to carry, six years before the PC, with BASIC and APL. Programs are added as text, which is typed in and run.
+- Need MAME's ibm5100.zip or ibm5110.zip. Their tape and disk drives aren't emulated. Tested on a PC in both languages.
+
+**Interact Model One** (1978)
+
+- Tapes (.cin, .k7, .wav) load and start by themselves, two joysticks with knobs, saves tapes. Needs MAME's interact.zip. All 28 tapes of MAME's list start; Microsoft BASIC wants NEW before the first line.
+
+**MOS Technology KIM-1** (1976)
+
+- The board with six digits and 23 keys. Programs on tape (.wav, .kim) or as paper tape (.ptp, .pap, .hex), your own tape to save on, 4 KB more memory if wanted. Needs MAME's kim1.zip. MicroChess loads and answers a move.
+
+**Laser 200** (1983) **and Dick Smith VZ-200** (1984)
+
+- Tapes (.wav, .cas) and memory pictures (.vz) start by themselves, two joysticks, saves tapes. The Laser 200 needs MAME's laser200.zip, the VZ-200 laser210.zip.
+- Tested on a PC: 15 tapes start on the Laser 200. The VZ-200 is untested: its system files weren't at hand.
+
+These nine are drawn without photos. Fixed on the way: a Z80 instruction that wrote to memory where it should only look, in the home computers that share this Z80.
 
 **Hewlett-Packard HP 48SX** (1990)**, HP 48GX** (1993)**, HP 49G** (1999)
 
@@ -494,6 +525,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.66.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.67.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.
