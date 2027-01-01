@@ -75,6 +75,7 @@ set_source_files_properties(${GWAVE_MPEG2_SOURCES} PROPERTIES
 
 # GeneralPlus GPL32600: DidjDroid's ARM926 interpreter reports memory aborts with C++ exceptions
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/gpl32/arm926.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -frtti")
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/cores/heath/lsi11.cpp PROPERTIES COMPILE_FLAGS "-fexceptions -frtti")
 
 # RetroAchievements: rcheevos (MIT), C, softcore only (no RAIntegration, no disc / encrypted hashing)
 set(RCHEEVOS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/rcheevos)

@@ -273,6 +273,8 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "d77" -> "fm7"
             "d88" -> if (Regex("fm[-_ ]?7").containsMatchIn(low)) "fm7" else null
             "t77" -> if (magic("XM7 TAPE")) "fm7" else null
+            "h8d" -> if (size == 102400L || size == 204800L) "heath" else null
+            "h8t" -> "heath"
             "vdk" -> if (starts(0x64, 0x6b)) "dragon" else null
             "ace" -> if (size in 100..30_000L) "jupace" else null
             "int", "itv" -> if (size in 0x1000..0x20000L) "cart_intv" else null

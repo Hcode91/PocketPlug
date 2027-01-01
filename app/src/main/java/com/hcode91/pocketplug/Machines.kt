@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { STORY, CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { CALCULATOR, STORY, CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -106,7 +106,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.GAME_BOY, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.GAME_BOY, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST, Skin.CALCULATOR -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.CDI, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -303,6 +303,45 @@ private val INTV_SETUP = listOf(
     "With a gamepad A, B and X are the buttons, L1 and R1 keys 1 and 2, Start ENTER and Select CLEAR. A second gamepad is the other controller, and the menu changes the two over.",
 )
 private val INTV_ROMS = listOf(RomSpec("ro-3-9503-003.u21", 0x800L, 0x683a4158L), RomSpec("sp0256-012.bin", 0x800L, 0x0de7579dL, optional = true))
+private val HP48_SETUP = listOf(
+    "Tap PROGRAMS AND GAMES and add files in the calculator's own form (they begin with HPHP48), or a .zip. hpcalc.org has thousands.",
+    "A program is stored under VAR: press the first menu key, A, to start it. A library is installed and the calculator restarts: look for it in the LIBRARY menu.",
+    "It works in reverse: 2 ENTER 3 + gives 5. The coloured words over a key need the shift key of that colour first, letters need α first.",
+    "If a program hangs, press ON and C together, or Stop a program in the menu. The 48SX has little memory: a card in port 1 (menu) helps.",
+)
+private val HP49_SETUP = listOf(
+    "Tap PROGRAMS AND GAMES and add files in the calculator's own form (they begin with HPHP49), or a .zip. hpcalc.org has thousands.",
+    "A program is stored under VAR: press the first menu key, F1, to start it. A library is installed and the calculator restarts: red shift and LIB shows it.",
+    "PocketPlug sets it to work as the HP 48 does: 2 ENTER 3 + gives 5. MODE changes that back to algebraic.",
+    "If a program hangs, press ON and F3 together, or Stop a program in the menu.",
+)
+/** the H19 terminal that is the H8's and H11's screen and keyboard, and half of the H88 and H89 */
+private val HEATH_TERMINAL = listOf(
+    RomSpec("2732_444-46_h19code.u437", 0x1000L, 0xf4447da0L), RomSpec("2716_444-29_h19font.u420", 0x800L, 0xd595ac1dL),
+    RomSpec("2716_444-37_h19keyb.u445", 0x800L, 0x5c3e6972L), RomSpec("mm5740aac.ic1", 0x1c2L, 0xaed404d3L),
+)
+private val H8_SETUP = listOf(
+    "Import three zips from MAME: h8_cpu_8080.zip, heath_tlb.zip and mm5740.zip (the terminal's ROMs and its keyboard chip).",
+    "Tap the recorder and add tapes (.h8t .wav): MAME's h88_cass list has BASIC, the editor and the assembler. A tape loads and starts by itself: PocketPlug presses LOAD and GO on the panel.",
+    "The light keys are the panel's. # and six digits show a place in memory (in octal), / lets you change it, + and - go on and back, 4 (GO) starts at the address shown in PC.",
+)
+private val H88_SETUP = listOf(
+    "Import h88.zip, heath_tlb.zip and mm5740.zip from MAME.",
+    "Tap the recorder and add tapes (.h8t .wav): MAME's h88_cass list has BASIC, the editor and the assembler. A tape loads and starts by itself.",
+    "At H: a letter is enough, the computer writes the rest: L Load, D Dump, G Go, S Substitute. Addresses are octal, Dump wants the first and the last with a minus between.",
+)
+private val H89_SETUP = listOf(
+    "Import h89.zip, heath_tlb.zip and mm5740.zip from MAME.",
+    "Tap the drives and add disks (.h8d, 100 or 200 KB). The one in drive 0 starts by itself. HDOS, its own system, is in the public domain, and the Heathkit club (sebhc.github.io) has hundreds of disks.",
+    "HDOS asks for the date: RETURN or 02-JUL-80. CAT lists a disk, MOUNT SY1: takes in the one in drive 1, BASIC starts BASIC.",
+    "Disks are written to. In the menu, Disks... makes an empty one: format it with INIT.",
+)
+private val H11_SETUP = listOf(
+    "Import heath_tlb.zip and mm5740.zip from MAME: they are the terminal. The H11 itself needs no ROM.",
+    "Tap the drives and add RT-11 disks (.dsk .img, 256 or 512 KB, both orders of sectors). The one in drive 0 starts by itself.",
+    "DIR lists a disk, DIR DY1: the one in drive 1 (DX1: with 256 KB disks), HELP helps. Hold CTRL and press C to stop a program.",
+    "@ is the processor's own debugger: 173000G starts from the disk, an octal address and / shows that place.",
+)
 private val EXL_SETUP = listOf(
     "Tap the recorder and choose cartridges (.bin .rom), tapes (.wav) or a .zip. A cartridge starts by itself. Most games first ask for 1, 2 or 3.",
     "The computer has no BASIC of its own: that's the ExelBASIC cartridge. To load a tape, start ExelBASIC, type LOAD\"1\" and ENTER, then press ESC. SAVE\"1\" saves the same way, onto a tape of your own.",
@@ -6774,6 +6813,90 @@ object Machines {
             roms = listOf(RomSpec("exl100in.bin", 0x800L, 0x049109a3L), RomSpec("exl100_7041.bin", 0x1000L, 0x38f6fc7aL)),
             skin = Skin.HOME_COMPUTER,
             setup = EXL_SETUP,
+        ),
+        MachineDef(
+            id = "h8",
+            title = "Heathkit H8",
+            subtitle = "1977: the computer you soldered together yourself, with sixteen keys and nine glowing digits on its front, here with Heath's H19 terminal. Its own PAM-8 program on the panel; "
+                + "BASIC, the editor and the assembler came on tape, and load and start by themselves. Saves tapes, save states. Import h8_cpu_8080.zip, heath_tlb.zip and mm5740.zip",
+            chip = "Intel 8080A @ 2 MHz, 64 KB; terminal: Zilog Z80 @ 2 MHz, 6845",
+            region = "USA",
+            year = "1977",
+            roms = listOf(RomSpec("2708_444-13_pam8.rom", 0x400L, 0xe0745513L)) + HEATH_TERMINAL,
+            skin = Skin.HOME_COMPUTER,
+            setup = H8_SETUP,
+        ),
+        MachineDef(
+            id = "h88",
+            title = "Heathkit H88",
+            subtitle = "1979: a computer inside a terminal, one Z80 for each, with a tape recorder on the side. Program tapes load and start by themselves; "
+                + "saves tapes, save states. Import h88.zip, heath_tlb.zip and mm5740.zip (MAME set: h88)",
+            chip = "Zilog Z80 @ 2 MHz twice, 64 KB, 6845",
+            region = "USA",
+            year = "1979",
+            roms = listOf(RomSpec("2716_444-40_mtr88.u518", 0x800L, 0x093afb79L)) + HEATH_TERMINAL,
+            skin = Skin.HOME_COMPUTER,
+            setup = H88_SETUP,
+        ),
+        MachineDef(
+            id = "h89",
+            title = "Heathkit H89 / Zenith Z-89",
+            subtitle = "1979: the H88 with a disk drive beside the screen, sold by Heath as a kit and by Zenith ready made. HDOS and its BASIC, games and CP/M on hard-sectored disks (.h8d); "
+                + "two drives that are written to, save states. Import h89.zip, heath_tlb.zip and mm5740.zip (MAME set: h89)",
+            chip = "Zilog Z80 @ 2 MHz twice, 64 KB, 6845, H17 disk controller",
+            region = "USA",
+            year = "1979",
+            roms = listOf(RomSpec("2732_444-142_mtr90.u518", 0x1000L, 0xc4ff47c5L), RomSpec("2716_444-19_h17.u520", 0x800L, 0x26e80ae3L)) + HEATH_TERMINAL,
+            skin = Skin.HOME_COMPUTER,
+            setup = H89_SETUP,
+        ),
+        MachineDef(
+            id = "h11",
+            title = "Heathkit H11",
+            subtitle = "1977: a 16-bit minicomputer as a kit, with DEC's own LSI-11 board: a small PDP-11 at home, here with Heath's H19 terminal. RT-11 and what runs on it, "
+                + "from 256 and 512 KB disks (.dsk .img); two drives that are written to, save states. Import heath_tlb.zip and mm5740.zip for the terminal",
+            chip = "DEC LSI-11 with EIS and FIS, 56 KB, RX01 and RX02 drives; terminal: Zilog Z80 @ 2 MHz",
+            region = "USA",
+            year = "1977",
+            roms = HEATH_TERMINAL,
+            skin = Skin.HOME_COMPUTER,
+            setup = H11_SETUP,
+        ),
+        MachineDef(
+            id = "hp48sx",
+            title = "Hewlett-Packard HP 48SX",
+            subtitle = "1990: the scientific calculator with a big display and two card slots that engineers wrote games for. Programs and libraries go straight onto it; "
+                + "its memory and its clock go on while the app is closed, save states. Import hp48sx.zip (MAME set: hp48sx)",
+            chip = "Saturn @ 2 MHz, 32 KB, 131 x 64",
+            region = "USA",
+            year = "1990",
+            roms = listOf(RomSpec("sxrom-j", 0x40000L, 0x1a6378efL)),
+            skin = Skin.CALCULATOR,
+            setup = HP48_SETUP,
+        ),
+        MachineDef(
+            id = "hp48gx",
+            title = "Hewlett-Packard HP 48GX",
+            subtitle = "1993: twice as fast and with four times the memory, the one most of the HP 48's games were written for. Programs and libraries go straight onto it; "
+                + "its memory and its clock go on while the app is closed, save states. Import hp48gx.zip (MAME set: hp48gx)",
+            chip = "Saturn @ 4 MHz, 128 KB, 131 x 64",
+            region = "USA",
+            year = "1993",
+            roms = listOf(RomSpec("gxrom-r", 0x80000L, 0x00ee1a62L)),
+            skin = Skin.CALCULATOR,
+            setup = HP48_SETUP,
+        ),
+        MachineDef(
+            id = "hp49g",
+            title = "Hewlett-Packard HP 49G",
+            subtitle = "1999: the metallic blue one that does algebra by itself, with 512 KB for programs and an assembler built in. Programs and libraries go straight onto it; "
+                + "its memory and its clock go on while the app is closed, save states. Import hp49g.zip (MAME set: hp49g)",
+            chip = "Saturn @ 4 MHz, 512 KB, 131 x 64",
+            region = "USA",
+            year = "1999",
+            roms = listOf(RomSpec("hp49gv119.rom", 0x200000L, 0x75218a18L)),
+            skin = Skin.CALCULATOR,
+            setup = HP49_SETUP,
         ),
         MachineDef(
             id = "ep64",

@@ -217,6 +217,13 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech CreatiVision (1982) | `crvision` | 6502A @ 2 MHz, TMS9929A, SN76489A | All 22 cartridges start; two players, keyboard, save states. No tape or printer |
 | DAI Personal Computer (1980) | `dai` | 8080A @ 2 MHz, TMS5501, AM9511, stereo sound | Eight tapes load and start; saving to tape, save states |
 | Nikko digiBLAST (2005) | `digiblast` | S3C2410 (ARM920T) @ 200 MHz, NAND cartridges, CS43L43 | Six cartridges run: their language menus, films with sound, Asteroids and Centipede; cartridge memory, save states. Heavy for older phones |
+| Heathkit H8 (1977) | `h8` | 8080A @ 2 MHz with its front panel; H19 terminal: Z80, 6845 and keyboard with their own ROMs | Tapes load and start by themselves; saving on tape, save states. Tried with its own tapes only |
+| Heathkit H88 (1979) | `h88` | Two Z80 @ 2 MHz, the computer's and the terminal's | As the H8 |
+| Heathkit H89 / Zenith Z-89 (1979) | `h89` | The same with the H17 hard-sector disk controller | HDOS 2.0 and 3.0 run; two drives, disks are written to, save states |
+| Heathkit H11 (1977) | `h11` | LSI-11 with EIS and FIS, RX01 and RX02 drives; H19 terminal | RT-11 5.1 runs, with its compilers; two drives, disks are written to, save states |
+| Hewlett-Packard HP 48SX (1990) | `hp48sx` | Saturn @ 2 MHz, 32 KB, memory card | Works; programs and libraries go on from files, memory is kept, save states. No cable, infrared or printer |
+| Hewlett-Packard HP 48GX (1993) | `hp48gx` | Saturn @ 4 MHz, 128 KB, memory card | As the HP 48SX |
+| Hewlett-Packard HP 49G (1999) | `hp49g` | Saturn @ 4 MHz, 512 KB | As the HP 48SX; its flash ROM can't be written to |
 | Glulx, interactive fiction (1999) | `glulx` | Glulxe with RemGlk, in a process of its own; windows, links, pictures, timers | Glulxe's own test programs pass; goes on where you left it. No sound |
 | GamePark GP32 (2001) | `gp32` | Samsung S3C2400 (ARM920T up to 133 MHz), 8 MB, SmartMedia card | All 31 cards tried start; what games write to their card is kept, save states |
 | Nintendo Game Boy (1989) | `gameboy` | mGBA: LR35902 @ 4.19 MHz, cartridge boards with batteries and clocks; also as a Super Game Boy, Game Boy Color or Advance | 1,105 of the 1,110 cartridges in MAME's list start; RetroAchievements (casual), save states. No Game Boy Camera lens, tilt or rumble |
@@ -856,6 +863,13 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech CreatiVision | `crvision` | `crvision.u20` (crvision.zip) | 2 KB | `c3c590c6` |
 | DAI Personal Computer | `dai` | `dai.bin`, `dai00.bin`, `dai01.bin`, `dai02.bin`, `dai03.bin`, `nch.bin` (dai.zip) | 8 KB, 4 KB each | `ca71a7d5`, `fa7d39ac`, `cb5809f2`, `03f72d4a`, `c475c96f`, `a9f5b30b` |
 | Nikko digiBLAST | `digiblast` | No BIOS: games only | - | - |
+| Heathkit H8 | `h8` | `2708_444-13_pam8.rom` (h8_cpu_8080.zip), `2732_444-46_h19code.u437`, `2716_444-29_h19font.u420`, `2716_444-37_h19keyb.u445` (heath_tlb.zip), `mm5740aac.ic1` (mm5740.zip) | 1 KB, 4 KB, 2 KB, 2 KB, 450 bytes | `e0745513`, `f4447da0`, `d595ac1d`, `5c3e6972`, `aed404d3` |
+| Heathkit H88 | `h88` | `2716_444-40_mtr88.u518` (h88.zip), and the H8's last four | 2 KB | `093afb79` |
+| Heathkit H89 | `h89` | `2732_444-142_mtr90.u518`, `2716_444-19_h17.u520` (h89.zip), and the H8's last four | 4 KB, 2 KB | `c4ff47c5`, `26e80ae3` |
+| Heathkit H11 | `h11` | the H8's last four | | |
+| HP 48SX | `hp48sx` | `sxrom-j` (hp48sx.zip) | 256 KB | `1a6378ef` |
+| HP 48GX | `hp48gx` | `gxrom-r` (hp48gx.zip) | 512 KB | `00ee1a62` |
+| HP 49G | `hp49g` | `hp49gv119.rom` (hp49g.zip) | 2 MB | `75218a18` |
 | Glulx | `glulx` | none needed | | |
 | GamePark GP32 | `gp32` | `gp32166m.bin` (gp32.zip). Optional: `gp32157e.bin` | 512 KB each | `4548a840` (`b1e35643`) |
 | Nintendo Game Boy | `gameboy` | none needed. Optional: `dmg_boot.bin` (gameboy.zip), `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 256, 1,792 bytes | `59c8598e`, `779ea374`, `f741807d` |
@@ -1514,6 +1528,19 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Tap the drive and add disks (`.ccvf`; `.img`). Their menus start by themselves; on a disk without one the Enterprise lists its files, and a name without `.COM` starts a program.
 - *Disks...* has the second drive and empty disks. The Enterprise's are formatted, the Compucolor's want `INI CD0:NAME 04` in its FCS first.
 - The Enterprise's joystick is the built-in one; the menu changes it to one that was plugged in, and adds 384 KB. Cartridges (`.bin`) go in the same way.
+
+### Heathkit H8, H88, H89 and H11
+
+- All four use Heath's H19 terminal as screen and keyboard: import `heath_tlb.zip` and `mm5740.zip` once.
+- H8 and H88: tapes (`.h8t`, `.wav`), which load and start by themselves. The H8's light keys are its front panel's: 8 is LOAD, 4 is GO.
+- H89: hard-sectored disks (`.h8d`, 100 or 200 KB). The one in drive 0 starts by itself. HDOS is in the public domain: see `sebhc.github.io`.
+- H11: RT-11 disks (`.dsk`, `.img`, 256 or 512 KB), with the sectors as on the disk or in order.
+
+### HP 48SX, HP 48GX and HP 49G
+
+- PROGRAMS AND GAMES takes files in the calculator's own binary form, also in a `.zip`. Programs written as text (`%%HP`) aren't taken.
+- A program goes into a variable named after its file, a library into port 0. ON with C (F3 on the HP 49G) stops a program.
+- The memory is kept when you leave; the menu can empty it.
 
 ### Glulx (interactive fiction)
 

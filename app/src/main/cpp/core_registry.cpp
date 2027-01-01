@@ -113,6 +113,8 @@
 #include "cores/gamecom/gamecom.h"
 #include "cores/gamepock/gamepock.h"
 #include "cores/exelv/exelv.h"
+#include "cores/heath/heath.h"
+#include "cores/hp48/hp48.h"
 #include "cores/gameboy/gameboy.h"
 #include "cores/gp32/gp32.h"
 #include "cores/intv/intv.h"
@@ -1329,6 +1331,13 @@ Core* createCore(const std::string& id)
     if (id == "nds" || id == "dsi") return new NdsCore(id == "dsi");   // Nintendo DS / DSi (melonDS)
     if (id == "fmtowns") return new FmTownsCore();
     if (id == "freebsd") return new BeosCore(true);                     // the same PC
+    if (id == "h8") return new HeathCore(HeathCore::H8);               // Heathkit H8, H88, H89 and H11, with the H19 terminal
+    if (id == "h88") return new HeathCore(HeathCore::H88);
+    if (id == "h89") return new HeathCore(HeathCore::H89);
+    if (id == "h11") return new HeathCore(HeathCore::H11);
+    if (id == "hp48sx") return new Hp48Core(Hp48Core::SX);              // Hewlett-Packard's calculators
+    if (id == "hp48gx") return new Hp48Core(Hp48Core::GX);
+    if (id == "hp49g") return new Hp48Core(Hp48Core::G49);
     if (id == "exl100") return new ExelvCore();                         // Exelvision EXL 100
     if (id == "gameboy") return new GameBoyCore(GameBoyCore::DMG);      // mGBA
     if (id == "gp32") return new Gp32Core;

@@ -1,6 +1,6 @@
-**New in 1.64.0** (everything since 1.16.0)
+**New in 1.65.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx, the GamePark GP32, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -87,6 +87,23 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The Commodores before and after the C64, with their own keyboards and drives. Cartridges, tapes, disks and programs start by themselves, and you can save to disks of your own. Run on VICE.
 - Need MAME's c16p.zip, plus4p.zip, pet2001n.zip, pet4016.zip and pet8032.zip; for disks c1541.zip or c1551.zip, and c4040.zip and c8050.zip for the PETs.
 - Tested on a PC: 16 cartridges, 4 disks and a tape on the Plus/4, 7 tapes and some 17 disks on the PETs. The PET 4032 is drawn after photos of the other two.
+
+**Heathkit H8** (1977)**, H88** (1979)**, H89 / Zenith Z-89** (1979)
+
+- The computers Heath sold as kits, with the H19 terminal as their screen and keyboard. The H8 has its front panel: nine digits and sixteen keys.
+- Tapes (.h8t, .wav) for the H8 and H88 load and start by themselves, and both save tapes. Disks (.h8d) for the H89: two drives that are written to, empty disks from the menu.
+- Need MAME's h8_cpu_8080.zip, h88.zip or h89.zip, and heath_tlb.zip and mm5740.zip for the terminal. Tested on a PC: the H89 with HDOS 2.0 and 3.0, which are in the public domain, reading, writing and two drives; the H8 and H88 with a tape of their own. No game has been tried yet, nor CP/M.
+
+**Heathkit H11** (1977)
+
+- A small PDP-11 as a kit, with DEC's LSI-11 processor. RT-11 disks (.dsk, .img, 256 or 512 KB) start by themselves; two drives that are written to. At @ you are in the processor's own debugger.
+- Needs only heath_tlb.zip and mm5740.zip, for the terminal. Tested on a PC with RT-11 5.1 on both kinds of disk, up to writing, compiling and running a FORTRAN program.
+
+**Hewlett-Packard HP 48SX** (1990)**, HP 48GX** (1993)**, HP 49G** (1999)
+
+- The graphing calculators with thousands of games and programs. Add files in the calculator's own form (HPHP48..., HPHP49...), also zipped: a program is stored under VAR, a library is installed.
+- What's in the memory stays when you leave, and the clock goes by the phone's. A 128 KB memory card for the 48SX and 48GX, upright and sideways layouts, keyboards and gamepads.
+- Need MAME's hp48sx.zip, hp48gx.zip or hp49g.zip. Tested on a PC: calculating, menus, clock, a small game on the 48GX, installing an empty library on all three. Bigger games haven't been tried. Cables, infrared and printing aren't there.
 
 **Glulx: interactive fiction** (1999)
 
@@ -478,6 +495,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.64.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.65.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.
