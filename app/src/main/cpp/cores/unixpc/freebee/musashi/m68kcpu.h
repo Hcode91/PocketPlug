@@ -394,6 +394,8 @@ typedef uint32 uint64;
 #define CYC_DBCC_F_NOEXP m68ki_cpu.cyc_dbcc_f_noexp
 #define CYC_DBCC_F_EXP   m68ki_cpu.cyc_dbcc_f_exp
 #define CYC_SCC_R_TRUE   m68ki_cpu.cyc_scc_r_true
+/* (PocketPlug: the SCC68070's are cycles for each, the others' are shifts) */
+#define M68KI_TIMES(n, c) (CPU_TYPE == CPU_TYPE_SCC070 ? (n) * (c) : (n) << (c))
 #define CYC_MOVEM_W      m68ki_cpu.cyc_movem_w
 #define CYC_MOVEM_L      m68ki_cpu.cyc_movem_l
 #define CYC_SHIFT        m68ki_cpu.cyc_shift
@@ -456,8 +458,8 @@ typedef uint32 uint64;
 
 #if M68K_EMULATE_010
 	#define CPU_TYPE_IS_010(A)         ((A) == CPU_TYPE_010)
-#define CPU_TYPE_IS_010_PLUS(A)    ((A) & (CPU_TYPE_010 | CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_EC030 | CPU_TYPE_030 | CPU_TYPE_040 | CPU_TYPE_EC040))
-#define CPU_TYPE_IS_010_LESS(A)    ((A) & (CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010))
+#define CPU_TYPE_IS_010_PLUS(A)    ((A) & (CPU_TYPE_SCC070 | CPU_TYPE_010 | CPU_TYPE_EC020 | CPU_TYPE_020 | CPU_TYPE_EC030 | CPU_TYPE_030 | CPU_TYPE_040 | CPU_TYPE_EC040))
+#define CPU_TYPE_IS_010_LESS(A)    ((A) & (CPU_TYPE_SCC070 | CPU_TYPE_000 | CPU_TYPE_008 | CPU_TYPE_010))
 #else
 	#define CPU_TYPE_IS_010(A)         0
 	#define CPU_TYPE_IS_010_PLUS(A)    CPU_TYPE_IS_EC020_PLUS(A)
@@ -2125,6 +2127,48 @@ extern jmp_buf m68ki_bus_error_jmp_buf;
 
 #define m68ki_check_bus_error_trap() setjmp(m68ki_bus_error_jmp_buf)
 
+/* Format 15 stack frame (SCC68070, added for PocketPlug as in MAME's version).
+ * This is the 17 word bus error frame.
+ */
+static inline void m68ki_stack_frame_1111(uint pc, uint sr, uint vector)
+{
+	uint fault = m68ki_cpu.berr_address;
+	m68ki_push_16(0);		/* internal information */
+	m68ki_push_16(0);		/* instruction input buffer */
+	m68ki_push_16(REG_IR);	/* instruction register */
+	m68ki_push_32(0);		/* data input buffer */
+	m68ki_push_32(fault);	/* fault address */
+	m68ki_push_32(0);		/* data output buffer */
+	m68ki_push_32(0);		/* internal information */
+	m68ki_push_16(0);		/* move multiple mask */
+	m68ki_push_16(0);		/* special status word */
+	m68ki_push_16(0xf000 | (vector<<2));
+	m68ki_push_32(pc);
+	m68ki_push_16(sr);
+}
+
+/* Address error of the SCC68070 (added for PocketPlug): a word at an odd address, or a jump to one */
+static inline void m68ki_exception_address_error_070(uint address)
+{
+	int i;
+	uint sr;
+	if(CPU_RUN_MODE == RUN_MODE_BERR_AERR_RESET_WSF)
+	{
+		CPU_STOPPED = STOP_LEVEL_HALT;
+		return;
+	}
+	CPU_RUN_MODE = RUN_MODE_BERR_AERR_RESET_WSF;
+	USE_CYCLES(CYC_EXCEPTION[EXCEPTION_ADDRESS_ERROR] - CYC_INSTRUCTION[REG_IR]);
+	for(i = 15; i >= 0; i--)
+		REG_DA[i] = REG_DA_SAVE[i];
+	sr = m68ki_init_exception();
+	m68ki_cpu.berr_address = address;
+	m68ki_stack_frame_1111(REG_PPC, sr, EXCEPTION_ADDRESS_ERROR);
+	m68ki_jump_vector(EXCEPTION_ADDRESS_ERROR);
+	CPU_RUN_MODE = RUN_MODE_BERR_AERR_RESET;
+	longjmp(m68ki_bus_error_jmp_buf, 1);
+}
+
 /* Exception for bus error */
 static inline void m68ki_exception_bus_error(void)
 {
@@ -2161,8 +2205,11 @@ static inline void m68ki_exception_bus_error(void)
 
 	uint sr = m68ki_init_exception();
 
-	/* Note: This is implemented for 68010 only! */
-	m68ki_stack_frame_1000(REG_PPC, sr, EXCEPTION_BUS_ERROR);
+	/* Note: This is implemented for 68010 and SCC68070 only! */
+	if(CPU_TYPE == CPU_TYPE_SCC070)
+		m68ki_stack_frame_1111(REG_PPC, sr, EXCEPTION_BUS_ERROR);
+	else
+		m68ki_stack_frame_1000(REG_PPC, sr, EXCEPTION_BUS_ERROR);
 
 	m68ki_jump_vector(EXCEPTION_BUS_ERROR);
 

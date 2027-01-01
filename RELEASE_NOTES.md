@@ -1,6 +1,6 @@
-**New in 1.57.0** (everything since 1.16.0)
+**New in 1.58.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
@@ -75,6 +75,12 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The 16-bit home computer with the mouse. Disks start by themselves, copy protected originals (.ipf, .stx) included. The picture is the mouse pad, the pad the joystick; second drive, empty disks, colour or black and white monitor, three TOS versions. Runs on Hatari.
 - Needs MAME's st_uk.zip (or st.zip).
 - Tested on a PC: 18 of 20 original disks start. Kick Off 2 and Double Dragon II don't.
+
+**Philips CD-i** (1991)
+
+- The player that was to bring interactive CDs to the television. Discs (.chd, or a .zip of .cue and .bin) start by themselves. Drag on the picture to move the pointer, or use the pad. Saved games are kept in the player's memory. 50 and 60 Hz.
+- Needs MAME's cdimono1.zip.
+- Tested on a PC with one disc, Hotel Mario: its films play, and the first stage was played. Discs that need the Digital Video Cartridge don't work.
 
 **Acorn Atom** (1980)**, Camputers Lynx 48K, 96K and 128K** (1983) **and Bandai RX-78 Gundam** (1983)
 
@@ -369,6 +375,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.57.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.58.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

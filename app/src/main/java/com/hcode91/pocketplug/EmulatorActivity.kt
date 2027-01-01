@@ -110,6 +110,9 @@ class EmulatorActivity : Activity() {
     private var palm: PalmView? = null
     private var classic: ClassicConsoleView? = null
     private var cd32: Cd32View? = null
+    private var cdi: CdiView? = null
+    /** 50 or 60 Hz: as chosen, otherwise by the name of the disc */
+    private fun cdiNtsc() = getSharedPreferences("settings", MODE_PRIVATE).getInt("cdi_ntsc_${cartFile?.name}", if (Regex("(?i)[(\\[,_ ](usa?|japan|ntsc)[)\\],_ ]").containsMatchIn(cartFile?.nameWithoutExtension?.plus(" ") ?: "")) 1 else 0)
     private var retro: TvConsoleView? = null
     private var msx2: MsxHomeView? = null
     private var elk: AcornElectronView? = null
@@ -215,6 +218,11 @@ class EmulatorActivity : Activity() {
         if (handle != 0L && machine.skin == Skin.CD32) {
             Native.mediaInsert(handle, 8, java.io.File(filesDir, "saves/cd32").apply { mkdirs() }.absolutePath)
             Native.setOption(handle, 1, getSharedPreferences("settings", MODE_PRIVATE).getInt("cd32_ntsc_${cartFile?.name}", 0)); Native.setOption(handle, 3, getSharedPreferences("settings", MODE_PRIVATE).getInt("cd32_fast_${cartFile?.name}", 0))
+        }
+        if (handle != 0L && machine.skin == Skin.CDI) {
+            Native.mediaInsert(handle, 8, java.io.File(filesDir, "saves/cdi").apply { mkdirs() }.absolutePath)
+            Native.setOption(handle, 1, cdiNtsc()); Native.setOption(handle, 2, getSharedPreferences("settings", MODE_PRIVATE).getInt("cdi_speed_${cartFile?.name}", 4))
+            Native.setOption(handle, 3, getSharedPreferences("settings", MODE_PRIVATE).getInt("cdi_auto", 1))
         }
         val err = if (handle != 0L) Native.load(handle, names, paths) else "This machine isn't supported by the core"
         if (err != null) {
@@ -475,6 +483,18 @@ class EmulatorActivity : Activity() {
                     label = if (cartFile != null) title.toString() else null
                 }
                 cd32 = v
+                setContentView(v)
+            }
+            Skin.CDI -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = CdiView(this, width, height).apply {
+                    onInput = { setTouch(0, it) }
+                    onMove = { x, y -> synchronized(coreLock) { if (handle != 0L) Native.setAnalog(handle, 9, x, y) } }
+                    onMenu = { showMenu() }
+                    onReset = { synchronized(coreLock) { if (handle != 0L) Native.reset(handle) } }
+                    label = if (cartFile != null) title.toString() else null
+                }
+                cdi = v
                 setContentView(v)
             }
             Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM -> {
@@ -1883,6 +1903,8 @@ class EmulatorActivity : Activity() {
         saveDisks()
         // what a C64 game saved goes into its disk's file now, in case the app is closed
         if (c64 != null) synchronized(coreLock) { Native.setOption(handle, 9, 1) }
+        // and the CD-i's memory into its own
+        if (cdi != null) synchronized(coreLock) { if (handle != 0L) Native.mediaSave(handle, 8, "") }
         super.onPause()
     }
 
@@ -4424,7 +4446,7 @@ class EmulatorActivity : Activity() {
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
                 home?.let { v -> val a = Native.mediaActivity(handle); v.activity = if (v.look.isCpc || v.look.hasMouse) (a shr 30 and 1) or (a shr 29 and 1 shl 2) else a }
-                if (retro != null || home?.look == HomeLook.ATARI_ST || classic != null || cd32 != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
+                if (retro != null || home?.look == HomeLook.ATARI_ST || classic != null || cd32 != null || cdi != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
                 // MSX games change between 50 and 60 pictures a second
                 if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
                 beos?.let { v ->
@@ -4456,6 +4478,7 @@ class EmulatorActivity : Activity() {
                 if (v.look == ConsoleLook.A2600) (picBits ushr 29 and 3).let { k -> v.kind = if (k == 0 && picBits < 0) 3 else k }
             }
             else if (cd32 != null) cd32?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
+            else if (cdi != null) cdi?.let { it.reading = picBits and (1 shl 29) != 0; it.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) }
             else if (classic != null) classic?.let { it.aiming = picBits and (1 shl 29) != 0; it.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023) }
             else if (msx2 != null) msx2?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
             else if (elk != null) elk?.updateFrame(pixels)
@@ -5316,6 +5339,16 @@ class EmulatorActivity : Activity() {
                     items += "${n.first} switch: ${n.second[now]}" to { prefs.edit().putInt(key, 1 - now).apply(); synchronized(coreLock) { Native.setOption(handle, i, 1 - now) } } }
             }
         }
+        if (cdi != null) {
+            val n = cdiNtsc(); val speed = prefs.getInt("cdi_speed_${cartFile?.name}", 4); val auto = prefs.getInt("cdi_auto", 1)
+            items += (if (n == 1) "Player: American, 60 Hz (change to European, restarts)" else "Player: European, 50 Hz (change to American, restarts)") to {
+                prefs.edit().putInt("cdi_ntsc_${cartFile?.name}", 1 - n).apply(); synchronized(coreLock) { Native.setOption(handle, 1, 1 - n); Native.reset(handle); refresh = Native.videoInfo(handle)[2] / 1000.0 } }
+            items += "The pad's speed: $speed of 9" to {
+                android.app.AlertDialog.Builder(this).setTitle("How fast the pad moves the pointer").setSingleChoiceItems(Array(9) { "${it + 1}" }, speed - 1) { d, w ->
+                    prefs.edit().putInt("cdi_speed_${cartFile?.name}", w + 1).apply(); synchronized(coreLock) { Native.setOption(handle, 2, w + 1) }; d.dismiss() }.show() }
+            items += (if (auto == 1) "Discs start by themselves (show the player's own screen instead)" else "The player's own screen comes first (start discs by themselves instead)") to {
+                prefs.edit().putInt("cdi_auto", 1 - auto).apply(); synchronized(coreLock) { Native.setOption(handle, 3, 1 - auto); Native.reset(handle) } }
+        }
         if (cd32 != null) {
             for ((key, on, off) in listOf(Triple("cd32_ntsc_${cartFile?.name}", "Console: American, NTSC (change to PAL, restarts)", "Console: European, PAL (change to NTSC, restarts)"),
                 Triple("cd32_fast_${cartFile?.name}", "Memory: 8 MB added (take it out, restarts)", "Memory: 2 MB (add 8 MB, restarts)"))) {
@@ -5931,6 +5964,13 @@ class EmulatorActivity : Activity() {
                 if (now != stickMask) { stickMask = now; setTouch(3, now); v.externalMask = keyInputs or now }
                 return true
             }
+        }
+        if (cdi != null && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+            fun ax(a: Int) = event.getAxisValue(a).let { if (kotlin.math.abs(it) < 0.15f) 0f else it }
+            val x = (ax(android.view.MotionEvent.AXIS_X) + ax(android.view.MotionEvent.AXIS_Z) + ax(android.view.MotionEvent.AXIS_HAT_X)).coerceIn(-1f, 1f)
+            val y = (ax(android.view.MotionEvent.AXIS_Y) + ax(android.view.MotionEvent.AXIS_RZ) + ax(android.view.MotionEvent.AXIS_HAT_Y)).coerceIn(-1f, 1f)
+            synchronized(coreLock) { if (handle != 0L) Native.setAnalog(handle, 0, x, y) }
+            return true
         }
         if (cd32 != null && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X); val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
@@ -6657,6 +6697,10 @@ class EmulatorActivity : Activity() {
             val b = v.keyBit(keyCode)
             if (b != 0) { val b2 = if (b > 0xff) b else b shl c64Player(event.deviceId); keyInputs = keyInputs or b2; v.externalMask = keyInputs or stickMask; return true }
         }
+        if (cdi != null) {
+            val b = CdiView.keyBit(keyCode)
+            if (b != 0) { keyInputs = keyInputs or b; cdi?.externalMask = keyInputs; return true }
+        }
         if (cd32 != null) {
             val b = Cd32View.keyBit(keyCode)
             if (b != 0) { keyInputs = keyInputs or (b shl c64Player(event.deviceId) * 2); cd32?.externalMask = (keyInputs or stickMask) and 0xffff; return true }
@@ -6891,6 +6935,10 @@ class EmulatorActivity : Activity() {
             val q = v.keypadKey(keyCode); if (q >= 0) { keyQueue.add(if (v.kind == 3) q + 12 else q); return true }
             val b = v.keyBit(keyCode)
             if (b != 0) { val b2 = if (b > 0xff) b else b shl c64Player(event.deviceId); keyInputs = keyInputs and b2.inv(); v.externalMask = keyInputs or stickMask; return true }
+        }
+        if (cdi != null) {
+            val b = CdiView.keyBit(keyCode)
+            if (b != 0) { keyInputs = keyInputs and b.inv(); cdi?.externalMask = keyInputs; return true }
         }
         if (cd32 != null) {
             val b = Cd32View.keyBit(keyCode)

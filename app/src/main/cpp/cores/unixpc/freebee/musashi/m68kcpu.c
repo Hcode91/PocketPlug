@@ -45,6 +45,7 @@ extern unsigned char m68ki_cycles[][0x10000];
 extern void (*m68ki_instruction_jump_table[0x10000])(void); /* opcode handler jump table */
 extern void m68ki_build_opcode_table(void);
 
+#include <string.h>
 #include "m68kops.h"
 #include "m68kcpu.h"
 
@@ -788,6 +789,12 @@ void m68k_set_instr_hook_callback(void  (*callback)(unsigned int pc))
 	CALLBACK_INSTR_HOOK = callback ? callback : default_instr_hook_callback;
 }
 
+/* PocketPlug: the cycles of every instruction word, for a CPU that has no table here (the SCC68070) */
+void m68k_set_cycle_table(const unsigned char* table)
+{
+	CYC_INSTRUCTION = table;
+}
+
 /* Set the CPU type. */
 void m68k_set_cpu_type(unsigned int cpu_type)
 {
@@ -814,6 +821,16 @@ void m68k_set_cpu_type(unsigned int cpu_type)
 			m68k_set_cpu_type(M68K_CPU_TYPE_68010);
 			CPU_ADDRESS_MASK = 0xffffffff;
 			CPU_TYPE         = CPU_TYPE_SCC070;
+			/* (PocketPlug: its own times, as in MAME's version; the table comes from m68k_set_cycle_table) */
+			CYC_BCC_NOTAKE_B = 0;
+			CYC_BCC_NOTAKE_W = 0;
+			CYC_DBCC_F_NOEXP = 3;
+			CYC_DBCC_F_EXP   = 3;
+			CYC_SCC_R_TRUE   = 0;
+			CYC_MOVEM_W      = 7;
+			CYC_MOVEM_L      = 11;
+			CYC_SHIFT        = 3;
+			CYC_RESET        = 154;
 			return;
 		case M68K_CPU_TYPE_68010:
 			CPU_TYPE         = CPU_TYPE_010;
@@ -1005,6 +1022,9 @@ int m68k_execute(int num_cycles)
 				REG_DA_SAVE[i] = REG_DA[i];
 			}
 
+			if((REG_PC & 1) && CPU_TYPE == CPU_TYPE_SCC070)
+				m68ki_exception_address_error_070(REG_PC);
+
 			/* Read an instruction and call its handler */
 			REG_IR = m68ki_read_imm_16();
 			m68ki_instruction_jump_table[REG_IR]();
@@ -1117,6 +1137,12 @@ void m68k_pulse_bus_error(void)
 	m68ki_exception_bus_error();
 }
 
+/* PocketPlug: a word or long word at an odd address, on the SCC68070 */
+void m68k_pulse_address_error(unsigned int address)
+{
+	m68ki_exception_address_error_070(address);
+}
+
 /* Override the fault address for the next bus error, for hosts whose own
  * checking is finer grained than the memory interface (one that checks the two
  * word cycles of a long transfer separately, say). Applies to one bus error.
@@ -1180,6 +1206,11 @@ void m68k_pulse_halt(void)
 
 /* Get and set the current CPU context */
 /* This is to allow for multiple CPUs */
+/* PocketPlug: the processor's state without the pointers in it, for saved states */
+unsigned int m68k_state_size(void) { return (unsigned int)((const char*)&m68ki_cpu.cyc_instruction - (const char*)&m68ki_cpu); }
+void m68k_state_get(void* dst) { memcpy(dst, &m68ki_cpu, m68k_state_size()); }
+void m68k_state_set(const void* src) { memcpy(&m68ki_cpu, src, m68k_state_size()); }
+
 unsigned int m68k_context_size(void)
 {
 	return sizeof(m68ki_cpu_core);

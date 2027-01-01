@@ -312,6 +312,7 @@ void m68k_set_instr_hook_callback(void  (*callback)(unsigned int pc));
  * M68K_CPU_TYPE_EC020, and M68K_CPU_TYPE_68020.
  */
 void m68k_set_cpu_type(unsigned int cpu_type);
+void m68k_set_cycle_table(const unsigned char* table);    /* PocketPlug: after m68k_set_cpu_type */
 
 /* Do whatever initialisations the core requires.  Should be called
  * at least once at init time.
@@ -369,6 +370,10 @@ void m68k_set_bus_error_address(unsigned int address);
 
 /* Get the size of the cpu context in bytes */
 unsigned int m68k_context_size(void);
+void m68k_pulse_address_error(unsigned int address);  /* PocketPlug: SCC68070 only */
+unsigned int m68k_state_size(void);              /* PocketPlug: the same without the pointers */
+void m68k_state_get(void* dst);
+void m68k_state_set(const void* src);
 
 /* Get a cpu context */
 unsigned int m68k_get_context(void* dst);

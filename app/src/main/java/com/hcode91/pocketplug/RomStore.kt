@@ -381,7 +381,7 @@ object RomStore {
                     if (found.isEmpty()) rejected++
                     for ((name, data) in found) addCart("$name.bin", data)
                 }
-                m.id == "cd32" -> {
+                m.id == "cd32" || m.id == "cdi" -> {
                     val name = queryName(ctx, uri) ?: "disc.chd"
                     var base = name.substringBeforeLast('.').replace(Regex("[^A-Za-z0-9 _().-]"), "_").ifBlank { "disc" }
                     if (dir.listFiles().orEmpty().any { it.isFile && it.nameWithoutExtension == base }) dup++
