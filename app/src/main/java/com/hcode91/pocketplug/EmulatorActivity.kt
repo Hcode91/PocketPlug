@@ -2732,6 +2732,7 @@ class EmulatorActivity : Activity() {
     private val homeOwnDisk get() = homeLib == "cpc" || homeLib == "iigs" || homeLib == "atarist"
     /** the switches of the 2600 and 7800, kept for each game */
     private fun retroOptions() {
+        if (retro?.look == ConsoleLook.CHANNELF) synchronized(coreLock) { for ((i, k) in listOf(1 to "pal", 2 to "left")) Native.setOption(handle, i, prefs.getInt("channelf_${k}_${cartFile?.name}", 0)); refresh = Native.videoInfo(handle)[2] / 1000.0 }
         for (i in 0..2) if (retro?.look == ConsoleLook.A2600 || retro?.look == ConsoleLook.A7800 && i < 2) synchronized(coreLock) { Native.setOption(handle, i, prefs.getInt("${machine.id}_sw${i}_${cartFile?.name}", if (machine.id == "a7800" && i == 1) 1 else 0)) }
     }
     /** where the CPC keeps what was written to a disk */
@@ -5333,6 +5334,11 @@ class EmulatorActivity : Activity() {
             }
         }
         retro?.let { v ->
+            if (v.look == ConsoleLook.CHANNELF) for ((id, k, off, on) in listOf(listOf("2", "left", "Controller: the right one (use the left one)", "Controller: the left one (use the right one)"),
+                listOf("1", "pal", "Console: American, 60 Hz (change to European)", "Console: European, 50 Hz (change to American)"))) {
+                val key = "channelf_${k}_${cartFile?.name}"; val now = prefs.getInt(key, 0)
+                items += (if (now == 1) on else off) to { prefs.edit().putInt(key, 1 - now).apply(); synchronized(coreLock) { Native.setOption(handle, id.toInt(), 1 - now); refresh = Native.videoInfo(handle)[2] / 1000.0 } }
+            }
             if (v.look == ConsoleLook.A2600 || v.look == ConsoleLook.A7800) {
                 val names = listOf("Left difficulty" to listOf("B (easier)", "A (harder)"), "Right difficulty" to listOf("B (easier)", "A (harder)"), "TV" to listOf("colour", "black and white"))
                 for ((i, n) in names.withIndex()) if (i < 2 || v.look == ConsoleLook.A2600) { val key = "${machine.id}_sw${i}_${cartFile?.name}"; val now = prefs.getInt(key, if (machine.id == "a7800" && i == 1) 1 else 0)

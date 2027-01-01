@@ -5933,6 +5933,27 @@ object Machines {
             ),
         ),
         MachineDef(
+            id = "channelf",
+            title = "Fairchild Channel F",
+            subtitle = "1976: the first console with programs on cartridges, and a handle to push, pull and turn for a controller. Hockey and Tennis are built in; two players, save states, "
+                + "RetroAchievements. Import channelf.zip, then add games (.bin .chf .zip) (MAME set: channelf)",
+            chip = "Fairchild F8 @ 1.79 MHz, 64 bytes of RAM, 2 KB of picture memory",
+            region = "USA",
+            year = "1976",
+            roms = listOf(RomSpec("sl31253.rom", 0x400L, 0x04694ed9L), RomSpec("sl31254.rom", 0x400L, 0x9c047ba3L)),
+            skin = Skin.RETRO_CONSOLE,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x40000,
+            knownCarts = channelfTitles,
+            builtInGame = "Hockey and Tennis (built in)",
+            setup = listOf(
+                "G? asks for the game: press its number, 1 to 4, on the console. S? waits for 4, START. RESET goes back to the beginning.",
+                "The handle moves eight ways, is pushed down, pulled up and turned. What does what is different in each game; most shoot with PUSH.",
+                "Most games for one player use the right controller. If nothing moves, the menu changes to the left one.",
+                "With a gamepad A is push, B pull, L1 and R1 turn, Start is 4 and Select is 1. A second gamepad is the other controller.",
+            ),
+        ),
+        MachineDef(
             id = "a2600",
             title = "Atari 2600",
             subtitle = "1977: the console that brought cartridges into every living room, with RetroAchievements. Joystick, paddles as a dial, keypads, two players, "

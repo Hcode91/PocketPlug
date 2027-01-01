@@ -97,6 +97,7 @@
 #include "cores/cpc/cpc.h"
 #include "cores/amiga/amiga.h"
 #include "cores/cdi/cdi.h"
+#include "cores/channelf/channelf.h"
 #include "cores/apple2gs/apple2gs.h"
 #include "cores/lynx48/lynx48.h"
 #include "cores/atom/atom.h"
@@ -1266,6 +1267,7 @@ Core* createCore(const std::string& id)
     if (id == "abc80") return new Abc80Core();
     if (id == "pcw8256" || id == "pcw9512") return new PcwCore(id == "pcw9512");
     if (id == "cpc464" || id == "cpc6128") return new CpcCore(id == "cpc464");   // Caprice32
+    if (id == "channelf") return new ChannelFCore();                    // Fairchild Channel F
     if (id == "cdi") return new CdiCore();                              // Philips CD-i
     if (id == "cd32") return new AmigaCore();                           // PUAE
     if (id == "apple2gs" || id == "apple2gsr1") return new Apple2gsCore(id == "apple2gs");   // KEGS

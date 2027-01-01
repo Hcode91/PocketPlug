@@ -207,6 +207,7 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Bandai RX-78 Gundam (1983) | `rx78` | Z80A @ 4.1 MHz, SN76489A, six-plane picture, cassette | BASIC and Challenge Golf run; joystick, keyboard, saving to tape, save states. Other cartridges haven't been tested |
 | Casio PV-1000 (1983) | `pv1000` | Z80A @ 3.58 MHz, NEC D65010G031 (picture and sound) | All 13 cartridges run; two players, save states |
 | Philips CD-i (1991) | `cdi` | SCC68070 @ 15 MHz (Musashi), MCD212, CDIC, SLAVE by its answers, from `.chd`, `.cue` and `.zip` | The player's own screen works, and Hotel Mario was played into its first stage, with its films and sound; 50 and 60 Hz, memory for saved games, save states. Other discs haven't been tested. No Digital Video Cartridge |
+| Fairchild Channel F (1976) | `channelf` | F8 @ 1.79 MHz, 128 x 64 picture, three tones; cartridges with memory (Maze, Hangman, Schach) and the multi-carts | All 32 cartridges tried start; Hockey, Alien Invasion and Maze were played. Two controllers, American and European console, save states, RetroAchievements (casual) |
 | Acorn Electron (1983) | `electron` | 6502A at 2 MHz slowed by RAM and the picture, the ULA (eight modes, sound, tape receiver and transmitter), Plus 1 (ADC, joystick), Plus 3 (WD1770), First Byte joystick | Chuckie Egg plays; Elite, Citadel, Repton and Exile load and run; of the first 360 tapes of a 725-tape set nearly all start by themselves; saving to tape, DFS and ADFS discs, save states |
 | Palm m515 (2002), Palm IIIc (2000), Palm Vx (1999), Palm III (1998) | `palmm515`, `palmiiic`, `palmvx`, `palmiii` | CloudpilotEmu: DragonBall VZ / EZ / 68328, LCD controllers, PWM sound, Palm OS 3.0 to 4.1 | Each game has a Palm of its own that is set up by itself and goes on where it was left. Tested: Serious Sam (colour on the m515 and IIIc, grey on the Vx) in play, Pilot Mines on all four |
 | CP/M computer (around 1982) | `cpm` | Z80 with 64 KB, no ROM and no system disk: PocketPlug answers CP/M 2.2's BDOS and BIOS calls itself, on ordinary files | An 80 x 24 terminal that takes ADM-3A / Kaypro / TeleVideo, ANSI and VT52 codes, two drives, `A>` prompt with the usual commands and `.SUB` files, 4 MHz to full speed, save states. Tested on a PC with Zork I (saving and restoring too), The Hitchhiker's Guide, Leather Goddesses, Lighthouse of Doom, Gorilla, Life, Ladder (Turbo Pascal version, compiled in it), Microsoft BASIC, Turbo Pascal, WordStar, PIP, STAT, ASM, LOAD and SUBMIT |
@@ -815,6 +816,7 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | Atari 2600, Atari 7800, Casio PV-1000 | `a2600`, `a7800`, `pv1000` | No BIOS: games only | - | - |
 | Atari 5200 | `a5200` | `co19156.u8` (a5200.zip) | 2 KB | `4248d3e3` |
 | Atari ST | `atarist` | `tos102uk.bin` (st_uk.zip; or `tos102.bin` of st.zip). Optional: `tos100uk.bin`, `tos104uk.bin` | 192 KB each | `3b5cd0c5` (`1a586c64`, `a50d1d43`) |
+| Fairchild Channel F | `channelf` | `sl31253.rom`, `sl31254.rom` (channelf.zip) | 1 KB each | `04694ed9`, `9c047ba3` |
 | Philips CD-i | `cdi` | `cdi220b.rom` (cdimono1.zip); or `cdi200.rom`, `cdi220.rom` of the same set | 512 KB each | `279683ca` (`40c4e6b9`) |
 | Acorn Atom | `atom` | `abasic.ic20`, `afloat.ic21` (atom.zip) | 8 KB, 4 KB | `289b7791`, `81d86af7` |
 | Camputers Lynx 48K | `lynx48k` | `lynx48-1.ic46`, `lynx48-2.ic45` (lynx48k.zip) | 8 KB each | `56feec44`, `d894562e` |
@@ -1418,6 +1420,14 @@ real one). The sound switch mutes; tap the top band for the menu.
 - The picture is the mouse pad: drag to move, tap to click, hold still and then drag to pull. The pad is the joystick; a gamepad's right stick is the mouse.
 - *Disks...* has the second drive and empty disks. What a game saves goes to a copy of the disk; copy protected originals can't be written to.
 - If a game doesn't start, try another TOS or memory size in the menu.
+
+### Fairchild Channel F
+
+- Add cartridge dumps (`.bin`, `.chf`), also inside a `.zip`. Hockey and Tennis are in the console itself.
+- `G?` asks for the game's number, 1 to 4; `S?` waits for 4, START. RESET goes back to the beginning.
+- The handle moves eight ways, is pushed, pulled and turned. On a gamepad A pushes, B pulls, L1 and R1 turn, Start is 4, Select 1; a second gamepad is the other controller.
+- Games for one player mostly use the right controller; the menu changes to the left one, and to a European console.
+- RetroAchievements use the sign-in on the main screen.
 
 ### Philips CD-i
 

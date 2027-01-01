@@ -260,6 +260,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "msa" -> if (starts(0x0e, 0x0f)) "atarist" else null
             "stx" -> if (magic("RSY")) "atarist" else null
             "ipf" -> if (magic("CAPS") && size > 50_000L) "atarist" else null
+            "chf" -> if (size in 0x400L..0x40000L) "channelf" else null
             "atm" -> if (size in 30L..40_000L) "atom" else null
             "atr" -> if (starts(0x96, 0x02)) "atari8" else null
             "xex" -> if (starts(0xff, 0xff)) "atari8" else null

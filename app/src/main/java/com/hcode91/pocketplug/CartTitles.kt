@@ -1,6 +1,6 @@
 package com.hcode91.pocketplug
 
-/** The names of the cartridges for the Atari 2600, 5200 and 7800 and the Casio PV-1000 by their checksums, after MAME's lists (CC0). */
+/** The names of the cartridges for the Atari 2600, 5200 and 7800, the Casio PV-1000 and the Fairchild Channel F by their checksums, after MAME's lists (CC0). */
 private fun titles(s: String): Map<Long, String> = s.trim().lines().associate { it.substring(0, 8).toLong(16) to it.substring(9) }
 
 internal val a2600Titles: Map<Long, String> by lazy { titles("""
@@ -1941,3 +1941,48 @@ c5fbd695 Mieyen
 5e36a9dc SwordWork
 """) }
 
+internal val channelfTitles: Map<Long, String> by lazy { titles("""
+42727ad5 Democart 1
+44cf1d89 Democart 2
+ff4768b0 Tic-Tac-Toe / Shooting Gallery / Doodle / Quadra-Doodle
+7124dc59 Muehle / Tontauben-Schiessen / Kreatives Malspiel / Videoscope (Germany)
+1570934b Desert Fox / Shooting Gallery
+e98d4456 Video Blackjack
+5357c5f6 Spitfire
+0a728afc Spitfire (prototype)
+22ef49e8 Space War
+bb4c24a2 Math Quiz 1
+4aa7ea97 Math Quiz 2
+24da0529 Magic Numbers / Mind Reader / Nim
+6a64dda3 Drag Race
+4d42b296 Maze / Jailbreak / Blind-man's-bluff / Trailblazer
+0a948b61 Maze / Jailbreak / Blind-man's-bluff / Trailblazer (alt)
+a1731b52 Backgammon / Acey-Deucey
+01129bcd Baseball
+38241e4f Robot War / Torpedo Alley
+7f62a23c Robot War (prototype)
+dbdc56bf Sonar Search
+104b5e18 Memory Match 1 & 2
+e3c1811c Dodge It
+c610b330 Pinball Challenge
+7cadf0fd Pinball Challenge (alt)
+9238d6ce Hangman
+3a386e79 Ordtävling (Sweden)
+87752425 Rat' Mal (Germany)
+fdae7044 Checkers
+65fdfe49 Video Whizball
+04fb6dce Schach (Germany)
+94322c79 Bowling
+b7eabd08 Slot Machine
+c8ef3410 Galactic Space Wars / Lunar Lander
+a61258a8 Galactic Space Wars (prototype)
+a1ae99be Pro Football
+7e5dafea Football (prototype)
+5aa30c12 Casino Poker
+619fcc00 Draw Poker (prototype)
+85e00865 Alien Invasion
+da351c39 Werbetextcassette
+3fa2d4eb Color Organ (prototype)
+a1ecbd58 Channel F Multi-Cart (final)
+ad4ebe3f Channel F Multi-Cart (older)
+""") }
