@@ -19,7 +19,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
     CGENIE("cgenie", true, false), C16("c16", true, false), PLUS4("c16", true, false), PET2001("pet", true, false), PET4032("pet", true, false), CBM8032("pet", true, false),
     COMPUCOLOR("compclr2", true, false, true), VIP("vip", true, false), CREATIVISION("crvision", true, false), DAI("dai", true, false), ENTERPRISE("ep", true, false, true),
     DRAGON32("dragon", true, false), DRAGON64("dragon", true, false), SORCERER("sorcerer", true, false), FM7("fm7", true, false, true), FM77AV("fm7", true, false, true),
-    GALAKSIJA("galaxy", true, false), JUPITER_ACE("jupace", true, false), AQUARIUS("aquarius", true, false);
+    GALAKSIJA("galaxy", true, false), JUPITER_ACE("jupace", true, false), AQUARIUS("aquarius", true, false), EXL100("exl100", true, false);
     val isCpc get() = library == "cpc"
     /** its picture is the mouse pad */
     val hasMouse get() = this == APPLE2GS || this == ATARI_ST
@@ -34,7 +34,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
     /** the screen stands on the keyboard as one piece, green or white on black */
     val isPet get() = library == "pet"
     /** where a second player's joystick goes in the inputs */
-    val joy2 get() = when (this) { CGENIE, C16, PLUS4, COMPUCOLOR, CREATIVISION, ENTERPRISE, DRAGON32, DRAGON64, FM7, FM77AV -> 8; else -> 16 }
+    val joy2 get() = when (this) { CGENIE, C16, PLUS4, COMPUCOLOR, CREATIVISION, ENTERPRISE, DRAGON32, DRAGON64, FM7, FM77AV, EXL100 -> 8; else -> 16 }
 
     /** One key: what it sends, what it sends with SHIFT (machines that take characters), its second legend and the word above it. */
     class K(val label: String, val code: Int, val units: Float = 1f, val top: String = "", val alt: Int = 0, val word: String = "", val tint: Int = 0) { val rect = RectF(); var down = false }
@@ -65,6 +65,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         GALAKSIJA -> galaksija()
         JUPITER_ACE -> jupiterAce()
         AQUARIUS -> aquarius()
+        EXL100 -> exl100()
     } }
     /** how far each row starts from the left, in keys */
     val inset: FloatArray get() = when (this) {
@@ -75,12 +76,12 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         PET4032 -> floatArrayOf(0f, 0f, 0f, 0f, 3.5f); CBM8032 -> floatArrayOf(0.3f, 0f, 0.1f, 0f, 2.2f); COMPUCOLOR -> floatArrayOf(0.2f, 0f, 0f, 0f, 0f, 1f)
         VIP -> floatArrayOf(4.3f, 4.3f, 4.3f, 4.3f); DAI -> floatArrayOf(0.5f, 0f, 0.3f, 0f, 3.2f); ENTERPRISE -> floatArrayOf(0.4f, 0f, 0f, 0f, 0f, 3f)
         DRAGON32, DRAGON64 -> floatArrayOf(0.3f, 0f, 0.15f, 0f, 2.6f); SORCERER -> floatArrayOf(0.5f, 0.5f, 0f, 0.35f, 3.1f); FM7, FM77AV -> floatArrayOf(0.6f, 0f, 0f, 0f, 0f, 1.6f)
-        GALAKSIJA -> floatArrayOf(0.5f, 0f, 0.15f, 0.5f, 3.6f); JUPITER_ACE -> floatArrayOf(0f, 0.35f, 0.55f, 0f); AQUARIUS -> floatArrayOf(0.35f, 0f, 0.05f, 0.1f)
+        GALAKSIJA -> floatArrayOf(0.5f, 0f, 0.15f, 0.5f, 3.6f); JUPITER_ACE -> floatArrayOf(0f, 0.35f, 0.55f, 0f); AQUARIUS -> floatArrayOf(0.35f, 0f, 0.05f, 0.1f); EXL100 -> floatArrayOf(0f, 0f, 0.1f, 0f, 0.5f)
         else -> floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f)
     }
     val width: Float get() = if (this == VIP) 9f else rows.withIndex().maxOf { (i, r) -> inset[i] + r.sumOf { it.units.toDouble() }.toFloat() }
     /** keys that stay down for the next one */
-    val mods: Set<Int> get() = when (this) { ALICE32, ALICE90 -> setOf(62, 6); PCW8256, PCW9512 -> setOf(21, 87, 73); CPC464, CPC6128 -> setOf(21, 23); APPLE2GS -> setOf(54, 55, 56, 58); LYNX -> setOf(7, 22); ATOM -> setOf(86, 87); RX78 -> setOf(72, 74); ATARI_ST -> setOf(29, 42, 54, 56); CGENIE -> setOf(56, 57, 60); C16, PLUS4 -> setOf(15, 58, 61); PET2001, PET4032 -> setOf(64, 69); CBM8032 -> setOf(48, 54); COMPUCOLOR -> setOf(132, 133); VIP -> emptySet(); CREATIVISION -> setOf(63, 127); DAI -> setOf(46, 62); ENTERPRISE -> setOf(7, 15, 63, 69); DRAGON32, DRAGON64 -> setOf(55); SORCERER -> setOf(1, 2, 4); FM7, FM77AV -> setOf(96, 97, 100); GALAKSIJA -> setOf(53); JUPITER_ACE -> setOf(0, 1); AQUARIUS -> setOf(60, 61); else -> setOf(SHIFT, CTRL) }
+    val mods: Set<Int> get() = when (this) { ALICE32, ALICE90 -> setOf(62, 6); PCW8256, PCW9512 -> setOf(21, 87, 73); CPC464, CPC6128 -> setOf(21, 23); APPLE2GS -> setOf(54, 55, 56, 58); LYNX -> setOf(7, 22); ATOM -> setOf(86, 87); RX78 -> setOf(72, 74); ATARI_ST -> setOf(29, 42, 54, 56); CGENIE -> setOf(56, 57, 60); C16, PLUS4 -> setOf(15, 58, 61); PET2001, PET4032 -> setOf(64, 69); CBM8032 -> setOf(48, 54); COMPUCOLOR -> setOf(132, 133); VIP -> emptySet(); CREATIVISION -> setOf(63, 127); DAI -> setOf(46, 62); ENTERPRISE -> setOf(7, 15, 63, 69); DRAGON32, DRAGON64 -> setOf(55); SORCERER -> setOf(1, 2, 4); FM7, FM77AV -> setOf(96, 97, 100); GALAKSIJA -> setOf(53); JUPITER_ACE -> setOf(0, 1); AQUARIUS -> setOf(60, 61); EXL100 -> setOf(32, 8, 15); else -> setOf(SHIFT, CTRL) }
 
     val sets: List<Keys> by lazy { when (this) {
         ALICE32, ALICE90 -> listOf(set("Q S Z W", "Z", "W", "Q", "S", "SPACE", "ENTER"), set("S D", "E", "X", "S", "D", "SPACE", "ENTER"), set("K M O ;", "O", ";", "K", "M", "SPACE", "ENTER"))
@@ -107,6 +108,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         FM7, FM77AV -> listOf(Keys("Joystick", IntArray(6) { JOY + it }), set("Cursor keys", "↑", "↓", "←", "→", "SPACE", "RETURN"), set("A Z , .", "A", "Z", ",", ".", "SPACE", "RETURN"), set("Q A O P", "Q", "A", "O", "P", "SPACE", "RETURN"))
         GALAKSIJA -> listOf(set("Arrow keys", "↑", "↓", "←", "→", "SPACE", "ENTER"), set("Q A O P", "Q", "A", "O", "P", "SPACE", "ENTER"))
         JUPITER_ACE -> listOf(Keys("The game's own keys", intArrayOf(JOY, JOY + 1, JOY + 2, JOY + 3, JOY + 4, codeOf("SPACE"))), set("7 6 5 8", "7", "6", "5", "8", "0", "SPACE"), set("Q A O P", "Q", "A", "O", "P", "SPACE", "ENTER"))
+        EXL100 -> listOf(Keys("Joystick", IntArray(6) { JOY + it }), set("Arrow keys", "↑", "↓", "←", "→", "SPACE", "ENTER"))
         AQUARIUS -> listOf(Keys("Hand controller", IntArray(6) { JOY + it }), set("W S A D", "W", "S", "A", "D", "SPACE", "RTN"))
     } }
     private fun stick(two: String) = Keys("Joystick", intArrayOf(JOY, JOY + 1, JOY + 2, JOY + 3, JOY + 4, codeOf(two)))
@@ -114,7 +116,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
     private fun pad(name: String, vararg k: String) = Keys(name, IntArray(6) { i -> names.lastOrNull { it.first == k[i] }?.second ?: 0 })
     /** the three small keys by the pad */
     val small: List<String> get() = when (this) { ALICE32, ALICE90 -> listOf("1", "O", "N"); ABC80 -> listOf("1", "J", "N"); CPC464, CPC6128, APPLE2GS, ATOM -> listOf("1", "SPACE", "RETURN"); ATARI_ST -> listOf("1", "F1", "RETURN"); RX78 -> listOf("1", "SPACE", "RETURN"); LYNX -> listOf("1", "Y", "N"); CGENIE, C16, PLUS4, COMPUCOLOR -> listOf("1", "SPACE", "RETURN"); PET2001, PET4032, CBM8032 -> listOf("Y", "N", "RETURN")
-        VIP -> listOf("1", "A", "F"); CREATIVISION -> listOf("RESET", "1", "R"); DAI -> listOf("1", "O", "N"); ENTERPRISE -> listOf("1", "SPACE", "ENTER"); DRAGON32, DRAGON64, GALAKSIJA -> listOf("1", "Y", "ENTER"); SORCERER -> listOf("1", "Y", "RETURN"); FM7, FM77AV -> listOf("1", "Y", "RETURN"); JUPITER_ACE -> listOf("1", "S", "ENTER"); AQUARIUS -> listOf("K3", "K4", "K5"); else -> listOf("1", "S", "N") }
+        VIP -> listOf("1", "A", "F"); CREATIVISION -> listOf("RESET", "1", "R"); DAI -> listOf("1", "O", "N"); ENTERPRISE -> listOf("1", "SPACE", "ENTER"); DRAGON32, DRAGON64, GALAKSIJA -> listOf("1", "Y", "ENTER"); SORCERER -> listOf("1", "Y", "RETURN"); FM7, FM77AV -> listOf("1", "Y", "RETURN"); JUPITER_ACE -> listOf("1", "S", "ENTER"); AQUARIUS -> listOf("K3", "K4", "K5"); EXL100 -> listOf("1", "2", "ENTER"); else -> listOf("1", "S", "N") }
 
     /** what the pad presses: up, down, left, right, the big button, the second one; JOY = the joystick instead */
     class Keys(val name: String, val codes: IntArray)
@@ -373,6 +375,14 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         run("ASDFGHJKL", intArrayOf(8, 9, 10, 11, 12, 52, 51, 50, 49), "~|\\{}^-+=") + listOf(k("ENTER", 48, u = 1.1f)),
         listOf(k("SHIFT", 0, u = 1.1f)) + run("ZXCVBNM", intArrayOf(2, 3, 4, 60, 59, 58, 57), ":£?/*,.") + listOf(k("SYMBOL", 1, "SHIFT", u = 1f), k("SPACE", 56, "BREAK", u = 1.5f)),
     )
+    /** French keys: AZERTY, with the colours of the function keys' row */
+    private fun exl100() = listOf(
+        listOf(k("ESC", 12)) + run("1234567890", intArrayOf(20, 28, 29, 52, 60, 21, 53, 22, 30, 23), "&é\"'(\$è!çà") + listOf(k("#", 31, ")"), k("_", 7, "-"), k("⌫", 25)),
+        listOf(k("TAB", 16, u = 1.2f)) + run("AZERTYUIOP", intArrayOf(24, 0, 5, 13, 36, 44, 41, 57, 33, 49)) + listOf(k("~", 51, "^"), k("*", 54, "\\"), k("↖", 17, u = 0.8f)),
+        listOf(k("LOCK", 9, u = 1.3f)) + run("QSDFGHJKLM", intArrayOf(56, 40, 47, 55, 39, 34, 50, 42, 58, 37)) + listOf(k("%", 61, "@"), k("ENTER", 59, u = 1.7f, tint = 1)),
+        listOf(k("SHIFT", 32, u = 1.6f, tint = 2), k("<", 35, "[")) + run("WXCVBN", intArrayOf(48, 10, 26, 18, 46, 38)) + listOf(k("?", 14, ","), k(".", 27, ";"), k("/", 11, ":"), k("+", 19, "="), k(">", 43, "]"), k("↑", 1, u = 0.9f, tint = 1)),
+        listOf(k("CTL", 8, u = 1.3f, tint = 2), k("FCT", 15, u = 1.3f, tint = 2), k("", 6, u = 7f), gap(0.4f), k("←", 4, tint = 1), k("↓", 3, tint = 1), k("→", 2, tint = 1)),
+    )
     private fun aquarius() = listOf(
         listOf(k("RST", 64, tint = 1)) + run("1234567890-=", intArrayOf(58, 56, 48, 42, 40, 32, 26, 24, 16, 10, 8, 0), "!\"#$%&'()?_+"),
         listOf(k("CTL", 61)) + run("QWERTYUIOP/", intArrayOf(59, 57, 49, 43, 41, 33, 27, 25, 17, 11, 9), "          ^") + listOf(k("←", 1, "\\")),
@@ -388,7 +398,7 @@ enum class HomeLook(val library: String, val hasPad: Boolean, val ascii: Boolean
         /** plus a key of the Alice: that key with CONTROL */
         const val COMBO = 300
         const val MOUSE = 1 shl 8
-        fun of(id: String) = when (id) { "alice32" -> ALICE32; "alice90" -> ALICE90; "apple1" -> APPLE1; "abc80" -> ABC80; "pcw9512" -> PCW9512; "cpc464" -> CPC464; "cpc6128" -> CPC6128; "apple2gs", "apple2gsr1" -> APPLE2GS; "lynx48k", "lynx96k", "lynx128k" -> LYNX; "atom" -> ATOM; "rx78" -> RX78; "atarist" -> ATARI_ST; "cgenie" -> CGENIE; "c16" -> C16; "plus4" -> PLUS4; "pet2001" -> PET2001; "pet4032" -> PET4032; "cbm8032" -> CBM8032; "compclr2" -> COMPUCOLOR; "vip" -> VIP; "crvision" -> CREATIVISION; "dai" -> DAI; "ep64", "ep128" -> ENTERPRISE; "dragon32" -> DRAGON32; "dragon64" -> DRAGON64; "sorcerer" -> SORCERER; "fm7" -> FM7; "fm77av" -> FM77AV; "galaxy" -> GALAKSIJA; "jupace" -> JUPITER_ACE; "aquarius" -> AQUARIUS; else -> PCW8256 }
+        fun of(id: String) = when (id) { "alice32" -> ALICE32; "alice90" -> ALICE90; "apple1" -> APPLE1; "abc80" -> ABC80; "pcw9512" -> PCW9512; "cpc464" -> CPC464; "cpc6128" -> CPC6128; "apple2gs", "apple2gsr1" -> APPLE2GS; "lynx48k", "lynx96k", "lynx128k" -> LYNX; "atom" -> ATOM; "rx78" -> RX78; "atarist" -> ATARI_ST; "cgenie" -> CGENIE; "c16" -> C16; "plus4" -> PLUS4; "pet2001" -> PET2001; "pet4032" -> PET4032; "cbm8032" -> CBM8032; "compclr2" -> COMPUCOLOR; "vip" -> VIP; "crvision" -> CREATIVISION; "dai" -> DAI; "ep64", "ep128" -> ENTERPRISE; "dragon32" -> DRAGON32; "dragon64" -> DRAGON64; "sorcerer" -> SORCERER; "fm7" -> FM7; "fm77av" -> FM77AV; "galaxy" -> GALAKSIJA; "jupace" -> JUPITER_ACE; "aquarius" -> AQUARIUS; "exl100" -> EXL100; else -> PCW8256 }
         val PARTS = listOf("Up", "Down", "Left", "Right", "Big button", "Second button")
     }
 }
@@ -462,6 +472,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
         HomeLook.FM77AV -> Colors(0xFF8D8C90, 0xFF6A696C, 0xFF4A4A4D, 0xFF26262A, 0xFFF4F4F4, 0xFF303033, 0xFF17171A, 0xFFF4F4F4, 0xFFC9A987, 0xFF3FA35A, 0xFF4E4D50)
         HomeLook.GALAKSIJA -> Colors(0xFF2390AE, 0xFF146B85, 0xFFEAE3C6, 0xFFC2BA9A, 0xFF2A2A26, 0xFF3B4246, 0xFF20262A, 0xFFFFFFFF, 0xFFD5D9DA, 0xFFF0602A, 0xFF2E2E31)
         HomeLook.JUPITER_ACE -> Colors(0xFFF8F8F5, 0xFFD4D4CF, 0xFF2B2B2E, 0xFF121214, 0xFFFFFFFF, 0xFF2B2B2E, 0xFF121214, 0xFFFFFFFF, 0xFFA9B6B0, 0xFFD83A30, 0xFF2A2A2C)
+        HomeLook.EXL100 -> Colors(0xFF3C3E44, 0xFF232428, 0xFFE7E5DD, 0xFFC3C0B6, 0xFF26262A, 0xFF8E9096, 0xFF65676C, 0xFF1C1C20, 0xFF9AA4AA, 0xFFD8542E, 0xFF2A2B2F)
         HomeLook.AQUARIUS -> Colors(0xFFEFEFEA, 0xFFC6C4BC, 0xFF4D85D8, 0xFF2C5CB0, 0xFFFFFFFF, 0xFFF4F4F0, 0xFFCBCBC6, 0xFF3A3A3E, 0xFFB7A790, 0xFF4D85D8, 0xFF2C2C30)
         HomeLook.ATARI_ST -> Colors(0xFFC9C6B8, 0xFFA29F90, 0xFFEAE7DB, 0xFFC6C2B3, 0xFF2C2B28, 0xFFB5B2A3, 0xFF95917F, 0xFF2C2B28, 0xFFDDE0E2, 0xFF6E6B60, 0xFFC4C2B4)
         else -> Colors(0xFFE3E1D6, 0xFFC2BFB2, 0xFFF3F2EA, 0xFFD5D3C8, 0xFF22221E, 0xFFC9C7BB, 0xFFA5A397, 0xFF22221E, 0xFF7C858C, 0xFF3E8E54, 0xFFDBD8CC)
@@ -563,7 +574,7 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
             HomeLook.LYNX -> Triple(0.045f, 0.2f, 0.07f); HomeLook.ATOM -> Triple(0.055f, 0.2f, 0.11f); HomeLook.RX78 -> Triple(0.03f, 0.13f, 0.07f); HomeLook.ATARI_ST -> Triple(0.02f, 0.14f, 0.05f)
             HomeLook.CGENIE -> Triple(0.05f, 0.3f, 0.11f); HomeLook.C16 -> Triple(0.035f, 0.17f, 0.08f); HomeLook.PLUS4 -> Triple(0.035f, 0.18f, 0.06f); HomeLook.PET2001 -> Triple(0.045f, 0.2f, 0.07f); HomeLook.PET4032, HomeLook.CBM8032 -> Triple(0.045f, 0.2f, 0.07f)
             HomeLook.COMPUCOLOR -> Triple(0.03f, 0.055f, 0.06f); HomeLook.VIP -> Triple(0.03f, 0.2f, 0.16f); HomeLook.CREATIVISION -> Triple(0.055f, 0.2f, 0.09f); HomeLook.DAI -> Triple(0.05f, 0.27f, 0.08f); HomeLook.ENTERPRISE -> Triple(0.045f, 0.16f, 0.07f)
-            HomeLook.DRAGON32, HomeLook.DRAGON64 -> Triple(0.07f, 0.34f, 0.09f); HomeLook.SORCERER -> Triple(0.05f, 0.27f, 0.11f); HomeLook.FM7, HomeLook.FM77AV -> Triple(0.03f, 0.17f, 0.06f); HomeLook.GALAKSIJA -> Triple(0.07f, 0.19f, 0.13f); HomeLook.JUPITER_ACE -> Triple(0.05f, 0.27f, 0.09f); HomeLook.AQUARIUS -> Triple(0.06f, 0.31f, 0.13f)
+            HomeLook.DRAGON32, HomeLook.DRAGON64 -> Triple(0.07f, 0.34f, 0.09f); HomeLook.SORCERER -> Triple(0.05f, 0.27f, 0.11f); HomeLook.FM7, HomeLook.FM77AV -> Triple(0.03f, 0.17f, 0.06f); HomeLook.GALAKSIJA -> Triple(0.07f, 0.19f, 0.13f); HomeLook.JUPITER_ACE -> Triple(0.05f, 0.27f, 0.09f); HomeLook.AQUARIUS -> Triple(0.06f, 0.31f, 0.13f); HomeLook.EXL100 -> Triple(0.05f, 0.13f, 0.08f)
             HomeLook.CPC464, HomeLook.CPC6128 -> Triple(0.03f, 0.12f, 0.06f); HomeLook.APPLE2GS -> Triple(0.035f, 0.07f, 0.06f)
             HomeLook.ABC80 -> Triple(0.05f, 0.13f, 0.12f); HomeLook.PCW8256, HomeLook.PCW9512 -> Triple(0.025f, 0.085f, 0.05f); else -> Triple(0.025f, 0.045f, 0.04f)
         }
@@ -1067,16 +1078,16 @@ class HomeComputerView(ctx: Context, private val fw: Int, private val fh: Int, v
     /** The code for a key of a real keyboard, or -1. */
     fun physicalCode(keyCode: Int, event: KeyEvent): Int {
         val n = if ((look == HomeLook.ATARI_ST || look.ordinal >= HomeLook.CGENIE.ordinal) && keyCode in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F10) "F${keyCode - KeyEvent.KEYCODE_F1 + 1}".let { if (look.isFm) "P$it" else it } else when (keyCode) {
-            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_START -> if (look == HomeLook.ALICE32 || look == HomeLook.ALICE90 || look == HomeLook.ENTERPRISE || look == HomeLook.DRAGON32 || look == HomeLook.DRAGON64 || look == HomeLook.GALAKSIJA || look == HomeLook.JUPITER_ACE) "ENTER" else if (look == HomeLook.AQUARIUS) "RTN" else "RETURN"
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BUTTON_START -> if (look == HomeLook.ALICE32 || look == HomeLook.ALICE90 || look == HomeLook.ENTERPRISE || look == HomeLook.DRAGON32 || look == HomeLook.DRAGON64 || look == HomeLook.GALAKSIJA || look == HomeLook.JUPITER_ACE || look == HomeLook.EXL100) "ENTER" else if (look == HomeLook.AQUARIUS) "RTN" else "RETURN"
             KeyEvent.KEYCODE_SPACE -> "SPACE"
-            KeyEvent.KEYCODE_DEL -> when (look) { HomeLook.DRAGON32, HomeLook.DRAGON64, HomeLook.AQUARIUS -> "←"; HomeLook.SORCERER -> "_"; HomeLook.FM7, HomeLook.FM77AV -> "BS"; HomeLook.GALAKSIJA -> "DEL"; HomeLook.APPLE1 -> "_"; HomeLook.ABC80 -> "←"; HomeLook.PCW8256, HomeLook.PCW9512 -> "← DEL"; HomeLook.CPC464, HomeLook.CPC6128 -> "DEL"; HomeLook.APPLE2GS, HomeLook.LYNX, HomeLook.ATOM -> "DELETE"; HomeLook.RX78 -> "DEL"; HomeLook.ATARI_ST -> "← BACK"; HomeLook.C16, HomeLook.PLUS4, HomeLook.PET2001, HomeLook.PET4032, HomeLook.CBM8032, HomeLook.DAI -> "DEL"; HomeLook.ENTERPRISE -> "ERASE"; HomeLook.CGENIE, HomeLook.COMPUCOLOR, HomeLook.CREATIVISION -> "←"; else -> return 8 }
+            KeyEvent.KEYCODE_DEL -> when (look) { HomeLook.EXL100 -> "⌫"; HomeLook.DRAGON32, HomeLook.DRAGON64, HomeLook.AQUARIUS -> "←"; HomeLook.SORCERER -> "_"; HomeLook.FM7, HomeLook.FM77AV -> "BS"; HomeLook.GALAKSIJA -> "DEL"; HomeLook.APPLE1 -> "_"; HomeLook.ABC80 -> "←"; HomeLook.PCW8256, HomeLook.PCW9512 -> "← DEL"; HomeLook.CPC464, HomeLook.CPC6128 -> "DEL"; HomeLook.APPLE2GS, HomeLook.LYNX, HomeLook.ATOM -> "DELETE"; HomeLook.RX78 -> "DEL"; HomeLook.ATARI_ST -> "← BACK"; HomeLook.C16, HomeLook.PLUS4, HomeLook.PET2001, HomeLook.PET4032, HomeLook.CBM8032, HomeLook.DAI -> "DEL"; HomeLook.ENTERPRISE -> "ERASE"; HomeLook.CGENIE, HomeLook.COMPUCOLOR, HomeLook.CREATIVISION -> "←"; else -> return 8 }
             KeyEvent.KEYCODE_FORWARD_DEL -> if (look.isCpc) "CLR" else if (look == HomeLook.ATARI_ST) "DEL" else "DEL →"
             KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> if (look.isCpc) "COPY" else if (look == HomeLook.APPLE2GS) "OPTION" else if (look == HomeLook.ATARI_ST) "ALT" else return -1
             KeyEvent.KEYCODE_META_LEFT, KeyEvent.KEYCODE_META_RIGHT -> if (look == HomeLook.APPLE2GS) "APPLE" else return -1
             KeyEvent.KEYCODE_CAPS_LOCK -> if (look.isCpc || look == HomeLook.ATARI_ST) "CAPS" else "LOCK"
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> if (look.ascii) return -1 else "SHIFT"
-            KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> if (look.ascii) return -1 else if (look.library == "pcw") "ALT" else if (look == HomeLook.AQUARIUS) "CTL" else if (look == HomeLook.JUPITER_ACE) "SYMBOL" else "CTRL"
-            KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_SELECT -> when { look.library == "pcw" || look == HomeLook.RX78 -> "STOP"; look == HomeLook.LYNX || look == HomeLook.ATOM || look == HomeLook.ATARI_ST -> "ESC"; look.isCpc || look == HomeLook.APPLE2GS -> "ESC"; look == HomeLook.APPLE1 -> "ESC"; look.ascii -> return 3; look == HomeLook.C16 || look == HomeLook.PLUS4 || look == HomeLook.ENTERPRISE || look == HomeLook.COMPUCOLOR -> "ESC"; look.isPet -> "STOP"; look.isFm -> "ESC"; look == HomeLook.SORCERER -> "STOP"; look == HomeLook.GALAKSIJA -> "BRK"; look == HomeLook.JUPITER_ACE -> return 64; look == HomeLook.AQUARIUS -> return 64; else -> "BREAK" }
+            KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> if (look.ascii) return -1 else if (look.library == "pcw") "ALT" else if (look == HomeLook.AQUARIUS || look == HomeLook.EXL100) "CTL" else if (look == HomeLook.JUPITER_ACE) "SYMBOL" else "CTRL"
+            KeyEvent.KEYCODE_ESCAPE, KeyEvent.KEYCODE_BUTTON_SELECT -> when { look.library == "pcw" || look == HomeLook.RX78 -> "STOP"; look == HomeLook.LYNX || look == HomeLook.ATOM || look == HomeLook.ATARI_ST || look == HomeLook.EXL100 -> "ESC"; look.isCpc || look == HomeLook.APPLE2GS -> "ESC"; look == HomeLook.APPLE1 -> "ESC"; look.ascii -> return 3; look == HomeLook.C16 || look == HomeLook.PLUS4 || look == HomeLook.ENTERPRISE || look == HomeLook.COMPUCOLOR -> "ESC"; look.isPet -> "STOP"; look.isFm -> "ESC"; look == HomeLook.SORCERER -> "STOP"; look == HomeLook.GALAKSIJA -> "BRK"; look == HomeLook.JUPITER_ACE -> return 64; look == HomeLook.AQUARIUS -> return 64; else -> "BREAK" }
             KeyEvent.KEYCODE_TAB -> "TAB"; KeyEvent.KEYCODE_INSERT -> "EXTRA"; KeyEvent.KEYCODE_MOVE_HOME -> if (look.ordinal >= HomeLook.CGENIE.ordinal) "HOME" else "CAN"; KeyEvent.KEYCODE_MOVE_END -> "EXIT"
             KeyEvent.KEYCODE_F1, KeyEvent.KEYCODE_F2 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f1 f2"; KeyEvent.KEYCODE_F3, KeyEvent.KEYCODE_F4 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f3 f4"; KeyEvent.KEYCODE_F5, KeyEvent.KEYCODE_F6 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f5 f6"; KeyEvent.KEYCODE_F7, KeyEvent.KEYCODE_F8 -> if (look.isCpc) "f${keyCode - KeyEvent.KEYCODE_F1 + 1}" else "f7 f8"
             KeyEvent.KEYCODE_F12 -> "RESET"

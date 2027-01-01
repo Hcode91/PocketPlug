@@ -105,6 +105,7 @@ object SkinPreview {
         Skin.GENESIS -> ClassicConsoleView(ctx, true, 640, 576)
         Skin.MSX_HOME -> MsxHomeView(ctx, 640, 480, m.id == "hbf1xv")
         Skin.PALM -> PalmView(ctx, m.id)
+        Skin.GAME_BOY -> when (m.id) { "gba" -> GameBoyView(ctx, GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)

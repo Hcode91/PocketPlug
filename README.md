@@ -217,6 +217,11 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | VTech CreatiVision (1982) | `crvision` | 6502A @ 2 MHz, TMS9929A, SN76489A | All 22 cartridges start; two players, keyboard, save states. No tape or printer |
 | DAI Personal Computer (1980) | `dai` | 8080A @ 2 MHz, TMS5501, AM9511, stereo sound | Eight tapes load and start; saving to tape, save states |
 | Nikko digiBLAST (2005) | `digiblast` | S3C2410 (ARM920T) @ 200 MHz, NAND cartridges, CS43L43 | Six cartridges run: their language menus, films with sound, Asteroids and Centipede; cartridge memory, save states. Heavy for older phones |
+| Nintendo Game Boy (1989) | `gameboy` | mGBA: LR35902 @ 4.19 MHz, cartridge boards with batteries and clocks; also as a Super Game Boy, Game Boy Color or Advance | 1,105 of the 1,110 cartridges in MAME's list start; RetroAchievements (casual), save states. No Game Boy Camera lens, tilt or rumble |
+| Nintendo Game Boy Color (1998) | `gbcolor` | mGBA: SM83 @ 8.39 MHz | Tried with Game Boy cartridges; RetroAchievements (casual), save states |
+| Nintendo Game Boy Advance (2001) | `gba` | mGBA: ARM7TDMI @ 16.78 MHz, its own BIOS if there's none | Tried with test programs; RetroAchievements (casual), save states |
+| FreeBSD 4.11 on a Pentium PC (2005) | `freebsd` | 86Box, the same PC as BeOS's; the hard disk (MBR, disklabel, Fast File System) is made on the phone from FreeBSD's disc 2 | Starts in half a minute, signs in by itself; Rogue and Hack were played. No save states |
+| Exelvision EXL 100 (1984) | `exl100` | TMS7020 and TMS7041 @ 4.9 MHz, both with their own ROMs, TMS3556, TMS5220C | The cartridges start and the games tried can be played; ExelBASIC, loading and saving on tape, two joysticks, save states |
 | Mattel Intellivision (1979), Intellivision II (1982), with the Entertainment Computer System (1983) | `intv`, `intv2`, `intvecs` | CP1610 @ 0.89 MHz, STIC, AY-3-8914, SP0256 (Intellivoice) | Nearly 200 cartridges start, and the ECS's own; speech, two controllers, the ECS's keyboard, RetroAchievements (casual), save states. Quest doesn't run |
 | Epoch Super Cassette Vision (1984) | `scv` | uPD7801G @ 4 MHz, EPOCH TV-1, uPD1771C | All 32 cartridges in MAME's list start; battery saves, RetroAchievements (casual), save states |
 | Epoch Game Pocket Computer (1984) | `gamepock` | uPD78C06 @ 6 MHz, three HD44102 | All 5 cartridges and the built-in programs run; save states |
@@ -849,6 +854,11 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | VTech CreatiVision | `crvision` | `crvision.u20` (crvision.zip) | 2 KB | `c3c590c6` |
 | DAI Personal Computer | `dai` | `dai.bin`, `dai00.bin`, `dai01.bin`, `dai02.bin`, `dai03.bin`, `nch.bin` (dai.zip) | 8 KB, 4 KB each | `ca71a7d5`, `fa7d39ac`, `cb5809f2`, `03f72d4a`, `c475c96f`, `a9f5b30b` |
 | Nikko digiBLAST | `digiblast` | No BIOS: games only | - | - |
+| Nintendo Game Boy | `gameboy` | none needed. Optional: `dmg_boot.bin` (gameboy.zip), `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 256, 1,792 bytes | `59c8598e`, `779ea374`, `f741807d` |
+| Nintendo Game Boy Color | `gbcolor` | none needed. Optional: `gbc_boot.1`, `gbc_boot.2` (gbcolor.zip) | 256, 1,792 bytes | `779ea374`, `f741807d` |
+| Nintendo Game Boy Advance | `gba` | none needed. Optional: `gba.bin` (gba.zip) | 16 KB | `81977335` |
+| FreeBSD 4.11 (Pentium PC) | `freebsd` | none needed; FreeBSD's free `4.11-RELEASE-i386-disc2.iso`, added inside the machine with FILES | 325 MB | any |
+| Exelvision EXL 100 | `exl100` | `exl100in.bin`, `exl100_7041.bin` (exl100.zip) | 2 KB, 4 KB | `049109a3`, `38f6fc7a` |
 | Mattel Intellivision | `intv` | `exec.bin` (intv.zip), `ro-3-9503-003.u21` (stic.zip). Optional: `sp0256-012.bin` (intv_voice.zip, speech) | 8 KB, 2 KB, 2 KB | `cbce86f7`, `683a4158` (`0de7579d`) |
 | Mattel Intellivision II | `intv2` | `ro-3-9506-010.ic6` (intv2.zip), the others as the Intellivision | 8,704 bytes | `dd7e1237` |
 | Intellivision with the Entertainment Computer System | `intvecs` | as the Intellivision, and `ecs_rom.20`, `ecs_rom.70`, `ecs_rom.e0` (intv_ecs.zip) | 8 KB each | `5f9d05e5`, `46bb1f48`, `c2ebcd90` |
@@ -1500,6 +1510,22 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Tap the drive and add disks (`.ccvf`; `.img`). Their menus start by themselves; on a disk without one the Enterprise lists its files, and a name without `.COM` starts a program.
 - *Disks...* has the second drive and empty disks. The Enterprise's are formatted, the Compucolor's want `INI CD0:NAME 04` in its FCS first.
 - The Enterprise's joystick is the built-in one; the menu changes it to one that was plugged in, and adds 384 KB. Cartridges (`.bin`) go in the same way.
+
+### Nintendo Game Boy, Game Boy Color and Game Boy Advance
+
+- Add cartridges (`.gb`, `.gbc`, `.gba`, `.bin`), also in a `.zip` or as MAME keeps them. The strip over the picture opens the menu.
+- Game Boy: *Played on* in the menu changes the console for one game. A Super Game Boy adds borders and colours where the game has them.
+
+### FreeBSD 4.11
+
+- Get `4.11-RELEASE-i386-disc2.iso` from `archive.freebsd.org` (`old-releases/i386/ISO-IMAGES/4.11`), open the machine and pick it. Disc 1 is the installer and doesn't work here.
+- You're `root`. The games are listed when it starts; `man rogue` explains one. `halt` before you leave writes everything to the disk.
+- FILES hands your files over on a CD: `mount /cdrom`.
+
+### Exelvision EXL 100
+
+- Tap the recorder and add cartridges (`.bin`, `.rom`) or tapes (`.wav`). Tapes need the ExelBASIC cartridge among your games.
+- SHIFT, CTL and FCT are pressed before a key, not with it.
 
 ### Mattel Intellivision and Epoch Super Cassette Vision
 

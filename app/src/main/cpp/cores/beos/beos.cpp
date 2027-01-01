@@ -69,12 +69,12 @@ const int kSpeeds[][2] = { { 100, 15 }, { 166, 25 }, { 200, 30 }, { 233, 35 } };
 const int kRam[] = { 64, 128, 256 };
 }
 
-BeosCore::BeosCore() { m_frame.assign(size_t(kW) * kH, 0xff000000u); m_raw.resize(2048 * 2048); }
+BeosCore::BeosCore(bool freebsd) : m_bsd(freebsd) { m_frame.assign(size_t(kW) * kH, 0xff000000u); m_raw.resize(2048 * 2048); }
 BeosCore::~BeosCore() { stop(); }
 
 bool BeosCore::load(const std::vector<RomFile>&, std::string& error)
 {
-    m_dir = cacheDir() + "/beos";
+    m_dir = cacheDir() + (m_bsd ? "/freebsd" : "/beos");
     mkdirs(m_dir + "/pc/nvr");
     mkdirs(m_dir + "/roms/pocketpc");
     const std::vector<uint8_t> b = seabios();
@@ -97,7 +97,7 @@ bool BeosCore::start(std::string& error)
     if (s_owner && s_owner != this) { error = "Another PC is still running"; return false; }
     stop();
     m_acts.clear(); m_buttons = m_sent = m_finger = 0; m_ms = 0;
-    if (m_hd.empty()) { error = "NO BEOS YET"; return false; }
+    if (m_hd.empty()) { error = m_bsd ? "NO FREEBSD YET" : "NO BEOS YET"; return false; }
     const int* sp = kSpeeds[std::max(0, std::min(3, m_speed))];
     const long long cyl = sizeOf(m_hd) / (16 * 63 * 512);
     if (cyl <= 0) { error = "THE HARD DISK IS MISSING"; return false; }
@@ -191,7 +191,7 @@ void BeosCore::runFrame()
     m_frames++;
     if (!m_running && m_stopped.empty()) reset();
     if (!m_stopped.empty()) {
-        if (m_hd.empty()) message("NO BEOS YET", "TAP FILES AND ADD YOUR BEOS CD IMAGE");
+        if (m_hd.empty()) message(m_bsd ? "NO FREEBSD YET" : "NO BEOS YET", m_bsd ? "TAP FILES AND ADD FREEBSD 4 DISC 2" : "TAP FILES AND ADD YOUR BEOS CD IMAGE");
         else message(m_stopped.c_str(), "MENU - RESET STARTS IT AGAIN");
         return;
     }
@@ -285,13 +285,15 @@ bool BeosCore::mediaInsert(int drive, const std::string& path, std::string& erro
     if (drive != 4) { error = "No such drive"; return false; }
     std::vector<DiscFile> files;
     const std::string sh = m_dir + "/pp.sh", iso = m_dir + "/files.iso";
-    if (!writeFile(sh, kUnpack, sizeof kUnpack - 1)) { error = "No room on the phone"; return false; }
-    files.push_back({ "pp.sh", sh });
+    if (!m_bsd) {
+        if (!writeFile(sh, kUnpack, sizeof kUnpack - 1)) { error = "No room on the phone"; return false; }
+        files.push_back({ "pp.sh", sh });
+    }
     if (DIR* d = opendir(path.c_str())) {
         while (dirent* e = readdir(d)) if (e->d_name[0] != '.') files.push_back({ e->d_name, path + "/" + e->d_name });
         closedir(d);
     }
-    if (files.size() < 2) { error = "No files to put on the disc"; return false; }
+    if (files.size() < (m_bsd ? 1 : 2)) { error = "No files to put on the disc"; return false; }
     if (m_running) pcb_cdrom(0, "");
     if (!makeIso(files, "Files", iso, error)) return false;
     m_cd = iso; m_files = true; m_filesDone = false;
@@ -319,9 +321,9 @@ int BeosCore::mediaActivity()
 
 #else   // 32-bit processors: the engine is for 64-bit ones
 
-BeosCore::BeosCore() { m_frame.assign(size_t(kW) * kH, 0xff000000u); }
+BeosCore::BeosCore(bool freebsd) : m_bsd(freebsd) { m_frame.assign(size_t(kW) * kH, 0xff000000u); }
 BeosCore::~BeosCore() {}
-bool BeosCore::load(const std::vector<RomFile>&, std::string& error) { error = "BeOS needs a 64-bit phone"; return false; }
+bool BeosCore::load(const std::vector<RomFile>&, std::string& error) { error = m_bsd ? "FreeBSD needs a 64-bit phone" : "BeOS needs a 64-bit phone"; return false; }
 void BeosCore::stop() {}
 bool BeosCore::start(std::string&) { return false; }
 void BeosCore::reset() {}

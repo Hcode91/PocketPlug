@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { CDI, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -100,7 +100,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.GAME_BOY, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.CDI, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -297,6 +297,22 @@ private val INTV_SETUP = listOf(
     "With a gamepad A, B and X are the buttons, L1 and R1 keys 1 and 2, Start ENTER and Select CLEAR. A second gamepad is the other controller, and the menu changes the two over.",
 )
 private val INTV_ROMS = listOf(RomSpec("ro-3-9503-003.u21", 0x800L, 0x683a4158L), RomSpec("sp0256-012.bin", 0x800L, 0x0de7579dL, optional = true))
+private val EXL_SETUP = listOf(
+    "Tap the recorder and choose cartridges (.bin .rom), tapes (.wav) or a .zip. A cartridge starts by itself. Most games first ask for 1, 2 or 3.",
+    "The computer has no BASIC of its own: that's the ExelBASIC cartridge. To load a tape, start ExelBASIC, type LOAD\"1\" and ENTER, then press ESC. SAVE\"1\" saves the same way, onto a tape of your own.",
+    "The pad is one of its two wireless joysticks. As on the real one a button and a direction are sent in turns, so keep both held.",
+    "SHIFT, CTL and FCT are pressed before a key, not with it. The keyboard is French: Q is where A is on others.",
+)
+private val FREEBSD_SETUP = listOf(
+    "You need disc 2 of FreeBSD 4.11 for PCs: 4.11-RELEASE-i386-disc2.iso (325 MB), free from FreeBSD's archive (archive.freebsd.org, old-releases, i386, ISO-IMAGES, 4.11). Tap FILES to add it. It's made into the PC's hard disk, which takes up about 400 MB.",
+    "It starts by itself in about half a minute and signs you in. Tap KEYS for the keyboard, type a command and press ENTER: rogue, hack, larn, adventure and trek are games, man rogue tells how one is played.",
+    "Type halt before you leave if you changed something: that writes everything to the disk. If you forget, FreeBSD checks its disk at the next start.",
+    "FILES can hand over files of yours: they're on a CD then. Type mount /cdrom, and look in /cdrom.",
+)
+private val GB_TIPS = listOf(
+    "With a gamepad A is A, B is B, Start and Select are themselves. The strip over the picture opens the menu: RetroAchievements sign-in, save states.",
+    "What a game saves is kept as its battery did, and games with a clock follow the phone's.",
+)
 private val DAI_SETUP = listOf(
     "Tap the recorder and add tapes (.wav or .zip). They load and start by themselves at high speed.",
     "Many programs are French: O is yes, N is no. The menu has Translate to English (made by AI, so it may contain mistakes).",
@@ -2032,6 +2048,54 @@ object Machines {
                 "A cartridge first asks for its language: the cross chooses, A takes it. The keys under the screen run the films.",
                 "The menu has English for the titles (made by AI). It's a fast machine to copy. If sound stutters, the menu has lighter settings.",
             ),
+        ),
+        MachineDef(
+            id = "gameboy",
+            title = "Nintendo Game Boy",
+            subtitle = "1989: the handheld everybody knows, with RetroAchievements. Add your cartridge dumps (.gb .bin, also inside a .zip); nothing else is needed. Cartridge saves, save states, its green screen or "
+                + "three others, and the menu plays the same games as on a Super Game Boy, Game Boy Color or Game Boy Advance. Runs on mGBA (MAME set: gameboy)",
+            chip = "Sharp LR35902 @ 4.19 MHz, 8 KB, 160 x 144 in four shades",
+            region = "Worldwide",
+            year = "1989",
+            roms = listOf(RomSpec("dmg_boot.bin", 0x100L, 0x59c8598eL, optional = true), RomSpec("gbc_boot.1", 0x100L, 0x779ea374L, optional = true), RomSpec("gbc_boot.2", 0x700L, 0xf741807dL, optional = true)),
+            skin = Skin.GAME_BOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+            knownCarts = gameBoyTitles,
+            cartFolders = true,
+            setup = listOf("Add your Game Boy dumps (.gb .bin .zip). gameboy.zip with the boot ROM is optional: it adds the logo that scrolls down at the start.") + GB_TIPS,
+        ),
+        MachineDef(
+            id = "gba",
+            title = "Nintendo Game Boy Advance",
+            subtitle = "2001: a Super Nintendo's worth of games in the pocket, with RetroAchievements. Add your cartridge dumps (.gba .bin, also inside a .zip); nothing else is needed. Cartridge saves, clocks, "
+                + "save states, held sideways or upright. Runs on mGBA (MAME set: gba)",
+            chip = "ARM7TDMI @ 16.78 MHz, 288 KB, 240 x 160 in 32,768 colours",
+            region = "Worldwide",
+            year = "2001",
+            roms = listOf(RomSpec("gba.bin", 0x4000L, 0x81977335L, optional = true)),
+            skin = Skin.GAME_BOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x2000000,
+            knownCarts = gbaTitles,
+            cartFolders = true,
+            setup = listOf("Add your Game Boy Advance dumps (.gba .bin .zip). gba.zip with the BIOS is optional: without it a free one stands in, which plays nearly everything.") + GB_TIPS,
+        ),
+        MachineDef(
+            id = "gbcolor",
+            title = "Nintendo Game Boy Color",
+            subtitle = "1998: the Game Boy in 56 colours at once, with RetroAchievements. Add your cartridge dumps (.gbc .gb .bin, also inside a .zip); nothing else is needed. Cartridge saves, clocks, save states. "
+                + "Runs on mGBA (MAME set: gbcolor)",
+            chip = "Sharp SM83 @ 8.39 MHz, 32 KB, 160 x 144 in 32,768 colours",
+            region = "Worldwide",
+            year = "1998",
+            roms = listOf(RomSpec("gbc_boot.1", 0x100L, 0x779ea374L, optional = true), RomSpec("gbc_boot.2", 0x700L, 0xf741807dL, optional = true)),
+            skin = Skin.GAME_BOY,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x800000,
+            knownCarts = gbColorTitles,
+            cartFolders = true,
+            setup = listOf("Add your Game Boy Color dumps (.gbc .bin .zip). gbcolor.zip with the boot ROM is optional: it adds the logo at the start and its colours for old Game Boy games.") + GB_TIPS,
         ),
         MachineDef(
             id = "gamegear",
@@ -6676,6 +6740,18 @@ object Machines {
             setup = AQUARIUS_SETUP,
         ),
         MachineDef(
+            id = "exl100",
+            title = "Exelvision EXL 100",
+            subtitle = "1984: the French home computer with a keyboard and two joysticks that need no cable, and a voice of its own. Cartridges start by themselves: Guppy, Wizord, Virus, Pindo, Tennis; ExelBASIC with "
+                + "loading and saving on tape, speech, save states. Import exl100.zip, then add games (MAME set: exl100)",
+            chip = "TMS7020 and TMS7041 @ 4.9 MHz, TMS3556, TMS5220C, 34 KB",
+            region = "France",
+            year = "1984",
+            roms = listOf(RomSpec("exl100in.bin", 0x800L, 0x049109a3L), RomSpec("exl100_7041.bin", 0x1000L, 0x38f6fc7aL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = EXL_SETUP,
+        ),
+        MachineDef(
             id = "ep64",
             title = "Enterprise 64",
             subtitle = "1985: the British home computer that came two years late, with 256 colours, stereo sound and its own joystick, and then found its friends in Hungary. Disks (.img) start by themselves; "
@@ -6946,6 +7022,18 @@ object Machines {
             roms = emptyList(),
             skin = Skin.BEOS_PC,
             setup = BEOS_SETUP,
+        ),
+        MachineDef(
+            id = "freebsd",
+            title = "FreeBSD 4.11 (Pentium PC)",
+            subtitle = "The free Unix from Berkeley, as it was in 2005, on a late-1990s PC. Starts from FreeBSD's own free disc, made into a hard disk for you, and signs in by itself: Rogue, Hack, Larn, Adventure, Trek, "
+                + "Phantasia and the other classic text games, a C compiler and the manual. No BIOS files needed. Runs on 86Box, on 64-bit phones",
+            chip = "Pentium MMX 166 MHz, Matrox MGA-2064W, ES1371 (86Box)",
+            region = "Worldwide",
+            year = "2005",
+            roms = emptyList(),
+            skin = Skin.BEOS_PC,
+            setup = FREEBSD_SETUP,
         ),
         MachineDef(
             id = "bmjr",

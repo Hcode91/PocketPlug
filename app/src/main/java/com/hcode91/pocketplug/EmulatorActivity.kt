@@ -106,6 +106,7 @@ class EmulatorActivity : Activity() {
     private var c64: C64View? = null
     private var cpmPc: CpmView? = null
     private var gear: GameGearView? = null
+    private var gameBoy: GameBoyView? = null
     private var ardu: ArduboyView? = null
     private var palm: PalmView? = null
     private var classic: ClassicConsoleView? = null
@@ -217,6 +218,7 @@ class EmulatorActivity : Activity() {
         runCatching { android.system.Os.setenv("TMPDIR", cacheDir.absolutePath, true) }
         // which country's console it is has to be known when it starts
         if (handle != 0L && (machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM)) Native.setOption(handle, 0, getSharedPreferences("settings", MODE_PRIVATE).getInt("region_${machine.id}", 0))
+        if (handle != 0L && machine.id == "gameboy") Native.setOption(handle, 0, getSharedPreferences("settings", MODE_PRIVATE).getInt("gb_on_${cartFile?.name}", 0))
         if (handle != 0L && machine.skin == Skin.CD32) {
             Native.mediaInsert(handle, 8, java.io.File(filesDir, "saves/${machine.id}").apply { mkdirs() }.absolutePath)
             Native.setOption(handle, 1, getSharedPreferences("settings", MODE_PRIVATE).getInt("cd32_ntsc_${cartFile?.name}", 0)); if (machine.id == "cdtv") Native.setOption(handle, 4, getSharedPreferences("settings", MODE_PRIVATE).getInt("cdtv_mouse_${cartFile?.name}", 0)) else Native.setOption(handle, 3, getSharedPreferences("settings", MODE_PRIVATE).getInt("cd32_fast_${cartFile?.name}", 0))
@@ -710,8 +712,8 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 Native.setOption(handle, 0, prefs.getInt("beos_speed", 1))
                 Native.setOption(handle, 1, prefs.getInt("beos_ram", 1))
-                if (beosHd.exists() && beosBoot.exists()) {
-                    Native.mediaInsert(handle, 0, beosBoot.absolutePath)
+                if (beosHd.exists() && (bsd || beosBoot.exists())) {
+                    if (!bsd) Native.mediaInsert(handle, 0, beosBoot.absolutePath)
                     Native.mediaInsert(handle, 2, beosHd.absolutePath)
                 } else v.postDelayed({ if (!isFinishing) showBeosFiles() }, 400)
             }
@@ -1353,6 +1355,19 @@ class EmulatorActivity : Activity() {
                 setContentView(v)
                 if (cartFile != null) raGameFile(java.io.File(paths.last()))
             }
+            Skin.GAME_BOY -> {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                val v = GameBoyView(this, if (machine.id == "gba") GameBoyView.ADVANCE else if (machine.id == "gbcolor") GameBoyView.COLOUR else GameBoyView.GREY, width, height).apply {
+                    onInput = { setTouch(0, it) }
+                    onMenu = { showMenu() }
+                    label = if (cartFile != null) title.toString() else null
+                }
+                gameBoy = v
+                if (machine.id == "gameboy") Native.setOption(handle, 1, prefs.getInt("gb_shades", 0))
+                Native.setOption(handle, 2, prefs.getInt("${machine.id}_ghost", 0)); Native.setOption(handle, 3, prefs.getInt("${machine.id}_dull", 0)); Native.setOption(handle, 4, prefs.getInt("gba_sun", 5))
+                setContentView(v)
+                if (cartFile != null) raGameFile(java.io.File(paths.last()))
+            }
             Skin.GAME_GEAR -> {
                 requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_FULL_USER
                 if (prefs.getInt("gg_japan", 0) == 1) Native.setOption(handle, 0, 1)
@@ -1708,10 +1723,10 @@ class EmulatorActivity : Activity() {
         machine.id == "epo_mj" || machine.id == "epo_mms" || machine.id == "epo_mmsp" || machine.id == "epo_efdx" || machine.id == "epo_ebox" || machine.id == "epo_esdx" || machine.id == "epo_esht" ||
         machine.id == "ban_naru" || machine.id == "ban_bldj" || machine.id == "ban_dbz" || machine.id == "ban_db2j" || machine.id == "evio" || machine.id == "ewalk2tv" || machine.id == "eptvglob" ||
         machine.id == "poemgolf" || machine.id == "marimba" || machine.id == "flufflav" || machine.id == "dbzscout" || machine.id == "dbzonep" ||
-        ((machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
+        ((machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) && cartFile != null)
     private val saveChipSlot get() = if (machine.id == "scv" || machine.id == "gamecom") 1 else 0
     private fun saveChipFile() =
-        if (machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
+        if (machine.id == "scv" || machine.id == "gamecom" || machine.skin == Skin.DIGIBLAST || machine.skin == Skin.COLECO || machine.skin == Skin.ARDUBOY || machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.NES || machine.skin == Skin.GENESIS || machine.skin == Skin.MASTER_SYSTEM) java.io.File(java.io.File(filesDir, "saves/${machine.cartLibrary}").apply { mkdirs() }, "${cartFile?.nameWithoutExtension}.sav")   // each cartridge has its own
         else java.io.File(liveFile().parentFile, "${machine.id}.sav")
 
     private fun liveFile() = java.io.File(filesDir, "live").apply { mkdirs() }.let { java.io.File(it, "${machine.id}.state") }
@@ -2755,7 +2770,7 @@ class EmulatorActivity : Activity() {
     /** cartridges and programs: nothing turns */
     private val homeCarts get() = homeLib == "vip" || homeLib == "crvision"
     /** cartridges, tapes and disks each have a slot of their own, one recorder is common to all of them (common/homecore.h) */
-    private val homeNew get() = homeLib in setOf("dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius")
+    private val homeNew get() = homeLib in setOf("dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius", "exl100")
     private val homeTwo get() = homeLib == "dragon" || homeLib == "fm7"
     private fun homeSlot(f: java.io.File): Int { val x = C64Games.ext(f.name); return if (!homeNew) 0 else if (x == "rom" || x == "bin") 3 else if (homeTwo && x in setOf("d77", "d88", "vdk", "dsk", "dmk")) 4 else 0 }
     private val homeDrive2 get() = if (homeTwo) 5 else if (homeBoots) 1 else if (homeLib == "pcw" || homeOwnDisk) 3 else 4
@@ -2834,10 +2849,13 @@ class EmulatorActivity : Activity() {
             if (homeRec) Native.mediaInsert(handle, 1, homeTape(f.takeIf { !g.isDisk }).let { if (it.exists()) it.absolutePath else "" })
             if (homeRec) Native.setOption(handle, 2, 0)
             if (homeNew) {
-                for (i in listOf(3, 4, 5, 0)) if (i == 0 || i == 3 && homeLib in setOf("dragon", "sorcerer", "aquarius") || i > 3 && homeTwo) Native.mediaEject(handle, i)
+                for (i in listOf(3, 4, 5, 0)) if (i == 0 || i == 3 && homeLib in setOf("dragon", "sorcerer", "aquarius", "exl100") || i > 3 && homeTwo) Native.mediaEject(handle, i)
                 if (homeLib == "fm7") Native.setOption(handle, 7, prefs.getInt("fm7_dos_${f.name}", 0))
                 if (homeLib == "dragon") Native.setOption(handle, 10, prefs.getInt("dragon_left_${f.name}", 0))
             }
+            // a tape is loaded by the ExelBASIC cartridge
+            if (homeLib == "exl100" && homeSlot(f) == 0) (homeGames.list().flatMap { it.files }.firstOrNull { it.length() == 32256L && java.util.zip.CRC32().apply { update(it.readBytes()) }.value == 0x1e92fe55L }
+                ?.let { Native.mediaInsert(handle, 3, it.absolutePath) } ?: if (homeGames.list().none { g2 -> g2.files.any { it.length() == 32256L } }) "Tapes are loaded by the ExelBASIC cartridge: add that one first (exelbas.zip in MAME's list)." else null)?.let { return@synchronized it }
             Native.mediaInsert(handle, homeSlot(f), f.absolutePath)
         }
         if (err != null) {
@@ -2919,7 +2937,7 @@ class EmulatorActivity : Activity() {
         val items = ArrayList<Pair<String, () -> Unit>>()
         val disks = homeLib == "pcw" || homeLib == "iigs" || homeLib == "atarist" || homeVice || homeLib == "compclr2" || homeLib == "fm7" || homeLib == "dragon" && RomStore.present(this, machine).any { it.name == "ddos10.rom" } || homeLib == "ep" && RomStore.present(this, machine).any { it.name == "exdos13.rom" } || homeLib == "cpc" && RomStore.present(this, machine).any { it.name == "cpcados.rom" } || homeLib == "abc80" && RomStore.present(this, machine).any { it.name == "abcdos.3d" }
         if (find.isEmpty()) {
-            items += "Add ${if (homeLib == "apple1") "programs" else if (homeLib == "crvision") "cartridges" else if (homeLib == "iigs" || homeLib == "atarist") "disks" else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "sorcerer") "cartridges and tapes" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
+            items += "Add ${if (homeLib == "apple1") "programs" else if (homeLib == "crvision") "cartridges" else if (homeLib == "iigs" || homeLib == "atarist") "disks" else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "exl100" || homeLib == "sorcerer") "cartridges and tapes" else "games"} (${C64Games.homeText(homeLib)} .zip)..." to { pickHome() }
             if (homeLib == "pcw" && C64Games.systemFiles("pcw", homeGames.dir).isEmpty()) items += "Many games need a CP/M Plus disk: add one here" to { pickHome() }
             if (homeLib == "apple1" && Native.mediaActivity(handle) and 16 == 0) items += "Most programs need Apple I BASIC: add its tape here" to { pickHome() }
             homeGame?.let { g -> if (g.files.size > 1) for (f in g.files) items += "Put in ${f.nameWithoutExtension}" to { swapHome(f) } }
@@ -3165,8 +3183,11 @@ class EmulatorActivity : Activity() {
     private val PICK_PLATO = 87
     private val PICK_BEOS_FILES = 78
     private val PICK_BEOS_DISC = 79
-    private val beosDir by lazy { java.io.File(filesDir, "beos").apply { mkdirs() } }
-    private val beosHd get() = java.io.File(beosDir, "beos.hd")
+    /** the same PC with FreeBSD on it */
+    private val bsd get() = machine.id == "freebsd"
+    private val pcSystem get() = if (bsd) "FreeBSD" else "BeOS"
+    private val beosDir by lazy { java.io.File(filesDir, machine.id).apply { mkdirs() } }
+    private val beosHd get() = java.io.File(beosDir, "${machine.id}.hd")
     private val beosBoot get() = java.io.File(beosDir, "start.img")
     private val BEOS_SPEEDS = arrayOf<CharSequence>("Pentium 100 MHz", "Pentium MMX 166 MHz", "Pentium MMX 200 MHz", "Pentium MMX 233 MHz")
     private val BEOS_RAM = arrayOf<CharSequence>("64 MB", "128 MB", "256 MB")
@@ -3323,32 +3344,32 @@ class EmulatorActivity : Activity() {
         if (!beosHd.exists()) {
             paused = true
             AlertDialog.Builder(this)
-                .setTitle("Add your BeOS CD")
-                .setMessage("Pick the image of your BeOS 5 (or 4.5) CD: an .iso, .img, .image or .bin, or a .zip of it. If the .zip is in parts (.z01, .z02 ... .zip), pick all the parts together.\n\nPocketPlug makes the PC's hard disk from it, with 1.7 GB of free space (it only takes up what BeOS uses). That takes a minute or two and needs about 1.5 GB free for a moment.")
+                .setTitle(if (bsd) "Add FreeBSD's disc" else "Add your BeOS CD")
+                .setMessage(if (bsd) "Pick disc 2 of FreeBSD 4.11 for PCs: 4.11-RELEASE-i386-disc2.iso, or a .zip of it. It's free, from archive.freebsd.org: old-releases, i386, ISO-IMAGES, 4.11.\n\nPocketPlug makes the PC's hard disk from it, with 600 MB of free space (it only takes up what FreeBSD uses). That takes a minute and needs about 750 MB free for a moment." else "Pick the image of your BeOS 5 (or 4.5) CD: an .iso, .img, .image or .bin, or a .zip of it. If the .zip is in parts (.z01, .z02 ... .zip), pick all the parts together.\n\nPocketPlug makes the PC's hard disk from it, with 1.7 GB of free space (it only takes up what BeOS uses). That takes a minute or two and needs about 1.5 GB free for a moment.")
                 .setPositiveButton("Pick the file") { _, _ -> pickBeos(PICK_BEOS_CD, true) }
                 .setNegativeButton("Not now") { _, _ -> paused = false }
                 .setOnCancelListener { paused = false }
                 .show()
             return
         }
-        items += "Put games and files into BeOS (.zip ...)..." to { pickBeos(PICK_BEOS_FILES, true) }
+        items += (if (bsd) "Hand files over on a CD..." else "Put games and files into BeOS (.zip ...)...") to { pickBeos(PICK_BEOS_FILES, true) }
         items += "Put in a CD image (.iso .bin ...)..." to { pickBeos(PICK_BEOS_DISC, false) }
         if (beos?.discIn == true) items += "Take out the CD" to { synchronized(coreLock) { Native.mediaEject(handle, 3) }; beos?.discIn = false }
-        items += "Start over with a fresh BeOS..." to {
+        items += "Start over with a fresh $pcSystem..." to {
             paused = true
             AlertDialog.Builder(this)
-                .setTitle("Delete this BeOS?")
-                .setMessage("The PC's hard disk goes, with every game and file you put on it. You'll need your BeOS CD image to make a new one.")
+                .setTitle("Delete this $pcSystem?")
+                .setMessage("The PC's hard disk goes, with every game and file you put on it. You'll need your $pcSystem CD image to make a new one.")
                 .setPositiveButton("Delete") { _, _ ->
                     beosHd.delete(); beosBoot.delete()
-                    Toast.makeText(this, "Deleted. Open BeOS again to add your CD.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Deleted. Open $pcSystem again to add your CD.", Toast.LENGTH_LONG).show()
                     finish()
                 }
                 .setNegativeButton("Keep it") { _, _ -> paused = false }
                 .setOnCancelListener { paused = false }
                 .show()
         }
-        townsMenu("BeOS", items)
+        townsMenu(pcSystem, items)
     }
 
     private fun pickBeos(code: Int, many: Boolean) {
@@ -3382,27 +3403,27 @@ class EmulatorActivity : Activity() {
         val temp = java.io.File(beosDir, "adding.img")
         val copied = java.util.concurrent.atomic.AtomicLong()
         var step = 0
-        beosWork("Making BeOS's hard disk", { if (step == 0) "Copying: ${copied.get() / 1_000_000} MB" else "Building: ${Native.beosProgress()}%" }, {
+        beosWork("Making $pcSystem's hard disk", { if (step == 0) "Copying: ${copied.get() / 1_000_000} MB" else "Building: ${Native.beosProgress()}%" }, {
             try {
                 BeosImport.copyDisc(this, uris.map { it to nameOfUri(it) }, temp, copied)
                 step = 1
                 val fresh = java.io.File(beosDir, "beos.new")
-                Native.beosDisk(temp.absolutePath, fresh.absolutePath, beosBoot.absolutePath, 2000)
+                (if (bsd) Native.freebsdDisk(temp.absolutePath, fresh.absolutePath) else Native.beosDisk(temp.absolutePath, fresh.absolutePath, beosBoot.absolutePath, 2000))
                     ?: if (fresh.renameTo(beosHd)) null else "No room on the phone"
             } finally { temp.delete() }
         }) {
             synchronized(coreLock) {
-                Native.mediaInsert(handle, 0, beosBoot.absolutePath)
+                if (!bsd) Native.mediaInsert(handle, 0, beosBoot.absolutePath)
                 Native.mediaInsert(handle, 2, beosHd.absolutePath)
             }
-            Toast.makeText(this, "BeOS is starting", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "$pcSystem is starting", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun addBeosFiles(uris: List<android.net.Uri>) {
         val dir = java.io.File(beosDir, "put")
         val copied = java.util.concurrent.atomic.AtomicLong()
-        beosWork("Putting files into BeOS", { "Copying: ${copied.get() / 1_000_000} MB" }, {
+        beosWork(if (bsd) "Putting the files on a CD" else "Putting files into BeOS", { "Copying: ${copied.get() / 1_000_000} MB" }, {
             dir.deleteRecursively(); dir.mkdirs()
             for (u in uris) BeosImport.copyFile(this, u, java.io.File(dir, TownsDisks.clean(nameOfUri(u))), copied)
             val err = synchronized(coreLock) { Native.mediaInsert(handle, 4, dir.absolutePath) }
@@ -3410,7 +3431,7 @@ class EmulatorActivity : Activity() {
             err
         }) {
             beos?.discIn = true
-            Toast.makeText(this, "BeOS is unpacking them into the Games folder on its desktop", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, if (bsd) "The CD is in. Type mount /cdrom, then ls /cdrom" else "BeOS is unpacking them into the Games folder on its desktop", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -3425,7 +3446,7 @@ class EmulatorActivity : Activity() {
             synchronized(coreLock) { Native.mediaInsert(handle, 3, to.absolutePath) }
         }) {
             beos?.discIn = true
-            Toast.makeText(this, "The CD is in. In BeOS: hold a finger on the desktop, then Mount.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, if (bsd) "The CD is in. Type mount /cdrom, then ls /cdrom" else "The CD is in. In BeOS: hold a finger on the desktop, then Mount.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -4511,7 +4532,7 @@ class EmulatorActivity : Activity() {
                 c64?.indicators = Native.mediaActivity(handle)
                 elk?.activity = Native.mediaActivity(handle)
                 home?.let { v -> val a = Native.mediaActivity(handle); v.activity = if (homeBoots) (a and 3) shl 2 else if (homeVice) (a and 1 shl 2) or (a shr 1 and 1) or ((a shr 8 and 1023) / 10 shl 8) else if (v.look.isCpc || v.look.hasMouse) (a shr 30 and 1) or (a shr 29 and 1 shl 2) else a }
-                if (retro != null || home?.look == HomeLook.ATARI_ST || classic != null || cd32 != null || cdi != null || msx2 != null || ardu != null) picBits = Native.mediaActivity(handle)
+                if (retro != null || home?.look == HomeLook.ATARI_ST || classic != null || cd32 != null || cdi != null || msx2 != null || ardu != null || gameBoy != null) picBits = Native.mediaActivity(handle)
                 // MSX games change between 50 and 60 pictures a second
                 if (msx2 != null && picTurn++ % 30 == 0) refresh = Native.videoInfo(handle)[2] / 1000.0
                 beos?.let { v ->
@@ -4536,6 +4557,7 @@ class EmulatorActivity : Activity() {
             else if (c64 != null) c64?.updateFrame(pixels)
             else if (cpmPc != null) cpmPc?.updateFrame(pixels)
             else if (gear != null) gear?.updateFrame(pixels)
+            else if (gameBoy != null) gameBoy?.updateFrame(pixels, picBits and 2047, picBits shr 11 and 1023)
             else if (ardu != null) ardu?.updateFrame(pixels, picBits)
             else if (palm != null) palm?.updateFrame(pixels)
             else if (retro != null) retro?.let { v ->
@@ -4591,6 +4613,7 @@ class EmulatorActivity : Activity() {
             else if (uboard != null) uboard?.updateFrame(pixels)
             else tv.updateFrame(pixels)
             if (beos != null) { picture?.use(beosW, beosH); secondPicture?.use(beosW, beosH) }
+            if (gameBoy != null && picBits != 0) { val w = picBits and 2047; val h = picBits shr 11 and 1023; picture?.use(w, h); secondPicture?.use(w, h) }
             picture?.updateFrame(pixels)
             secondPicture?.updateFrame(pixels)
             if (track != null && n > 0 && !ff) {
@@ -5392,6 +5415,19 @@ class EmulatorActivity : Activity() {
                     .show()
             }
         }
+        if (gameBoy != null) {
+            if (machine.id == "gameboy") {
+                val on = listOf("a Game Boy", "a Super Game Boy, with borders and colours where the game has them", "a Game Boy Color", "a Game Boy Advance"); val key = "gb_on_${cartFile?.name}"; val now = prefs.getInt(key, 0)
+                items += "Played on: ${on[now].substringBefore(',')}... (restarts)" to { townsMenu("Play this game on", on.mapIndexed { i, n -> (if (i == now) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt(key, i).apply(); recreate() } }) }
+                val shades = listOf("green", "the Pocket's grey", "lit in blue-green", "black and white"); val sh = prefs.getInt("gb_shades", 0)
+                if (now == 0) items += "Screen: ${shades[sh]}..." to { townsMenu("Screen", shades.mapIndexed { i, n -> (if (i == sh) "● " else "") + n.replaceFirstChar { it.uppercase() } to { prefs.edit().putInt("gb_shades", i).apply(); synchronized(coreLock) { Native.setOption(handle, 1, i) }; Unit } }) }
+            }
+            fun flip(key: String, option: Int, on: String, off: String) { val n = prefs.getInt(key, 0); items += (if (n == 1) on else off) to { prefs.edit().putInt(key, 1 - n).apply(); synchronized(coreLock) { Native.setOption(handle, option, 1 - n) }; Unit } }
+            flip("${machine.id}_ghost", 2, "Moving things leave a trail, as on the real screen (tap for a clear one)", "Screen: clear (tap for the real one's trails, which a few games blink for)")
+            if (machine.id != "gameboy") flip("${machine.id}_dull", 3, "Colours: soft, as on the real screen (tap for bright ones)", "Colours: bright (tap for the real screen's softer ones)")
+            if (machine.id == "gba") { val sun = prefs.getInt("gba_sun", 5)
+                items += "Sunlight for cartridges that feel it: ${sun * 10}%..." to { townsMenu("Sunlight", (0..10).map { i -> (if (i == sun) "● " else "") + "${i * 10}%" to { prefs.edit().putInt("gba_sun", i).apply(); synchronized(coreLock) { Native.setOption(handle, 4, i) }; Unit } }) } }
+        }
         if (gear != null) {
             val jp = prefs.getInt("gg_japan", 0)
             items += (if (jp == 1) "Console: Japanese (tap for European / American, restarts)" else "Console: European / American (tap for Japanese, restarts)") to {
@@ -5540,7 +5576,7 @@ class EmulatorActivity : Activity() {
             prefs.edit().putInt(arcadiaKey, 1 - arcadiaSwap).apply(); synchronized(coreLock) { Native.setOption(handle, 0, arcadiaSwap) }
         }
         home?.let { v ->
-            items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace")) "Games and tapes..." else if (homeLib == "dragon") "Games..." else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "sorcerer") "Cartridges and tapes..." else if (homeLib == "crvision") "Cartridges..." else if (homeLib == "vip") "Games..." else if (homeLib == "cgenie" || homeLib == "dai") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
+            items += (if (homeLib == "apple1") "Programs and tapes..." else if (homeLib in setOf("alice", "lynx", "atom", "galaxy", "jupace")) "Games and tapes..." else if (homeLib == "dragon") "Games..." else if (homeLib == "rx78" || homeLib == "aquarius" || homeLib == "exl100" || homeLib == "sorcerer") "Cartridges and tapes..." else if (homeLib == "crvision") "Cartridges..." else if (homeLib == "vip") "Games..." else if (homeLib == "cgenie" || homeLib == "dai") "Games and tapes..." else "Games and disks...") to { showHomeGames() }
             homeGame?.let { g -> items += "Start ${g.title} again" to { if (homeVice || homeNew && homeSlot(g.files[0]) == 3) playHome(g) else { homeOption(1, 1); if (homeLib == "crvision") startCreativision() } } }
             if (homeLib == "iigs") {
                 items += "Open the Control Panel (Control-Apple-Escape)" to { for (k in intArrayOf(54, 55, 53)) keyQueue.add(k or 0x100); v.postDelayed({ for (k in intArrayOf(53, 55, 54)) keyQueue.add(k) }, 120) }
@@ -5914,6 +5950,7 @@ class EmulatorActivity : Activity() {
         Skin.HH, Skin.PAD_TV -> HhView.keyBit(machine.id, code)
         Skin.APF -> ApfBits.keyBit(code)
         Skin.GAME_GEAR -> GgBits.keyBit(code)
+        Skin.GAME_BOY -> GbBits.keyBit(code)
         Skin.ARDUBOY -> ArduBits.keyBit(code)
         Skin.PALM -> palm?.keyBit(code) ?: 0
         Skin.COLECO -> ColecoBits.keyBit(code, coleco?.kind ?: 0)
@@ -6304,11 +6341,11 @@ class EmulatorActivity : Activity() {
                 return true
             }
         }
-        if ((machine.skin == Skin.GAME_GEAR || machine.skin == Skin.ARDUBOY) && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
+        if ((machine.skin == Skin.GAME_GEAR || machine.skin == Skin.GAME_BOY || machine.skin == Skin.ARDUBOY) && event.action == android.view.MotionEvent.ACTION_MOVE && event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK)) {
             val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
             val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
             val m = (if (y < -0.5f) GgBits.UP else 0) or (if (y > 0.5f) GgBits.DOWN else 0) or (if (x < -0.5f) GgBits.LEFT else 0) or (if (x > 0.5f) GgBits.RIGHT else 0)
-            if (m != stickMask) { stickMask = m; setTouch(3, m); gear?.externalMask = keyInputs or m; ardu?.externalMask = keyInputs or m }
+            if (m != stickMask) { stickMask = m; setTouch(3, m); gear?.externalMask = keyInputs or m; gameBoy?.externalMask = keyInputs or m; ardu?.externalMask = keyInputs or m }
             return true
         }
         if (machine.skin == Skin.PLAYDIA && event.action == android.view.MotionEvent.ACTION_MOVE &&
@@ -7024,6 +7061,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        gameBoy?.externalMask = keyInputs or stickMask
         ardu?.externalMask = keyInputs or stickMask
         palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask
@@ -7242,6 +7280,7 @@ class EmulatorActivity : Activity() {
         padTv?.externalMask = keyInputs or stickMask
         wide?.externalMask = keyInputs or stickMask
         gear?.externalMask = keyInputs or stickMask
+        gameBoy?.externalMask = keyInputs or stickMask
         ardu?.externalMask = keyInputs or stickMask
         palm?.externalMask = keyInputs or stickMask
         miniFc?.externalMask = keyInputs or stickMask

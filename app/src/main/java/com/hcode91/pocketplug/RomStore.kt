@@ -314,6 +314,7 @@ object RomStore {
             if (m.skin == Skin.NES && !starts("NES\u001a") && !starts("UNIF")) { rejected++; return }
             if (m.skin == Skin.MASTER_SYSTEM && (data.size < 0x2000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "gg", "nes", "md", "gen", "32x"))) { rejected++; return }
             if (m.skin == Skin.GENESIS && (data.size < 0x4000 || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sms", "gg", "nes", "32x"))) { rejected++; return }
+            if (m.skin == Skin.GAME_BOY && (data.size < (if (m.id == "gba") 0x400 else 0x4000) || name.substringAfterLast('.', "").lowercase() in setOf("txt", "nfo", "jpg", "png", "pdf", "sav", "srm", "ips", "bps", "ups", "gg", "sms", "nes") + (if (m.id == "gba") setOf("gb", "gbc") else setOf("gba")))) { rejected++; return }
             val ardu = m.skin == Skin.ARDUBOY
             if (ardu && !(data.size > 200 && (isZip(data) || data.take(64).firstOrNull { it > 32 } == ':'.code.toByte()))) { rejected++; return }
             val crc = CRC32().apply { update(data) }.value

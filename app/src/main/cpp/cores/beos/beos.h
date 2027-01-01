@@ -7,6 +7,8 @@
 //
 // Drives: 0 the start floppy, 1 any floppy, 2 the hard disk (restarts), 3 a CD (.iso, .cue, .bin ...), 4 a folder whose files go onto a CD
 // that BeOS unpacks by itself into its Games folder.
+// The same PC runs FreeBSD 4 (BeosCore(true)): its hard disk is made by cores/freebsd, it starts from it without a floppy, and the files from
+// drive 4 are on a CD for "mount /cdrom".
 // Keys: keyEvent(code) with PC set 1 scan codes, extended ones + 0x80. Inputs: bit 16 / 18 / 17 the mouse's left / right / middle button.
 // Sticks: 8 puts the pointer at a place in the picture (0..1), 9 moves the mouse, 10 turns its wheel (y), 11 sets its buttons
 // (x: 1 left, 2 right, 4 middle) in step with 8.
@@ -17,7 +19,7 @@
 
 class BeosCore : public Core {
 public:
-    BeosCore();
+    explicit BeosCore(bool freebsd = false);
     ~BeosCore() override;
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void reset() override;
@@ -43,6 +45,7 @@ public:
     static constexpr int kW = 1024, kH = 768;
 
 private:
+    const bool m_bsd;
     struct Act { int kind; float x, y; uint32_t buttons; };   // 0 go to a place, 1 the buttons
     bool start(std::string& error);
     void stop();

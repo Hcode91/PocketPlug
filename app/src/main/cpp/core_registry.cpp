@@ -112,6 +112,8 @@
 #include "cores/galaksija/galaksija.h"
 #include "cores/gamecom/gamecom.h"
 #include "cores/gamepock/gamepock.h"
+#include "cores/exelv/exelv.h"
+#include "cores/gameboy/gameboy.h"
 #include "cores/intv/intv.h"
 #include "cores/jupace/jupace.h"
 #include "cores/scv/scv.h"
@@ -1325,6 +1327,11 @@ Core* createCore(const std::string& id)
     if (id == "pc9801") return new Pc98Core(Pc98Core::PC9801);
     if (id == "nds" || id == "dsi") return new NdsCore(id == "dsi");   // Nintendo DS / DSi (melonDS)
     if (id == "fmtowns") return new FmTownsCore();
+    if (id == "freebsd") return new BeosCore(true);                     // the same PC
+    if (id == "exl100") return new ExelvCore();                         // Exelvision EXL 100
+    if (id == "gameboy") return new GameBoyCore(GameBoyCore::DMG);      // mGBA
+    if (id == "gbcolor") return new GameBoyCore(GameBoyCore::CGB);
+    if (id == "gba") return new GameBoyCore(GameBoyCore::AGB);
     if (id == "beos") return new BeosCore();
     if (id == "pc9821") return new Pc98Core(Pc98Core::PC9821);
     // Busicom 141-PF printing calculator (Intel 4004)

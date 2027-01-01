@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "cores/beos/beos_disk.h"
+#include "cores/freebsd/freebsd_disk.h"
 #include <atomic>
 #include <jni.h>
 #include <android/log.h>
@@ -342,6 +343,14 @@ Java_com_hcode91_pocketplug_Native_beosDisk(JNIEnv* env, jclass, jstring disc, j
     if (f) fclose(f);
     if (!ok) { remove(out.c_str()); return env->NewStringUTF("No room on the phone"); }
     return nullptr;
+}
+
+// FreeBSD likewise, from its second disc (cores/freebsd/freebsd_disk.h)
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_hcode91_pocketplug_Native_freebsdDisk(JNIEnv* env, jclass, jstring disc, jstring hd)
+{
+    const std::string err = freebsdDisk(jstr(env, disc), jstr(env, hd), s_beosPercent);
+    return err.empty() ? nullptr : env->NewStringUTF(err.c_str());
 }
 
 extern "C" JNIEXPORT jint JNICALL

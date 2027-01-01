@@ -44,6 +44,8 @@ object Native {
 
     /** BeOS: makes the PC's hard disk [hd] and start floppy [boot] from the user's disc image; null on success. Takes a while. */
     @JvmStatic external fun beosDisk(disc: String, hd: String, boot: String, mb: Int): String?
+    /** FreeBSD 4's second disc [disc] made into the hard disk [hd]; null, or what went wrong */
+    @JvmStatic external fun freebsdDisk(disc: String, hd: String): String?
     /** how far [beosDisk] is, in percent */
     @JvmStatic external fun beosProgress(): Int
 

@@ -307,6 +307,9 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "hex" -> if (size in 2000..90_000L && head != null && starts(0x3a, 0x31, 0x30, 0x30, 0x30, 0x30)) "cart_arduboy" else null
             "sms" -> if (size in 0x2000..(8L shl 20)) "cart_sms" else null
             "md", "gen", "smd" -> if (size in 0x8000..(16L shl 20)) "cart_genesis" else null
+            "gb" -> if (size in 0x4000..(8L shl 20)) "cart_gameboy" else null
+            "gbc", "cgb" -> if (size in 0x4000..(8L shl 20)) "cart_gbcolor" else null
+            "gba", "agb" -> if (size in 0x400..(32L shl 20)) "cart_gba" else null
             "nds", "dsi" -> if (size in 0x200..(1L shl 29)) "ds" else null
             else -> null
         }

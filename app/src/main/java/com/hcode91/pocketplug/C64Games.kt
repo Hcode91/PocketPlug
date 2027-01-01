@@ -55,6 +55,7 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "galaxy" -> setOf("gtp", "wav", "gal")
             "jupace" -> setOf("tap", "wav", "ace")
             "aquarius" -> setOf("bin", "rom", "caq", "wav")
+            "exl100" -> setOf("bin", "rom", "wav")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }

@@ -38,6 +38,7 @@ object RetroAch {
         Skin.DS -> 18
         Skin.COLECO -> 44
         Skin.GAME_GEAR -> 15
+        Skin.GAME_BOY -> when (m.id) { "gba" -> 5; "gbcolor" -> 6; else -> 4 }
         Skin.MASTER_SYSTEM -> 11
         Skin.ARDUBOY -> 71
         Skin.GENESIS -> 1

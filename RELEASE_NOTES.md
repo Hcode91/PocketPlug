@@ -1,10 +1,10 @@
-**New in 1.62.1** (everything since 1.16.0)
+**New in 1.63.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600 and 7800, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600 and 7800, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, Game Boy, Game Boy Color, Game Boy Advance, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -87,6 +87,26 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 - The Commodores before and after the C64, with their own keyboards and drives. Cartridges, tapes, disks and programs start by themselves, and you can save to disks of your own. Run on VICE.
 - Need MAME's c16p.zip, plus4p.zip, pet2001n.zip, pet4016.zip and pet8032.zip; for disks c1541.zip or c1551.zip, and c4040.zip and c8050.zip for the PETs.
 - Tested on a PC: 16 cartridges, 4 disks and a tape on the Plus/4, 7 tapes and some 17 disks on the PETs. The PET 4032 is drawn after photos of the other two.
+
+**Nintendo Game Boy** (1989)**, Game Boy Color** (1998) **and Game Boy Advance** (2001)
+
+- They run on mGBA and need nothing but your cartridge dumps (.gb, .gbc, .gba or .bin, also zipped). The boot ROMs of MAME's gameboy.zip, gbcolor.zip and gba.zip are optional.
+- Batteries are kept, with the clocks of cartridges that have one. The Game Boy's screen in four shades; the menu plays its games on a Super Game Boy, Game Boy Color or Game Boy Advance instead.
+- RetroAchievements in casual (softcore) mode. Unlocks haven't been tested yet.
+- Tested on a PC: of MAME's 1,110 Game Boy cartridges 1,105 start. The other five are cheat devices and unlicensed boards. The Color was tried with Game Boy games and the Advance with test programs only. The Game Boy Camera's lens, tilting and rumbling aren't there.
+
+**FreeBSD 4.11** (2005)
+
+- The free Unix on the same Pentium PC as BeOS: the classic text games (Rogue, Hack, Larn, Adventure, Trek and others), a C compiler and the manual. It starts and signs in by itself.
+- Needs its own free disc 2 for PCs, 4.11-RELEASE-i386-disc2.iso, from archive.freebsd.org. PocketPlug makes the hard disk from it, which takes about 400 MB. 64-bit phones only.
+- Tested on a PC, not on a phone yet. No graphical desktop, no network.
+
+**Exelvision EXL 100** (1984)
+
+- The French home computer with the wireless keyboard and joysticks, and its speech. Cartridges start by themselves, tapes load and start with the ExelBASIC cartridge, and programs are saved to a tape of your own.
+- Needs MAME's exl100.zip. Tested on a PC with its cartridges; two player games haven't been tried. Its successor, the Exeltel, isn't included: no good copy of its second processor's ROM is known.
+
+The skins of these were drawn without photos and will be corrected.
 
 **Mattel Intellivision** (1979)**, Intellivision II** (1982) **and the Entertainment Computer System** (1983)
 
@@ -445,6 +465,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.62.1.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.63.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.
