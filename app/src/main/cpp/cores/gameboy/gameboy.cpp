@@ -6,10 +6,13 @@
 #include "../../third_party/libretro_api/pp_retro.h"
 #include <algorithm>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 
 extern "C" const PpRetro* pp_mgba_api(void);
 extern "C" void pp_mgba_boot_api(const void* data, size_t size);
 extern "C" const uint8_t* pp_mgba_memory_api(int which, size_t* size);
+extern "C" int pp_mgba_card_api(const void* data, size_t size);
 
 GameBoyCore::GameBoyCore(Kind kind) : RetroHost(pp_mgba_api(), kind == DMG ? 256 : kind == CGB ? 160 : 240, kind == DMG ? 224 : kind == CGB ? 144 : 160), m_kind(kind)
 {
@@ -83,6 +86,22 @@ void GameBoyCore::setOption(int id, int value)
     if (id == 3) set("mgba_color_correction", value ? "Auto" : "OFF");
     if (id == 4) set("mgba_solar_sensor_level", std::to_string(std::clamp(value, 0, 10)));
 }
+
+bool GameBoyCore::mediaInsert(int drive, const std::string& path, std::string& error)
+{
+    if (drive != 5) return RetroHost::mediaInsert(drive, path, error);
+    const int waiting = mine() ? pp_mgba_card_api(nullptr, 0) : -1;
+    if (waiting < 0) { error = "Cards are for the e-Reader cartridge."; return false; }
+    if (path.empty()) { pp_mgba_card_api(nullptr, 1); return true; }
+    std::ifstream f(path, std::ios::binary); std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), {});
+    if (d.size() == 2911 || d.size() == 1871) d.push_back(0);           // (a few dumps end one byte early)
+    static const size_t SIZES[] = { 1308, 1344, 1872, 2076, 2112, 2912 };
+    if (std::find(std::begin(SIZES), std::end(SIZES), d.size()) == std::end(SIZES)) { error = "Not a card's dotcode (.raw, .bin)"; return false; }
+    if (waiting >= 16) { error = "Sixteen cards are waiting already."; return false; }
+    pp_mgba_card_api(d.data(), d.size());
+    return true;
+}
+int GameBoyCore::mediaActivity() { return RetroHost::mediaActivity() | (m_kind == AGB && mine() && pp_mgba_card_api(nullptr, 0) > 0 ? 1 << 29 : 0); }
 
 // RetroAchievements' maps. Advance: its 32 KB, its 256 KB, the cartridge's. The others: the processor's own addresses, then the Color's
 // banks 2-7 at 10000 and the rest of the cartridge's memory at 16000

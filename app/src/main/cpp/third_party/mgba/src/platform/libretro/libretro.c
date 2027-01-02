@@ -24,6 +24,7 @@
 #include <mgba/gba/core.h>
 #include <mgba/gba/interface.h>
 #include <mgba/internal/gba/gba.h>
+#include <mgba/internal/gba/cart/ereader.h>
 #endif
 #include <mgba-util/memory.h>
 #include <mgba-util/vfs.h>
@@ -2590,6 +2591,32 @@ void pp_mgba_boot(const void* data, size_t size) {
 	if (ppBootSize) {
 		memcpy(ppBoot, data, size);
 	}
+}
+
+// a dotcode for the e-Reader, read when it next looks for one (no data: takes back what's waiting); returns how many wait, -1 = no e-Reader
+int pp_mgba_card(const void* data, size_t size) {
+	if (!core || core->platform(core) != mPLATFORM_GBA) {
+		return -1;
+	}
+	struct GBA* gba = core->board;
+	struct GBACartridge* cart = (struct GBACartridge*) gba->memory.rom;
+	if (!cart || memcmp(&cart->id, "PSA", 3)) {
+		return -1;
+	}
+	int i, n = 0;
+	if (data && size) {
+		GBACartEReaderQueueCard(gba, data, size);
+	}
+	for (i = 0; i < EREADER_CARDS_MAX; ++i) {
+		struct EReaderCard* card = &gba->memory.ereader.cards[i];
+		if (!data && size) {
+			free(card->data);
+			card->data = NULL;
+			card->size = 0;
+		}
+		n += card->data != NULL;
+	}
+	return n;
 }
 
 const uint8_t* pp_mgba_memory(int which, size_t* size) {

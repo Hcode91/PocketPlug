@@ -13,11 +13,12 @@ import kotlin.math.hypot
 
 /**
  * The Atari Lynx, the first handheld with a colour screen, and the Milton Bradley Microvision, the first with cartridges: both drawn
- * without photos and without the makers' names.
+ * after photos, without the makers' names.
  *
- * The Lynx: a wide dark grey case, its cross on the left, A and B on the right, Option 1, Pause and Option 2 between. Upright the picture is
- * on top. Games that were held upright bring a picture of 102 x 160. The Microvision: a tall case with the screen on top, the cartridge's
- * face with its twelve keys under it (those a game doesn't use are dim) and the knob at the bottom; sideways the knob is on the left, the keys on the right.
+ * The Lynx: a long dark grey case with round ends, the cross in its black ring on the left, three small keys in a column beside the screen,
+ * and on the right B and A twice, above and below the loudspeaker, for holding it either way up. Upright the picture is on top. Games that
+ * were held upright bring a picture of 102 x 160. The Microvision: tall and tan between two black ends, the screen on top, the blue keys
+ * under it (those a game doesn't use are only outlined) and the knob on the black end below; sideways the knob is on the left, the keys on the right.
  *
  * Bits as in cores/atarilynx/atarilynx.h and cores/microvision/microvision.h.
  */
@@ -58,7 +59,7 @@ class CartHandheldView(ctx: Context, val lynx: Boolean, private val fw: Int, pri
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
     private val body = RectF(); private val glass = RectF(); private val screen = RectF(); private val strip = RectF(); private val face = RectF()
     private var dx = 0f; private var dy = 0f; private var dr = 0f; private var br = 0f
-    private val a = PointF(); private val b = PointF(); private val small = Array(3) { RectF() }; private val keys = Array(12) { RectF() }
+    private val a = PointF(); private val b = PointF(); private val a2 = PointF(); private val b2 = PointF(); private val holes = RectF(); private var column = false; private val small = Array(3) { RectF() }; private val keys = Array(12) { RectF() }
     private val held = HashMap<Int, Int>(); private var mask = 0
     private var turn = 0f; private var from = 0f; private var start = 0f
 
@@ -72,7 +73,7 @@ class CartHandheldView(ctx: Context, val lynx: Boolean, private val fw: Int, pri
     private fun fitPicture() { val e = minOf(glass.width(), glass.height()) * 0.05f; val r = pw.toFloat() / ph; val h = minOf(glass.height() - e * 2, (glass.width() - e * 2) / r); val w = h * r; screen.set(glass.centerX() - w / 2, glass.centerY() - h / 2, glass.centerX() + w / 2, glass.centerY() + h / 2) }
 
     override fun onSizeChanged(vw: Int, vh: Int, ow: Int, oh: Int) {
-        letGo()
+        letGo(); a2.set(-1e6f, 0f); b2.set(-1e6f, 0f); holes.setEmpty(); column = false
         val w = vw.toFloat(); val h = vh.toFloat(); val g = minOf(w, h) * 0.015f; body.set(g, g, w - g, h - g); val up = h > w * 1.1f
         if (lynx) {
             fun smalls(l: Float, r: Float, y: Float, kh: Float) { val s = (r - l) / 3; for ((i, q) in small.withIndex()) q.set(l + s * i + s * 0.1f, y, l + s * (i + 1) - s * 0.1f, y + kh) }
@@ -81,12 +82,16 @@ class CartHandheldView(ctx: Context, val lynx: Boolean, private val fw: Int, pri
                 val gh = minOf(h * 0.44f, w * 0.72f); val t = strip.bottom + w * 0.03f; glass.set(w * 0.05f, t, w * 0.95f, t + gh)
                 val room = h - g - glass.bottom; val kh = minOf(room * 0.11f, w * 0.1f); smalls(w * 0.14f, w * 0.86f, glass.bottom + room * 0.07f, kh)
                 val at = small[0].bottom + kh * 0.4f; val free = h - g - at; dr = minOf(w * 0.23f, free * 0.38f); dx = w * 0.28f; dy = at + free * 0.47f
-                br = minOf(w * 0.095f, free * 0.16f); a.set(w * 0.84f, dy - br * 0.85f); b.set(w * 0.62f, dy + br * 0.85f)
+                br = minOf(w * 0.095f, free * 0.16f); a.set(w * 0.86f, dy - br * 0.35f); b.set(w * 0.63f, dy + br * 0.35f)
+                holes.set(w * 0.34f, h - g - free * 0.13f, w * 0.66f, h - g - free * 0.04f)
             } else {
-                strip.set(w * 0.34f, g * 1.8f, w * 0.66f, g * 1.8f + h * 0.07f)
-                val s = minOf(w * 0.215f, h * 0.52f); val t = strip.bottom + h * 0.02f; val kh = h * 0.09f; glass.set(s, t, w - s, h - g - kh * 1.55f)
-                smalls(w / 2 - h * 0.45f, w / 2 + h * 0.45f, glass.bottom + kh * 0.28f, kh)
-                dr = minOf(s * 0.42f, h * 0.28f); dx = s * 0.52f; dy = h * 0.52f; br = minOf(s * 0.2f, h * 0.13f); a.set(w - s * 0.34f, dy - br * 1.25f); b.set(w - s * 0.62f, dy + br * 1.25f)
+                // the three keys stand in a column right of the screen, the buttons in two pairs
+                strip.set(w * 0.34f, g * 1.8f, w * 0.66f, g * 1.8f + h * 0.07f); column = true
+                val s = minOf(w * 0.215f, h * 0.52f); val t = strip.bottom + h * 0.025f; val cw = minOf(w * 0.085f, h * 0.17f); glass.set(s, t, w - s - cw - g, h - g * 3f)
+                val kh = h * 0.085f; for ((i, q) in small.withIndex()) { val y = glass.top + glass.height() * (0.24f + 0.29f * i); q.set(glass.right + g * 1.2f, y - kh / 2, glass.right + g * 1.2f + cw, y + kh / 2) }
+                dr = minOf(s * 0.42f, h * 0.28f); dx = s * 0.52f; dy = h * 0.44f
+                val l = small[0].right + g; val room = w - g * 2f - l; br = minOf(room * 0.235f, h * 0.115f); val x1 = l + room * 0.25f; val x2 = l + room * 0.76f
+                b.set(x1, h * 0.25f); a.set(x2, h * 0.25f + br * 0.15f); b2.set(x1, h * 0.79f); a2.set(x2, h * 0.79f - br * 0.15f); holes.set(l + room * 0.12f, h * 0.25f + br * 1.6f, w - g * 2f - room * 0.1f, h * 0.79f - br * 1.6f)
             }
         } else {
             fun twelve(r: RectF) { val kw = r.width() / 3; val kh = r.height() / 4; for ((i, k) in keys.withIndex()) k.set(r.left + kw * (i % 3) + kw * 0.07f, r.top + kh * (i / 3) + kh * 0.09f, r.left + kw * (i % 3 + 1) - kw * 0.07f, r.top + kh * (i / 3 + 1) - kh * 0.09f) }
@@ -124,46 +129,54 @@ class CartHandheldView(ctx: Context, val lynx: Boolean, private val fw: Int, pri
     }
 
     private fun drawLynx(cv: Canvas, m: Float, on: Int) {
-        slab(cv, body, m * 0.09f, c(0xFF5A5C61), c(0xFF36383C))
-        line.color = 0x30FFFFFF; line.strokeWidth = maxOf(1f, m * 0.005f); cv.drawRoundRect(RectF(body).apply { inset(m * 0.012f, m * 0.012f) }, m * 0.08f, m * 0.08f, line)
-        // ribs to hold it by, at both ends
-        if (width > height) for (i in 0..5) for (x in floatArrayOf(body.left + m * (0.03f + 0.014f * i), body.right - m * (0.03f + 0.014f * i))) { line.color = 0x40000000; line.strokeWidth = m * 0.005f; cv.drawLine(x, body.top + m * 0.2f, x, body.bottom - m * 0.2f, line) }
-        slab(cv, glass, m * 0.03f, c(0xFF17181A), c(0xFF0C0C0E))
-        paint.color = c(0xFF2A2B2F); cv.drawCircle(dx, dy, dr * 1.1f, paint)
-        slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(0xFF3C3E43), c(0xFF1E1F22))
+        slab(cv, body, m * (if (column) 0.3f else 0.12f), c(0xFF68696C), c(0xFF454649))
+        line.color = 0x30FFFFFF; line.strokeWidth = maxOf(1f, m * 0.005f); cv.drawRoundRect(RectF(body).apply { inset(m * 0.012f, m * 0.012f) }, m * (if (column) 0.288f else 0.108f), m * (if (column) 0.288f else 0.108f), line)
+        // the raised plate round the screen and its four screws; the loudspeaker's holes
+        val plate = RectF(glass.left - m * 0.03f, glass.top - m * 0.03f, if (column) small[0].right + m * 0.012f else glass.right + m * 0.03f, if (column) glass.bottom + m * 0.03f else small[0].bottom + m * 0.03f)
+        slab(cv, plate, m * 0.01f, c(0xFF626366), c(0xFF505154)); line.color = 0x50000000; line.strokeWidth = m * 0.003f; cv.drawRoundRect(plate, m * 0.01f, m * 0.01f, line)
+        if (!holes.isEmpty) { paint.color = c(0xFF222326); val d = m * 0.019f; val nx = (holes.width() / d).toInt(); val ny = (holes.height() / d).toInt(); for (i in 0..nx) for (k in 0..ny) cv.drawCircle(holes.left + holes.width() * i / maxOf(1, nx), holes.top + holes.height() * k / maxOf(1, ny), m * 0.0045f, paint) }
+        slab(cv, glass, m * 0.006f, c(0xFF0E0E10), c(0xFF060607))
+        paint.color = c(0xFF1C1B1C); cv.drawCircle(dx, dy, dr * 1.14f, paint)
+        slab(cv, RectF(dx - dr, dy - dr, dx + dr, dy + dr), dr, c(0xFF232427), c(0xFF0C0D0E))
         for (n in 0..3) {
             val bit = intArrayOf(1, 8, 2, 4)[n]; val h = on and bit != 0; cv.save(); cv.rotate(90f * n, dx, dy)
-            slab(cv, RectF(dx - dr * 0.3f, dy - dr * 0.94f, dx + dr * 0.3f, dy), dr * 0.08f, c(if (h) 0xFFE8B84A else 0xFF56585E), c(if (h) 0xFFC79A2A else 0xFF44464B))
+            slab(cv, RectF(dx - dr * 0.3f, dy - dr * 0.94f, dx + dr * 0.3f, dy), dr * 0.08f, c(if (h) 0xFFE8B84A else 0xFF3A3B3F), c(if (h) 0xFFC79A2A else 0xFF1C1D20))
             paint.color = 0x90FFFFFF.toInt(); cv.drawPath(Path().apply { moveTo(dx, dy - dr * 0.82f); lineTo(dx - dr * 0.14f, dy - dr * 0.58f); lineTo(dx + dr * 0.14f, dy - dr * 0.58f); close() }, paint); cv.restore()
         }
-        paint.color = c(0xFF4A4C51); cv.drawRect(dx - dr * 0.28f, dy - dr * 0.28f, dx + dr * 0.28f, dy + dr * 0.28f, paint)
-        for ((p, q) in listOf(a to ("A" to 16), b to ("B" to 32))) {
+        paint.color = c(0xFF2A2B2E); cv.drawRect(dx - dr * 0.28f, dy - dr * 0.28f, dx + dr * 0.28f, dy + dr * 0.28f, paint)
+        for ((p, q) in listOf(a to ("A" to 16), b to ("B" to 32), a2 to ("A" to 16), b2 to ("B" to 32))) {
+            if (p.x < 0) continue
             val h = on and q.second != 0; paint.color = c(0xFF2A2B2F); cv.drawCircle(p.x, p.y, br * 1.13f, paint)
-            paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, c(if (h) 0xFFFFE08A else 0xFF6C6F76), c(if (h) 0xFFC79A2A else 0xFF2E3034), Shader.TileMode.CLAMP); cv.drawCircle(p.x, p.y, br, paint); paint.shader = null
-            text.color = c(if (h) 0xFF22221E else 0xFFF2F2F2); fit(cv, q.first, p.x, p.y, br, br * 0.9f)
+            paint.shader = RadialGradient(p.x - br * 0.3f, p.y - br * 0.4f, br * 1.5f, c(if (h) 0xFFFFE08A else 0xFF4A4B4F), c(if (h) 0xFFC79A2A else 0xFF08080A), Shader.TileMode.CLAMP); cv.drawCircle(p.x, p.y, br, paint); paint.shader = null
+            text.color = c(if (h) 0xFF22221E else 0xFFF09A22); fit(cv, q.first, p.x, p.y, br, br * 0.9f)
         }
         for ((i, r) in small.withIndex()) {
             val h = on and intArrayOf(64, 256, 128)[i] != 0; val rad = r.height() * 0.4f; paint.color = c(0xFF2A2B2F); cv.drawRoundRect(RectF(r).apply { inset(-r.height() * 0.08f, -r.height() * 0.08f) }, rad, rad, paint)
-            slab(cv, r, rad, c(if (h) 0xFFFFE08A else if (i == 1) 0xFFE0882E else 0xFF6C6F76), c(if (h) 0xFFC79A2A else if (i == 1) 0xFFA85A12 else 0xFF44464B)); text.color = c(if (h) 0xFF22221E else 0xFFFFFFFF); fit(cv, listOf("OPTION 1", "PAUSE", "OPTION 2")[i], r.centerX(), r.centerY(), r.width() * 0.88f, r.height() * 0.42f)
+            slab(cv, r, rad, c(if (h) 0xFFFFE08A else 0xFF3E3F42), c(if (h) 0xFFC79A2A else 0xFF1E1F22)); text.color = c(if (h) 0xFF22221E else 0xFFF09A22); fit(cv, listOf("OPTION 1", "PAUSE", "OPTION 2")[i], r.centerX(), r.centerY(), r.width() * 0.88f, r.height() * 0.42f)
         }
     }
 
     private fun drawMicrovision(cv: Canvas, m: Float, on: Int) {
-        slab(cv, body, m * 0.05f, c(0xFF4A443E), c(0xFF2B2723))
-        line.color = c(0xFFB9B2A4); line.strokeWidth = m * 0.008f; cv.drawRoundRect(RectF(body).apply { inset(m * 0.018f, m * 0.018f) }, m * 0.04f, m * 0.04f, line)
-        slab(cv, RectF(glass).apply { inset(-m * 0.014f, -m * 0.014f) }, m * 0.015f, c(0xFF161514), c(0xFF201E1C)); paint.color = c(0xFFAEB3A4); cv.drawRect(glass, paint)
-        // the cartridge's face, in two colours of its own
-        slab(cv, face, m * 0.02f, c(0xFFE9E2D0), c(0xFFCFC6AE)); paint.color = c(0xFFC8552E); cv.drawRect(face.left, face.top + face.height() * 0.012f, face.right, face.top + face.height() * 0.03f, paint); cv.drawRect(face.left, face.bottom - face.height() * 0.03f, face.right, face.bottom - face.height() * 0.012f, paint)
+        slab(cv, body, m * 0.045f, c(0xFFC8AA8A), c(0xFFA88A6A)); val up = height > width * 1.1f
+        // the black ends: over the screen, and where the knob is
+        cv.save(); cv.clipPath(Path().apply { addRoundRect(body, m * 0.045f, m * 0.045f, Path.Direction.CW) }); paint.color = c(0xFF2A231E)
+        if (up) { cv.drawRect(body.left, body.top, body.right, strip.bottom + height * 0.006f, paint); cv.drawRect(body.left, dy - dr * 1.3f, body.right, body.bottom, paint) } else { cv.drawRect(body.left, body.top, glass.left - m * 0.06f, body.bottom, paint); cv.drawRect(body.right - m * 0.02f, body.top, body.right, body.bottom, paint) }
+        cv.restore()
+        // the cartridge's plate, a little sunk, and the window with its blue, red, orange and yellow edge
+        line.color = 0x50503820; line.strokeWidth = m * 0.004f; cv.drawRoundRect(face, m * 0.02f, m * 0.02f, line)
+        slab(cv, RectF(glass).apply { inset(-m * 0.03f, -m * 0.03f) }, m * 0.03f, c(0xFF8E7052), c(0xFFD6BA9A)); paint.color = c(0xFFEDE8DC); cv.drawRoundRect(RectF(glass).apply { inset(-m * 0.014f, -m * 0.014f) }, m * 0.016f, m * 0.016f, paint)
+        val e = glass.width() * 0.035f; for ((n, k) in longArrayOf(0xFF2456A8, 0xFFD8432E, 0xFFEE8A2E, 0xFFF2C83A).withIndex()) { paint.color = c(k); val t = glass.bottom - glass.height() * (if (n == 0) 0.55f else 0.55f + 0.1f * n); val q = if (n == 0) glass.bottom else t + glass.height() * 0.1f; cv.drawRect(glass.left, t, glass.left + e, q, paint); cv.drawRect(glass.right - e, t, glass.right, q, paint) }
+        paint.color = c(0xFF2456A8); cv.drawRect(glass.left, glass.bottom - e, glass.right, glass.bottom, paint); paint.color = c(0xFFAEB3A4); cv.drawRect(RectF(glass).apply { inset(e, e) }, paint)
         val has = state shr 16 and 0xfff
         for ((i, k) in keys.withIndex()) {
             val h = on and (1 shl i) != 0; val there = has == 0 || has shr i and 1 != 0; val r = minOf(k.width(), k.height()) * 0.12f
             if (!there) { line.color = 0x30302820; line.strokeWidth = m * 0.004f; cv.drawRoundRect(k, r, r, line); continue }
-            slab(cv, k, r, c(if (h) 0xFFFFE08A else 0xFF3E5C86), c(if (h) 0xFFC79A2A else 0xFF27406A)); line.color = 0x50FFFFFF; line.strokeWidth = m * 0.003f; cv.drawRoundRect(RectF(k).apply { inset(r * 0.5f, r * 0.5f) }, r, r, line)
+            slab(cv, k, r, c(if (h) 0xFFFFE08A else 0xFF3E78C8), c(if (h) 0xFFC79A2A else 0xFF1F4E98)); line.color = 0x50FFFFFF; line.strokeWidth = m * 0.003f; cv.drawRoundRect(RectF(k).apply { inset(r * 0.5f, r * 0.5f) }, r, r, line)
             text.color = c(if (h) 0xFF22221E else 0xFFFFFFFF); fit(cv, "${i + 1}", k.centerX(), k.centerY(), k.width() * 0.7f, minOf(k.height(), k.width()) * 0.5f)
         }
         // the knob, as far round as the game has it
-        val live = usesKnob || state == 0; paint.color = c(0xFF1A1816); cv.drawCircle(dx, dy, dr * 1.1f, paint)
-        paint.shader = RadialGradient(dx - dr * 0.3f, dy - dr * 0.4f, dr * 1.6f, c(if (live) 0xFF8E8A82 else 0xFF57534C), c(0xFF35322D), Shader.TileMode.CLAMP); cv.drawCircle(dx, dy, dr, paint); paint.shader = null
+        val live = usesKnob || state == 0; paint.color = c(0xFF120E0B); cv.drawCircle(dx, dy, dr * 1.1f, paint)
+        paint.shader = RadialGradient(dx - dr * 0.3f, dy - dr * 0.4f, dr * 1.6f, c(if (live) 0xFF5A504A else 0xFF3A332E), c(0xFF17120F), Shader.TileMode.CLAMP); cv.drawCircle(dx, dy, dr, paint); paint.shader = null
         cv.save(); cv.rotate(((state shr 8 and 255) / 255f - 0.5f) * 270f, dx, dy)
         for (i in 0..23) { cv.save(); cv.rotate(15f * i, dx, dy); line.color = 0x60000000; line.strokeWidth = dr * 0.04f; cv.drawLine(dx, dy - dr * 0.97f, dx, dy - dr * 0.82f, line); cv.restore() }
         paint.color = c(if (live) 0xFFF2EDE0 else 0xFF8A857A); cv.drawRoundRect(RectF(dx - dr * 0.05f, dy - dr * 0.78f, dx + dr * 0.05f, dy - dr * 0.35f), dr * 0.05f, dr * 0.05f, paint); cv.restore()
@@ -173,7 +186,7 @@ class CartHandheldView(ctx: Context, val lynx: Boolean, private val fw: Int, pri
         val ax = x - dx; val ay = y - dy; val d = hypot(ax, ay)
         if (lynx) {
             if (d < dr * 1.3f) return if (d < dr * 0.15f) 0 else (if (abs(ax) > d * 0.38f) (if (ax > 0) 8 else 4) else 0) or (if (abs(ay) > d * 0.38f) (if (ay > 0) 2 else 1) else 0)
-            val p = hypot(x - a.x, y - a.y); val q = hypot(x - b.x, y - b.y)
+            val p = minOf(hypot(x - a.x, y - a.y), hypot(x - a2.x, y - a2.y)); val q = minOf(hypot(x - b.x, y - b.y), hypot(x - b2.x, y - b2.y))
             if (minOf(p, q) < br * 1.45f) return if (abs(p - q) < br * 0.3f) 48 else if (p < q) 16 else 32
             val i = small.indexOfFirst { it.around(x, y, it.height() * 0.2f) }
             return if (i >= 0) intArrayOf(64, 256, 128)[i] else 0

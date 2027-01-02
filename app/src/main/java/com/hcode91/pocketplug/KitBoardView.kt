@@ -25,8 +25,9 @@ import kotlin.math.min
  *    left, three long black chips, a gold plate of addresses, the six digits
  *    behind red plastic and the black pad of 23 keys with its switch.
  *
- *  - "tk80": NEC's 1976 training board - green, eight red digits and a pad of 25
- *    keys, white ones for the digits. Drawn without a photo.
+ *  - "tk80": NEC's 1976 training board after a photo - dark green, three chips
+ *    with windows, eight red digits, 16 green keys and nine orange ones, the
+ *    blue connector at the front.
  *
  * The core's frame is a status block: [d * 8 + segment] = brightness of
  * segment a-g / dp of digit d (MAME's digit numbering). Keys go back as
@@ -93,8 +94,8 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
     }
     private fun tkKeys() = ArrayList<Key>().apply {
         val xs = floatArrayOf(1120f, 1290f, 1460f, 1630f, 1800f)
-        val rows = listOf(listOf("C" to 12, "D" to 13, "E" to 14, "F" to 15, "RESET" to 24), listOf("8" to 8, "9" to 9, "A" to 10, "B" to 11, "RUN" to 16), listOf("4" to 4, "5" to 5, "6" to 6, "7" to 7, "RET" to 17),
-            listOf("0" to 0, "1" to 1, "2" to 2, "3" to 3, "ADRS SET" to 18), listOf("READ DECR" to 19, "READ INCR" to 20, "WRITE INCR" to 21, "STORE DATA" to 22, "LOAD DATA" to 23))
+        val rows = listOf(listOf("RET" to 17, "RUN" to 16, "STORE DATA" to 22, "LOAD DATA" to 23, "RESET" to 24), listOf("C" to 12, "D" to 13, "E" to 14, "F" to 15, "ADRS SET" to 18), listOf("8" to 8, "9" to 9, "A" to 10, "B" to 11, "READ INCR" to 20),
+            listOf("4" to 4, "5" to 5, "6" to 6, "7" to 7, "READ DECR" to 19), listOf("0" to 0, "1" to 1, "2" to 2, "3" to 3, "WRITE INCR" to 21))
         for ((r, row) in rows.withIndex()) for ((i, k) in row.withIndex()) add(Key(xs[i], 520f + 165f * r, k.first, k.second))
     }
     /** a real keyboard's key as a bit, or 0 */
@@ -421,22 +422,32 @@ class KitBoardView(ctx: Context, private val style: String) : View(ctx), SkinPic
     }
 
     private fun drawTk(c: Canvas) {
-        paint.color = 0xFF1F6B4A.toInt(); c.drawRoundRect(rect(60f, 60f, 1985f, 1305f), 12f * sc, 12f * sc, paint)
-        stroke.color = 0xFF2E8660.toInt(); stroke.strokeWidth = 5f * sc
-        for (i in 0 until 36) { val y = 110f + i * 32f; val x = 200f + 100f * (i * 3 % 7); c.drawLine(X(90f), Y(y), X(x), Y(y), stroke); c.drawLine(X(x), Y(y), X(x + 50f), Y(y + 32f), stroke) }
-        chip(c, 160f, 130f, 720f, 240f, "8080A", 0xFF3A3634); chip(c, 160f, 320f, 400f, 385f, "8224"); chip(c, 460f, 320f, 720f, 385f, "8228"); chip(c, 160f, 470f, 720f, 570f, "8255")
-        for (i in 0..2) chip(c, 160f + 200f * i, 660f, 320f + 200f * i, 730f, "ROM"); for (i in 0..7) chip(c, 160f + 150f * (i % 4), 820f + 110f * (i / 4), 285f + 150f * (i % 4), 870f + 110f * (i / 4), "RAM")
-        for (i in 0..3) chip(c, 800f, 470f + 120f * i, 960f, 520f + 120f * i, "")
-        paint.color = 0xFFC8CACB.toInt(); c.drawRoundRect(rect(800f, 130f, 920f, 220f), 12f * sc, 12f * sc, paint); paint.color = 0xFFD8B04A.toInt(); for (i in 0..24) c.drawRect(rect(150f + i * 26f, 1180f, 164f + i * 26f, 1240f), paint)
-        // eight digits, in twos
-        paint.color = 0xFF140404.toInt(); c.drawRoundRect(rect(1030f, 120f, 1900f, 340f), 8f * sc, 8f * sc, paint)
-        for (d in 0 until 8) digit(c, d, 1050f + d * 102f + (if (d >= 4) 22f else 0f), 145f, 90f, 170f, 12f)
-        paint.color = 0xFF2A2C2E.toInt(); c.drawRoundRect(rect(1025f, 425f, 1895f, 1275f), 14f * sc, 14f * sc, paint)
+        // the blue connector with its pins, and the dark board
+        paint.color = 0xFFC9A64A.toInt(); for (i in 0..39) c.drawRect(rect(130f + i * 21f, 1270f, 138f + i * 21f, 1350f), paint)
+        paint.color = 0xFF2E86B8.toInt(); c.drawRect(rect(90f, 1190f, 1000f, 1285f), paint)
+        paint.color = 0xFF143F33.toInt(); c.drawRoundRect(rect(60f, 60f, 1985f, 1205f), 8f * sc, 8f * sc, paint); c.drawRect(rect(1005f, 1100f, 1985f, 1305f), paint)
+        stroke.color = 0xFF1F5C4A.toInt(); stroke.strokeWidth = 5f * sc
+        for (i in 0 until 33) { val y = 100f + i * 32f; val x = 200f + 100f * (i * 3 % 7); c.drawLine(X(90f), Y(y), X(x), Y(y), stroke); c.drawLine(X(x), Y(y), X(x + 50f), Y(y + 32f), stroke); c.drawLine(X(x + 50f), Y(y + 32f), X(980f), Y(y + 32f), stroke) }
+        // chips that stand upright; the three with a round window hold the monitor
+        fun up(x: Float, y: Float, w: Float, h: Float, pale: Boolean) {
+            paint.color = 0xFFC9CCCF.toInt(); var q = y + 8f; while (q < y + h - 10f) { c.drawRect(rect(x - 9f, q, x + w + 9f, q + 9f), paint); q += 24f }
+            paint.color = if (pale) 0xFFEDEAE2.toInt() else 0xFF1B1C1E.toInt(); c.drawRoundRect(rect(x, y, x + w, y + h), 5f * sc, 5f * sc, paint)
+            if (pale) { paint.color = 0xFF9A948A.toInt(); c.drawCircle(X(x + w / 2), Y(y + h / 2), w * 0.28f * sc, paint); paint.color = 0xFF4A4650.toInt(); c.drawCircle(X(x + w / 2), Y(y + h / 2), w * 0.2f * sc, paint) }
+        }
+        for (i in 0..2) up(130f + 150f * i, 110f, 100f, 190f, true); for (i in 0..3) up(620f + 95f * i, 120f, 56f, 160f, false); for (i in 0..8) up(130f + 92f * i, 400f, 54f, 170f, false)
+        up(330f, 650f, 100f, 420f, true); chip(c, 480f, 660f, 690f, 740f, ""); chip(c, 730f, 660f, 970f, 740f, ""); for (i in 0..3) up(140f + 300f * (i / 2) + 80f * (i % 2) + (if (i > 1) 90f else 0f), 680f + (if (i > 1) 140f else 0f), 50f, 130f, false)
+        paint.color = 0xFFB9BDB4.toInt(); c.drawRect(rect(760f, 850f, 980f, 1060f), paint); paint.color = 0xFF6A7068.toInt(); for (a in 0..12) for (b in 0..12) c.drawCircle(X(772f + a * 16.3f), Y(862f + b * 15.5f), 3f * sc, paint)
+        for (i in 0..1) { paint.color = 0xFFC6C8CA.toInt(); c.drawCircle(X(110f), Y(900f + 110f * i), 30f * sc, paint); paint.color = 0xFF5A5C5E.toInt(); c.drawCircle(X(110f), Y(900f + 110f * i), 14f * sc, paint) }
+        for (i in 0..13) { val x = 1060f + 60f * i; paint.color = 0xFFC9A878.toInt(); c.drawRoundRect(rect(x, 352f, x + 18f, 398f), 7f * sc, 7f * sc, paint); paint.color = 0xFF8A3A1E.toInt(); c.drawRect(rect(x, 368f, x + 18f, 375f), paint) }
+        for ((x, y) in listOf(100f to 90f, 1950f to 90f, 1950f to 1275f)) { paint.color = 0xFFC9CCCF.toInt(); c.drawCircle(X(x), Y(y), 18f * sc, paint) }
+        // eight digits, four and four
+        for (d in 0 until 8) { val l = 1040f + d * 102f + (if (d >= 4) 40f else 0f); paint.color = 0xFF2A0706.toInt(); c.drawRect(rect(l, 130f, l + 96f, 325f), paint); digit(c, d, l + 3f, 145f, 90f, 165f, 12f) }
+        paint.color = 0xFFC9CBC8.toInt(); c.drawRoundRect(rect(1025f, 425f, 1895f, 1275f), 8f * sc, 8f * sc, paint)
         for (k in keys) {
             val down = keyMask and (1 shl k.bit) != 0; val r = rect(k.cx - 72f, k.cy - 68f, k.cx + 72f, k.cy + 68f); val hex = k.bit < 16
-            paint.color = 0xFF101113.toInt(); c.drawRoundRect(RectF(r).apply { offset(0f, 7f * sc) }, 12f * sc, 12f * sc, paint); if (down) r.offset(0f, 5f * sc)
-            paint.color = if (down) 0xFFE5C65A.toInt() else if (hex) 0xFFF0EEE6.toInt() else if (k.bit == 24) 0xFFC8342A.toInt() else 0xFF6B7F92.toInt(); c.drawRoundRect(r, 12f * sc, 12f * sc, paint)
-            text.color = if (down || hex) 0xFF22221E.toInt() else Color.WHITE; text.isFakeBoldText = true
+            paint.color = 0xFF2A2C2E.toInt(); c.drawRoundRect(RectF(r).apply { inset(-6f * sc, -6f * sc) }, 8f * sc, 8f * sc, paint); if (down) r.offset(0f, 5f * sc)
+            paint.color = if (down) 0xFFE5C65A.toInt() else if (hex) 0xFF2E9A78.toInt() else 0xFFE88A3A.toInt(); c.drawRoundRect(r, 12f * sc, 12f * sc, paint)
+            text.color = if (down) 0xFF22221E.toInt() else Color.WHITE; text.isFakeBoldText = true
             val w = k.label.split(' '); text.textSize = (if (hex) 72f else if (w.size > 1) 36f else 40f) * sc
             if (w.size > 1) { c.drawText(w[0], X(k.cx), Y(k.cy - 8f), text); c.drawText(w[1], X(k.cx), Y(k.cy + 36f), text) } else c.drawText(k.label, X(k.cx), Y(k.cy + (if (hex) 26f else 14f)), text)
             text.isFakeBoldText = false

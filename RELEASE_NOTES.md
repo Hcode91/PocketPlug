@@ -1,4 +1,4 @@
-**New in 1.70.0** (everything since 1.16.0)
+**New in 1.70.1** (everything since 1.16.0)
 
 The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx and Hugo, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Hewlett-Packard HP-85 and HP-86B, the IBM 5100 and 5110, the Interact Model One, the Atari Jaguar, Java phone games, the Atari Lynx, the Microvision, the National JR-100 and JR-200, the Memotech MTX512, the Meritum I, three Microbees, the Microtan 65, the Mitsubishi Multi 8, the Nascom 1 and 2, the NEC TK-80 and TK-80BS, the KIM-1, the Laser 200 and VZ-200, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
@@ -173,7 +173,7 @@ These are drawn after photos, all but the Laser 200. Fixed on the way: a Z80 ins
 
 - The training board with eight red digits, and the computer it became: three BASICs, kana, tapes. Need MAME's tk80.zip and tk80bs.zip.
 
-All of these are drawn without photos.
+These are drawn after photos, all but the JR-100 and JR-200.
 
 **Hewlett-Packard HP 48SX** (1990)**, HP 48GX** (1993)**, HP 49G** (1999)
 
@@ -204,6 +204,7 @@ All of these are drawn without photos.
 - They run on mGBA and need nothing but your cartridge dumps (.gb, .gbc, .gba or .bin, also zipped). The boot ROMs of MAME's gameboy.zip, gbcolor.zip and gba.zip are optional.
 - Batteries are kept, with the clocks of cartridges that have one. The Game Boy's screen in four shades; the menu plays its games on a Super Game Boy, Game Boy Color or Game Boy Advance instead.
 - The Game Boy Advance can look like the original or like the folding Game Boy Advance SP: switch in the menu, even while you play. On the SP the light button changes between bright and soft colours.
+- The e-Reader cartridge can read cards: "Swipe a card..." in its menu, with .raw and .bin dotcodes, also a zip of thousands, sorted by series and searchable. New and not yet tried with the real e-Reader cartridge: 3,997 strips were read by the scanner on a PC. Cards that belong to another game needed a link cable between two consoles, which isn't there.
 - RetroAchievements in casual (softcore) mode. Unlocks haven't been tested yet.
 - Tested on a PC: of MAME's 1,110 Game Boy cartridges 1,105 start. The other five are cheat devices and unlicensed boards. The Color was tried with Game Boy games and the Advance with test programs only. The Game Boy Camera's lens, tilting and rumbling aren't there.
 
@@ -575,6 +576,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.70.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.70.1.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

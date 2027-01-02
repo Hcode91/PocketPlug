@@ -7,7 +7,8 @@
 // Inputs: up 0, down 1, left 2, right 3, B 4, A 5, SELECT 6, START 7, L 8, R 9.
 // Options: 0 (Game Boy) what it's played on: 0 a Game Boy, 1 Super Game Boy, 2 Game Boy Color, 3 Game Boy Advance; starts again.
 //   1 colours of the Game Boy's screen: 0 green, 1 Pocket, 2 Light, 3 grey. 2: 1 = the slow screen's ghosting. 3: 1 = a colour screen's own
-//   dull colours. 4: how bright the sun is, 0-10 (Boktai). Media 0: the cartridge's battery, with its clock.
+//   dull colours. 4: how bright the sun is, 0-10 (Boktai). Media 0: the cartridge's battery, with its clock; 5: a card's dotcode
+//   (.raw .bin) for the e-Reader cartridge, up to 16 wait their turn, an empty path takes them back. mediaActivity: 1 << 29 = cards are waiting.
 #pragma once
 #include "../../common/retrohost.h"
 
@@ -18,6 +19,8 @@ public:
     bool load(const std::vector<RomFile>& roms, std::string& error) override;
     void setOption(int id, int value) override;
     void memory(std::vector<MemRegion>& out) override;
+    bool mediaInsert(int drive, const std::string& path, std::string& error) override;
+    int mediaActivity() override;
 
 protected:
     int16_t input(unsigned port, unsigned device, unsigned index, unsigned id) override;

@@ -2840,6 +2840,49 @@ class EmulatorActivity : Activity() {
 
     // ---- Alice, Apple I, ABC 80, Amstrad PCW ----
     private val PICK_HOME = 94
+    // ---- the Game Boy Advance's e-Reader ----
+    private val PICK_ECARD = 95
+    private val eCards by lazy { ECards(java.io.File(filesDir, "ecards")) }
+    private val isEReader by lazy { machine.id == "gba" && ECards.isEReader(cartFile) }
+    /** every strip waits its turn: the e-Reader takes one each time it looks for a card */
+    private fun swipe(c: ECards.Card) {
+        val err = synchronized(coreLock) { Native.mediaInsert(handle, 5, ""); c.files.take(16).firstNotNullOfOrNull { Native.mediaInsert(handle, 5, it.absolutePath) } }
+        Toast.makeText(this, err ?: if (c.files.size > 1) "${c.files.size} cards are ready: the e-Reader takes one after the other when it asks for them" else "The card is ready: the e-Reader takes it when it asks for one", Toast.LENGTH_LONG).show()
+    }
+    private fun showECards(find: String = "") {
+        val all = eCards.list(); val items = ArrayList<Pair<String, () -> Unit>>()
+        fun line(c: ECards.Card, cut: String = "") = c.title.removePrefix(cut).removePrefix(" - ") + (if (c.files.size > 1) "  (${c.files.size} cards)" else "") to { swipe(c) }
+        if (find.isNotEmpty()) { townsMenu("\"$find\"", all.filter { it.title.contains(find, true) }.take(400).map { line(it) }); return }
+        items += "Add cards (.raw .bin .zip)..." to {
+            paused = true
+            startActivityForResult(android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(android.content.Intent.CATEGORY_OPENABLE); type = "*/*"; putExtra(android.content.Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }, PICK_ECARD)
+        }
+        if (all.size > 20) items += "Find a card..." to {
+            paused = true
+            val e = android.widget.EditText(this).apply { setSingleLine() }
+            AlertDialog.Builder(this).setTitle("Find").setView(e).setPositiveButton("Find") { _, _ -> paused = false; e.text.toString().trim().let { if (it.isNotEmpty()) showECards(it) } }
+                .setNegativeButton("Cancel") { _, _ -> paused = false }.setOnCancelListener { paused = false }.show()
+        }
+        if (all.size <= 20) items += all.map { line(it) }
+        else for ((s, l) in all.groupBy { ECards.series(it.title) }.toSortedMap(String.CASE_INSENSITIVE_ORDER)) items += "$s (${l.size})..." to { townsMenu(s, l.map { line(it, if (s == "Others") "" else s) }) }
+        townsMenu("Swipe which card?", items)
+    }
+    private fun addECards(uris: List<android.net.Uri>) {
+        paused = true
+        val dlg = AlertDialog.Builder(this).setTitle("Adding cards...").setMessage("Copying").setCancelable(false).show()
+        Thread {
+            var n = 0
+            val res = runCatching { for (u in uris) contentResolver.openInputStream(u)?.use { s -> val had = n; n += eCards.add(nameOfUri(u), s) { k -> runOnUiThread { if (dlg.isShowing) dlg.setMessage("${had + k} cards") } } } }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                dlg.dismiss(); paused = false
+                Toast.makeText(this, if (n > 0) "$n cards added" else res.exceptionOrNull()?.let { "Couldn't add that: ${it.message}" } ?: "No cards in there: the e-Reader takes .raw and .bin dotcodes", Toast.LENGTH_LONG).show()
+                if (n > 0) showECards()
+            }
+        }.start()
+    }
     private val homeLib by lazy { HomeLook.of(machine.id).library }
     private val homeGames by lazy { C64Games.home(homeLib, GameLibrary.diskDir(this, homeLib)) }
     private var homeGame: C64Games.Game? = null
@@ -4300,6 +4343,11 @@ class EmulatorActivity : Activity() {
             if (resultCode == RESULT_OK && u.isNotEmpty()) addPalm(u) else paused = false
             return
         }
+        if (requestCode == PICK_ECARD) {
+            val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
+            if (resultCode == RESULT_OK && u.isNotEmpty()) addECards(u) else paused = false
+            return
+        }
         if (requestCode == PICK_HOME) {
             val u = data?.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(data?.data)
             if (resultCode == RESULT_OK && u.isNotEmpty()) addHome(u) else paused = false
@@ -5541,6 +5589,10 @@ class EmulatorActivity : Activity() {
             if (machine.id != "gameboy") flip("${machine.id}_dull", 3, "Colours: soft, as on the real screen (tap for bright ones)", "Colours: bright (tap for the real screen's softer ones)")
             if (machine.id == "gba") { val sp = prefs.getInt("gba_sp", 0)
                 items += (if (sp == 1) "Looks like: the Game Boy Advance SP (tap for the original)" else "Looks like: the original Game Boy Advance (tap for the SP)") to { prefs.edit().putInt("gba_sp", 1 - sp).apply(); SkinPreview.cacheFile(this, machine).delete(); gameBoy?.kind = if (sp == 1) GameBoyView.ADVANCE else GameBoyView.SP }
+                if (isEReader) {
+                    items.add(0, "Swipe a card..." to { showECards() })
+                    if (picBits and (1 shl 29) != 0) items.add(1, "Take back the cards that are waiting" to { synchronized(coreLock) { Native.mediaInsert(handle, 5, "") }; Unit })
+                }
                 val sun = prefs.getInt("gba_sun", 5)
                 items += "Sunlight for cartridges that feel it: ${sun * 10}%..." to { townsMenu("Sunlight", (0..10).map { i -> (if (i == sun) "● " else "") + "${i * 10}%" to { prefs.edit().putInt("gba_sun", i).apply(); synchronized(coreLock) { Native.setOption(handle, 4, i) }; Unit } }) } }
         }
