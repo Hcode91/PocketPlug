@@ -657,7 +657,7 @@ void _eReaderWriteControl0(struct GBACartEReader* ereader, uint8_t value) {
 	}
 	ereader->registerControl0 = control;
 	if (!EReaderControl0IsScan(oldControl) && EReaderControl0IsScan(control)) {
-		if (ereader->scanX > 0) {
+		if (ereader->scanX >= 4050 || (ereader->scanX > 0 && !ereader->dots)) { // PocketPlug: a card whose scan was broken off is still there
 			_eReaderScanCard(ereader);
 		}
 		ereader->scanX = 0;

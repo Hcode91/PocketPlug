@@ -2847,11 +2847,11 @@ class EmulatorActivity : Activity() {
     /** every strip waits its turn: the e-Reader takes one each time it looks for a card */
     private fun swipe(c: ECards.Card) {
         val err = synchronized(coreLock) { Native.mediaInsert(handle, 5, ""); c.files.take(16).firstNotNullOfOrNull { Native.mediaInsert(handle, 5, it.absolutePath) } }
-        Toast.makeText(this, err ?: if (c.files.size > 1) "${c.files.size} cards are ready: the e-Reader takes one after the other when it asks for them" else "The card is ready: the e-Reader takes it when it asks for one", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, err ?: if (c.files.size > 1) "${c.files.size} strips are ready: choose Scan Card, then press A for each of them (B on the first Japanese e-Reader)" else "The card is ready: choose Scan Card in the e-Reader", Toast.LENGTH_LONG).show()
     }
     private fun showECards(find: String = "") {
         val all = eCards.list(); val items = ArrayList<Pair<String, () -> Unit>>()
-        fun line(c: ECards.Card, cut: String = "") = c.title.removePrefix(cut).removePrefix(" - ") + (if (c.files.size > 1) "  (${c.files.size} cards)" else "") to { swipe(c) }
+        fun line(c: ECards.Card, cut: String = "") = c.title.removePrefix(cut).removePrefix(" - ") + (if (c.files.size > 1) "  (${c.files.size} strips)" else "") to { swipe(c) }
         if (find.isNotEmpty()) { townsMenu("\"$find\"", all.filter { it.title.contains(find, true) }.take(400).map { line(it) }); return }
         items += "Add cards (.raw .bin .zip)..." to {
             paused = true

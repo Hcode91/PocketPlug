@@ -1684,7 +1684,7 @@ real one). The sound switch mutes; tap the top band for the menu.
 - Add cartridges (`.gb`, `.gbc`, `.gba`, `.bin`), also in a `.zip` or as MAME keeps them. The strip over the picture opens the menu.
 - Game Boy: *Played on* in the menu changes the console for one game. A Super Game Boy adds borders and colours where the game has them.
 - The Game Boy Advance can look like the original or like the folding Game Boy Advance SP (menu, "Looks like"). The SP's light button changes between bright and soft colours.
-- With the e-Reader cartridge (also the Japanese Card e-Reader and Card e-Reader+) the menu has "Swipe a card...". "Add cards" takes the strips' dotcodes (`.raw`, `.bin`), also a `.zip` full of zips; they are sorted by series, can be searched, and the strips of one program are swiped in order. Choose "Scan Card" in the e-Reader, then a card in the menu. Cards made for another game (Animal Crossing, Super Mario Advance 4, Battle Network) needed a second console and a link cable, which isn't there.
+- With the e-Reader cartridge (also the Japanese Card e-Reader and Card e-Reader+) the menu has "Swipe a card...". "Add cards" takes the strips' dotcodes (`.raw`, `.bin`), also a `.zip` full of zips; they are sorted by series, can be searched, and the strips of one program are swiped in order. Pick the card first, then choose "Scan Card" in the e-Reader: with nothing waiting it gives a read error after a second or two. For each further strip press A (B on the first Japanese model). The e-Reader can keep one program, which is saved with the cartridge. Cards made for another game (Animal Crossing, Super Mario Advance 4, Battle Network) needed a second console and a link cable, which isn't there.
 
 ### FreeBSD 4.11
 

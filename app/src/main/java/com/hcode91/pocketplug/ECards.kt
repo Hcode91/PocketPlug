@@ -12,11 +12,11 @@ class ECards(private val dir: File) {
     companion object {
         private val SIZES = setOf(1308, 1344, 1871, 1872, 2076, 2111, 2112, 2911, 2912)
         private val PART = Regex(" \\((?:Card|Strip|Part) (\\d+)\\)", RegexOption.IGNORE_CASE)
-        fun isEReader(rom: File?): Boolean = runCatching { rom!!.inputStream().use { s -> val b = ByteArray(0xb0); var n = 0; while (n < b.size) { val r = s.read(b, n, b.size - n); if (r <= 0) break; n += r }; n == b.size && String(b, 0xac, 4, Charsets.US_ASCII).startsWith("PSA") } }.getOrDefault(false)
+        fun isEReader(rom: File?): Boolean = runCatching { rom!!.inputStream().use { s -> val b = ByteArray(0xb0); var n = 0; while (n < b.size) { val r = s.read(b, n, b.size - n); if (r <= 0) break; n += r }; n == b.size && String(b, 0xac, 4, Charsets.US_ASCII) in setOf("PSAE", "PSAJ", "PEAJ") } }.getOrDefault(false)
         /** what a card belongs to: "NES-e", "Pokemon-e TCG - Aquapolis" */
         fun series(title: String) = title.split(" - ").let { p -> if (p.size < 2) "Others" else if (p.size > 2) p[0] + " - " + p[1] else p[0] }
         fun group(names: List<String>): List<Pair<String, List<String>>> =
-            names.groupBy { it.substringBeforeLast('.').replace(PART, "") }.map { (t, l) -> t to l.sortedBy { PART.find(it)?.groupValues?.get(1)?.toInt() ?: 0 } }.sortedBy { it.first.lowercase() }
+            names.groupBy { it.substringBeforeLast('.').replace(PART, "") }.map { (t, l) -> t to l.sortedBy { PART.findAll(it).fold(0) { a, m -> a * 100 + m.groupValues[1].toInt() } } }.sortedBy { it.first.lowercase() }
     }
 
     fun list(): List<Card> = group(dir.list()?.filter { !it.startsWith(".") }.orEmpty()).map { (t, l) -> Card(t, l.map { File(dir, it) }) }

@@ -1278,7 +1278,11 @@ static void _doDeferredSetup(void) {
 
 	if (!core->loadSave(core, save)) {
 		save->close(save);
+	}	// PocketPlug: the reset before this put the e-Reader's calibration into memory that the save has just replaced
+	if (core->platform(core) == mPLATFORM_GBA && ((struct GBA*) core->board)->memory.hw.devices & HW_EREADER) {
+		GBACartEReaderInit(&((struct GBA*) core->board)->memory.ereader);
 	}
+
 	deferredSetup = false;
 }
 
@@ -2599,8 +2603,7 @@ int pp_mgba_card(const void* data, size_t size) {
 		return -1;
 	}
 	struct GBA* gba = core->board;
-	struct GBACartridge* cart = (struct GBACartridge*) gba->memory.rom;
-	if (!cart || memcmp(&cart->id, "PSA", 3)) {
+	if (!(gba->memory.hw.devices & HW_EREADER)) {
 		return -1;
 	}
 	int i, n = 0;
