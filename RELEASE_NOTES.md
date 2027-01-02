@@ -1,10 +1,10 @@
-**New in 1.69.0** (everything since 1.16.0)
+**New in 1.70.0** (everything since 1.16.0)
 
-The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx and Hugo, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Hewlett-Packard HP-85 and HP-86B, the IBM 5100 and 5110, the Interact Model One, the Atari Jaguar, Java phone games, the KIM-1, the Laser 200 and VZ-200, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
+The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO network of the 1970s on its own mainframe, a telnet terminal for online text games, the Commodore 64 and 128, a CP/M computer that needs no ROMs, four Palm OS handhelds, the Amstrad CPC 464 and 6128, the Amiga CD32, the Apple IIGS, the Atari 2600, 5200, 7800 and ST, the Acorn Atom, the Camputers Lynx, the Bandai RX-78 Gundam, the Casio PV-1000, the Philips CD-i, the Fairchild Channel F, the Commodore CDTV, the Commodore 16, Plus/4 and three PETs, the Colour Genie, the Compucolor II, the COSMAC VIP, the CreatiVision, the DAI, the digiBLAST, the Enterprise 64 and 128, the Game Boy, Game Boy Color and Game Boy Advance, FreeBSD 4 on a Pentium PC, interactive fiction for Glulx and Hugo, the GamePark GP32, the Heathkit H8, H88, H89 and H11, three Hewlett-Packard calculators, the Hewlett-Packard HP-85 and HP-86B, the IBM 5100 and 5110, the Interact Model One, the Atari Jaguar, Java phone games, the Atari Lynx, the Microvision, the National JR-100 and JR-200, the Memotech MTX512, the Meritum I, three Microbees, the Microtan 65, the Mitsubishi Multi 8, the Nascom 1 and 2, the NEC TK-80 and TK-80BS, the KIM-1, the Laser 200 and VZ-200, the Exelvision EXL 100, the Intellivision, the Super Cassette Vision, the Dragon 32 and 64, the Fujitsu FM-7 and FM77AV, the Jupiter Ace, the Aquarius, the Exidy Sorcerer, the Galaksija, the Game.com, the Game Pocket Computer, the Arcadia 2001, the Alice 32 and 90, the Apple I, the ABC 80, two Amstrad PCWs, the Arduboy and Arduboy FX, the Master System, the Genesis, the NES, three MSX computers, the Game Gear, the Acorn Electron, the ColecoVision, two more cartridge consoles, a hundred and sixty more machines, Digimon pets, a camera sword and eight dance mats among them, light-gun and racket controls, missing sound restored on older machines, and a save-state fix.
 
 **RetroAchievements: one sign-in for every machine**
 
-- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600, 7800 and Jaguar, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, Game Boy, Game Boy Color, Game Boy Advance, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
+- The 🏆 button at the top of the main screen signs you in once, for the Atari 2600, 7800, Jaguar and Lynx, the Channel F, the Amstrad CPC, the Arcadia 2001, the VC 4000 family, the Arduboy, Master System, Genesis, Game Gear, Game Boy, Game Boy Color, Game Boy Advance, NES, DS, DSi, ColecoVision, MSX and Apple II. It shows who is signed in, and signs out everywhere.
 - Starting a game without a connection no longer loses the sign-in. It's tried again while you play, and the game's achievements come in by themselves.
 
 **Nintendo DS** (2004) **and Nintendo DSi** (2008)
@@ -132,9 +132,48 @@ The Nintendo DS and DSi, the Fujitsu FM TOWNS, BeOS 5 on its own PC, the PLATO n
 **Laser 200** (1983) **and Dick Smith VZ-200** (1984)
 
 - Tapes (.wav, .cas) and memory pictures (.vz) start by themselves, two joysticks, saves tapes. The Laser 200 needs MAME's laser200.zip, the VZ-200 laser210.zip.
-- Tested on a PC: 15 tapes start on the Laser 200. The VZ-200 is untested: its system files weren't at hand.
+- Tested on a PC: 15 tapes start on each.
 
-These nine are drawn without photos. Fixed on the way: a Z80 instruction that wrote to memory where it should only look, in the home computers that share this Z80.
+These are drawn after photos, all but the Laser 200. Fixed on the way: a Z80 instruction that wrote to memory where it should only look, in the home computers that share this Z80.
+
+**Atari Lynx** (1989)
+
+- The first handheld with a colour screen. Games that were held upright stand up by themselves, games keep what they save, save states, RetroAchievements, upright and sideways layouts. Needs no files: just add games (.lnx, .lyx, .bin). Runs on Handy.
+- Tested on a PC: 93 cartridges start.
+
+**Milton Bradley Microvision** (1979)
+
+- The first handheld with cartridges: 16 x 16 dots, twelve keys, a knob that turns under a finger or a gamepad's stick. Needs no files. All 16 cartridges tried run.
+
+**National JR-100 and JR-200, Panasonic JR-100U and JR-200U** (1981 to 1983)
+
+- Matsushita's home computers. Tapes (.wav, .prg, .cjr) load and start by themselves, joysticks, saves tapes. Need MAME's jr100.zip, jr200.zip, jr200u.zip. Tested on a PC with tapes of their own; no game has been tried yet.
+
+**Memotech MTX512** (1983)
+
+- Tapes (.wav, .mtx, .run) start by themselves, two joysticks, saves tapes. Needs MAME's mtx512.zip. 43 of the 44 tapes tried start.
+
+**Meritum I, Model 1 and Model 2** (1983, 1985)
+
+- Poland's TRS-80, with the TRS-80 Model I's tapes (.cas) and programs (.cmd). Need MAME's meritum1.zip, the Model 2 meritum2.zip as well.
+
+**Microbee 16k Standard, 32k IC and Premium PC85** (1982 to 1986)
+
+- Australia's own computer, with its programs in ROM. Tapes (.wav, .tap) and memory pictures (.mwb, .bee, .com, .bin), saves tapes. Need MAME's mbee.zip, mbeeic.zip, mbeeppc.zip. No disks; no game has been tried yet.
+
+**Tangerine Microtan 65** (1979)**, Mitsubishi Multi 8** (1983)
+
+- Tapes load and start by themselves, the Microtan's memory pictures (.m65, .dmp) go straight on. Need MAME's mt65.zip and tanbus_tanex.zip, and multi8.zip. Tested with tapes of their own; no game has been tried yet.
+
+**Nascom 1** (1978) **and Nascom 2** (1979)
+
+- Listings (.nas) and tapes (.wav), and on the Nascom 2 NAS-DOS disks (.dsk) in two drives and the colour graphics of the Advanced Video Controller. Need MAME's nascom1.zip, nascom2.zip and for disks nascom_socket.zip. Six disks tried, with Asteroids in colour among them. CP/M disks don't work yet.
+
+**NEC TK-80** (1976) **and TK-80BS** (1977)
+
+- The training board with eight red digits, and the computer it became: three BASICs, kana, tapes. Need MAME's tk80.zip and tk80bs.zip.
+
+All of these are drawn without photos.
 
 **Hewlett-Packard HP 48SX** (1990)**, HP 48GX** (1993)**, HP 49G** (1999)
 
@@ -536,6 +575,6 @@ All of these have achievements except the FM TOWNS, BeOS, the e-karas, four of t
 
 - The Chiikawa Camera's sounds were played almost three times too fast. They now play at their own speed.
 
-**Install:** download `PocketPlug-1.69.0.apk` below; it installs over earlier versions and keeps your files and saves.
+**Install:** download `PocketPlug-1.70.0.apk` below; it installs over earlier versions and keeps your files and saves.
 
 PocketPlug includes no makers' ROMs, BIOS files or games: you supply your own (see the README). Free software under the GNU GPL. PocketPlug isn't connected with or endorsed by the makers of any of these machines; their names are only used to say what it runs.

@@ -41,6 +41,7 @@ object RetroAch {
         Skin.GAME_BOY -> when (m.id) { "gp32" -> 0; "gba" -> 5; "gbcolor" -> 6; else -> 4 }
         Skin.MASTER_SYSTEM -> 11
         Skin.ARDUBOY -> 71
+        Skin.CART_HANDHELD -> if (m.id == "atarilynx") 13 else 0
         Skin.GENESIS -> 1
         Skin.NES -> 7
         Skin.MSX_HOME -> 29

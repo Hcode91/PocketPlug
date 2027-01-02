@@ -132,8 +132,10 @@ class PhoneView(ctx: Context, private val screen: View?, private var gameW: Int,
     override fun onDraw(c: Canvas) {
         c.drawColor(0xFF0D0E11.toInt())
         if (!keysElsewhere || screen == null) {
-            paint.shader = LinearGradient(body.left, body.top, body.right, body.bottom, 0xFF5B6270.toInt(), 0xFF2A2E37.toInt(), Shader.TileMode.CLAMP)
+            paint.shader = LinearGradient(body.left, body.top, body.right, body.bottom, 0xFF1FA39C.toInt(), 0xFF0B625F.toInt(), Shader.TileMode.CLAMP)
             val r = min(body.width(), body.height()) * 0.06f; c.drawRoundRect(body, r, r, paint); paint.shader = null
+            // (the teal case after a photo, with a lighter edge)
+            paint.style = Paint.Style.STROKE; paint.color = 0x50FFFFFF; paint.strokeWidth = r * 0.07f; c.drawRoundRect(RectF(body).apply { inset(r * 0.14f, r * 0.14f) }, r * 0.9f, r * 0.9f, paint); paint.style = Paint.Style.FILL
         }
         if (screen != null) { paint.color = Color.BLACK; val m = min(width, height) * 0.008f; c.drawRoundRect(RectF(own.left - m, own.top - m, own.right + m, own.bottom + m), m * 2, m * 2, paint) }
         if (!name.isEmpty) {
@@ -156,9 +158,9 @@ class PhoneView(ctx: Context, private val screen: View?, private var gameW: Int,
         for (k in keys) {
             if (over && !covered(k.rect)) continue
             val on = (down[k.code] ?: 0) > 0; val r = k.rect
-            paint.color = 0xFF14161B.toInt(); c.drawRoundRect(RectF(r.left - 2, r.top - 2, r.right + 2, r.bottom + 3), round, round, paint)
-            paint.color = if (on) 0xFF8FB7F0.toInt() else when (k.tint) { 1 -> 0xFF24633B.toInt(); 2 -> 0xFF7A2A2C.toInt(); else -> 0xFFC9CED8.toInt() }; c.drawRoundRect(r, round, round, paint)
-            text.color = if (k.tint > 0) Color.WHITE else 0xFF1B1F28.toInt(); text.isFakeBoldText = true
+            paint.color = 0xFF07413F.toInt(); c.drawRoundRect(RectF(r.left - 2, r.top - 2, r.right + 2, r.bottom + 3), round, round, paint)
+            paint.color = if (on) 0xFF8FB7F0.toInt() else when (k.tint) { 1 -> 0xFF24633B.toInt(); 2 -> 0xFF7A2A2C.toInt(); else -> if (k.code in 35..57) 0xFF15857F.toInt() else 0xFFD3D7DA.toInt() }; c.drawRoundRect(r, round, round, paint)
+            text.color = if (k.tint > 0 || k.code in 35..57 && !on) Color.WHITE else 0xFF1B1F28.toInt(); text.isFakeBoldText = true
             if (k.small.isEmpty()) { text.textSize = min(r.height() * 0.44f, r.width() * (if (k.label.length > 1) 0.27f else 0.5f)); c.drawText(k.label, r.centerX(), r.centerY() + text.textSize * 0.36f, text) }
             else {
                 val s = min(r.height() * 0.56f, r.width() * 0.34f); text.textSize = s; c.drawText(k.label, r.centerX() - r.width() * 0.17f, r.centerY() + s * 0.36f, text)

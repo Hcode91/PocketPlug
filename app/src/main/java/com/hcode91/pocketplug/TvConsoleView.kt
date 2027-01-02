@@ -258,12 +258,17 @@ class TvConsoleView(ctx: Context, val look: ConsoleLook, private val fw: Int, pr
                 for (i in 0..11) { val x = q.left + kw * (i % 6); val y = q.top + kh * (i / 6); cv.drawRect(RectF(x + kw * 0.16f, y + kh * 0.2f, x + kw * 0.84f, y + kh * 0.8f), paint) }
             }
             ConsoleLook.JAGUAR -> {
-                // the round hump in the middle where the cartridge stands, its red light, the two sockets in front
-                cv.save(); cv.clipRect(box); paint.color = 0x60000000; cv.drawOval(RectF(box.left + w * 0.1f, box.top - h * 0.5f, box.left + w * 0.65f, box.top + h * 1.02f), paint); paint.color = Color.BLACK
-                paint.shader = LinearGradient(0f, box.top, 0f, box.top + h, c(0xFF3C3D42), c(0xFF1A1B1E), Shader.TileMode.CLAMP); cv.drawOval(RectF(box.left + w * 0.105f, box.top - h * 0.5f, box.left + w * 0.645f, box.top + h * 0.98f), paint); paint.shader = null; cv.restore()
-                line.color = 0x50000000; line.strokeWidth = maxOf(1f, h * 0.012f); for (i in 0..5) cv.drawLine(box.left + w * 0.68f, low.top + low.height() * (0.1f + 0.12f * i), low.right, low.top + low.height() * (0.1f + 0.12f * i), line)
-                paint.color = c(0xFFE8202A); cv.drawCircle(box.left + w * 0.375f, low.top + low.height() * 0.3f, h * 0.022f, paint)
-                for (i in 0..1) { paint.color = c(0xFF060608); cv.drawRoundRect(RectF(box.left + w * (0.27f + 0.12f * i), box.bottom - h * 0.13f, box.left + w * (0.36f + 0.12f * i), box.bottom - h * 0.05f), rad * 0.3f, rad * 0.3f, paint) }
+                // after the photo: ribs at the two back corners, the slot in its raised middle, the big round lid, the red oval button over the dark lip in front with the sockets
+                val mid = box.left + w * 0.375f; val r = h * 0.36f; val cy = box.top + h * 0.42f
+                line.color = 0x70000000; line.strokeWidth = maxOf(1f, h * 0.016f); for (i in 0..5) for (x in floatArrayOf(box.left + w * (0.03f + 0.018f * i), box.left + w * (0.63f + 0.018f * i))) cv.drawLine(x, box.top + h * 0.03f, x, box.top + h * 0.36f, line)
+                paint.shader = LinearGradient(0f, box.top, 0f, box.bottom, c(0xFF4A4B50), c(0xFF27282C), Shader.TileMode.CLAMP); paint.color = Color.BLACK
+                cv.drawPath(Path().apply { moveTo(mid - w * 0.17f, box.top); lineTo(mid + w * 0.17f, box.top); lineTo(mid + w * 0.22f, box.bottom - h * 0.2f); quadTo(mid, box.bottom - h * 0.06f, mid - w * 0.22f, box.bottom - h * 0.2f); close() }, paint); paint.shader = null
+                paint.color = c(0xFF08080A); cv.drawRoundRect(RectF(mid - w * 0.14f, box.top + h * 0.03f, mid + w * 0.14f, box.top + h * 0.13f), rad * 0.4f, rad * 0.4f, paint)
+                val lid = RectF(mid - r * 1.15f, cy - r * 0.62f, mid + r * 1.15f, cy + r * 0.92f); paint.color = 0x70000000; cv.drawOval(RectF(lid).apply { inset(-h * 0.02f, -h * 0.02f) }, paint)
+                paint.color = Color.BLACK; paint.shader = LinearGradient(0f, lid.top, 0f, lid.bottom, c(0xFF33343A), c(0xFF55565C), Shader.TileMode.CLAMP); cv.drawOval(lid, paint); paint.shader = null
+                val lip = RectF(mid - w * 0.2f, box.bottom - h * 0.19f, mid + w * 0.2f, box.bottom + h * 0.02f); cv.save(); cv.clipRect(box); paint.color = c(0xFF34353A); cv.drawOval(lip, paint); cv.restore()
+                for (i in 0..1) { paint.color = c(0xFF060608); cv.drawRoundRect(RectF(mid + w * (0.11f * i - 0.1f), box.bottom - h * 0.1f, mid + w * (0.11f * i - 0.01f), box.bottom - h * 0.035f), rad * 0.3f, rad * 0.3f, paint) }
+                val q = RectF(mid - w * 0.032f, box.bottom - h * 0.235f, mid + w * 0.032f, box.bottom - h * 0.145f); paint.color = c(0xFF7A0F14); cv.drawOval(RectF(q).apply { inset(-w * 0.004f, -h * 0.008f) }, paint); paint.color = c(0xFFE8202A); cv.drawOval(q, paint); paint.color = 0x60FFFFFF; cv.drawOval(RectF(q.left + q.width() * 0.2f, q.top + q.height() * 0.12f, q.right - q.width() * 0.3f, q.centerY()), paint)
             }
             ConsoleLook.PV1000 -> {
                 // the big dome the cartridge stands in, the ribs at the back corners, the two sockets at the front

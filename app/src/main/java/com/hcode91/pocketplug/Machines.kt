@@ -12,7 +12,7 @@ data class RomSpec(val name: String, val size: Long, val crc: Long, val optional
 }
 
 /** Which on-screen controller / cabinet the emulator screen shows. */
-enum class Skin { CALCULATOR, STORY, J2ME, CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE }
+enum class Skin { CALCULATOR, STORY, J2ME, CDI, GAME_BOY, POCKET_LCD, DIGIBLAST, ARDUBOY, GLOBE, PALM, NES, GENESIS, MASTER_SYSTEM, MSX_HOME, DS, DANCE_MAT, APVS_1292, EGG_PET, PHONE_CASE, ARCADE_CABINET, HANDHELD, WORKSTATION, DESKTOP_3B1, NIXIE_CLOCK, JOYSTICK_TV, WIDE_HANDHELD, UNIVERSITY_BOARD, ATARI_XL, ACORN, ABL_TV, CHESS, KIT, TABLETOP, ADAM, AIM65, ALTAIR, FLIGHT_STICK, KEYCHAIN, HH, APF, TV_CONSOLE, MINI_ARCADE, ASTROCADE, PLUG_PAD, ARCADE_GENIUS, BACKGAMMON, LETS_TV, KIDS_LAPTOP, GIZMONDO, ZODIAC, HYPERSCAN, PLAYDIA, GAME_WAVE, BBC, BRIDGE, BEENA, BEIJUE, BASIC_FUN, CPM, MINI_FC, BIT90, BK, KARAOKE, BASIC_MASTER, BORIS, BRAIN_BAFFLER, FID_CARD, PHONE_PAD, MSX, ELECTRON, BUSICOM, APPLE2, LOOPY, VSMILE, VSMILE_BABY, CHALLENGE_GEAR, PC98, FM_TOWNS, BEOS_PC, C64DTV, C64, C128, CPM_PORTABLE, GAME_GEAR, ACORN_ELECTRON, CLASSIC_MAX, CLICKSTART, CAMERA_TOY, PAD_TV, HAND_CAMERA, COLECO, PLATO, TELNET, ARCADIA, HOME_COMPUTER, CD32, RETRO_CONSOLE, CART_HANDHELD }
 
 /** ROM_SET: one fixed set of ROMs (plug & play units). CARTRIDGE: a console that loads separate games. */
 enum class MediaKind { ROM_SET, CARTRIDGE }
@@ -113,7 +113,7 @@ val clickStartTitles: Map<Long, String> = mapOf(
 val MachineDef.category: String
     get() = if (id == "cutepet" || id.startsWith("digimon") || id == "digicolr") "Pets" else when (skin) {
         Skin.DANCE_MAT, Skin.ABL_TV, Skin.LETS_TV, Skin.JOYSTICK_TV, Skin.C64DTV, Skin.FLIGHT_STICK, Skin.TV_CONSOLE, Skin.PLUG_PAD, Skin.PHONE_PAD, Skin.PAD_TV, Skin.HAND_CAMERA, Skin.GLOBE -> "TV games"
-        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.GAME_BOY, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST, Skin.CALCULATOR, Skin.J2ME -> "Handhelds"
+        Skin.DS, Skin.PHONE_CASE, Skin.HANDHELD, Skin.WIDE_HANDHELD, Skin.TABLETOP, Skin.ARCADE_CABINET, Skin.KEYCHAIN, Skin.HH, Skin.MINI_ARCADE, Skin.ARCADE_GENIUS, Skin.GIZMONDO, Skin.ZODIAC, Skin.BEIJUE, Skin.BASIC_FUN, Skin.MINI_FC, Skin.CHALLENGE_GEAR, Skin.CLASSIC_MAX, Skin.CAMERA_TOY, Skin.GAME_GEAR, Skin.GAME_BOY, Skin.POCKET_LCD, Skin.ARDUBOY, Skin.PALM, Skin.DIGIBLAST, Skin.CALCULATOR, Skin.J2ME, Skin.CART_HANDHELD -> "Handhelds"
         Skin.EGG_PET -> "Pets"
         Skin.APVS_1292, Skin.APF, Skin.ASTROCADE, Skin.HYPERSCAN, Skin.PLAYDIA, Skin.GAME_WAVE, Skin.BRIDGE, Skin.BEENA, Skin.LOOPY, Skin.VSMILE, Skin.VSMILE_BABY, Skin.CLICKSTART, Skin.COLECO, Skin.NES, Skin.GENESIS, Skin.MASTER_SYSTEM, Skin.ARCADIA, Skin.CD32, Skin.CDI, Skin.RETRO_CONSOLE -> "Consoles"
         Skin.CHESS, Skin.NIXIE_CLOCK, Skin.BACKGAMMON -> "Chess & clocks"
@@ -378,6 +378,61 @@ private val VZ_TIPS = listOf(
     "Many games ask \"Joystick Y or N\": answer Y and the pad steers. For the others, What the pad presses... has the keys they use.",
     "CSAVE\"NAME\" saves onto your own tape; the menu puts it in the recorder, CLOAD loads.",
 )
+private val ATARI_LYNX_SETUP = listOf(
+    "Nothing to import: add games (.lnx .lyx .bin .zip). MAME's list is called lynx. With MAME's lynx.zip, the console's own start program runs first.",
+    "Games that were held upright show their picture that way. If one lies on its side, turn the picture in the menu.",
+    "With a gamepad A and B are A and B, L1 and R1 are Option 1 and 2, Start is PAUSE. Option 1 with PAUSE starts most games again.",
+)
+private val MICROVISION_SETUP = listOf(
+    "Nothing to import: the processor sits in the cartridge. Add games (.zip .bin): MAME's list is called microvision.",
+    "Each game uses its own of the twelve keys; the others are dim. Turn the knob with a finger round it, or slide on it. A gamepad's stick is the knob too.",
+    "Most games begin by asking how hard and how fast, one number after the other: try the keys at the top until something moves.",
+)
+private val JR100_TIPS = listOf(
+    "Tap the recorder and add tapes (.wav) or memory pictures (.prg), or a .zip: MAME's list is called jr100_cass. They load and start by themselves.",
+    "SAVE\"NAME\" saves onto your own tape; the menu puts it in the recorder, LOAD loads. CTRL with C stops a program.",
+)
+private val JR200_TIPS = listOf(
+    "Tap the recorder and add tapes (.wav .cjr), or a .zip: MAME's list is called jr200_cass. They load and start by themselves.",
+    "SAVE \"NAME\" (with the space) saves onto your own tape; the menu puts it in the recorder, LOAD loads.",
+)
+private val MTX_SETUP = listOf(
+    "Import mtx512.zip from MAME, then tap the recorder and add tapes (.wav) or memory pictures (.mtx .run), or a .zip: MAME's list is called mtx_cass.",
+    "They load and start by themselves. Games use the left or the right joystick: change them over in the menu if nothing moves, or let the pad press keys.",
+    "SAVE \"NAME\" saves onto your own tape; the menu puts it in the recorder, LOAD \"\" loads.",
+)
+private val MERITUM_TIPS = listOf(
+    "Tap the recorder and add tapes (.wav, or the TRS-80 Model I's .cas) or programs (.cmd), or a .zip. They start by themselves.",
+    "CSAVE\"A\" saves onto your own tape; the menu puts it in the recorder, CLOAD loads.",
+)
+private val MICROBEE_TIPS = listOf(
+    "Tap the recorder and add tapes (.wav .tap) or memory pictures (.mwb .bee .com .bin), or a .zip: MAME's lists are called mbee_cass and mbee_quik. They start by themselves.",
+    "SAVE \"NAME\" saves onto your own tape; the menu puts it in the recorder, LOAD loads.",
+)
+private val MICROTAN_SETUP = listOf(
+    "Import mt65.zip and tanbus_tanex.zip from MAME, then tap the recorder and add memory pictures (.m65 .dmp) or tapes (.wav), or a .zip: MAME's lists are called mt65_snap and mt65_cass.",
+    "Memory pictures go on at once; for a tape BASIC and LOAD are typed for you.",
+    "RESET is the machine's own: BAS starts BASIC again and WAR goes back to your program.",
+)
+private val MULTI8_SETUP = listOf(
+    "Import multi8.zip from MAME, then tap the recorder and add tapes (.wav), or a .zip: MAME's list is called multi8_cass. They load and start by themselves.",
+    "CSAVE\"NAME\" saves onto your own tape; the menu puts it in the recorder, CLOAD\"NAME\" loads. KANA and CAPS stay on until they're pressed again.",
+)
+private val NASCOM1_SETUP = listOf(
+    "Import nascom1.zip from MAME, then tap the recorder and add listings (.nas) or tapes (.wav), or a .zip: MAME's list is called nascom_snap.",
+    "A listing is put into memory and started. In NASBUG, M0C80 changes memory, E0C80 starts there, L reads a tape.",
+)
+private val NASCOM2_SETUP = listOf(
+    "Import nascom2.zip from MAME, and for disks nascom_socket.zip as well, which has NAS-DOS.",
+    "Tap the recorder and add disks (.dsk), listings (.nas) or tapes (.wav), or a .zip: MAME's lists are called nascom_flop and nascom_snap. Disks show what's on them, and some start by themselves.",
+    "With NAS-DOS, commands start with ]: ]D is the directory and ]NAME loads and starts a program. CP/M disks don't work yet.",
+    "J starts BASIC. CSAVE\"A\" saves onto your own tape; the menu puts it in the recorder, CLOAD loads.",
+)
+private val TK80BS_SETUP = listOf(
+    "Import tk80bs.zip from MAME. Its programs aren't NEC's own but later ones that work the same, and they come in three kinds: level 2 BASIC 1.1 and 1.0, and level 1 (menu).",
+    "Tap the recorder and add tapes (.wav) or a .zip. They load and start by themselves.",
+    "SAVE and then Y saves onto your own tape; the menu puts it in the recorder, LOAD and Y loads. KANA stays on until it's pressed again.",
+)
 private val JAGUAR_SETUP = listOf(
     "Import jaguar.zip from MAME, then add games (.j64 .jag .rom .zip).",
     "A starts most games, B and C are the other buttons. The twelve keys choose weapons or maps in many games. OPTION is the left key, PAUSE the right one.",
@@ -618,7 +673,10 @@ private val ARCHI_SETUP_HD = listOf(
 )
 
 object Machines {
-    val all: List<MachineDef> = listOf(
+    /** In parts: one list would be more than a method can hold. */
+    val all: List<MachineDef> = part1() + part2() + part3() + part4() + part5() + part6()
+
+    private fun part1(): List<MachineDef> = listOf(
         MachineDef(
             id = "110dance",
             title = "Retro Dance Mat",
@@ -1947,6 +2005,9 @@ object Machines {
             cartMaxSize = 9L shl 30,
             cartDisc = true,
         ),
+    )
+
+    private fun part2(): List<MachineDef> = listOf(
         MachineDef(
             id = "gizgame",
             title = "Tiger Telematics Gizmondo (games)",
@@ -3376,6 +3437,9 @@ object Machines {
                 "The GAME switch picks basketball or submarine, the SKILL switch the level.",
             ),
         ),
+    )
+
+    private fun part3(): List<MachineDef> = listOf(
         MachineDef(
             id = "dvnimbus",
             title = "DVTech Nimbus 176-in-1",
@@ -5025,6 +5089,9 @@ object Machines {
                 "Left and right turn the pages of the menu, START begins a game.",
             ),
         ),
+    )
+
+    private fun part4(): List<MachineDef> = listOf(
         MachineDef(
             id = "dphh8633",
             title = "Digital Pocket Hand Held System 268-in-1 (Model 8633)",
@@ -6407,6 +6474,9 @@ object Machines {
             skin = Skin.HOME_COMPUTER,
             setup = ALICE_SETUP,
         ),
+    )
+
+    private fun part5(): List<MachineDef> = listOf(
         MachineDef(
             id = "apple1",
             title = "Apple I",
@@ -6968,6 +7038,199 @@ object Machines {
             setup = listOf("Import laser210.zip from MAME. Newer vz200.zip files have only one chip of the three: laser210.zip has the two that are needed.") + VZ_TIPS,
         ),
         MachineDef(
+            id = "atarilynx",
+            title = "Atari Lynx",
+            subtitle = "1989: the first handheld with a colour screen, years ahead of the others, and it can be held either way up. RetroAchievements, upright games stand up by themselves, games keep what they save, save states. Needs no files: just add games (.lnx .lyx .bin .zip); with lynx.zip it starts as the real one does. Runs on Handy (MAME set: lynx)",
+            chip = "65C02 @ 4 MHz, Mikey and Suzy, 64 KB (Handy)",
+            region = "USA",
+            year = "1989",
+            roms = listOf(RomSpec("lynxa.bin", 0x200L, 0x0d973c9dL, optional = true), RomSpec("lynx.bin", 0x200L, 0xe1ffecb6L, optional = true)),
+            skin = Skin.CART_HANDHELD,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x200000,
+            knownCarts = atariLynxTitles,
+            setup = ATARI_LYNX_SETUP,
+        ),
+        MachineDef(
+            id = "microvision",
+            title = "Milton Bradley Microvision",
+            subtitle = "1979: the first handheld with cartridges, ten years before the Game Boy: a screen of 16 x 16 dots, twelve keys and a knob. Each cartridge brings its own processor. It has no ROM of its own: just add games (.zip .bin), save states (MAME set: microvision)",
+            chip = "Texas Instruments TMS1100 or Intel 8021 in the cartridge, 16 x 16 dots",
+            region = "USA",
+            year = "1979",
+            roms = listOf(),
+            skin = Skin.CART_HANDHELD,
+            media = MediaKind.CARTRIDGE,
+            cartMaxSize = 0x1000,
+            knownCarts = microvisionTitles,
+            setup = MICROVISION_SETUP,
+        ),
+        MachineDef(
+            id = "jr100",
+            title = "National JR-100",
+            subtitle = "1981: Matsushita's first home computer, black and white with 32 letters of your own and a chip related to the 6800. Tapes, a joystick, saves tapes, save states. Import jr100.zip (MAME set: jr100)",
+            chip = "Fujitsu MB8861 @ 894 kHz, 32 KB, 32 x 24 letters",
+            region = "Japan",
+            year = "1981",
+            roms = listOf(RomSpec("jr100.ic5", 0x2000L, 0x951d08a1L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import jr100.zip from MAME.") + JR100_TIPS,
+        ),
+        MachineDef(
+            id = "jr100u",
+            title = "Panasonic JR-100U",
+            subtitle = "1982: the JR-100 as it was made for other countries, without the kana. Tapes, a joystick, saves tapes, save states. Import jr100u.zip or jr100.zip (MAME set: jr100u)",
+            chip = "Fujitsu MB8861 @ 894 kHz, 32 KB, 32 x 24 letters",
+            region = "USA",
+            year = "1982",
+            roms = listOf(RomSpec("jr100u.ic5", 0x2000L, 0xf589dd8dL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import jr100u.zip or jr100.zip from MAME.") + JR100_TIPS,
+        ),
+        MachineDef(
+            id = "jr200",
+            title = "National JR-200",
+            subtitle = "1982: the colour successor of the JR-100, with blocks of 64 x 48, three voices and a processor of its own for the keyboard. Tapes, two joysticks, saves tapes, save states. Import jr200.zip (MAME set: jr200)",
+            chip = "MN1800A @ 1.34 MHz, MN1271, 32 KB, 8 colours",
+            region = "Japan",
+            year = "1982",
+            roms = listOf(RomSpec("rom1.bin", 0x2000L, 0xbfed707bL), RomSpec("rom2.bin", 0x2000L, 0xa1cb5027L), RomSpec("char.rom", 0x800L, 0xcb641624L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import jr200.zip from MAME.") + JR200_TIPS,
+        ),
+        MachineDef(
+            id = "jr200u",
+            title = "Panasonic JR-200U",
+            subtitle = "1983: the JR-200 for America and Europe, without the kana. Tapes, two joysticks, saves tapes, save states. Import jr200u.zip and jr200.zip, which has the letters (MAME set: jr200u)",
+            chip = "MN1800A @ 1.34 MHz, MN1271, 32 KB, 8 colours",
+            region = "USA",
+            year = "1983",
+            roms = listOf(RomSpec("basic.rom", 0x2000L, 0xcc53eb52L), RomSpec("jr200u.bin", 0x2000L, 0x37ca3080L), RomSpec("char.rom", 0x800L, 0xcb641624L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import jr200u.zip from MAME, and jr200.zip for char.rom.") + JR200_TIPS,
+        ),
+        MachineDef(
+            id = "mtx512",
+            title = "Memotech MTX512",
+            subtitle = "1983: a British computer in a black metal case, with sprites, an assembler built in and a part in the film Weird Science. Tapes start by themselves, two joysticks, saves tapes, save states. Import mtx512.zip (MAME set: mtx512)",
+            chip = "Zilog Z80A @ 4 MHz, TMS9929A, SN76489A, 64 KB",
+            region = "UK",
+            year = "1983",
+            roms = listOf(RomSpec("mtx1a.9h", 0x2000L, 0x9ca858ccL), RomSpec("mtx1b.8h", 0x2000L, 0x87b4e59cL), RomSpec("mtx1c.10h", 0x2000L, 0x9d7538c3L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = MTX_SETUP,
+        ),
+        MachineDef(
+            id = "meritum1",
+            title = "Mera-Elzab Meritum I Model 1",
+            subtitle = "1983: a Polish computer made after the TRS-80 Model I, for schools, and it plays that computer's programs. Tapes, saves tapes, save states. Import meritum1.zip (MAME set: meritum1)",
+            chip = "U880D @ 2.5 MHz, 16 KB, 64 x 16 letters",
+            region = "Poland",
+            year = "1983",
+            roms = listOf(RomSpec("rom_0.ic7", 0x800L, 0x1ecf7205L), RomSpec("rom_1.ic8", 0x800L, 0xac297d99L), RomSpec("rom_2.ic9", 0x800L, 0xa21d0d62L), RomSpec("rom_3.ic10", 0x800L, 0x3a5ea239L), RomSpec("rom_4.ic11", 0x800L, 0x2ba025d7L), RomSpec("rom_5.ic12", 0x800L, 0xed547445L), RomSpec("rom_6.ic13", 0x800L, 0x650c0f47L), RomSpec("char_gen.ic72", 0x800L, 0x626fb8b1L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import meritum1.zip from MAME.") + MERITUM_TIPS,
+        ),
+        MachineDef(
+            id = "meritum2",
+            title = "Mera-Elzab Meritum I Model 2",
+            subtitle = "1985: the second Meritum, with Polish letters, 48 KB and a longer BASIC. Tapes, saves tapes, save states. Import meritum2.zip and meritum1.zip, which has three of its chips (MAME set: meritum2)",
+            chip = "U880D @ 2.5 MHz, 48 KB, 64 x 16 letters",
+            region = "Poland",
+            year = "1985",
+            roms = listOf(RomSpec("01.ic7", 0x800L, 0xed705a47L), RomSpec("rom_1.ic8", 0x800L, 0xac297d99L), RomSpec("rom_2.ic9", 0x800L, 0xa21d0d62L), RomSpec("04.ic10", 0x800L, 0x3610bddaL), RomSpec("05.ic11", 0x800L, 0x461fbf0dL), RomSpec("rom_5.ic12", 0x800L, 0xed547445L), RomSpec("07.ic13", 0x800L, 0x044b1459L), RomSpec("chargen.ic72", 0x1000L, 0x3dfc6439L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import meritum2.zip from MAME, and meritum1.zip: three chips are the same in both and only there.") + MERITUM_TIPS,
+        ),
+        MachineDef(
+            id = "mbee",
+            title = "Applied Technology Microbee 16k Standard",
+            subtitle = "1982: Australia's own computer, first sold as a kit and then to half of its schools. Tapes and memory pictures, saves tapes, save states. Import mbee.zip (MAME set: mbee)",
+            chip = "Zilog Z80 @ 2 MHz, 6545, 32 KB, 64 x 16 letters",
+            region = "Australia",
+            year = "1982",
+            roms = listOf(RomSpec("bas510a.ic25", 0x1000L, 0x2ca47c36L), RomSpec("bas510b.ic27", 0x1000L, 0xa07a0c51L), RomSpec("bas510c.ic28", 0x1000L, 0x906ac00fL), RomSpec("bas510d.ic30", 0x1000L, 0x61727323L), RomSpec("charrom.ic13", 0x800L, 0xb149737bL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import mbee.zip from MAME.") + MICROBEE_TIPS,
+        ),
+        MachineDef(
+            id = "mbeeic",
+            title = "Applied Technology Microbee 32k IC",
+            subtitle = "1983: the Microbee with 27 colours, 80 letters in a line and its WordBee and terminal programs in ROM. Tapes and memory pictures, saves tapes, save states. Import mbeeic.zip (MAME set: mbeeic)",
+            chip = "Zilog Z80 @ 3.375 MHz, 6545, 32 KB, 27 colours",
+            region = "Australia",
+            year = "1983",
+            roms = listOf(RomSpec("bas522e.ic5", 0x2000L, 0x7896a696L), RomSpec("bas522e.ic10", 0x2000L, 0xb21d9679L), RomSpec("charrom.bin", 0x1000L, 0x1f9fcee4L), RomSpec("82s123.ic7", 0x20L, 0x61b9c16cL), RomSpec("telcom10.mbn", 0x1000L, 0xd1617e4fL, optional = true), RomSpec("wbee12.mbp", 0x2000L, 0x0fc21cb5L, optional = true), RomSpec("help1.mbp", 0x2000L, 0xd34fae54L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import mbeeic.zip from MAME.") + MICROBEE_TIPS,
+        ),
+        MachineDef(
+            id = "mbeeppc",
+            title = "Applied Technology Microbee Premium PC85",
+            subtitle = "1986: the last Microbee without a disk, with a menu of programs in ROM: WordBee, BusyCalc, Videotex and its shell. Tapes and memory pictures, saves tapes, save states. Import mbeeppc.zip (MAME set: mbeeppc)",
+            chip = "Zilog Z80 @ 3.375 MHz, 6545, 32 KB, 16 colours",
+            region = "Australia",
+            year = "1986",
+            roms = listOf(RomSpec("bas529a.rom", 0x4000L, 0xfe8242e1L), RomSpec("bas529b.rom", 0x2000L, 0xa1bd986bL), RomSpec("charrom.bin", 0x1000L, 0x1f9fcee4L), RomSpec("telco321.rom", 0x2000L, 0x36852a11L, optional = true), RomSpec("wbee13r3.mbp", 0x2000L, 0xd7c58b7bL, optional = true), RomSpec("help2.mbp", 0x2000L, 0xa4f1fa90L, optional = true), RomSpec("busy-p.mbp", 0x4000L, 0xf2897427L, optional = true), RomSpec("graphics.mbp", 0x4000L, 0x9e9d327cL, optional = true), RomSpec("vtex235.mbp", 0x2000L, 0x8c30ecb2L, optional = true), RomSpec("ppcshell.mbp", 0x2000L, 0x1e793555L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = listOf("Import mbeeppc.zip from MAME. Its menu comes first: B is BASIC.") + MICROBEE_TIPS,
+        ),
+        MachineDef(
+            id = "microtan65",
+            title = "Tangerine Microtan 65",
+            subtitle = "1979: a British kit for the living room, by the people who later made the Oric, here with TANEX, its BASIC and the two sound chips that games used. Tapes and memory pictures, a joystick, saves tapes, save states. Import mt65.zip and tanbus_tanex.zip (MAME set: mt65)",
+            chip = "MOS 6502 @ 750 kHz, two AY-3-8910, 47 KB, 32 x 16 letters",
+            region = "UK",
+            year = "1979",
+            roms = listOf(RomSpec("tanbug23.k3", 0x800L, 0x7f29845dL), RomSpec("charset.rom", 0x800L, 0x3b3c5360L), RomSpec("basl.j2", 0x1000L, 0x3e09d384L), RomSpec("basm.h2", 0x1000L, 0x75105113L), RomSpec("bash.d3", 0x800L, 0xee6e8412L), RomSpec("toolkit.e2", 0x800L, 0xbd87fd34L), RomSpec("xbug.g2", 0x800L, 0x4a875ddaL)),
+            skin = Skin.HOME_COMPUTER,
+            setup = MICROTAN_SETUP,
+        ),
+        MachineDef(
+            id = "multi8",
+            title = "Mitsubishi Multi 8",
+            subtitle = "1983: a Japanese business and home computer with 640 x 200 dots in eight colours and BASIC in ROM. Tapes, saves tapes, save states. Import multi8.zip (MAME set: multi8)",
+            chip = "Zilog Z80A @ 4 MHz, AY-3-8912, 128 KB, 8 colours",
+            region = "Japan",
+            year = "1983",
+            roms = listOf(RomSpec("basic.rom", 0x8000L, 0x2131a3a8L), RomSpec("font.rom", 0x800L, 0x08f9ed0eL), RomSpec("kanji.rom", 0x20000L, 0xc3cb3ff9L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = MULTI8_SETUP,
+        ),
+        MachineDef(
+            id = "nascom1",
+            title = "Nascom 1",
+            subtitle = "1978: Britain's first kit computer with a real keyboard and a television picture: 1000 solder joints and it says NASBUG. Tapes and listings, saves tapes, save states. Import nascom1.zip (MAME set: nascom1)",
+            chip = "Zilog Z80 @ 2 MHz, 48 KB, 48 x 16 letters",
+            region = "UK",
+            year = "1978",
+            roms = listOf(RomSpec("nasbugt4.rom", 0x800L, 0xf391df68L), RomSpec("nascom1.ic16", 0x800L, 0x33e92a04L)),
+            skin = Skin.HOME_COMPUTER,
+            setup = NASCOM1_SETUP,
+        ),
+        MachineDef(
+            id = "nascom2",
+            title = "Nascom 2",
+            subtitle = "1979: twice as fast, with Microsoft BASIC in ROM, and here with two disk drives and the Advanced Video Controller's colour graphics. Tapes, listings and NAS-DOS disks, saves both, save states. Import nascom2.zip, and nascom_socket.zip for disks (MAME set: nascom2)",
+            chip = "Zilog Z80A @ 4 MHz, FD1793, 48 KB, 48 x 16 letters, 384 x 256",
+            region = "UK",
+            year = "1979",
+            roms = listOf(RomSpec("nassys3.ic34", 0x800L, 0x6804e675L), RomSpec("basic.ic43", 0x2000L, 0x5cb5197bL), RomSpec("nascom1.ic66", 0x800L, 0x33e92a04L), RomSpec("nasgra.ic54", 0x800L, 0x2bc09d32L), RomSpec("nasdos.rom", 0x1000L, 0x54a36f6dL, optional = true), RomSpec("zeap.rom", 0x1000L, 0x87ce8f68L, optional = true), RomSpec("odebdis.rom", 0x1000L, 0xb0dce113L, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = NASCOM2_SETUP,
+        ),
+        MachineDef(
+            id = "tk80bs",
+            title = "NEC TK-80BS",
+            subtitle = "1977: the TK-80 board with a keyboard and a television added, which made it a real computer with BASIC, and the start of NEC's PCs. Tapes, kana, saves tapes, save states. Import tk80bs.zip (MAME set: tk80bs)",
+            chip = "NEC uPD8080A @ 2 MHz, 20 KB, 32 x 16 letters",
+            region = "Japan",
+            year = "1977",
+            roms = listOf(RomSpec("tk80.dummy", 0x800L, 0x553b25caL), RomSpec("ext.11", 0x3dd4L, 0xbd5c5169L), RomSpec("lv2basic.11", 0x2000L, 0x3df9a3bdL), RomSpec("bsmon.11", 0xff6L, 0xfca7a609L), RomSpec("font.rom", 0x1000L, 0x94d95199L), RomSpec("ext.10", 0x3dc2L, 0x3c64d488L, optional = true), RomSpec("lv2basic.10", 0x2000L, 0x594fe70eL, optional = true), RomSpec("bsmon.10", 0xdafL, 0xd0047983L, optional = true), RomSpec("ext.l1", 0x6e46L, 0xd05ed3ffL, optional = true), RomSpec("lv1basic.l1", 0x9a2L, 0x3ff67a71L, optional = true), RomSpec("bsmon.l1", 0xdb0L, 0x5daa599bL, optional = true)),
+            skin = Skin.HOME_COMPUTER,
+            setup = TK80BS_SETUP,
+        ),
+        MachineDef(
             id = "h8",
             title = "Heathkit H8",
             subtitle = "1977: the computer you soldered together yourself, with sixteen keys and nine glowing digits on its front, here with Heath's H19 terminal. Its own PAM-8 program on the panel; "
@@ -7523,6 +7786,9 @@ object Machines {
                 "Programs: add a .bin file from the menu (Programs) or by tapping the strip at the back of the keyboard; it loads and starts at once.",
             ),
         ),
+    )
+
+    private fun part6(): List<MachineDef> = listOf(
         MachineDef(
             id = "bk0011",
             title = "Elektronika BK-0011",
@@ -7851,6 +8117,18 @@ object Machines {
             cartMaxSize = 60L shl 20,
             builtInGame = "its own program",
             setup = KIM_SETUP,
+        ),
+        MachineDef(
+            id = "tk80",
+            title = "NEC TK-80",
+            subtitle = "1976: the training board that taught Japan about microprocessors: eight red digits, 25 keys and a monitor of 768 bytes. Its programs stay in a save state. Import tk80.zip (MAME set: tk80)",
+            chip = "NEC uPD8080A @ 2.048 MHz, 1 KB",
+            region = "Japan",
+            year = "1976",
+            roms = listOf(RomSpec("tk80-1.bin", 0x100L, 0x897295e4L), RomSpec("tk80-2.bin", 0x100L, 0xd54480c3L), RomSpec("tk80-3.bin", 0x100L, 0x8d4b02efL)),
+            skin = Skin.KIT,
+            badge = "tk80",
+            setup = listOf("Four digits and ADRS SET choose an address; two digits and WRITE INCR put a byte there and go on. READ INCR and READ DECR look at the next and the one before.", "RUN starts at the address on the left, RET goes on where a program stopped, RESET is the way back. The tape connector isn't there: save states keep your programs."),
         ),
         MachineDef(
             id = "acrnsys1",

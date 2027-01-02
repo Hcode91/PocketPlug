@@ -1,0 +1,10 @@
+# Handy (zlib licence; Keith Wilkins, the libretro team), the Atari Lynx, as a shared library of its own seen through pp/handy_api.cpp only
+set(HD ${CMAKE_CURRENT_LIST_DIR})
+set(HD_COMMON ${HD}/../vjaguar/libretro-common)
+file(GLOB HD_SOURCES CONFIGURE_DEPENDS ${HD}/lynx/*.cpp ${HD}/blip/*.cpp)
+file(GLOB_RECURSE HD_C CONFIGURE_DEPENDS ${HD_COMMON}/*.c)
+add_library(handy SHARED ${HD_SOURCES} ${HD_C} ${HD}/libretro/libretro.cpp ${HD}/pp/handy_api.cpp)
+target_include_directories(handy PRIVATE ${HD}/lynx ${HD}/libretro ${HD} ${HD_COMMON}/include ${HD}/../libretro_api)
+target_compile_definitions(handy PRIVATE __LIBRETRO__ HAVE_NO_LANGEXTRA FRONTEND_SUPPORTS_XRGB8888 WANT_CRC32 NDEBUG)
+target_compile_options(handy PRIVATE -O2 -w -fsigned-char -fvisibility=hidden $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++11 -fno-rtti -fvisibility-inlines-hidden>)
+target_link_options(handy PRIVATE -Wl,-Bsymbolic -Wl,--gc-sections -Wl,--version-script=${HD}/../libretro_api/only_api.map)

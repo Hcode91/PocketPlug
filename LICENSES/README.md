@@ -120,6 +120,18 @@ Individual files keep their own SPDX tags:
 | `app/src/main/cpp/cores/ibm5100/*` | BSD-3-Clause | IBM 5100 and 5110, after MAME's `ibm5100.cpp` and `cpu/palm` (Patrick Mackinlay) |
 | `app/src/main/cpp/cores/interact/*` | BSD-3-Clause | Interact Model One, after MAME's `hec2hrp` driver and `hect_tap` (JJ Stacino) |
 | `app/src/main/cpp/cores/vz200/*` | GPL-2.0-or-later | Laser 200 and VZ-200, after MAME's `vtech1.cpp`, `vt_cas.cpp` (Juergen Buchmueller, Dirk Best) and the letters of `mc6847.cpp` (Nathan Woods) |
+| `app/src/main/cpp/third_party/handy/*` | zlib (Blip_Buffer LGPL-2.1-or-later, its stereo buffer GPL-2.0-or-later) | Handy (Keith Wilkins, the libretro team), with PocketPlug's own front end (`pp/`) and without the console's ROM; see UPSTREAM.txt |
+| `app/src/main/cpp/cores/atarilynx/*` | GPL-3.0-or-later | PocketPlug's way in and out of Handy |
+| `app/src/main/cpp/cores/microvision/*` | BSD-3-Clause | Microvision, after MAME's `microvision.cpp` and `hlcd0488.cpp` (Dan Boris, Wilbert Pol, hap, Kevin Horton) |
+| `app/src/main/cpp/cores/jr100/*` | BSD-3-Clause | JR-100, after MAME's `jr100.cpp` (Miodrag Milanovic, Robbbert) |
+| `app/src/main/cpp/cores/jr200/*` | BSD-3-Clause | JR-200, after MAME's `jr200.cpp` (Angelo Salese, Roberto Zandona'); `vjr/` is from VJR-200 (FIND) by way of jr200-web-emulator, see the licences there |
+| `app/src/main/cpp/cores/mtx/*` | BSD-3-Clause | MTX512, after MAME's `mtx.cpp` (Lee Ward, Dirk Best, Curt Coder) |
+| `app/src/main/cpp/cores/meritum/*` | BSD-3-Clause | Meritum I, after MAME's `meritum.cpp` (Robbbert) |
+| `app/src/main/cpp/cores/microbee/*` | BSD-3-Clause | Microbee, after MAME's `mbee.cpp` and `mbee_cas.cpp` (Juergen Buchmueller, Robbbert) |
+| `app/src/main/cpp/cores/microtan/*` | BSD-3-Clause | Microtan 65, after MAME's `microtan.cpp` and `bus/tanbus` (Juergen Buchmueller, Nigel Barnes) |
+| `app/src/main/cpp/cores/multi8/*` | BSD-3-Clause | Multi 8, after MAME's `multi8.cpp` (Angelo Salese) |
+| `app/src/main/cpp/cores/nascom/*` | BSD-3-Clause | Nascom 1 and 2, after MAME's `nascom1.cpp`, `bus/nasbus` and `nascom_dsk.cpp` (Paul Daniels, Dirk Best) |
+| `app/src/main/cpp/cores/tk80/*` | BSD-3-Clause | TK-80 and TK-80BS, after MAME's `tk80.cpp` and `tk80bs.cpp` (Miodrag Milanovic, Robbbert) |
 | `app/src/main/cpp/cores/heath/*` | BSD-3-Clause | PocketPlug's Heathkit cores: H8, H88 and H89 written after MAME's heathzenith drivers and cards (Mark Garlanger, Sandro Ronco, R. Belmont); `lsi11.*` is PocketPlug's own |
 | `app/src/main/cpp/cores/hp48/satops.ipp`, `sattable.ipp` | BSD-3-Clause | MAME's Saturn processor (Peter Trauner, Antoine Mine); constants, the sticky bit and SREQ? corrected after HP's manuals |
 | `app/src/main/cpp/cores/hp48/*` (the rest) | BSD-3-Clause | PocketPlug's HP 48 and 49 core, written after MAME's hp/hp48.cpp (Antoine Mine) |

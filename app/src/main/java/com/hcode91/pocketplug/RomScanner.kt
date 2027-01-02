@@ -253,7 +253,7 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "2mg", "2img" -> if (magic("2IMG")) { if (size > 200_000L) "iigs" else if (ext == "2mg") "apple2" else null } else null
             "hdv" -> if (size >= 200_000L) "iigs" else null
             "nib" -> if (size == 232960L) "apple2" else null
-            "dsk", "do", "po" -> if (size == 143360L) "apple2" else if (ext == "po" && size >= 819200L) "iigs" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
+            "dsk", "do", "po" -> if (ext == "dsk" && (size == 655360L || size == 327680L) && "nas" in low) "nascom" else if (size == 143360L) "apple2" else if (ext == "po" && size >= 819200L) "iigs" else if (ext == "dsk" && (size == 81920L || size == 163840L) && "abc" in name.lowercase()) "abc80"
                 // a .dsk with Amstrad's header: the PCW numbers its sectors from 1, the CPC from 41 or C1
                 else if (ext == "dsk" && head != null && (magic("MV - CPC") || magic("EXTENDED CPC DSK"))) { if (head.invoke().let { it.size > 0x11a && it[0x11a].toInt() in 1..9 }) "pcw" else "cpc" }
                 else if (ext == "dsk" && head == null && "pcw" in name.lowercase()) "pcw"
@@ -278,6 +278,12 @@ class RomScanner(private val ctx: Context, private val tree: Uri) {
             "cin" -> if (size in 1000..60_000L) "interact" else null
             "vz" -> if (size in 30..50_000L) "vz200" else null
             "hti" -> "hp85"
+            "cjr" -> if (size in 30..70_000L) "jr200" else null
+            "mtx" -> if (size in 1000..65_536L) "mtx" else null
+            "mwb" -> if (size in 20..40_000L) "microbee" else null
+            "m65" -> if (size in 1000..70_000L) "microtan" else null
+            "nas" -> if (size in 30..250_000L) "nascom" else null
+            "lnx", "lyx" -> if (size in 0x400..0x200040L) "cart_atarilynx" else null
             "lif" -> if (starts(0x80, 0x00)) "hp85" else null
             "j64", "jag" -> if (size in 0x2000..0x600000L) "cart_jaguar" else null
             "kim" -> if (magic("KIM1")) "cart_kim1" else null

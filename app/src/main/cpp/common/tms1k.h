@@ -41,6 +41,8 @@ public:
     // TMS0980: the same core with the TMS0970's outputs; its segment PLA (call before setRom)
     bool setSegmentPla(const std::string& segmentPla, std::string& error);
     void setOutputTable(const uint16_t* table) { m_otable = table; }
+    // (after setRom) one opcode's microinstruction by hand, for chips whose PLA nobody has: MAME's M_ bits
+    void setMicroDecode(int op, uint32_t micro) { m_microDecode[op & 255] = micro; }
     void reset();
     int run(int clocks);
     uint64_t cycles() const { return s.total; }

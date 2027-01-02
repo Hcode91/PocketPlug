@@ -1,0 +1,8 @@
+https://github.com/libretro/libretro-handy at bc55d462f0b2d6b073ea93dc552ebd73cec60fd1
+
+Here: Handy (zlib licence; Keith Wilkins, the libretro team, LICENSE.txt), with Blip_Buffer (LGPL-2.1-or-later; Shay Green) and its stereo
+buffer (GPL-2.0-or-later) in blip/. The parts of libretro-common it uses are the ones in ../vjaguar.
+No program of the console is in it: the start program comes from the user's own files, and is optional.
+PocketPlug's own: pp/, CMakeLists.txt.
+Changed (marked "PocketPlug"): the start program and the game come from memory, and the game's EEPROM is handed out as save memory and not
+written to a file.

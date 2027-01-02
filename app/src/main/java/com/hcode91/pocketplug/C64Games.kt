@@ -63,10 +63,18 @@ class C64Games(val dir: File, private val disks: Set<String> = DISKS, private va
             "ibm5100" -> setOf("bas", "txt")
             "heath" -> setOf("h8d", "h8t", "wav")
             "h11" -> setOf("dsk", "img")
+            "jr100" -> setOf("wav", "prg")
+            "jr200" -> setOf("wav", "cjr")
+            "mtx" -> setOf("wav", "mtx", "run")
+            "meritum" -> setOf("wav", "cas", "cmd")
+            "microbee" -> setOf("wav", "tap", "mwb", "bee", "com", "bin")
+            "microtan" -> setOf("wav", "m65", "dmp")
+            "multi8", "tk80bs" -> setOf("wav")
+            "nascom" -> setOf("wav", "nas", "dsk")
             else -> setOf("dsk")
         }
         fun homeText(lib: String) = homeExts(lib).joinToString(" ") { ".$it" }
-        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef", "gtp", "caq", "t77", "cin", "hti"), homeExts(lib), if (lib == "crvision" || lib == "c16" || lib == "dragon") lib else "")
+        fun home(lib: String, dir: File) = C64Games(dir, IIGS + "imd" + ST + DISKS + MORE_DISKS, setOf("k7", "cas", "wav", "cdt", "tap", "uef", "gtp", "caq", "t77", "cin", "hti", "cjr"), homeExts(lib), if (lib == "crvision" || lib == "c16" || lib == "dragon") lib else "")
         /** CP/M Plus disks among the PCW's (they have CP/M itself on them, and its PIP), or the Apple I's BASIC; the likeliest first */
         fun systemFiles(lib: String, dir: File): List<File> {
             val all = dir.listFiles()?.filter { it.isFile && !it.name.startsWith(".") && ext(it.name) in homeExts(lib) }.orEmpty().sortedBy { it.name.lowercase() }

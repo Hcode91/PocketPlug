@@ -107,6 +107,7 @@ object SkinPreview {
         Skin.PALM -> PalmView(ctx, m.id)
         Skin.CALCULATOR -> CalculatorView(ctx, 548, 300, CalculatorView.of(m.id))
         Skin.GAME_BOY -> when (m.id) { "gp32" -> GameBoyView(ctx, GameBoyView.GP32, 320, 240); "gba" -> GameBoyView(ctx, if (ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getInt("gba_sp", 0) == 1) GameBoyView.SP else GameBoyView.ADVANCE, 240, 160); "gbcolor" -> GameBoyView(ctx, GameBoyView.COLOUR, 160, 144); else -> GameBoyView(ctx, GameBoyView.GREY, 256, 224) }
+        Skin.CART_HANDHELD -> if (m.id == "atarilynx") CartHandheldView(ctx, true, 160, 160) else CartHandheldView(ctx, false, 193, 193)
         Skin.GAME_GEAR -> GameGearView(ctx, 160, 144)
         Skin.ARDUBOY -> ArduboyView(ctx, 128, 64, m.id == "arduboyfx")
         Skin.CPM_PORTABLE -> CpmView(ctx)

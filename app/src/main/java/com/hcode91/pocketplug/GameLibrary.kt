@@ -38,7 +38,7 @@ object GameLibrary {
     /** The folder of a shared disk library (the same ones the machines' disk menus use). */
     fun diskDir(ctx: Context, lib: String) = File(ctx.filesDir, lib).apply { mkdirs() }
     fun extsOf(lib: String): Set<String> = when (lib) {
-        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; "msx" -> C64Games.MSX_EXTS; "alice", "apple1", "abc80", "pcw", "cpc", "iigs", "lynx", "atom", "rx78", "atarist", "cgenie", "c16", "pet", "compclr2", "vip", "crvision", "dai", "ep", "dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius", "exl100", "interact", "vz200", "hp85", "hp86", "ibm5100", "heath", "h11" -> C64Games.homeExts(lib); else -> emptySet()
+        "apple2" -> appleExts; "atari8" -> atariExts; "bbcmicro" -> bbcExts; "c64", "c128" -> c64Exts; "electron" -> electronExts; "msx" -> C64Games.MSX_EXTS; "alice", "apple1", "abc80", "pcw", "cpc", "iigs", "lynx", "atom", "rx78", "atarist", "cgenie", "c16", "pet", "compclr2", "vip", "crvision", "dai", "ep", "dragon", "sorcerer", "fm7", "galaxy", "jupace", "aquarius", "exl100", "interact", "vz200", "hp85", "hp86", "ibm5100", "heath", "h11", "jr100", "jr200", "mtx", "meritum", "microbee", "microtan", "multi8", "nascom", "tk80bs" -> C64Games.homeExts(lib); else -> emptySet()
     }
 
     // ---- Zodiac: Palm apps wait in a folder until the machine next starts, then go onto its card ----

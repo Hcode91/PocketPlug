@@ -230,7 +230,20 @@ All product names and trademarks belong to their owners. PocketPlug is not affil
 | Interact Model One (1978) | `interact` | 8080A @ 2 MHz, SN76477 | 28 tapes tried, all start; two joysticks with knobs, saves tapes, save states |
 | MOS Technology KIM-1 (1976) | `kim1` | 6502 @ 1 MHz, two 6530, 1 or 5 KB | Programs on tape and paper tape, saves tapes, single step, save states |
 | Video Technology Laser 200 (1983) | `laser200` | Z80 @ 3.58 MHz, MC6847, 24 KB | 15 tapes tried, all start; two joysticks, saves tapes, save states. No disk drive |
-| Dick Smith VZ-200 (1984) | `vz200` | The same with the Laser 210's ROMs | Not tried yet: its ROMs weren't at hand |
+| Dick Smith VZ-200 (1984) | `vz200` | The same with the Laser 210's ROMs | 15 tapes tried, all start; as the Laser 200 |
+| Atari Lynx (1989) | `atarilynx` | Handy: 65C02 @ 4 MHz, Mikey and Suzy, 64 KB | All 93 cartridges tried start; upright games stand up by themselves, cartridge memory, save states, RetroAchievements (casual). No cable between two |
+| Milton Bradley Microvision (1979) | `microvision` | TMS1100 or Intel 8021 in the cartridge, 16 x 16 dots | All 16 cartridges tried run; twelve keys, the knob, save states |
+| National JR-100 (1981), Panasonic JR-100U (1982) | `jr100`, `jr100u` | MB8861 @ 894 kHz, 32 KB | BASIC and its own tapes work, joystick, save states. No game tried yet |
+| National JR-200 (1982), Panasonic JR-200U (1983) | `jr200`, `jr200u` | MN1800A @ 1.34 MHz, MN1271, 32 KB | BASIC and its own tapes work, two joysticks, save states. No game tried yet |
+| Memotech MTX512 (1983) | `mtx512` | Z80A @ 4 MHz, TMS9929A, SN76489A, 64 KB | 43 of 44 tapes start; two joysticks, saves tapes, save states. No disks or cartridges |
+| Mera-Elzab Meritum I, Model 1 (1983) and Model 2 (1985) | `meritum1`, `meritum2` | U880D @ 2.5 MHz, 16 or 48 KB | BASIC, tapes and TRS-80 programs work, save states. No disks |
+| Microbee 16k Standard (1982), 32k IC (1983), Premium PC85 (1986) | `mbee`, `mbeeic`, `mbeeppc` | Z80 @ 2 or 3.375 MHz, 6545, 32 KB | BASIC, the programs in ROM, tapes and memory pictures work, save states. No disks; no game tried yet |
+| Tangerine Microtan 65 (1979) | `microtan65` | 6502 @ 750 kHz, TANEX, two AY-3-8910, 47 KB | TANBUG, BASIC and its own tapes work, save states. No game tried yet |
+| Mitsubishi Multi 8 (1983) | `multi8` | Z80A @ 4 MHz, AY-3-8912, 640 x 200 in 8 colours | BASIC, its sound and its own tapes work, save states. No disks; no game tried yet |
+| Nascom 1 (1978) | `nascom1` | Z80 @ 2 MHz, 48 KB | NASBUG, listings; saves tapes, save states |
+| Nascom 2 (1979) | `nascom2` | Z80A @ 4 MHz, FD1793, Advanced Video Controller, 48 KB | BASIC, tapes, six NAS-DOS disks (Asteroids among them, in colour), two drives, save states. No CP/M yet |
+| NEC TK-80 (1976) | `tk80` | 8080A @ 2.048 MHz, 1 KB | Its monitor runs; save states. No tape |
+| NEC TK-80BS (1977) | `tk80bs` | 8080A @ 2 MHz, 20 KB | Three BASICs, kana, its own tapes, save states |
 | Hewlett-Packard HP 48SX (1990) | `hp48sx` | Saturn @ 2 MHz, 32 KB, memory card | Works; programs and libraries go on from files, memory is kept, save states. No cable, infrared or printer |
 | Hewlett-Packard HP 48GX (1993) | `hp48gx` | Saturn @ 4 MHz, 128 KB, memory card | As the HP 48SX |
 | Hewlett-Packard HP 49G (1999) | `hp49g` | Saturn @ 4 MHz, 512 KB | As the HP 48SX; its flash ROM can't be written to |
@@ -888,6 +901,24 @@ What each machine needs, with the checksums PocketPlug checks on import. A MAME 
 | KIM-1 | `kim1` | `6530-002.u2`, `6530-003.u3` (kim1.zip) | 1 KB each | `2b08e923`, `a2a56502` |
 | Laser 200 | `laser200` | `vtechv12.u09`, `vtechv12.u10` (laser200.zip) | 8 KB each | `99412d43`, `e4c24e8b` |
 | VZ-200 | `vz200` | `vtechv20.u09`, `vtechv20.u10` (laser210.zip) | 8 KB each | `cc854fe9`, `7060f91a` |
+| Atari Lynx | `atarilynx` | none; `lynxa.bin` or `lynx.bin` (lynx.zip) if you have it | 512 bytes | `0d973c9d`, `e1ffecb6` |
+| Microvision | `microvision` | none | | |
+| JR-100 | `jr100` | `jr100.ic5` (jr100.zip) | 8 KB | `951d08a1` |
+| JR-100U | `jr100u` | `jr100u.ic5` (jr100u.zip or jr100.zip) | 8 KB | `f589dd8d` |
+| JR-200 | `jr200` | `rom1.bin`, `rom2.bin`, `char.rom` (jr200.zip) | 8, 8, 2 KB | `bfed707b`, `a1cb5027`, `cb641624` |
+| JR-200U | `jr200u` | `basic.rom`, `jr200u.bin` (jr200u.zip), `char.rom` (jr200.zip) | 8, 8, 2 KB | `cc53eb52`, `37ca3080`, `cb641624` |
+| MTX512 | `mtx512` | `mtx1a.9h`, `mtx1b.8h`, `mtx1c.10h` (mtx512.zip) | 8 KB each | `9ca858cc`, `87b4e59c`, `9d7538c3` |
+| Meritum I Model 1 | `meritum1` | `rom_0.ic7` to `rom_6.ic13`, `char_gen.ic72` (meritum1.zip) | 2 KB each | `1ecf7205`, `ac297d99`, `a21d0d62`, `3a5ea239`, `2ba025d7`, `ed547445`, `650c0f47`, `626fb8b1` |
+| Meritum I Model 2 | `meritum2` | `01.ic7`, `04.ic10`, `05.ic11`, `07.ic13`, `chargen.ic72` (meritum2.zip), and `rom_1.ic8`, `rom_2.ic9`, `rom_5.ic12` (meritum1.zip) | 2 KB each, letters 4 KB | `ed705a47`, `3610bdda`, `461fbf0d`, `044b1459`, `3dfc6439` |
+| Microbee 16k | `mbee` | `bas510a.ic25`, `bas510b.ic27`, `bas510c.ic28`, `bas510d.ic30`, `charrom.ic13` (mbee.zip) | 4 KB each, letters 2 KB | `2ca47c36`, `a07a0c51`, `906ac00f`, `61727323`, `b149737b` |
+| Microbee 32k IC | `mbeeic` | `bas522e.ic5`, `bas522e.ic10`, `charrom.bin`, `82s123.ic7` (mbeeic.zip); its other programs if you like | 8, 8, 4 KB, 32 bytes | `7896a696`, `b21d9679`, `1f9fcee4`, `61b9c16c` |
+| Microbee Premium | `mbeeppc` | `bas529a.rom`, `bas529b.rom`, `charrom.bin` (mbeeppc.zip); its other programs if you like | 16, 8, 4 KB | `fe8242e1`, `a1bd986b`, `1f9fcee4` |
+| Microtan 65 | `microtan65` | `tanbug23.k3`, `charset.rom` (mt65.zip), `basl.j2`, `basm.h2`, `bash.d3`, `toolkit.e2`, `xbug.g2` (tanbus_tanex.zip) | 2 and 4 KB | `7f29845d`, `3b3c5360`, `3e09d384`, `75105113`, `ee6e8412`, `bd87fd34`, `4a875dda` |
+| Multi 8 | `multi8` | `basic.rom`, `font.rom`, if you have it `kanji.rom` (multi8.zip) | 32, 2, 128 KB | `2131a3a8`, `08f9ed0e`, `c3cb3ff9` |
+| Nascom 1 | `nascom1` | `nasbugt4.rom`, `nascom1.ic16` (nascom1.zip) | 2 KB each | `f391df68`, `33e92a04` |
+| Nascom 2 | `nascom2` | `nassys3.ic34`, `basic.ic43`, `nascom1.ic66`, `nasgra.ic54` (nascom2.zip); for disks `nasdos.rom`, and `zeap.rom`, `odebdis.rom` (nascom_socket.zip) | 2, 8, 2, 2 KB, 4 KB each | `6804e675`, `5cb5197b`, `33e92a04`, `2bc09d32` |
+| TK-80 | `tk80` | `tk80-1.bin`, `tk80-2.bin`, `tk80-3.bin` (tk80.zip) | 256 bytes each | `897295e4`, `d54480c3`, `8d4b02ef` |
+| TK-80BS | `tk80bs` | `tk80.dummy`, `ext.11`, `lv2basic.11`, `bsmon.11`, `font.rom` (tk80bs.zip); the `.10` and `.l1` files for its other BASICs | | `553b25ca`, `bd5c5169`, `3df9a3bd`, `fca7a609`, `94d95199` |
 | HP 48SX | `hp48sx` | `sxrom-j` (hp48sx.zip) | 256 KB | `1a6378ef` |
 | HP 48GX | `hp48gx` | `gxrom-r` (hp48gx.zip) | 512 KB | `00ee1a62` |
 | HP 49G | `hp49g` | `hp49gv119.rom` (hp49g.zip) | 2 MB | `75218a18` |
@@ -1590,6 +1621,42 @@ real one). The sound switch mutes; tap the top band for the menu.
 ### Laser 200 and VZ-200
 
 - Add tapes (`.wav`, `.cas`) or memory pictures (`.vz`). For games without the joystick *What the pad presses...* has the keys.
+
+### Atari Lynx
+
+- Add games (`.lnx`, `.lyx`, `.bin`), also in a `.zip`. Nothing else is needed; with MAME's `lynx.zip` the console's own start program runs first.
+- Games that were held upright show their picture that way. The menu turns it if one lies on its side.
+
+### Milton Bradley Microvision
+
+- Add cartridges (`.zip`, `.bin`): each holds its own processor. Keys a game doesn't use are dim. Turn the knob with a finger round it, or with a gamepad's stick.
+
+### National JR-100 and JR-200, Memotech MTX512, Mitsubishi Multi 8
+
+- Add tapes (`.wav`; also `.prg` for the JR-100, `.cjr` for the JR-200, `.mtx` and `.run` for the MTX512). They load and start by themselves.
+- MTX512 games use the left or the right joystick: the menu changes them over.
+
+### Meritum I
+
+- Add tapes (`.wav`, or the TRS-80 Model I's `.cas`) or programs (`.cmd`).
+
+### Microbee
+
+- Add tapes (`.wav`, `.tap`) or memory pictures (`.mwb`, `.bee`, `.com`, `.bin`). The Premium starts with a menu: B is BASIC.
+
+### Microtan 65
+
+- Add memory pictures (`.m65`, `.dmp`), which go on at once, or tapes (`.wav`).
+
+### Nascom 1 and 2
+
+- Add listings (`.nas`) or tapes (`.wav`), and for the Nascom 2 NAS-DOS disks (`.dsk`, 320 or 640 KB), which need `nasdos.rom`. Each disk shows its directory; `]NAME` starts a program.
+- The picture changes to the Advanced Video Controller's when a program draws with it.
+
+### NEC TK-80 and TK-80BS
+
+- TK-80: four digits and ADRS SET, then two digits and WRITE INCR for each byte; RUN starts. Save states keep the program.
+- TK-80BS: add tapes (`.wav`). SAVE and LOAD want a Y after READY?. The menu changes the BASIC.
 
 ### HP 48SX, HP 48GX and HP 49G
 

@@ -2357,3 +2357,147 @@ d1bc114e Rocks Off!
 85919165 SuperFly DX (v1.1)
 f7756a03 Tripper Getem
 """) }
+
+
+internal val atariLynxTitles: Map<Long, String> by lazy { titles("""
+f6fb48fb A.P.B. (Europe, USA)
+540e9bb7 Alien vs Predator (USA, prototype)
+0483cd2a Awesome Golf (Europe, USA)
+3943c116 Baseball Heroes (Europe, USA)
+4161bb4a Basketbrawl (Europe, USA)
+277f82c2 Batman Returns (Europe, USA)
+779faece Battle Wheels (Europe, USA)
+30fee726 Battlezone 2000 (Europe, USA)
+143a313e Bill & Ted's Excellent Adventure (Europe, USA)
+3cd75df3 Block Out (Europe, USA)
+bfe36525 Blue Lightning (USA, demo)
+daf587b1 Blue Lightning (Europe, USA)
+333daece Bubble Trouble (Europe, USA)
+f8158766 Cabal (prototype)
+a08f0b59 California Games (Europe, USA)
+97501709 Centipede (USA, prototype)
+19c5a7a5 Checkered Flag (Europe, USA)
+6a5f53ed Chip's Challenge (Europe, USA)
+aec474c8 Crystal Mines II (Europe, USA)
+122ec861 Crystal Mines II - Buried Treasure (Europe, USA)
+99729395 Daemonsgate (USA, prototype)
+ef529ed4 Daemonsgate (USA, prototype, alt)
+b9ac1fe5 Desert Strike - Return to the Gulf (Europe, USA)
+50386cfa Dinolympics (Europe, USA)
+d565fbb7 Dirty Larry - Renegade Cop (Europe, USA)
+fbfc0f05 Double Dragon (Europe, USA)
+33bb74c7 Dracula the Undead (Europe, USA)
+bd97116b Electrocop (Europe, USA)
+f83397f9 European Soccer Challenge (Europe, USA)
+ae8c70f0 Advanced Dungeons & Dragons - Eye of the Beholder (USA, prototype)
+6bceaa9c Advanced Dungeons & Dragons - Eye of the Beholder (USA, prototype, early)
+9034ee27 Fat Bobby (Europe, USA)
+7e4b5945 The Fidelity Ultimate Chess Challenge (Europe, USA)
+68b0a428 Friendly (prototype)
+ff9e0126 Full Court Press (prototype)
+494cc568 Gates of Zendocon (Europe, USA)
+7f0ec7ad Gauntlet - The Third Encounter (Europe, USA)
+bd4bf2b0 Geoduel (prototype)
+d20a85fc Gordo 106 - The Mutated Lab Monkey (Europe, USA)
+8f0e72c6 Guardians Storm Over Doria (prototype)
+0e335aa8 Guardians Storm Over Doria (prototype, alt)
+6df63834 Hard Drivin' (Europe, USA)
+e8b45707 Hockey (Europe, USA)
+e3041c6c Hydra (Europe, USA)
+5cf8bbf0 Ishido - The Way of Stones (Europe, USA)
+2455b6cf Jimmy Connors' Tennis (Europe, USA)
+5dba792a Joust (Europe, USA)
+a53649f1 Klax (Europe, USA)
+4d5d94f4 Klax (prototype)
+bed5ba2b Krazy Ace - Miniature Golf (Europe, USA)
+cd1bd405 Kung Food (Europe, USA)
+39b9b8cc Lemmings (Europe, USA)
+0271b6e9 Lexis (Europe, USA)
+b1c25ef1 Loopz (USA, prototype, 19921105)
+d2b07d4d Loopz (USA, prototype, 19920916)
+1091a268 Lynx Casino (Europe, USA)
+aba6da3d Malibu Bikini Volleyball (Europe, USA)
+c3fa0d4d Marlboro Go! (Europe, prototype)
+b17a36ad Marlboro Go! (Germany, prototype)
+ca7cf30b MegaPak 1 (Europe, USA)
+7de3783a Ms. Pac-Man (Europe, USA)
+006fd398 NFL Football (Europe, USA)
+22d47d51 Ninja Gaiden (Europe, USA)
+f3e3f811 Ninja Gaiden III - The Ancient Ship of Doom (Europe, USA)
+f428008d Ninja Nerd (prototype)
+aa50dd22 Pac-Land (Europe, USA)
+4cdfbd57 Paperboy (Europe, USA)
+14d38ca7 Pinball Jam (Europe, USA)
+2393135f Pit-Fighter - The Ultimate Competition (Europe, USA)
+e7a5a4d0 Pit-Fighter - The Ultimate Competition (prototype 19921013)
+c45bcd62 Poker (France, prototype)
+341c88e2 Ponx
+5d1abfe7 Pounce! (prototype)
+99c42034 Power Factor (Europe, USA)
+b9881423 Qix (Europe, USA)
+bcd10c3a Raiden (USA, CES Version, v3.0, bootleg?)
+74ec2b2b Ram Cart (prototype)
+b10b7c8e Rampage (Europe, USA)
+139f301d Rampart (Europe, USA)
+69959a3b Road Riot 4WD (USA, prototype)
+bfecefc3 Road Riot 4WD (USA, prototype, alt)
+6867e80c RoadBlasters (Europe, USA)
+d1dff2b2 Robo-Squash (Europe, USA)
+7a6049b5 Robotron: 2084 (Europe, USA)
+6e7b014f Robotron: 2084 (prototype)
+467f8fd9 Rolling Thunder (prototype)
+67e5bdba Rygar - Legendary Warrior (Europe, USA)
+8595c40b S.T.U.N. Runner (Europe, USA)
+be166f3b Scrapyard Dog (Europe, USA)
+eb78baa3 Shadow of the Beast (Europe, USA)
+192bcd04 Shanghai (Europe, USA)
+59510cb3 Spacewar (prototype)
+5b2308ed Steel Talons (Europe, USA)
+2da7e2a8 Super Asteroids - Missile Command (Europe, USA)
+690caeb0 Super Off-Road (Europe, USA)
+dfa61571 Super Skweek (Europe, USA)
+13657705 Switchblade II (Europe, USA)
+ae267e29 Todd's Adventures in Slime World (Europe, USA)
+156a4a4c Toki (Europe, USA)
+0590a9e3 Tournament Cyberball 2072 (Europe, USA)
+a4b924d6 Turbo Sub (Europe, USA)
+8d56828b Viking Child (Europe, USA)
+6e084b3a Vindicators (prototype)
+b946ba49 Warbirds (Europe, USA)
+c5ebd679 Wolfman Slideshow (prototype, 19920319)
+91233794 World Class Soccer (Europe, USA)
+9bed736d Xenophobe (Europe, USA)
+89e2a595 Xybots (Europe, USA)
+a6fe24af Yastuna Vol.1 - The Alchemy of Cubes
+6b09d810 Yastuna Vol.2 - The Space Incident
+cb27199d Zarlor Mercenary (Europe, USA)
+95a1ea09 Alpine Games
+b02821fa Conquest of Zow
+5598a4c9 Dragnet Sound Demo
+28ada019 Lynx II Production Test Program V0.02 (prototype)
+d659adf8 Lynx Othello
+a0c59271 Weltenschlächter
+4ea845da Zaku
+b3747c71 Zaku (demo)
+""") }
+
+internal val microvisionTitles: Map<Long, String> by lazy { titles("""
+b1632712 Alien Raiders
+40e3327a Baseball
+fd18ea6d Block Buster
+460ac30e Bowling
+6a4cf60b Connect Four (TMS1100 version)
+bdd8660b Connect Four (8021 version)
+d8ba1377 Cosmic hunter
+d5dc1f7d Mindbuster
+c7768d04 Star Trek: Phaser Strike
+906544ea Pinball
+77a8f71b Sea Duel
+796660e3 Super Blockbuster
+4500c1d9 Vegas Slots
+475a093d MicroBird
+f08ebfe3 Tetris (TMS1100 version)
+1170e3e7 Tetris (8021 version)
+badbd0f8 Bomber
+d520ff6e Space Invaders
+""") }

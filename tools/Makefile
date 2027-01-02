@@ -9,7 +9,7 @@ DEFS = -DPOCKETPLUG -DXAVIX_DEBUG '-DMUSASHI_CNF="../m68kconf.h"'
 CPP = ../app/src/main/cpp
 SRC = headless.cpp $(CPP)/core_registry.cpp \
       $(wildcard $(CPP)/common/*.cpp) $(CPP)/common/chd/chd.cpp $(CPP)/common/z80/z80.cpp $(wildcard $(CPP)/common/ymfm/*.cpp) $(wildcard $(CPP)/common/tms5110/*.cpp) \
-      $(wildcard $(CPP)/cores/*/*.cpp) $(wildcard $(CPP)/cores/trkfld/g65816/*.cpp) $(shell find $(CPP)/cores/loopy/mse -name "*.cpp")
+      $(wildcard $(CPP)/cores/*/*.cpp) $(wildcard $(CPP)/cores/trkfld/g65816/*.cpp) $(wildcard $(CPP)/cores/jr200/vjr/*.cpp) $(shell find $(CPP)/cores/loopy/mse -name "*.cpp")
 # the UNIX PC core (FreeBee + Musashi) is C
 FB = $(CPP)/cores/unixpc/freebee
 CSRC = $(wildcard $(FB)/*.c) $(FB)/musashi/m68kcpu.c $(FB)/musashi/m68kops.c \
@@ -96,6 +96,8 @@ SLLIB = obj/stella/libstella.so
 SLSRC = $(shell find $(CPP)/third_party/stella $(CPP)/third_party/libretro_api -type f)
 VJLIB = obj/vjaguar/libvjaguar.so
 VJSRC = $(shell find $(CPP)/third_party/vjaguar $(CPP)/third_party/libretro_api -type f)
+HDLIB = obj/handy/libhandy.so
+HDSRC = $(shell find $(CPP)/third_party/handy $(CPP)/third_party/vjaguar/libretro-common $(CPP)/third_party/libretro_api -type f)
 PYLIB = obj/prosystem/libprosystem.so
 PYSRC = $(shell find $(CPP)/third_party/prosystem $(CPP)/third_party/libretro_api -type f)
 HALIB = obj/hatari/libhatari.so
@@ -110,8 +112,8 @@ PASRC = $(shell find $(CPP)/third_party/cloudpilot -type f)
 # our own C++, a file at a time (so that ccache can skip the ones that haven't changed)
 CXXOBJ = obj/headless.cpp.o $(patsubst $(CPP)/%.cpp,obj/%.cpp.o,$(sort $(filter-out headless.cpp,$(SRC))))
 
-headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(VJLIB) $(HALIB) $(MGLIB)
-	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(VJLIB) $(HALIB) $(MGLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs:$$ORIGIN/obj/stella:$$ORIGIN/obj/prosystem:$$ORIGIN/obj/vjaguar:$$ORIGIN/obj/hatari:$$ORIGIN/obj/mgba' -lpthread -lz -lm
+headless: $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(VJLIB) $(HDLIB) $(HALIB) $(MGLIB)
+	$(CXX) $(CXXFLAGS) $(DEFS) -o $@ $(CXXOBJ) $(COBJ) $(A8OBJ) $(ACOBJ) $(AROBJ) $(BBOBJ) $(VDOBJ) $(GWOBJ) $(CHDOBJ) $(RCOBJ) $(AWLIB) $(NPLIB) $(VCLIB) $(V6LIB) $(V8LIB) $(V4LIB) $(VPLIB) $(TSLIB) $(PBLIB) $(MDLIB) $(PALIB) $(BELIB) $(NSLIB) $(BMLIB) $(C3LIB) $(UELIB) $(KGLIB) $(SLLIB) $(PYLIB) $(VJLIB) $(HDLIB) $(HALIB) $(MGLIB) -Wl,-rpath,'$$ORIGIN/obj/tsugaru:$$ORIGIN/obj/pcbox:$$ORIGIN/obj/melonds:$$ORIGIN/obj/cloudpilot:$$ORIGIN/obj/blastem:$$ORIGIN/obj/nestopia:$$ORIGIN/obj/bluemsx:$$ORIGIN/obj/cap32:$$ORIGIN/obj/uae:$$ORIGIN/obj/kegs:$$ORIGIN/obj/stella:$$ORIGIN/obj/prosystem:$$ORIGIN/obj/vjaguar:$$ORIGIN/obj/handy:$$ORIGIN/obj/hatari:$$ORIGIN/obj/mgba' -lpthread -lz -lm
 
 obj/headless.cpp.o: headless.cpp
 	@mkdir -p $(dir $@)
@@ -188,6 +190,9 @@ $(SLLIB): $(SLSRC) stella/CMakeLists.txt
 $(VJLIB): $(VJSRC) vjaguar/CMakeLists.txt
 	cmake -S vjaguar -B obj/vjaguar -DCMAKE_BUILD_TYPE=Release > /dev/null
 	cmake --build obj/vjaguar -j8
+$(HDLIB): $(HDSRC) handy/CMakeLists.txt
+	cmake -S handy -B obj/handy -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build obj/handy -j8
 
 $(PYLIB): $(PYSRC) prosystem/CMakeLists.txt
 	cmake -S prosystem -B obj/prosystem -DCMAKE_BUILD_TYPE=Release > /dev/null

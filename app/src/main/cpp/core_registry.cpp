@@ -129,6 +129,18 @@
 #include "cores/ibm5100/ibm5100.h"
 #include "cores/interact/interact.h"
 #include "cores/jaguar/jaguar.h"
+#include "cores/atarilynx/atarilynx.h"
+#include "cores/jr100/jr100.h"
+#include "cores/jr200/jr200.h"
+#include "cores/mtx/mtx.h"
+#include "cores/meritum/meritum.h"
+#include "cores/microbee/microbee.h"
+#include "cores/microtan/microtan.h"
+#include "cores/microvision/microvision.h"
+#include "cores/multi8/multi8.h"
+#include "cores/nascom/nascom.h"
+#include "cores/tk80/tk80.h"
+#include "cores/tk80/tk80bs.h"
 #include "cores/kits/kim1.h"
 #include "cores/vz200/vz200.h"
 #include "cores/rx78/rx78.h"
@@ -1353,6 +1365,20 @@ Core* createCore(const std::string& id)
     if (id == "kim1") return new Kim1Core();                            // MOS Technology KIM-1
     if (id == "laser200") return new Vz200Core(false);                  // Video Technology Laser 200, Dick Smith VZ-200
     if (id == "vz200") return new Vz200Core(true);
+    if (id == "atarilynx") return new AtariLynxCore();                  // Handy
+    if (id == "jr100" || id == "jr100u") return new Jr100Core(id == "jr100u");        // National, Panasonic
+    if (id == "jr200" || id == "jr200u") return new Jr200Core(id == "jr200u");
+    if (id == "mtx512") return new MtxCore();                           // Memotech
+    if (id == "meritum1" || id == "meritum2") return new MeritumCore(id == "meritum1" ? 1 : 2);
+    if (id == "mbee") return new MicrobeeCore(MicrobeeCore::STANDARD);  // Applied Technology Microbee
+    if (id == "mbeeic") return new MicrobeeCore(MicrobeeCore::IC);
+    if (id == "mbeeppc") return new MicrobeeCore(MicrobeeCore::PREMIUM);
+    if (id == "microtan65") return new MicrotanCore();                  // Tangerine
+    if (id == "microvision") return new MicrovisionCore();              // Milton Bradley
+    if (id == "multi8") return new Multi8Core();                        // Mitsubishi
+    if (id == "nascom1" || id == "nascom2") return new NascomCore(id == "nascom1" ? 1 : 2);
+    if (id == "tk80") return new Tk80Core();                            // NEC
+    if (id == "tk80bs") return new Tk80bsCore();
     if (id == "exl100") return new ExelvCore();                         // Exelvision EXL 100
     if (id == "gameboy") return new GameBoyCore(GameBoyCore::DMG);      // mGBA
     if (id == "gp32") return new Gp32Core;
